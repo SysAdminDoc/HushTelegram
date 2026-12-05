@@ -111,6 +111,7 @@ public final class SettingsBackup {
     static final List<BooleanSetting> ALLOWLIST = Collections.unmodifiableList(Arrays.asList(
             Settings.HIDE_ADS,
             Settings.HIDE_STORIES,
+            Settings.STORIES_JOINED_ONLY,
             Settings.HIDE_RECOMMENDATIONS,
             Settings.HIDE_KEYBOARD_FEATURED,
             Settings.HIDE_COMMERCE,

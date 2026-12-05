@@ -51,6 +51,14 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_STORIES =
             new BooleanSetting("hushtelegram_hide_stories", TRUE, true);
 
+    /**
+     * The story bar above the chat list keeps only channels and groups you're in. Telegram adds one
+     * you only opened or previewed and keeps it there; the list is built when it loads, so a change
+     * shows after a restart.
+     */
+    public static final BooleanSetting STORIES_JOINED_ONLY =
+            new BooleanSetting("hushtelegram_stories_joined_only", FALSE, true);
+
     /** Similar channels/bots and their cached search sections. */
     public static final BooleanSetting HIDE_RECOMMENDATIONS =
             new BooleanSetting("hushtelegram_hide_recommendations", TRUE);

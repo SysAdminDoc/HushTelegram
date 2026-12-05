@@ -375,6 +375,7 @@ public final class SelectionCheck {
         hook(calls, flags, "searchAds", "ads/Ads", "skipSearchAds");
         hook(calls, flags, "storyRequests", "misc/Stories", "skipStoryRequests");
         hook(calls, flags, "storyBar", "misc/Stories", "hideStoryBar");
+        hook(calls, flags, "storyRowMembers", "misc/Stories", "rowChat");
         hook(calls, flags, "storyCamera", "misc/Stories", "showStoryCamera");
         hook(calls, flags, "storyAvatars", "misc/Stories", "hideAvatarStories");
         hook(calls, flags, "storyTouches", "misc/Stories", "hideAvatarStoryTouches");

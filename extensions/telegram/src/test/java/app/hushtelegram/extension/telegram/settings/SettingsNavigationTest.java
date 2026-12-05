@@ -282,6 +282,8 @@ public class SettingsNavigationTest {
             }
             assertEquals(expected, headings);
         }
+        page.navigation.navigate(PatchFamily.Page.CHAT_LIST.title);
+        assertEquals(position(Settings.HIDE_STORIES.key) + 1, position(Settings.STORIES_JOINED_ONLY.key));
         page.navigation.navigate(PatchFamily.Page.CONVERSATIONS.title);
         assertEquals(position(Settings.HIDE_TRANSLATE_BAR.key) + 1, position(Settings.HIDE_PINNED_BAR.key));
         assertEquals(position(Settings.HIDE_PINNED_BAR.key) + 1, position(Settings.ALWAYS_SHOW_TRANSLATE_BAR.key));

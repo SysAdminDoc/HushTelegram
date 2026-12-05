@@ -1249,6 +1249,20 @@ public class PatchFamilyTest {
     }
 
     @Test
+    public void storiesFromChatsYouAreInIsAnOffByDefaultRowUnderHideStoriesThatWaitsForARestart() {
+        PatchFamily family = PatchFamily.HIDE_STORIES;
+        assertEquals(Arrays.asList(Settings.HIDE_STORIES, Settings.STORIES_JOINED_ONLY), family.switches);
+        assertFalse(Settings.STORIES_JOINED_ONLY.defaultValue);
+        // The story bar is filled as the list loads, so a change shows after a restart.
+        assertTrue(Settings.STORIES_JOINED_ONLY.rebootApp);
+        assertTrue(family.expectedCapabilities().contains(PatchFamily.Capability.STORY_ROW_MEMBERS));
+        assertEquals("storyRowMembers", PatchFamily.Capability.STORY_ROW_MEMBERS.statusMethod);
+        // Hide Stories works the same in a build whose story bar can't take the check.
+        assertTrue(PatchFamily.Capability.STORY_ROW_MEMBERS.rowOnly);
+        assertOnItsPage(family);
+    }
+
+    @Test
     public void translateBarHasItsOwnOffByDefaultSwitchThatAppliesAtOnce() {
         PatchFamily family = PatchFamily.HIDE_TRANSLATE_BAR;
         assertEquals("Hide translate bar", family.patchName);

@@ -582,6 +582,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             on(pages, PatchFamily.HIDE_STORIES).addPreference(toggle(context, Settings.HIDE_STORIES, L10n.t("Hide Stories"),
                     PatchFamily.HIDE_STORIES.coverageSummary(L10n.t("Removes the story bar above your chats, the rings around profile pictures and "
                             + "the Post Story button. Profile stories and archives stay."))));
+            if (PatchFamily.Capability.STORY_ROW_MEMBERS.installed()) {
+                on(pages, PatchFamily.HIDE_STORIES).addPreference(toggle(context, Settings.STORIES_JOINED_ONLY,
+                        L10n.t("Only stories from chats you're in"),
+                        L10n.t("Channels and groups you haven't joined, like one you only opened from a link, stay out of the "
+                                + "story bar above your chats. Their profiles still show their stories.")));
+            }
         }
         if (build.contains(PatchFamily.HIDE_CONTACTS_BLOCK)) {
             on(pages, PatchFamily.HIDE_CONTACTS_BLOCK).addPreference(toggle(context, Settings.HIDE_CONTACTS_BLOCK, L10n.t("Hide contacts on Telegram"),

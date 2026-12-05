@@ -363,6 +363,14 @@ public class HushTelegramPreferenceFragmentTest {
             assertEquals("Removes the story bar above your chats, the rings around profile pictures and the Post Story"
                     + " button. Profile stories and archives stay.",
                     String.valueOf(page.findPreference(Settings.HIDE_STORIES.key).getSummary()));
+            assertEquals("Only stories from chats you're in",
+                    String.valueOf(page.findPreference(Settings.STORIES_JOINED_ONLY.key).getTitle()));
+            assertEquals("Channels and groups you haven't joined, like one you only opened from a link, stay out of the "
+                    + "story bar above your chats. Their profiles still show their stories.",
+                    String.valueOf(page.findPreference(Settings.STORIES_JOINED_ONLY.key).getSummary()));
+            // Telegram fills the story bar its own way until someone turns this switch on.
+            assertFalse(Settings.STORIES_JOINED_ONLY.key,
+                    ((SwitchPreference) page.findPreference(Settings.STORIES_JOINED_ONLY.key)).isChecked());
             assertEquals("Hide promotional banners", String.valueOf(page.findPreference(Settings.HIDE_PROMOTIONAL_BANNERS.key).getTitle()));
             assertEquals("Hides the Premium, birthday and low Stars balance banners above your chat list. Account "
                     + "security notices and other suggestions still show.",

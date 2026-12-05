@@ -203,6 +203,7 @@ public final class SettingsStatus {
     public static boolean storyCamera() { return false; }
     public static boolean storyAvatars() { return false; }
     public static boolean storyTouches() { return false; }
+    public static boolean storyRowMembers() { return false; }
 
     public static boolean disableAnalytics() {
         return false;

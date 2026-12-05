@@ -7,6 +7,12 @@ chat-list story bar	barra de stories da lista de conversas
 Post Story button	botão de publicar um story
 avatar story rings	anéis de stories nos avatares
 avatar story taps	toques de stories nos avatares
+# context: a switch under Hide Stories on the Chat list page. The story bar is the row of story circles above the chat list.
+Only stories from chats you're in	Só stories de chats em que você está
+# context: that switch's summary.
+Channels and groups you haven't joined, like one you only opened from a link, stay out of the story bar above your chats. Their profiles still show their stories.	Canais e grupos em que você não entrou, como um que você só abriu por um link, ficam fora da barra de stories acima dos seus chats. Os perfis deles ainda mostram os stories.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Hide Stories that keeps the story bar to chats you're in.
+story bar kept to chats you're in	barra de stories só com chats em que você está
 # After editing, run python scripts/gen-l10n.py from the repository root.
 %1$d item in that file isn't a setting this version of HushTelegram knows, so it'll be left out.	%1$d item desse arquivo não é uma configuração conhecida por esta versão do HushTelegram e será ignorado.
 %1$d items in that file aren't settings this version of HushTelegram knows, so they'll be left out.	%1$d itens desse arquivo não são configurações conhecidas por esta versão do HushTelegram e serão ignorados.

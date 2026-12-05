@@ -7,6 +7,12 @@ chat-list story bar	聊天列表的动态栏
 Post Story button	“发布动态”按钮
 avatar story rings	头像上的动态圆环
 avatar story taps	点按头像打开动态
+# context: a switch under Hide Stories on the Chat list page. The story bar is the row of story circles above the chat list.
+Only stories from chats you're in	仅显示你已加入的聊天的动态
+# context: that switch's summary.
+Channels and groups you haven't joined, like one you only opened from a link, stay out of the story bar above your chats. Their profiles still show their stories.	你未加入的频道和群组（比如你只是通过链接打开过的）不会出现在聊天列表上方的动态栏中。它们的资料页仍会显示其动态.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Hide Stories that keeps the story bar to chats you're in.
+story bar kept to chats you're in	仅含你已加入聊天的动态栏
 # After editing, run python scripts/gen-l10n.py from the repository root.
 %1$d item in that file isn't a setting this version of HushTelegram knows, so it'll be left out.	该文件中有 %1$d 项不是此版本 HushTelegram 认识的设置，将被略过.
 %1$d items in that file aren't settings this version of HushTelegram knows, so they'll be left out.	该文件中有 %1$d 项不是此版本 HushTelegram 认识的设置，将被略过.

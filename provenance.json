@@ -341,6 +341,7 @@
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/analytics/DisableAnalyticsPatch.kt",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/updates/DisableUpdateChecksPatch.kt",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/stories/HideStoriesPatch.kt",
+        "patches/src/main/kotlin/app/morphe/patches/telegram/misc/stories/StoriesRowSupport.kt",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/recommendations/HideRecommendationsPatch.kt",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/calldebug/DisableCallDebugPatch.kt",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/drafts/DisableDraftPreviewsPatch.kt",
