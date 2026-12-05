@@ -1213,6 +1213,28 @@ public class HushTelegramPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.ASK_BEFORE_ROUND_VIDEO.key).getSummary()));
             assertFalse(Settings.ASK_BEFORE_ROUND_VIDEO.key,
                     ((SwitchPreference) page.findPreference(Settings.ASK_BEFORE_ROUND_VIDEO.key)).isChecked());
+            assertEquals("Hide the record button", String.valueOf(page.findPreference(Settings.HIDE_RECORD_BUTTON.key).getTitle()));
+            assertEquals("The microphone and camera button in a chat's message box goes away, so no voice or round video "
+                    + "message starts by accident. Typing still brings up Send, and attachments work as before.",
+                    String.valueOf(page.findPreference(Settings.HIDE_RECORD_BUTTON.key).getSummary()));
+            assertEquals("Record voice messages only", String.valueOf(page.findPreference(Settings.RECORD_VOICE_ONLY.key).getTitle()));
+            assertEquals("The record button in a chat's message box stays a microphone. A tap no longer switches it to round "
+                    + "video. Applies to chats you open after turning it on.",
+                    String.valueOf(page.findPreference(Settings.RECORD_VOICE_ONLY.key).getSummary()));
+            assertEquals("Record round video messages only", String.valueOf(page.findPreference(Settings.RECORD_ROUND_ONLY.key).getTitle()));
+            assertEquals("The record button in a chat's message box opens on round video, and holding it never records a "
+                    + "voice message. Applies to chats you open after turning it on.",
+                    String.valueOf(page.findPreference(Settings.RECORD_ROUND_ONLY.key).getSummary()));
+            // All three sit right under the round video question, and the button stays as Telegram has it until one is on.
+            assertEquals(page.findPreference(Settings.ASK_BEFORE_ROUND_VIDEO.key).getOrder() + 1,
+                    page.findPreference(Settings.HIDE_RECORD_BUTTON.key).getOrder());
+            assertEquals(page.findPreference(Settings.ASK_BEFORE_ROUND_VIDEO.key).getOrder() + 2,
+                    page.findPreference(Settings.RECORD_VOICE_ONLY.key).getOrder());
+            assertEquals(page.findPreference(Settings.ASK_BEFORE_ROUND_VIDEO.key).getOrder() + 3,
+                    page.findPreference(Settings.RECORD_ROUND_ONLY.key).getOrder());
+            assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_RECORD_BUTTON.key)).isChecked());
+            assertFalse(((SwitchPreference) page.findPreference(Settings.RECORD_VOICE_ONLY.key)).isChecked());
+            assertFalse(((SwitchPreference) page.findPreference(Settings.RECORD_ROUND_ONLY.key)).isChecked());
             assertEquals("Ask before sending a message", String.valueOf(page.findPreference(Settings.ASK_BEFORE_MESSAGE.key).getTitle()));
             assertEquals("Asks Send or Cancel before the send button or the keyboard's send key sends what you typed. "
                     + "Cancel leaves the text as it was. Scheduled and silent messages, edits and forwards go out without asking.",
@@ -4090,12 +4112,19 @@ public class HushTelegramPreferenceFragmentTest {
             assertNotNull(page.findPreference(Settings.ASK_BEFORE_ROUND_VIDEO.key));
             assertEquals(null, page.findPreference(Settings.ASK_BEFORE_MESSAGE.key));
             assertEquals(null, page.findPreference(Settings.ASK_BEFORE_JOIN.key));
+            assertEquals(null, page.findPreference(Settings.HIDE_RECORD_BUTTON.key));
+            assertEquals(null, page.findPreference(Settings.RECORD_VOICE_ONLY.key));
+            assertEquals(null, page.findPreference(Settings.RECORD_ROUND_ONLY.key));
         }
-        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.ASK_TEXT, PatchFamily.Capability.ASK_JOIN);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.ASK_TEXT, PatchFamily.Capability.ASK_JOIN,
+                PatchFamily.Capability.HIDE_RECORD, PatchFamily.Capability.VOICE_ONLY, PatchFamily.Capability.ROUND_ONLY);
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushTelegramPreferenceFragment page = pageOf(controller);
             assertNotNull(page.findPreference(Settings.ASK_BEFORE_MESSAGE.key));
             assertNotNull(page.findPreference(Settings.ASK_BEFORE_JOIN.key));
+            assertNotNull(page.findPreference(Settings.HIDE_RECORD_BUTTON.key));
+            assertNotNull(page.findPreference(Settings.RECORD_VOICE_ONLY.key));
+            assertNotNull(page.findPreference(Settings.RECORD_ROUND_ONLY.key));
         }
     }
 

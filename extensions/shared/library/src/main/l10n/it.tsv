@@ -553,6 +553,24 @@ Asks Send or Cancel before a voice message you recorded goes out. The recording 
 Ask before sending a round video message	Chiedi prima di inviare un videomessaggio circolare
 # context: Summary of the Ask before sending a round video message switch. Send and Cancel are the dialog's buttons
 Asks Send or Cancel before a round video message you recorded goes out. The recording pauses first, and Cancel leaves it paused, ready to play, delete or send.	Chiede Invia o Annulla prima che un videomessaggio circolare registrato venga inviato. La registrazione si mette prima in pausa e Annulla la lascia in pausa, pronto per essere riprodotto, eliminato o inviato.
+# context: Conversations page switch title, under Ask before sending a round video message. When on, the microphone/camera button that records voice and round video messages in a chat's message box is hidden (#140).
+Hide the record button	Nascondi il pulsante di registrazione
+# context: that switch's summary. Send is Telegram's send button (Telegram key Send; use its applied translation). Round video messages are Telegram's video messages in a circle.
+The microphone and camera button in a chat's message box goes away, so no voice or round video message starts by accident. Typing still brings up Send, and attachments work as before.	Il pulsante del microfono e della fotocamera nella casella di messaggio di una chat sparisce, così nessun messaggio vocale o videomessaggio circolare parte per sbaglio. Mentre scrivi compare ancora Invia, e gli allegati funzionano come prima.
+# context: Conversations page switch title, under Hide the record button. When on, the record button in a chat's message box records voice messages only and a tap no longer switches it to round video (#140).
+Record voice messages only	Registra solo messaggi vocali
+# context: that switch's summary. The record button is the microphone in a chat's message box; round video is Telegram's video message in a circle.
+The record button in a chat's message box stays a microphone. A tap no longer switches it to round video. Applies to chats you open after turning it on.	Il pulsante di registrazione nella casella di messaggio di una chat resta un microfono. Un tocco non lo passa più al videomessaggio circolare. Vale per le chat che apri dopo averlo attivato.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Ask before sending a sticker that hides the record button in a chat's message box (#140).
+hiding the record button	nascondere il pulsante di registrazione
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Ask before sending a sticker that keeps the record button on voice messages, never round video (#140).
+the record button recording voice only	il pulsante di registrazione che registra solo la voce
+# context: Conversations page switch title, under Record voice messages only. When on, the record button in a chat's message box records round video messages only: it opens on round video, a tap doesn't switch it to voice, and holding it never records a voice message (#140).
+Record round video messages only	Registra solo videomessaggi circolari
+# context: that switch's summary. The record button is the microphone or camera in a chat's message box; round video is Telegram's video message in a circle.
+The record button in a chat's message box opens on round video, and holding it never records a voice message. Applies to chats you open after turning it on.	Il pulsante di registrazione nella casella di messaggio di una chat parte sul videomessaggio circolare, e tenerlo premuto non registra mai un messaggio vocale. Vale per le chat che apri dopo averlo attivato.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Ask before sending a sticker that keeps the record button on round video messages, never voice (#140).
+the record button recording round video only	il pulsante di registrazione che registra solo videomessaggi circolari
 # context: Title of the switch on the Conversations page (#79) that asks before a typed text message goes out
 Ask before sending a message	Chiedi prima di inviare un messaggio
 # context: Summary of the Ask before sending a message switch. Send and Cancel are the dialog's buttons; silent messages are the ones sent without sound from the send button's menu

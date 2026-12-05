@@ -1080,6 +1080,24 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting ASK_BEFORE_JOIN =
             new BooleanSetting("hushtelegram_ask_before_join_call", FALSE);
 
+    /**
+     * The record button in a chat's message box draws nothing and ignores touches, so no voice
+     * message or round video starts from it. Typing still brings up Send.
+     */
+    public static final BooleanSetting HIDE_RECORD_BUTTON =
+            new BooleanSetting("hushtelegram_hide_record_button", FALSE);
+
+    /** The record button records voice messages only: a tap no longer switches it to round video. */
+    public static final BooleanSetting RECORD_VOICE_ONLY =
+            new BooleanSetting("hushtelegram_record_voice_only", FALSE);
+
+    /**
+     * The record button records round video messages only: it opens on round video, a tap doesn't
+     * switch it to voice, and a hold that would record voice starts nothing.
+     */
+    public static final BooleanSetting RECORD_ROUND_ONLY =
+            new BooleanSetting("hushtelegram_record_round_only", FALSE);
+
     /** Stored once {@link #ASK_BEFORE_ROUND_VIDEO} has taken the voice message switch's value. */
     static final String ROUND_VIDEO_CARRIED = "hushtelegram_round_video_carried";
 

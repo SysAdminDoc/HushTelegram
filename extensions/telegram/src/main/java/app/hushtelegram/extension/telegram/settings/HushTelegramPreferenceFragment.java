@@ -1206,6 +1206,21 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             on(pages, PatchFamily.ASK_BEFORE_STICKER).addPreference(toggle(context, Settings.ASK_BEFORE_ROUND_VIDEO, L10n.t("Ask before sending a round video message"),
                     PatchFamily.ASK_BEFORE_STICKER.coverageSummary(L10n.t("Asks Send or Cancel before a round video message you recorded goes out. "
                             + "The recording pauses first, and Cancel leaves it paused, ready to play, delete or send."))));
+            if (PatchFamily.Capability.HIDE_RECORD.installed()) {
+                on(pages, PatchFamily.ASK_BEFORE_STICKER).addPreference(toggle(context, Settings.HIDE_RECORD_BUTTON, L10n.t("Hide the record button"),
+                        PatchFamily.ASK_BEFORE_STICKER.coverageSummary(L10n.t("The microphone and camera button in a chat's message box goes away, so "
+                                + "no voice or round video message starts by accident. Typing still brings up Send, and attachments work as before."))));
+            }
+            if (PatchFamily.Capability.VOICE_ONLY.installed()) {
+                on(pages, PatchFamily.ASK_BEFORE_STICKER).addPreference(toggle(context, Settings.RECORD_VOICE_ONLY, L10n.t("Record voice messages only"),
+                        PatchFamily.ASK_BEFORE_STICKER.coverageSummary(L10n.t("The record button in a chat's message box stays a microphone. A tap "
+                                + "no longer switches it to round video. Applies to chats you open after turning it on."))));
+            }
+            if (PatchFamily.Capability.ROUND_ONLY.installed()) {
+                on(pages, PatchFamily.ASK_BEFORE_STICKER).addPreference(toggle(context, Settings.RECORD_ROUND_ONLY, L10n.t("Record round video messages only"),
+                        PatchFamily.ASK_BEFORE_STICKER.coverageSummary(L10n.t("The record button in a chat's message box opens on round video, and holding "
+                                + "it never records a voice message. Applies to chats you open after turning it on."))));
+            }
             if (PatchFamily.Capability.ASK_TEXT.installed()) {
                 on(pages, PatchFamily.ASK_BEFORE_STICKER).addPreference(toggle(context, Settings.ASK_BEFORE_MESSAGE, L10n.t("Ask before sending a message"),
                         PatchFamily.ASK_BEFORE_STICKER.coverageSummary(L10n.t("Asks Send or Cancel before the send button or the keyboard's send key sends what "

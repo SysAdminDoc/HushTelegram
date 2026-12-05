@@ -553,6 +553,24 @@ Asks Send or Cancel before a voice message you recorded goes out. The recording 
 Ask before sending a round video message	Preguntar antes de enviar un mensaje de video redondo
 # context: Summary of the Ask before sending a round video message switch. Send and Cancel are the dialog's buttons
 Asks Send or Cancel before a round video message you recorded goes out. The recording pauses first, and Cancel leaves it paused, ready to play, delete or send.	Pregunta Enviar o Cancelar antes de que salga un mensaje de video redondo que grabaste. La grabación se pausa primero, y Cancelar la deja en pausa, lista para reproducir, borrar o enviar.
+# context: Conversations page switch title, under Ask before sending a round video message. When on, the microphone/camera button that records voice and round video messages in a chat's message box is hidden (#140).
+Hide the record button	Ocultar el botón de grabar
+# context: that switch's summary. Send is Telegram's send button (Telegram key Send; use its applied translation). Round video messages are Telegram's video messages in a circle.
+The microphone and camera button in a chat's message box goes away, so no voice or round video message starts by accident. Typing still brings up Send, and attachments work as before.	El botón de micrófono y cámara del cuadro de mensaje de un chat desaparece, así que ningún mensaje de voz o de video redondo empieza por accidente. Al escribir sigue apareciendo Enviar y los adjuntos funcionan como antes.
+# context: Conversations page switch title, under Hide the record button. When on, the record button in a chat's message box records voice messages only and a tap no longer switches it to round video (#140).
+Record voice messages only	Grabar solo mensajes de voz
+# context: that switch's summary. The record button is the microphone in a chat's message box; round video is Telegram's video message in a circle.
+The record button in a chat's message box stays a microphone. A tap no longer switches it to round video. Applies to chats you open after turning it on.	El botón de grabar del cuadro de mensaje de un chat se queda como micrófono. Un toque ya no lo cambia a video redondo. Se aplica a los chats que abras después de activarlo.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Ask before sending a sticker that hides the record button in a chat's message box (#140).
+hiding the record button	ocultar el botón de grabar
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Ask before sending a sticker that keeps the record button on voice messages, never round video (#140).
+the record button recording voice only	que el botón de grabar grabe solo voz
+# context: Conversations page switch title, under Record voice messages only. When on, the record button in a chat's message box records round video messages only: it opens on round video, a tap doesn't switch it to voice, and holding it never records a voice message (#140).
+Record round video messages only	Grabar solo mensajes de video redondos
+# context: that switch's summary. The record button is the microphone or camera in a chat's message box; round video is Telegram's video message in a circle.
+The record button in a chat's message box opens on round video, and holding it never records a voice message. Applies to chats you open after turning it on.	El botón de grabar del cuadro de mensaje de un chat empieza en video redondo, y mantenerlo pulsado nunca graba un mensaje de voz. Se aplica a los chats que abras después de activarlo.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Ask before sending a sticker that keeps the record button on round video messages, never voice (#140).
+the record button recording round video only	que el botón de grabar grabe solo video redondo
 # context: Title of the switch on the Conversations page (#79) that asks before a typed text message goes out
 Ask before sending a message	Preguntar antes de enviar un mensaje
 # context: Summary of the Ask before sending a message switch. Send and Cancel are the dialog's buttons; silent messages are the ones sent without sound from the send button's menu

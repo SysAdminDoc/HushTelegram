@@ -170,6 +170,9 @@ public final class SettingsStatus {
     public static boolean askBeforeSending() { return false; }
     public static boolean askBeforeText() { return false; }
     public static boolean askBeforeJoin() { return false; }
+    public static boolean hideRecordButton() { return false; }
+    public static boolean recordVoiceOnly() { return false; }
+    public static boolean recordRoundOnly() { return false; }
     public static boolean outsideTranslate() { return false; }
     public static boolean hideChannelButtons() { return false; }
     public static boolean hideChannelMute() { return false; }

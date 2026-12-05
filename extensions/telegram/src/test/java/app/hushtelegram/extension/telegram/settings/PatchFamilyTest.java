@@ -193,6 +193,9 @@ public class PatchFamilyTest {
         Settings.ASK_BEFORE_MESSAGE.resetToDefault();
         Settings.ASK_BEFORE_CALL.resetToDefault();
         Settings.ASK_BEFORE_JOIN.resetToDefault();
+        Settings.HIDE_RECORD_BUTTON.resetToDefault();
+        Settings.RECORD_VOICE_ONLY.resetToDefault();
+        Settings.RECORD_ROUND_ONLY.resetToDefault();
         Settings.MESSAGE_MENU_COPY_PHOTO.resetToDefault();
         Settings.MESSAGE_MENU_DETAILS.resetToDefault();
         Settings.MESSAGE_MENU_QUICK_FORWARD.resetToDefault();
@@ -419,21 +422,29 @@ public class PatchFamilyTest {
     }
 
     @Test
-    public void askBeforeSendingHasSevenOwnOffByDefaultSwitchesThatApplyAtOnce() {
+    public void askBeforeSendingHasTenOwnOffByDefaultSwitchesThatApplyAtOnce() {
         PatchFamily family = PatchFamily.ASK_BEFORE_STICKER;
         assertEquals("Ask before sending a sticker", family.patchName);
         assertEquals(Arrays.asList(Settings.ASK_BEFORE_STICKER, Settings.ASK_BEFORE_GIF, Settings.ASK_BEFORE_VOICE_VIDEO,
-                Settings.ASK_BEFORE_ROUND_VIDEO, Settings.ASK_BEFORE_MESSAGE, Settings.ASK_BEFORE_CALL, Settings.ASK_BEFORE_JOIN), family.switches);
+                Settings.ASK_BEFORE_ROUND_VIDEO, Settings.ASK_BEFORE_MESSAGE, Settings.ASK_BEFORE_CALL, Settings.ASK_BEFORE_JOIN,
+                Settings.HIDE_RECORD_BUTTON, Settings.RECORD_VOICE_ONLY, Settings.RECORD_ROUND_ONLY), family.switches);
         for (BooleanSetting setting : family.switches) {
             assertFalse(setting.key, setting.defaultValue);
             assertFalse(setting.key, setting.rebootApp);
         }
-        // The typed message's and the join's questions each back only their own row.
-        assertEquals(EnumSet.of(PatchFamily.Capability.ASK_TEXT, PatchFamily.Capability.ASK_JOIN), family.expectedCapabilities());
+        // The typed message's and the join's questions and the two record button switches each back only their own row.
+        assertEquals(EnumSet.of(PatchFamily.Capability.ASK_TEXT, PatchFamily.Capability.ASK_JOIN, PatchFamily.Capability.HIDE_RECORD,
+                PatchFamily.Capability.VOICE_ONLY, PatchFamily.Capability.ROUND_ONLY), family.expectedCapabilities());
         assertEquals("askBeforeText", PatchFamily.Capability.ASK_TEXT.statusMethod);
         assertEquals("askBeforeJoin", PatchFamily.Capability.ASK_JOIN.statusMethod);
+        assertEquals("hideRecordButton", PatchFamily.Capability.HIDE_RECORD.statusMethod);
+        assertEquals("recordVoiceOnly", PatchFamily.Capability.VOICE_ONLY.statusMethod);
+        assertEquals("recordRoundOnly", PatchFamily.Capability.ROUND_ONLY.statusMethod);
         assertTrue(PatchFamily.Capability.ASK_TEXT.rowOnly);
         assertTrue(PatchFamily.Capability.ASK_JOIN.rowOnly);
+        assertTrue(PatchFamily.Capability.HIDE_RECORD.rowOnly);
+        assertTrue(PatchFamily.Capability.VOICE_ONLY.rowOnly);
+        assertTrue(PatchFamily.Capability.ROUND_ONLY.rowOnly);
         assertOnItsPage(family);
     }
 
