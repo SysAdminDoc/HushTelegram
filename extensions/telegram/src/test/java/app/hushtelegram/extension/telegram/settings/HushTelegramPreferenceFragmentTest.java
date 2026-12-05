@@ -1834,6 +1834,27 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** View JSON in the message and profile menus has its own switch, off at first, on builds that wrote its stubs (#144). */
+    @Test
+    public void theViewJsonRowIsOffAndOnlyOnBuildsThatCanReadTheObjects() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.VIEW_JSON);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.VIEW_JSON.key);
+            assertNotNull(row);
+            assertEquals("Add View JSON to message and profile menus", String.valueOf(row.getTitle()));
+            assertEquals("A message's menu gets View JSON, and so does the menu on a person's, bot's, group's or channel's profile when "
+                    + "Show user and chat IDs is in. It shows the Telegram data this phone holds for it, IDs, flags, entities, "
+                    + "media and rights included, with a search box, Copy and Share as a .json file.", String.valueOf(row.getSummary()));
+            assertFalse(row.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(Settings.VIEW_JSON.key));
+        }
+    }
+
     /**
      * The Folder icons row sits with the folder tab rows, says what is picked, lists None and the
      * three packs with the saved one checked, and a pick saves at once and closes the list (#53).
@@ -2444,6 +2465,36 @@ public class HushTelegramPreferenceFragmentTest {
                 Preference tracked = page.findPreference(HushTelegramPreferenceFragment.SPECIAL_CONTACTS_ROW);
                 assertSame(tracked.getParent(), toggle.getParent());
                 assertEquals(tracked.getOrder() + 1, toggle.getOrder());
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
+    /** The administrators list gets its own switch, off until turned on, right under Rename on this phone, only in a build where its stubs went in (#143). */
+    @Test
+    public void theAdministratorsListHasItsOwnSwitchWhenItsStubsAreIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SHOW_LOCAL_IDS);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.LOCAL_NAMES);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull("a build without the stubs has no switch", pageOf(controller).findPreference(Settings.ADMIN_LIST.key));
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.LOCAL_NAMES,
+                    PatchFamily.Capability.ADMIN_LIST);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.ADMIN_LIST.key);
+                assertEquals("Show a group's or channel's administrators", String.valueOf(toggle.getTitle()));
+                assertEquals("A group's or channel's profile menu gets Administrators, with the count, even when you aren't an "
+                        + "admin there. It lists each admin with their title, and tapping one shows the admin rights "
+                        + "Telegram reports for them. Telegram is asked for the list when you open it. Some chats only "
+                        + "share it with their admins.", String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                // It sits right under Copy profile names, which every build with the ID rows has.
+                Preference copy = page.findPreference(Settings.COPY_PROFILE_NAME.key);
+                assertSame(copy.getParent(), toggle.getParent());
+                assertEquals(copy.getOrder() + 1, toggle.getOrder());
             }
         } finally {
             PatchFamily.capabilitiesForTests = null;

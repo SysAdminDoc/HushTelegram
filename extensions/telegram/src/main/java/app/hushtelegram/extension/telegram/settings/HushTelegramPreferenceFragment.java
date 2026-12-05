@@ -1146,6 +1146,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "goes to the chat with what you typed as its caption, and the preview is removed. Text too long for "
                                 + "a caption stays in the box.")));
             }
+            if (PatchFamily.Capability.VIEW_JSON.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.VIEW_JSON,
+                        L10n.t("Add View JSON to message and profile menus"),
+                        L10n.t("A message's menu gets View JSON, and so does the menu on a person's, bot's, group's or channel's profile when "
+                                + "Show user and chat IDs is in. It shows the Telegram data this phone holds for it, IDs, flags, entities, "
+                                + "media and rights included, with a search box, Copy and Share as a .json file.")));
+            }
             if (PatchFamily.Capability.SELECT_BETWEEN.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.SELECT_BETWEEN, L10n.t("Select between"),
                         L10n.t("Adds a Select between button to the bar that shows while you pick messages. It selects everything between the first and"
@@ -1695,6 +1702,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                             ? L10n.t("Long press the name at the top of a person's, bot's, group's or channel's profile to copy it. "
                                     + "The profile's menu gets Copy name too.")
                             : L10n.t("A profile's menu gets Copy name, which copies the name of a person, bot, group or channel.")));
+            if (PatchFamily.Capability.ADMIN_LIST.installed()) {
+                on(pages, PatchFamily.SHOW_LOCAL_IDS).addPreference(toggle(context, Settings.ADMIN_LIST, L10n.t("Show a group's or channel's administrators"),
+                        L10n.t("A group's or channel's profile menu gets Administrators, with the count, even when you aren't an "
+                                + "admin there. It lists each admin with their title, and tapping one shows the admin rights "
+                                + "Telegram reports for them. Telegram is asked for the list when you open it. Some chats only "
+                                + "share it with their admins.")));
+            }
         }
         if (build.contains(PatchFamily.HOLIDAY_LOOK)) {
             on(pages, PatchFamily.HOLIDAY_LOOK).addPreference(toggle(context, Settings.HOLIDAY_LOOK, L10n.t("New Year look all year"),

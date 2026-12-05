@@ -67,6 +67,8 @@ val showLocalIdsPatch = bytecodePatch(
         val (forwardDates, forwardDatesMissing) = resolveForwardDates()
         // And the long press on a profile's name (#145); its menu row rides on the ID rows' hook.
         val (namePress, namePressMissing) = resolveProfileNamePress(plan)
+        // And the administrators list, whose stubs are rehearsed here and written last.
+        val adminList = resolveAdminList()
         plan.insert(MutableMethod(ImmutableMethod.of(plan.method)))
         val runtime = tgMutableClassDefBy(LOCAL_IDS)
         // Compile both bridges before changing any host method, runtime body or build flag.
@@ -121,6 +123,12 @@ val showLocalIdsPatch = bytecodePatch(
         } else {
             patchLog.warning("Show user and chat IDs: $namePressMissing. The patch goes on without copying a profile's name with a long press.")
         }
+        if (adminList.missing == null) {
+            adminList.apply(this)
+            enableCapability("adminList")
+        } else {
+            patchLog.warning("Show user and chat IDs: ${adminList.missing}. The patch goes on without the administrators list.")
+        }
         enableStatus("showLocalIds")
     }
 }
@@ -154,7 +162,7 @@ internal data class LocalIdsPlan(
 }
 
 internal fun BytecodePatchContext.resolveLocalIds(): LocalIdsPlan {
-    listOf("showLocalIds", "profileLocalIds", "registrationDate", "memberJoinDates", "forwardDates").forEach(::requireStatusMethod)
+    listOf("showLocalIds", "profileLocalIds", "registrationDate", "memberJoinDates", "forwardDates", "adminList").forEach(::requireStatusMethod)
     controlHook(LOCAL_IDS, "addToProfile", listOf("Landroid/view/View;", "J", "J"), "V")
     controlHook(LOCAL_IDS, "nativeAddRow", listOf("Ljava/lang/Object;", "Ljava/lang/String;"), "Landroid/view/View;")
     controlHook(LOCAL_IDS, "nativeDismiss", listOf("Ljava/lang/Object;"), "V")

@@ -194,6 +194,14 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting LOCAL_NAMES =
             new BooleanSetting("hushtelegram_local_names", FALSE);
 
+    /**
+     * A group's or channel's profile menu also gets Administrators, the chat's admins with their
+     * titles and rights as Telegram reports them, for members who aren't admins too (#143; {@link
+     * app.hushtelegram.extension.telegram.misc.AdminList}).
+     */
+    public static final BooleanSetting ADMIN_LIST =
+            new BooleanSetting("hushtelegram_admin_list", FALSE);
+
     /** The names Rename on this phone gave, one "dialog id, tab, name" line each, the same on every account. */
     public static final StringSetting LOCAL_NAME_LIST =
             new StringSetting("hushtelegram_local_name_list", "");
@@ -1238,6 +1246,10 @@ public class Settings extends BaseSettings {
     /** Send photo in the link preview menu (#101): the preview's picture sent to the chat ({@link app.hushtelegram.extension.telegram.misc.LinkPreviewPhoto}). */
     public static final BooleanSetting LINK_PREVIEW_PHOTO =
             new BooleanSetting("hushtelegram_link_preview_photo", FALSE);
+
+    /** View JSON in the message menu and a profile's menu (#144): the TL object behind it as JSON ({@link app.hushtelegram.extension.telegram.misc.ViewJson}). */
+    public static final BooleanSetting VIEW_JSON =
+            new BooleanSetting("hushtelegram_view_json", FALSE);
 
     /** Also delete for, checked from the start in Telegram's delete messages dialog (#83) ({@link app.hushtelegram.extension.telegram.misc.MessageMenu#alsoDeleteChecked}). */
     public static final BooleanSetting ALSO_DELETE_CHECKED =

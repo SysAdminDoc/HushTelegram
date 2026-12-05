@@ -2639,3 +2639,75 @@ Plus's own storage folder settings	Setelan folder penyimpanan milik Plus
 Plus Settings > Shared Media shows Use external main folder, Use Telegram data path and Move Files Now again, which this Plus build hides. Use external main folder moves Plus's files out of Android/data into Internal storage, where file managers can open them, and asks for All files access the first time.	Plus Settings > Media Bersama kembali menampilkan Use external main folder, Use Telegram data path, dan Move Files Now, yang disembunyikan build Plus ini. Use external main folder memindahkan file Plus dari Android/data ke Penyimpanan internal, tempat pengelola file bisa membukanya, dan meminta Akses semua file saat pertama kali.
 # context: Noun phrase in a status line, shown only in a patched Plus Messenger. It names the part of Save downloaded files that brings back Plus Messenger's own storage folder rows.
 Plus Messenger's own storage folder settings	setelan folder penyimpanan milik Plus Messenger
+# context: Row in a message's long-press menu and in the three-dot menu on a person's, bot's, group's or channel's profile (#144). It opens the Telegram object behind it as JSON text
+View JSON	Lihat JSON
+# context: Short toast after Copy in the View JSON dialog put the whole JSON text on the clipboard
+JSON copied	JSON disalin
+# context: Shown in the View JSON dialog in place of the text when nothing matches what was typed in its search box
+No lines match.	Tidak ada baris yang cocok.
+# context: Checkbox under the search box in the View JSON dialog (#144). Access hashes and file references are Telegram API field names (access_hash, file_reference) that work like keys, so they're hidden until this is ticked
+Show access hashes and file references	Tampilkan hash akses dan referensi file
+# context: Switch title on HushTelegram's Conversations page, under Add Repeat to the message menu. It adds View JSON to the message menu and to the profile menu
+Add View JSON to message and profile menus	Tambahkan Lihat JSON ke menu pesan dan profil
+# context: Summary under the View JSON switch. Show user and chat IDs is the HushTelegram patch whose profile menu hook the profile item rides; use that patch's translated name. Copy and Share are the dialog's buttons
+A message's menu gets View JSON, and so does the menu on a person's, bot's, group's or channel's profile when Show user and chat IDs is in. It shows the Telegram data this phone holds for it, IDs, flags, entities, media and rights included, with a search box, Copy and Share as a .json file.	Menu pesan mendapat Lihat JSON, begitu juga menu di profil orang, bot, grup, atau saluran saat Tampilkan ID pengguna dan chat terpasang. Ini menampilkan data Telegram yang disimpan ponsel ini untuknya, termasuk ID, flag, entitas, media, dan hak, dengan kotak pencarian, Salin, dan Bagikan sebagai file .json.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names View JSON in the message and profile menus.
+showing a message's or profile's JSON	menampilkan JSON pesan atau profil
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group; Telegram key EditAdminChangeGroupInfo, applied value from translations.telegram.org (English where the language has none)
+Change Group Info	Ubah Info Grup
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a channel; Telegram key EditAdminChangeChannelInfo, applied value from translations.telegram.org (English where the language has none)
+Change Channel Info	Ubah Info Channel
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a channel; Telegram key EditAdminPostMessages, applied value from translations.telegram.org (English where the language has none)
+Post Messages	Posting Pesan
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a channel; Telegram key EditAdminEditMessages, applied value from translations.telegram.org (English where the language has none)
+Edit Messages of Others	Edit Pesan Pengguna Lainnya
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group; Telegram key EditAdminGroupDeleteMessages, applied value from translations.telegram.org (English where the language has none)
+Delete Messages	Hapus Pesan
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a channel; Telegram key EditAdminDeleteMessages, applied value from translations.telegram.org (English where the language has none)
+Delete Messages of Others	Hapus Pesan Pengguna Lain
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group or channel; Telegram key EditAdminBanUsers, applied value from translations.telegram.org (English where the language has none)
+Ban Users	Blokir Pengguna
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a channel; Telegram key EditAdminAddUsers, applied value from translations.telegram.org (English where the language has none)
+Add Users	Tambah Pengguna
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group; Telegram key EditAdminAddUsersViaLink, applied value from translations.telegram.org (English where the language has none)
+Invite Users via Link	Undang Pengguna Dengan Tautan
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group; Telegram key EditAdminPinMessages, applied value from translations.telegram.org (English where the language has none)
+Pin Messages	Sematkan Pesan
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group or channel; Telegram key EditAdminPostStories, applied value from translations.telegram.org (English where the language has none)
+Post Stories	Posting Cerita
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group or channel; Telegram key EditAdminEditStories, applied value from translations.telegram.org (English where the language has none)
+Edit Stories of Others	Edit Cerita Pengguna Lain
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group or channel; Telegram key EditAdminDeleteStories, applied value from translations.telegram.org (English where the language has none)
+Delete Stories of Others	Hapus Cerita Pengguna Lain
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a channel; Telegram key EditAdminManageDirect, applied value from translations.telegram.org (English where the language has none)
+Manage Direct Messages	Kelola Pesan Langsung
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group with topics; Telegram key ManageTopicsPermission, applied value from translations.telegram.org (English where the language has none)
+Manage topics	Kelola topik
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group; Telegram key EditAdminEditTags, applied value from translations.telegram.org (English where the language has none)
+Edit Member Tags	Ubah Peran Anggota
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group or channel; Telegram key StartVoipChatPermission, applied value from translations.telegram.org (English where the language has none)
+Manage Live Streams	Kelola Tayangan Langsung
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group; Telegram key EditAdminSendAnonymously, applied value from translations.telegram.org (English where the language has none)
+Remain Anonymous	Tetap Anonim
+# context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group or channel; Telegram key EditAdminAddAdmins, applied value from translations.telegram.org (English where the language has none)
+Add New Admins	Tambahkan Admin Baru
+# context: In the Administrators list (#143), the title under the chat's owner when they set none of their own; Telegram key ChannelCreator, applied value from translations.telegram.org
+Owner	Pemilik
+# context: Shown in the Administrators dialog (#143) while Telegram answers; Telegram key Loading, applied value from translations.telegram.org
+Loading...	Memuat...
+# context: In the Administrators list (#143), the name of an admin whose account is gone; Telegram key HiddenName, applied value from translations.telegram.org
+Deleted Account	Akun Terhapus
+# context: In the Administrators list (#143), the detail dialog of an admin of a basic group, for whom Telegram sends a title but no rights
+Telegram doesn't list this admin's rights.	Telegram tidak mencantumkan hak admin ini.
+# context: In the Administrators list (#143), the detail dialog of an admin whose rights Telegram sent with every right turned off
+No admin rights are turned on.	Tidak ada hak admin yang aktif.
+# context: In the Administrators dialog (#143), shown when Telegram refuses the admin list to someone who isn't an admin of the group or channel
+Telegram only shows this chat's administrators to its admins.	Telegram hanya menampilkan admin chat ini kepada adminnya.
+# context: In the Administrators dialog (#143), shown when Telegram's answer lists no admins at all
+No administrators to show.	Tidak ada admin untuk ditampilkan.
+# context: Switch title on HushTelegram's Look and feel page, Profiles group, under Show user and chat IDs (#143). Administrators is Telegram's own name for the list (key ChannelAdministrators)
+Show a group's or channel's administrators	Tampilkan admin grup atau saluran
+# context: Summary under the administrators switch (#143). Administrators is the profile menu row's name, the same word the switch title uses
+A group's or channel's profile menu gets Administrators, with the count, even when you aren't an admin there. It lists each admin with their title, and tapping one shows the admin rights Telegram reports for them. Telegram is asked for the list when you open it. Some chats only share it with their admins.	Menu profil grup atau saluran mendapat Administrator, beserta jumlahnya, meski kamu bukan admin di sana. Daftarnya menampilkan setiap admin dengan gelarnya, dan mengetuk salah satunya menampilkan hak admin yang dilaporkan Telegram untuknya. Telegram dimintai daftar ini saat kamu membukanya. Beberapa chat hanya membagikannya kepada admin mereka.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Administrators list in a group's or channel's profile menu.
+the administrators list	daftar admin
