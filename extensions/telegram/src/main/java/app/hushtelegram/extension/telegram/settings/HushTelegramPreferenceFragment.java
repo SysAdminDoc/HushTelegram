@@ -2047,6 +2047,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "refused it. A page that already had it keeps it until you close it. Sites can still guess a "
                                 + "rough area from your connection. Sending your location in a chat works as before.")));
             }
+            if (PatchFamily.Capability.LINK_CONFIRM_SKIP.installed()) {
+                links.addPreference(toggle(context, Settings.SKIP_LINK_CONFIRM, L10n.t("Open links without asking"),
+                        L10n.t("A link hidden behind text, or a bot's link button, opens on the first tap without Telegram's Open Link "
+                                + "question. An address that could pass for another site still asks first. Open links externally still "
+                                + "decides where it opens.")));
+            }
         }
         if (build.contains(PatchFamily.STRIP_LINK_TRACKING)) {
             links.addPreference(toggle(context, Settings.STRIP_LINK_TRACKING, L10n.t("Remove link tracking tags"),

@@ -1468,6 +1468,13 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MINI_APP_LOCATION_OFF =
             new BooleanSetting("hushtelegram_mini_app_location_off", FALSE);
 
+    /**
+     * A link hidden behind text or a bot's link button opens without Telegram's Open Link question,
+     * unless its address could pass for another site (#154, {@link app.hushtelegram.extension.telegram.misc.LinkConfirm}).
+     */
+    public static final BooleanSetting SKIP_LINK_CONFIRM =
+            new BooleanSetting("hushtelegram_skip_link_confirm", FALSE);
+
     /** Optional local URL cleaning at verified open/share sinks; unknown query keys preserve the URL. */
     public static final BooleanSetting STRIP_LINK_TRACKING =
             new BooleanSetting("hushtelegram_strip_link_tracking", FALSE);

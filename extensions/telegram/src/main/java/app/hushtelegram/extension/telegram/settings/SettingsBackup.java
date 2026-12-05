@@ -309,6 +309,7 @@ public final class SettingsBackup {
             Settings.GALLERY_CAMERA_ON_TAP,
             Settings.OPEN_EXTERNAL_LINKS,
             Settings.MINI_APP_LOCATION_OFF,
+            Settings.SKIP_LINK_CONFIRM,
             Settings.STRIP_LINK_TRACKING,
             Settings.SKIP_AUTOLOGIN,
             Settings.STRIP_LINK_COPY_PASTE,

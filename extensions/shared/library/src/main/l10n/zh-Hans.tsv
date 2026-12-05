@@ -1026,6 +1026,12 @@ Keep your location from Mini Apps	不让小程序获取你的位置
 Mini Apps are told your phone's location isn't available, and web pages opened in Telegram are refused it. A page that already had it keeps it until you close it. Sites can still guess a rough area from your connection. Sending your location in a chat works as before.	小程序会被告知你手机的位置不可用，在 Telegram 中打开的网页也无法获取位置。已经获取到位置的页面在你关闭前仍可使用。网站仍可能根据你的网络连接推测大致区域。在聊天中发送位置照常工作.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the location part of Open links externally: keeping the phone's location from Mini Apps and web pages opened in Telegram
 Mini App and web page location	小程序和网页的位置获取
+# context: Links page switch title, under Open links externally, off by default. When on, a link hidden behind text or a bot's link button opens on the first tap, without Telegram's Open Link question (#154).
+Open links without asking	打开链接前不再询问
+# context: that switch's summary. Open Link is the title (Telegram key OpenUrlTitle, each language's applied text) of Telegram's own question before it opens a hidden link. Open links externally is the switch above it on the same page.
+A link hidden behind text, or a bot's link button, opens on the first tap without Telegram's Open Link question. An address that could pass for another site still asks first. Open links externally still decides where it opens.	藏在文字后面的链接或机器人的链接按钮，点一下就会打开，不再弹出 Telegram 的“打开链接”询问。可能冒充其他网站的地址仍会先询问。在哪里打开仍由“在外部打开链接”决定.
+# context: names the switch above in a list of what this build can't do or what failed, lowercase, like 'Mini App and web page location'.
+opening links without asking	打开链接前不再询问
 # context: Third choice in the Export diagnostic report dialog, after Copy quick report and Save full report, and the title of the preview dialog it opens. Short, like the other two choices
 Preview the report	预览报告
 # context: Line under the Preview the report choice. The preview shows the report and lets you untick its parts before Copy or Save

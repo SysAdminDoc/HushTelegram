@@ -1058,6 +1058,12 @@ Keep your location from Mini Apps	Ocultar tu ubicación a las miniapps
 Mini Apps are told your phone's location isn't available, and web pages opened in Telegram are refused it. A page that already had it keeps it until you close it. Sites can still guess a rough area from your connection. Sending your location in a chat works as before.	A las miniapps se les dice que la ubicación de tu teléfono no está disponible, y a las páginas web abiertas en Telegram se les niega. Una página que ya la tenía la conserva hasta que la cierres. Los sitios todavía pueden adivinar una zona aproximada a partir de tu conexión. Enviar tu ubicación en un chat funciona como antes.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the location part of Open links externally: keeping the phone's location from Mini Apps and web pages opened in Telegram
 Mini App and web page location	ubicación para miniapps y páginas web
+# context: Links page switch title, under Open links externally, off by default. When on, a link hidden behind text or a bot's link button opens on the first tap, without Telegram's Open Link question (#154).
+Open links without asking	Abrir enlaces sin preguntar
+# context: that switch's summary. Open Link is the title (Telegram key OpenUrlTitle, each language's applied text) of Telegram's own question before it opens a hidden link. Open links externally is the switch above it on the same page.
+A link hidden behind text, or a bot's link button, opens on the first tap without Telegram's Open Link question. An address that could pass for another site still asks first. Open links externally still decides where it opens.	Un enlace oculto tras un texto, o el botón de enlace de un bot, se abre al primer toque sin la pregunta Abrir enlace de Telegram. Una dirección que podría hacerse pasar por otro sitio sigue preguntando antes. Abrir enlaces externamente sigue decidiendo dónde se abre.
+# context: names the switch above in a list of what this build can't do or what failed, lowercase, like 'Mini App and web page location'.
+opening links without asking	abrir enlaces sin preguntar
 # context: Third choice in the Export diagnostic report dialog, after Copy quick report and Save full report, and the title of the preview dialog it opens. Short, like the other two choices
 Preview the report	Ver el informe antes
 # context: Line under the Preview the report choice. The preview shows the report and lets you untick its parts before Copy or Save

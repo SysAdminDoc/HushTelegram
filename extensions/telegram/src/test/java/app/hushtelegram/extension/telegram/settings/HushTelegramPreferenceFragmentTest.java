@@ -523,6 +523,14 @@ public class HushTelegramPreferenceFragmentTest {
             // Mini Apps keep getting the location Telegram gives them until someone turns the switch on.
             assertFalse(Settings.MINI_APP_LOCATION_OFF.key,
                     ((SwitchPreference) page.findPreference(Settings.MINI_APP_LOCATION_OFF.key)).isChecked());
+            // Open links without asking sits right under it, off until turned on (#154).
+            SwitchPreference skipQuestion = (SwitchPreference) page.findPreference(Settings.SKIP_LINK_CONFIRM.key);
+            assertEquals("Open links without asking", String.valueOf(skipQuestion.getTitle()));
+            assertEquals("A link hidden behind text, or a bot's link button, opens on the first tap without Telegram's Open Link "
+                    + "question. An address that could pass for another site still asks first. Open links externally still "
+                    + "decides where it opens.", String.valueOf(skipQuestion.getSummary()));
+            assertFalse(Settings.SKIP_LINK_CONFIRM.key, skipQuestion.isChecked());
+            assertEquals(page.findPreference(Settings.MINI_APP_LOCATION_OFF.key).getOrder() + 1, skipQuestion.getOrder());
             assertEquals("No previews before sending", String.valueOf(page.findPreference(Settings.DISABLE_DRAFT_PREVIEWS.key).getTitle()));
             assertEquals("Telegram doesn't look up link previews for messages you haven't sent yet, including shares, "
                     + "polls, story links and bots. Sent messages still get one.",
