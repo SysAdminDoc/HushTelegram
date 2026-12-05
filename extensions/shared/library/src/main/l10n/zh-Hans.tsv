@@ -2084,6 +2084,12 @@ Everything here is already selected	这里的所有内容都已选中
 Adds a Select all button to the bar that shows while you pick messages, in chats and in a chat's shared media. It selects everything loaded, newest first, up to Telegram's limit of 100.	在你选择消息时出现的栏中添加“全选”按钮，适用于聊天和聊天中分享的媒体。它会从最新的开始选中所有已加载的内容，最多达到 Telegram 的 100 条上限.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Select all button in chats.
 selecting every loaded message in a chat	选中聊天中所有已加载的消息
+# context: Message menu page switch title, off by default. When on, the bar that shows while you pick messages in a chat gets a Hide for me button that hides every picked message on this phone at once (#129).
+Hide selected messages	隐藏选中的消息
+# context: that switch's summary. Hide for me is the button's label and the message menu item it matches. Add Hide for me to the message menu is the switch above it on the same page, which this one needs on.
+Adds a Hide for me button to the bar that shows while you pick messages. Everything you picked leaves the chat on this phone at once, with nothing sent to Telegram. Works while Add Hide for me to the message menu is on.	在选择消息时出现的操作栏中添加“仅为我隐藏”按钮。选中的内容会一次性从这部手机上的聊天中移除，不会向 Telegram 发送任何内容。开启“在消息菜单中添加‘仅为我隐藏’”时可用.
+# context: names the switch above in a list of what this build can't do or what failed, lowercase, like 'selecting every loaded message in a chat'.
+hiding selected messages at once	一次性隐藏选中的消息
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Select all button in a chat's shared media.
 selecting everything in shared media	选中分享的媒体中的所有内容
 # context: Switch on the Playback page under Voice messages in the music player (#77). It gives voice messages the next and previous buttons Telegram gives songs.

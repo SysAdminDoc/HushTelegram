@@ -2113,6 +2113,12 @@ Everything here is already selected	Tudo aqui já está selecionado
 Adds a Select all button to the bar that shows while you pick messages, in chats and in a chat's shared media. It selects everything loaded, newest first, up to Telegram's limit of 100.	Adiciona um botão Selecionar tudo à barra que aparece quando você escolhe mensagens, nas conversas e na mídia compartilhada de uma conversa. Ele seleciona tudo o que foi carregado, das mais novas para as mais antigas, até o limite de 100 do Telegram.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Select all button in chats.
 selecting every loaded message in a chat	selecionar todas as mensagens carregadas de uma conversa
+# context: Message menu page switch title, off by default. When on, the bar that shows while you pick messages in a chat gets a Hide for me button that hides every picked message on this phone at once (#129).
+Hide selected messages	Ocultar mensagens selecionadas
+# context: that switch's summary. Hide for me is the button's label and the message menu item it matches. Add Hide for me to the message menu is the switch above it on the same page, which this one needs on.
+Adds a Hide for me button to the bar that shows while you pick messages. Everything you picked leaves the chat on this phone at once, with nothing sent to Telegram. Works while Add Hide for me to the message menu is on.	Adiciona um botão Ocultar para mim à barra que aparece enquanto você escolhe mensagens. Tudo o que você escolheu sai da conversa neste celular de uma vez, sem enviar nada ao Telegram. Funciona enquanto Adicionar Ocultar para mim ao menu da mensagem estiver ativado.
+# context: names the switch above in a list of what this build can't do or what failed, lowercase, like 'selecting every loaded message in a chat'.
+hiding selected messages at once	ocultar as mensagens selecionadas de uma vez
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Select all button in a chat's shared media.
 selecting everything in shared media	selecionar tudo na mídia compartilhada
 # context: Switch on the Playback page under Voice messages in the music player (#77). It gives voice messages the next and previous buttons Telegram gives songs.

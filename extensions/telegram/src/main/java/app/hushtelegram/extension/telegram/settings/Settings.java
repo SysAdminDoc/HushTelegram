@@ -589,6 +589,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SELECT_ALL =
             new BooleanSetting("hushtelegram_select_all", FALSE);
 
+    /** A Hide for me button in the same bar that hides every selected message on this phone at once, on Hide for me's list (#129). */
+    public static final BooleanSetting SELECTION_HIDE =
+            new BooleanSetting("hushtelegram_selection_hide", FALSE);
+
     /**
      * Videos, voice messages and music remember where they stopped, however short they are, and
      * pick up from there the next time they play (#53).

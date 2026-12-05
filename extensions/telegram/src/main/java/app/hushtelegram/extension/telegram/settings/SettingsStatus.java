@@ -145,6 +145,7 @@ public final class SettingsStatus {
     public static boolean selectAll() { return false; }
     public static boolean sharedMediaSelectAll() { return false; }
     public static boolean hideForMe() { return false; }
+    public static boolean selectionHide() { return false; }
     public static boolean alsoDeleteChecked() { return false; }
     public static boolean bookmarks() { return false; }
     public static boolean photoEdit() { return false; }

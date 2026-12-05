@@ -1157,6 +1157,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Adds a Select all button to the bar that shows while you pick messages, in chats and in a chat's shared media."
                                 + " It selects everything loaded, newest first, up to Telegram's limit of 100.")));
             }
+            if (PatchFamily.Capability.SELECTION_HIDE.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.SELECTION_HIDE, L10n.t("Hide selected messages"),
+                        L10n.t("Adds a Hide for me button to the bar that shows while you pick messages. Everything you picked leaves the chat"
+                                + " on this phone at once, with nothing sent to Telegram. Works while Add Hide for me to the message menu is on.")));
+            }
         }
         if (build.contains(PatchFamily.KEEP_DELETED_MESSAGES)) {
             on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(toggle(context, Settings.KEEP_DELETED_MESSAGES, L10n.t("Keep deleted messages"),

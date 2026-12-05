@@ -2476,6 +2476,34 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Hide selected messages gets its own switch under Select all, off until turned on, only where the bar's Hide for me went in (#129). */
+    @Test
+    public void hideSelectedMessagesHasItsOwnSwitchOnlyWhereTheBarsHideWentIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.HIDE_FOR_ME, PatchFamily.Capability.SELECT_ALL);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull("a build without the bar's Hide for me has no switch", pageOf(controller).findPreference(Settings.SELECTION_HIDE.key));
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.HIDE_FOR_ME, PatchFamily.Capability.SELECT_ALL,
+                    PatchFamily.Capability.SELECTION_HIDE);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.SELECTION_HIDE.key);
+                assertEquals("Hide selected messages", String.valueOf(toggle.getTitle()));
+                assertEquals("Adds a Hide for me button to the bar that shows while you pick messages. Everything you picked leaves the chat"
+                        + " on this phone at once, with nothing sent to Telegram. Works while Add Hide for me to the message menu is on.",
+                        String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                Preference all = page.findPreference(Settings.SELECT_ALL.key);
+                assertSame(all.getParent(), toggle.getParent());
+                assertEquals(all.getOrder() + 1, toggle.getOrder());
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
     /**
      * Change avatar size gets its own switch, off until turned on, and its Avatar size row right
      * under it, only in a build where the avatar hook went in. A pick saves at once (#89).
