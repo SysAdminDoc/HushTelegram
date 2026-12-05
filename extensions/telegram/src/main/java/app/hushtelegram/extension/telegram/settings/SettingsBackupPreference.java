@@ -62,6 +62,7 @@ import app.hushtelegram.extension.telegram.misc.ChatListAvatar;
 import app.hushtelegram.extension.telegram.misc.IgnoredUsers;
 import app.hushtelegram.extension.telegram.misc.KeepRemoved;
 import app.hushtelegram.extension.telegram.misc.LinkPreviewRules;
+import app.hushtelegram.extension.telegram.misc.PickedFilters;
 import app.hushtelegram.extension.telegram.misc.Bookmarks;
 import app.hushtelegram.extension.telegram.misc.ChatListBanner;
 import app.hushtelegram.extension.telegram.misc.ListBackground;
@@ -492,6 +493,10 @@ public class SettingsBackupPreference extends Preference {
                 // How many, not who.
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Ignored users"),
                         ignoredCount(Settings.IGNORED_USERS.savedValue()), ignoredCount((String) change.getValue())));
+            } else if (change.getKey() == Settings.PICKED_FILTERS) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Hidden stickers and sources"),
+                        PickedFilters.quantity(PickedFilters.count(Settings.PICKED_FILTERS.savedValue())),
+                        PickedFilters.quantity(PickedFilters.count((String) change.getValue()))));
             } else if (change.getKey() == Settings.KEPT_REMOVED_CHATS) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Chats you were removed from"),
                         keptCount(Settings.KEPT_REMOVED_CHATS.savedValue()), keptCount((String) change.getValue())));

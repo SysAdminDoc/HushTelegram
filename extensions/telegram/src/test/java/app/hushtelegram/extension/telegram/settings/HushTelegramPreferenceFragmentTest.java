@@ -2355,6 +2355,68 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Hide stickers and forwards you pick sits under Hide for me when the build also has View JSON's
+     * stub: a switch, off at first, and a Hidden stickers and sources row that lists what was picked.
+     * A tap on one shows it again at once and says so (#128).
+     */
+    @Test
+    public void hiddenStickersAndSourcesListEveryPickAndATapShowsItAgain() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.HIDE_FOR_ME);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                assertNotNull(page.findPreference(Settings.MESSAGE_MENU_HIDE.key));
+                assertNull("no View JSON stub, no switch", page.findPreference(Settings.HIDE_PICKED.key));
+                assertNull("and no list", page.findPreference(HushTelegramPreferenceFragment.PICKED_FILTERS_ROW));
+            }
+
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.HIDE_FOR_ME, PatchFamily.Capability.VIEW_JSON);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.HIDE_PICKED.key);
+                assertEquals("Hide stickers and forwards you pick", String.valueOf(toggle.getTitle()));
+                assertEquals("A message's menu in groups and channels gets Hide this sticker, GIF or media, Hide this sticker "
+                        + "pack and Hide forwards from this source. What you pick is left out of every group and channel on "
+                        + "this phone, from the next time a chat opens. Your own messages stay, and nothing is sent to Telegram.",
+                        String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                Preference row = page.findPreference(HushTelegramPreferenceFragment.PICKED_FILTERS_ROW);
+                assertEquals("Hidden stickers and sources", String.valueOf(row.getTitle()));
+                assertEquals("Nothing hidden yet", String.valueOf(row.getSummary()));
+                assertSame(toggle.getParent(), row.getParent());
+                assertEquals(toggle.getOrder() + 1, row.getOrder());
+
+                ShadowAlertDialog.reset();
+                ShadowToast.reset();
+                assertNull("nothing to list", dialogOf(row));
+                assertEquals("Nothing hidden yet", ShadowToast.getTextOfLatestToast());
+
+                // Picked in a chat while the page waited behind it: back on the page, the row counts them.
+                Settings.PICKED_FILTERS.save("s\t55\t\nf\t-77\tNews");
+                controller.pause().resume();
+                assertEquals("2 entries", String.valueOf(row.getSummary()));
+                AlertDialog list = dialogOf(row);
+                assertEquals("Tap one to show it again", String.valueOf(shadowOf(list).getTitle()));
+                assertEquals("Close", String.valueOf(list.getButton(AlertDialog.BUTTON_NEGATIVE).getText()));
+                ListView choices = list.getListView();
+                assertEquals(2, choices.getCount());
+                assertEquals("Forwards from News", String.valueOf(choices.getAdapter().getItem(0)));
+                assertEquals("Sticker 55", String.valueOf(choices.getAdapter().getItem(1)));
+
+                shadowOf(list).clickOnItem(0);
+                ShadowLooper.idleMainLooper();
+                assertEquals("Shown again", ShadowToast.getTextOfLatestToast());
+                assertEquals("s\t55\t", Settings.PICKED_FILTERS.get());
+                assertEquals("1 entry", String.valueOf(row.getSummary()));
+            }
+        } finally {
+            Settings.PICKED_FILTERS.resetToDefault();
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
+    /**
      * Special contacts sits under Show user and chat IDs when the build has its hooks: a switch, and
      * a Tracked people row that lists the account's people. A person's history clears or stops
      * tracking at once and says so.

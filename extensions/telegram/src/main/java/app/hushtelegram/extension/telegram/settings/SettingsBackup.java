@@ -57,6 +57,7 @@ import app.hushtelegram.extension.telegram.misc.VoiceChanger;
 import app.hushtelegram.extension.telegram.misc.LinkPreviewRules;
 import app.hushtelegram.extension.telegram.misc.ListBackground;
 import app.hushtelegram.extension.telegram.misc.LocalNames;
+import app.hushtelegram.extension.telegram.misc.PickedFilters;
 import app.hushtelegram.extension.telegram.misc.SaveDownloads;
 import app.hushtelegram.extension.telegram.misc.StorageFolder;
 import app.hushtelegram.extension.telegram.misc.MessageFilters;
@@ -285,6 +286,7 @@ public final class SettingsBackup {
             Settings.MESSAGE_MENU_EDIT_COPY,
             Settings.LINK_PREVIEW_PHOTO,
             Settings.VIEW_JSON,
+            Settings.HIDE_PICKED,
             Settings.ALSO_DELETE_CHECKED,
             Settings.DISABLE_ANALYTICS,
             Settings.GHOST_MODE,
@@ -359,12 +361,14 @@ public final class SettingsBackup {
      * own folder, the kinds What to copy leaves out, which calls Record calls saves, the text shown
      * in place of Telegram's name, the link preview rules, the chats kept after you were removed
      * from them, the chat list banner's choice (never its picture) and the names given on this
-     * phone, and the ignore list. A build from before them counts the name as unknown and leaves it out.
+     * phone, the ignore list and the stickers and sources picked to hide. A build from before them
+     * counts the name as unknown and leaves it out.
      */
     static final List<StringSetting> TEXTS = Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER,
             Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME, Settings.SAVE_KINDS_LEFT_OUT,
             Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS,
-            Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS);
+            Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS,
+            Settings.PICKED_FILTERS);
 
     /**
      * Bounds for the parser, well past anything this class writes, so a file built to be
@@ -899,6 +903,7 @@ public final class SettingsBackup {
         if (setting == Settings.VOICE_CHANGER) return VoiceChanger.PRESETS.contains(value);
         if (setting == Settings.LOCAL_NAME_LIST) return LocalNames.allowed(value);
         if (setting == Settings.IGNORED_USERS) return IgnoredUsers.allowed(value);
+        if (setting == Settings.PICKED_FILTERS) return PickedFilters.allowed(value);
         return setting == Settings.TITLE_EMOJI && TitleEmoji.allowed(value);
     }
 

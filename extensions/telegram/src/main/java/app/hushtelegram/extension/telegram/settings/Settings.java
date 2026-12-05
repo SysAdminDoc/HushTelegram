@@ -1262,6 +1262,18 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting VIEW_JSON =
             new BooleanSetting("hushtelegram_view_json", FALSE);
 
+    /**
+     * Hide this sticker, Hide this sticker pack and Hide forwards from this source in a group's or
+     * channel's message menu (#128): what you pick is left out of every group and channel on this
+     * phone ({@link app.hushtelegram.extension.telegram.misc.PickedFilters}).
+     */
+    public static final BooleanSetting HIDE_PICKED =
+            new BooleanSetting("hushtelegram_hide_picked", FALSE);
+
+    /** What Hide this sticker and the items beside it picked, one "kind, ID, label" line each, newest last. */
+    public static final StringSetting PICKED_FILTERS =
+            new StringSetting("hushtelegram_picked_filters", "");
+
     /** Also delete for, checked from the start in Telegram's delete messages dialog (#83) ({@link app.hushtelegram.extension.telegram.misc.MessageMenu#alsoDeleteChecked}). */
     public static final BooleanSetting ALSO_DELETE_CHECKED =
             new BooleanSetting("hushtelegram_also_delete_checked", FALSE);

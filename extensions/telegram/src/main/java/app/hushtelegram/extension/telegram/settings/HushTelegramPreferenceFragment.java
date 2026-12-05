@@ -115,6 +115,7 @@ import app.hushtelegram.extension.telegram.misc.KeepEdits;
 import app.hushtelegram.extension.telegram.misc.LaunchFolder;
 import app.hushtelegram.extension.telegram.misc.ListBackground;
 import app.hushtelegram.extension.telegram.misc.OutsideTranslate;
+import app.hushtelegram.extension.telegram.misc.PickedFilters;
 import app.hushtelegram.extension.telegram.misc.ProxyOrder;
 import app.hushtelegram.extension.telegram.misc.RecordChats;
 import app.hushtelegram.extension.telegram.misc.VoiceChanger;
@@ -221,6 +222,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String SPECIAL_CONTACTS_ROW = "action_special_contacts";
     /** The Ignored users row's key. The people themselves are saved under {@link Settings#IGNORED_USERS}. */
     static final String IGNORED_USERS_ROW = "action_ignored_users";
+    /** The Hidden stickers and sources row's key. What it lists is saved under {@link Settings#PICKED_FILTERS}. */
+    static final String PICKED_FILTERS_ROW = "action_picked_filters";
 
     /** Thrown by the next initialize() and then cleared: how a test reaches the recovery page. */
     static volatile RuntimeException failNextInitialization;
@@ -328,6 +331,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         // And back from one where someone was ignored, so does this one.
         Preference ignored = findPreference(IGNORED_USERS_ROW);
         if (ignored != null) ignored.setSummary(IgnoredUsers.summary());
+        // And back from a chat where a sticker or source was hidden.
+        Preference picked = findPreference(PICKED_FILTERS_ROW);
+        if (picked != null) picked.setSummary(PickedFilters.summary());
     }
 
     @Override
@@ -1128,6 +1134,15 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Adds Hide for me to a message. It leaves the chat on this phone only, with nothing sent to Telegram, "
                                 + "so everyone else still sees it. Turn this off and hidden messages show again.")));
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(showHiddenRow(context));
+                // The items read the message through View JSON's stub and leave it out through Hide for me's.
+                if (PatchFamily.Capability.VIEW_JSON.installed()) {
+                    on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.HIDE_PICKED,
+                            L10n.t("Hide stickers and forwards you pick"),
+                            L10n.t("A message's menu in groups and channels gets Hide this sticker, GIF or media, Hide this sticker "
+                                    + "pack and Hide forwards from this source. What you pick is left out of every group and channel on "
+                                    + "this phone, from the next time a chat opens. Your own messages stay, and nothing is sent to Telegram.")));
+                    on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(pickedFiltersRow(context));
+                }
                 if (build.contains(PatchFamily.KEEP_DELETED_MESSAGES)) {
                     on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_DELETE_FOR_THEM,
                             L10n.t("Add Delete for them to the message menu"),
@@ -3485,6 +3500,40 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 .setItems(labels, (dialog, which) -> {
                     Utils.showToastShort(IgnoredUsers.unignore(people.get(which).id));
                     row.setSummary(IgnoredUsers.summary());
+                })
+                .setNegativeButton(L10n.t("Close"), null));
+    }
+
+    /** What Hide this sticker and the items beside it picked: the row counts them, and a tap lists them. */
+    private Preference pickedFiltersRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(PICKED_FILTERS_ROW);
+        row.setTitle(L10n.t("Hidden stickers and sources"));
+        row.setPersistent(false);
+        row.setSummary(PickedFilters.summary());
+        row.setOnPreferenceClickListener(p -> {
+            showPickedFilters(context, p);
+            return true;
+        });
+        return row;
+    }
+
+    /** Everything picked to hide, the most recent first. A tap shows that one again at once and says so. */
+    void showPickedFilters(Context context, Preference row) {
+        if (SettingsLock.refuses()) return;
+        List<PickedFilters.Entry> entries = PickedFilters.entries();
+        row.setSummary(PickedFilters.summary());
+        if (entries.isEmpty()) {
+            Utils.showToastLong(L10n.t("Nothing hidden yet"));
+            return;
+        }
+        CharSequence[] labels = new CharSequence[entries.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = PickedFilters.describe(entries.get(i));
+        show(new AlertDialog.Builder(context)
+                .setTitle(L10n.t("Tap one to show it again"))
+                .setItems(labels, (dialog, which) -> {
+                    Utils.showToastShort(PickedFilters.remove(entries.get(which)));
+                    row.setSummary(PickedFilters.summary());
                 })
                 .setNegativeButton(L10n.t("Close"), null));
     }

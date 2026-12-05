@@ -2733,3 +2733,39 @@ Show a group's or channel's administrators	Mostrar os administradores de um grup
 A group's or channel's profile menu gets Administrators, with the count, even when you aren't an admin there. It lists each admin with their title, and tapping one shows the admin rights Telegram reports for them. Telegram is asked for the list when you open it. Some chats only share it with their admins.	O menu do perfil de um grupo ou canal ganha Administradores, com a contagem, mesmo quando você não é admin lá. Ele lista cada admin com seu título, e tocar em um mostra as permissões de admin que o Telegram informa para ele. A lista é pedida ao Telegram quando você a abre. Alguns chats só a mostram para os admins.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Administrators list in a group's or channel's profile menu.
 the administrators list	a lista de administradores
+# context: Message menu item in a group or channel on a sticker (#128). Hides that one sticker everywhere on this phone
+Hide this sticker	Ocultar este sticker
+# context: Message menu item in a group or channel on a GIF (#128). Hides that one GIF everywhere on this phone
+Hide this GIF	Ocultar este GIF
+# context: Message menu item in a group or channel on a photo, video or file (#128). Hides that one file everywhere on this phone
+Hide this media	Ocultar esta mídia
+# context: Message menu item in a group or channel on a sticker (#128). Hides every sticker from that sticker's pack
+Hide this sticker pack	Ocultar este pacote de stickers
+# context: Message menu item in a group or channel on a forwarded message (#128). Hides every message forwarded from the same channel, group or person
+Hide forwards from this source	Ocultar encaminhamentos desta fonte
+# context: Switch title under Hide for me on the message menu page (#128)
+Hide stickers and forwards you pick	Ocultar stickers e encaminhamentos que você escolher
+# context: Summary under that switch (#128). The quoted names are the message menu items above: Hide this sticker, Hide this GIF and Hide this media share one phrase here
+A message's menu in groups and channels gets Hide this sticker, GIF or media, Hide this sticker pack and Hide forwards from this source. What you pick is left out of every group and channel on this phone, from the next time a chat opens. Your own messages stay, and nothing is sent to Telegram.	O menu de uma mensagem em grupos e canais ganha Ocultar este sticker, GIF ou mídia, Ocultar este pacote de stickers e Ocultar encaminhamentos desta fonte. O que você escolher fica de fora de todos os grupos e canais neste celular, a partir da próxima vez que um chat abrir. Suas próprias mensagens ficam, e nada é enviado ao Telegram.
+# context: Row under that switch that lists what was hidden (#128). Also the name of the list in the settings import preview
+Hidden stickers and sources	Stickers e fontes ocultos
+# context: That row's summary while the list is empty, and a toast when it is tapped then (#128)
+Nothing hidden yet	Nada oculto ainda
+# context: Count of hidden stickers and sources on that row and in the settings import preview, one entry
+%1$d entry	%1$d item
+# context: Count of hidden stickers and sources on that row and in the settings import preview, more than one
+%1$d entries	%1$d itens
+# context: Title of the dialog that lists hidden stickers and sources; tapping one shows it again (#128)
+Tap one to show it again	Toque em um para mostrá-lo de novo
+# context: Toast after a tap in that dialog: the sticker, pack or source shows in chats again (#128)
+Shown again	Exibido de novo
+# context: Line in that dialog for a hidden forward source. %1$s is the channel, group or person's name, or its ID
+Forwards from %1$s	Encaminhamentos de %1$s
+# context: Line in that dialog for a hidden sticker. %1$s is its emoji, or its ID
+Sticker %1$s	Sticker %1$s
+# context: Line in that dialog for a hidden sticker pack. %1$s is the pack's ID
+Sticker pack %1$s	Pacote de stickers %1$s
+# context: Line in that dialog for a hidden GIF. %1$s is its file name, or its ID
+GIF %1$s	GIF %1$s
+# context: Line in that dialog for a hidden photo, video or file. %1$s is its file name, or its ID
+Media %1$s	Mídia %1$s
