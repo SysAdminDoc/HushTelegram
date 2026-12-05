@@ -508,6 +508,7 @@ public class NotificationStatusTest {
                 {"in-rID", "Biarkan Layanan Tetap Menyala", "Koneksi Latar", "Pengaturan Telegram sendiri > Notifikasi", "Lainnya"},
                 {"it", "Servizio keep-alive", "Connessione in background", "Impostazioni > Notifiche", "Altro"},
                 {"pt-rBR", "Manter Serviço Ativo", "Conexão em Segundo Plano", "Configurações do Telegram > Notificações", "Outro"},
+                {"ru", "Перезапуск при закрытии", "Фоновое соединение", "Настройки > Уведомления", "Другое"},
                 {"tr", "Canlı Tutma Hizmeti", "Arka Plan Bağlantısı", "Ayarlar > Bildirimler", "Diğer"}};
         try {
             for (String[] language : languages) {
@@ -523,7 +524,7 @@ public class NotificationStatusTest {
     }
 
     @Test public void everyTranslationPreservesSeparateLabelsBooleansCountsAndUnknownState() throws Exception {
-        String[][] languages = {{"bg", "bg"}, {"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"it", "it"}, {"pt-rBR", "pt-rbr"}, {"tr", "tr"}};
+        String[][] languages = {{"bg", "bg"}, {"de", "de"}, {"es", "es"}, {"in-rID", "in"}, {"it", "it"}, {"pt-rBR", "pt-rbr"}, {"ru", "ru"}, {"tr", "tr"}};
         for (String[] language : languages) {
             RuntimeEnvironment.setQualifiers("+" + language[0]);
             Map<String, String> table = SettingsL10nTest.TranslationsForTests.of(language[1]);
