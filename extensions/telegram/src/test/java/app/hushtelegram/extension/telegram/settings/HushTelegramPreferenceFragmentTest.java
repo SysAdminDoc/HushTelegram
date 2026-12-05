@@ -325,8 +325,10 @@ public class HushTelegramPreferenceFragmentTest {
                         boolean drawn = page.findPreference(setting.key) != null;
                         // Ghost mode exceptions are picked from Hide picked chats' list and long press menu,
                         // and Delete for them keeps its copy on Keep deleted messages' list. The picture
-                        // behind the lists takes Android 13.
+                        // behind the lists takes Android 13. The ignore list is filled from a profile's
+                        // menu, which only Show user and chat IDs adds to.
                         boolean expected = build.contains(family)
+                                && (setting != Settings.IGNORE_LIST || build.contains(PatchFamily.SHOW_LOCAL_IDS))
                                 && (setting != Settings.GHOST_CHATS && setting != Settings.FAKE_TYPING
                                         || build.contains(PatchFamily.HIDE_FOLDER_COUNTERS))
                                 && (setting != Settings.MESSAGE_MENU_DELETE_FOR_THEM
@@ -1029,6 +1031,15 @@ public class HushTelegramPreferenceFragmentTest {
             // Blocked people's group messages show until the switch is turned on.
             assertFalse(Settings.HIDE_BLOCKED_IN_GROUPS.key,
                     ((SwitchPreference) page.findPreference(Settings.HIDE_BLOCKED_IN_GROUPS.key)).isChecked());
+            assertEquals("Ignore list for groups", String.valueOf(page.findPreference(Settings.IGNORE_LIST.key).getTitle()));
+            assertEquals("A person's profile menu gets Ignore in groups. What they write in groups and supergroups is left "
+                    + "out, with their media, joins and quotes in replies, and it doesn't notify you. Nobody is blocked or "
+                    + "told, and the list stays on this phone.",
+                    String.valueOf(page.findPreference(Settings.IGNORE_LIST.key).getSummary()));
+            // Nobody is ignored until the switch is turned on.
+            assertFalse(Settings.IGNORE_LIST.key, ((SwitchPreference) page.findPreference(Settings.IGNORE_LIST.key)).isChecked());
+            assertEquals("Ignored users", String.valueOf(page.findPreference(HushTelegramPreferenceFragment.IGNORED_USERS_ROW).getTitle()));
+            assertEquals("Nobody ignored yet", String.valueOf(page.findPreference(HushTelegramPreferenceFragment.IGNORED_USERS_ROW).getSummary()));
             assertEquals("Messages in groups and channels that match one of your filters are left out when you open "
                     + "the chat. Private chats and your own messages stay as they are. Nothing is deleted, and your "
                     + "filters stay on this phone.",
@@ -2283,6 +2294,62 @@ public class HushTelegramPreferenceFragmentTest {
             HiddenAccountsForTests.restore();
             Settings.HIDDEN_ACCOUNTS_LOCK.resetToDefault();
             Settings.HIDE_ACCOUNTS.resetToDefault();
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
+    /**
+     * The ignore list sits under Hide blocked users in groups when the build also has the profile
+     * menu's hook: a switch, and an Ignored users row that lists the people on it. A tap on one takes
+     * them off at once and says so (#127).
+     */
+    @Test
+    public void ignoredUsersListsEveryoneAndATapTakesThemOff() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.HIDE_BLOCKED_IN_GROUPS);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                assertNotNull(page.findPreference(Settings.HIDE_BLOCKED_IN_GROUPS.key));
+                assertNull("no profile menu, no switch", page.findPreference(Settings.IGNORE_LIST.key));
+                assertNull("and no list", page.findPreference(HushTelegramPreferenceFragment.IGNORED_USERS_ROW));
+            }
+
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.IGNORE_LIST.key);
+                assertEquals("Ignore list for groups", String.valueOf(toggle.getTitle()));
+                assertFalse("off until turned on", toggle.isChecked());
+                Preference row = page.findPreference(HushTelegramPreferenceFragment.IGNORED_USERS_ROW);
+                assertEquals("Ignored users", String.valueOf(row.getTitle()));
+                assertEquals("Nobody ignored yet", String.valueOf(row.getSummary()));
+
+                ShadowAlertDialog.reset();
+                ShadowToast.reset();
+                assertNull("nobody to list", dialogOf(row));
+                assertEquals("Nobody ignored yet", ShadowToast.getTextOfLatestToast());
+
+                // Ignored from a profile while the page waited behind it: back on the page, the row counts them.
+                Settings.IGNORED_USERS.save("42,43");
+                controller.pause().resume();
+                assertEquals("2 people ignored", String.valueOf(row.getSummary()));
+                AlertDialog list = dialogOf(row);
+                assertEquals("Tap someone to stop ignoring them", String.valueOf(shadowOf(list).getTitle()));
+                assertEquals("Close", String.valueOf(list.getButton(AlertDialog.BUTTON_NEGATIVE).getText()));
+                ListView choices = list.getListView();
+                assertEquals(2, choices.getCount());
+                assertEquals("User ID 43", String.valueOf(choices.getAdapter().getItem(0)));
+                assertEquals("User ID 42", String.valueOf(choices.getAdapter().getItem(1)));
+
+                shadowOf(list).clickOnItem(0);
+                ShadowLooper.idleMainLooper();
+                assertEquals("No longer ignored", ShadowToast.getTextOfLatestToast());
+                assertEquals("42", Settings.IGNORED_USERS.get());
+                assertEquals("1 person ignored", String.valueOf(row.getSummary()));
+            }
+        } finally {
+            Settings.IGNORED_USERS.resetToDefault();
             PatchFamily.capabilitiesForTests = null;
         }
     }

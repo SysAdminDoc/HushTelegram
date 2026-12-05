@@ -463,6 +463,31 @@ Ignore mentions in muted chats	Abaikan sebutan di obrolan yang dibisukan
 Mentions and replies in groups or channels you've muted no longer notify you. Chats you haven't muted notify as before.	Sebutan dan balasan di grup atau kanal yang Anda bisukan tidak lagi memberi notifikasi. Obrolan yang tidak Anda bisukan tetap memberi notifikasi seperti biasa.
 Hide blocked users in groups	Sembunyikan pengguna yang diblokir di grup
 Messages from people you've blocked are left out of groups and supergroups you open, and don't notify you. Nothing is deleted. Private chats and channel posts stay as they are.	Pesan dari orang yang Anda blokir dilewati di grup dan supergrup yang Anda buka, dan tidak memberi notifikasi. Tidak ada yang dihapus. Obrolan pribadi dan kiriman kanal tidak berubah.
+# context: a switch under Hide blocked users in groups (#127). With it on, a person's profile menu (the three dots on their profile) offers Ignore in groups, and the people ignored are left out of groups on this phone only
+Ignore list for groups	Daftar abaikan untuk grup
+# context: that switch's summary. Ignore in groups is the profile menu row it adds, translated the same as that row
+A person's profile menu gets Ignore in groups. What they write in groups and supergroups is left out, with their media, joins and quotes in replies, and it doesn't notify you. Nobody is blocked or told, and the list stays on this phone.	Menu profil seseorang mendapat Abaikan di grup. Yang ia tulis di grup dan supergrup dilewati, beserta medianya, saat ia bergabung, dan kutipannya di balasan, dan tidak memberi notifikasi. Tidak ada yang diblokir atau diberi tahu, dan daftarnya tetap di ponsel ini.
+# context: the Ignored users row under Ignore list for groups, which lists the people ignored
+Ignored users	Pengguna yang diabaikan
+# context: title of the list the Ignored users row opens. A tap on a person takes them off the list at once
+Tap someone to stop ignoring them	Ketuk seseorang untuk berhenti mengabaikannya
+# context: summary of the Ignored users row when nobody is on the list, and the short message when it's tapped then
+Nobody ignored yet	Belum ada yang diabaikan
+# context: summary of the Ignored users row; %1$d is how many people are on the list
+%1$d person ignored	%1$d orang diabaikan
+%1$d people ignored	%1$d orang diabaikan
+# context: a row in a person's profile menu (the three dots on their profile) with Ignore list for groups on. A tap puts them on the ignore list
+Ignore in groups	Abaikan di grup
+# context: the same profile menu row for someone already on the ignore list. A tap takes them off it
+Stop ignoring in groups	Berhenti mengabaikan di grup
+# context: short message after Ignore in groups. Two short lines at most
+Ignored in groups	Diabaikan di grup
+# context: short message after Stop ignoring in groups, or after a tap in the Ignored users list. Two short lines at most
+No longer ignored	Tidak diabaikan lagi
+# context: Count of people on the ignore list in the settings import preview, one person
+%1$d person	%1$d orang
+# context: Count of people on the ignore list in the settings import preview, more than one
+%1$d people	%1$d orang
 Hide Telegram Features and Invite Friends	Sembunyikan Fitur Telegram dan Undang Teman
 Removes the Telegram Features row from Settings and Invite Friends from Contacts. With no contacts yet, the invite list goes too.	Menghapus baris Fitur Telegram dari Pengaturan dan Undang Teman dari Kontak. Jika Anda belum punya kontak, daftar undangan juga hilang.
 Add Repeat to the message menu	Tambahkan Ulangi ke menu pesan

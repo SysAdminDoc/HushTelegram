@@ -475,6 +475,35 @@ Ignore mentions in muted chats	Игнорировать упоминания в 
 Mentions and replies in groups or channels you've muted no longer notify you. Chats you haven't muted notify as before.	Упоминания и ответы в группах и каналах, где вы отключили уведомления, больше вас не уведомляют. Остальные чаты уведомляют как раньше.
 Hide blocked users in groups	Скрыть заблокированных в группах
 Messages from people you've blocked are left out of groups and supergroups you open, and don't notify you. Nothing is deleted. Private chats and channel posts stay as they are.	Сообщения от заблокированных вами людей не показываются в открытых группах и супергруппах и не уведомляют вас. Ничего не удаляется. Личные чаты и посты каналов остаются как есть.
+# context: a switch under Hide blocked users in groups (#127). With it on, a person's profile menu (the three dots on their profile) offers Ignore in groups, and the people ignored are left out of groups on this phone only
+Ignore list for groups	Список игнорирования для групп
+# context: that switch's summary. Ignore in groups is the profile menu row it adds, translated the same as that row
+A person's profile menu gets Ignore in groups. What they write in groups and supergroups is left out, with their media, joins and quotes in replies, and it doesn't notify you. Nobody is blocked or told, and the list stays on this phone.	В меню профиля человека появляется «Игнорировать в группах». То, что он пишет в группах и супергруппах, скрывается вместе с медиа, сообщениями о вступлении и цитатами в ответах, и уведомлений об этом не приходит. Никто не блокируется и ничего не узнаёт, а список остаётся на этом телефоне.
+# context: the Ignored users row under Ignore list for groups, which lists the people ignored
+Ignored users	Игнорируемые пользователи
+# context: title of the list the Ignored users row opens. A tap on a person takes them off the list at once
+Tap someone to stop ignoring them	Нажмите на человека, чтобы перестать его игнорировать
+# context: summary of the Ignored users row when nobody is on the list, and the short message when it's tapped then
+Nobody ignored yet	Пока никто не игнорируется
+# context: summary of the Ignored users row; %1$d is how many people are on the list
+%1$d person ignored	Игнорируется %1$d человек
+%1$d people ignored	Игнорируются %1$d человека
+%1$d people ignored|few	Игнорируются %1$d человека
+%1$d people ignored|many	Игнорируются %1$d человек
+# context: a row in a person's profile menu (the three dots on their profile) with Ignore list for groups on. A tap puts them on the ignore list
+Ignore in groups	Игнорировать в группах
+# context: the same profile menu row for someone already on the ignore list. A tap takes them off it
+Stop ignoring in groups	Перестать игнорировать в группах
+# context: short message after Ignore in groups. Two short lines at most
+Ignored in groups	Игнорируется в группах
+# context: short message after Stop ignoring in groups, or after a tap in the Ignored users list. Two short lines at most
+No longer ignored	Больше не игнорируется
+# context: Count of people on the ignore list in the settings import preview, one person
+%1$d person	%1$d человек
+# context: Count of people on the ignore list in the settings import preview, more than one
+%1$d people	%1$d человека
+%1$d people|few	%1$d человека
+%1$d people|many	%1$d человек
 Hide Telegram Features and Invite Friends	Скрыть «Возможности Telegram» и «Пригласить друзей»
 Removes the Telegram Features row from Settings and Invite Friends from Contacts. With no contacts yet, the invite list goes too.	Убирает строку «Возможности Telegram» из настроек и «Пригласить друзей» из контактов. Если контактов ещё нет, исчезает и список приглашений.
 Add Repeat to the message menu	Добавить «Повторить» в меню сообщения

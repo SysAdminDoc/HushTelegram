@@ -290,6 +290,8 @@ public class SettingsNavigationTest {
         assertEquals(position(Settings.ALWAYS_SHOW_TRANSLATE_BAR.key) + 1, position(Settings.OUTSIDE_TRANSLATE.key));
         assertEquals(position(Settings.MESSAGE_MENU_EDIT_COPY.key) + 1, position(Settings.LINK_PREVIEW_PHOTO.key));
         assertEquals(position(Settings.LINK_PREVIEW_PHOTO.key) + 1, position(Settings.VIEW_JSON.key));
+        assertEquals(position(Settings.HIDE_BLOCKED_IN_GROUPS.key) + 1, position(Settings.IGNORE_LIST.key));
+        assertEquals(position(Settings.IGNORE_LIST.key) + 1, position(HushTelegramPreferenceFragment.IGNORED_USERS_ROW));
         assertEquals(position(Settings.HIDE_BY_KEYWORD.key) + 1, position(FilterEditor.GROUPS));
         assertEquals(position(FilterEditor.GROUPS) + 1, position(FilterEditor.CHANNELS));
         assertEquals(position(Settings.KEEP_DELETED_MESSAGES.key) + 1, position(Settings.RED_DELETED_LABEL.key));

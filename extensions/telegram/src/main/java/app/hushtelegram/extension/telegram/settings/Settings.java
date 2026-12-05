@@ -710,6 +710,17 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_hide_blocked_in_groups", FALSE);
 
     /**
+     * People on this phone's ignore list are left out of groups the same way, and a person's
+     * profile menu gets Ignore in groups ({@link app.hushtelegram.extension.telegram.misc.IgnoredUsers}, #127).
+     */
+    public static final BooleanSetting IGNORE_LIST =
+            new BooleanSetting("hushtelegram_ignore_list", FALSE);
+
+    /** The ignore list's user IDs, comma separated, in the order they were added, the same on every account. */
+    public static final StringSetting IGNORED_USERS =
+            new StringSetting("hushtelegram_ignored_users", "");
+
+    /**
      * Messages that match one of your filters are left out of the groups and channels you open
      * ({@link app.hushtelegram.extension.telegram.misc.MessageFilters}).
      */

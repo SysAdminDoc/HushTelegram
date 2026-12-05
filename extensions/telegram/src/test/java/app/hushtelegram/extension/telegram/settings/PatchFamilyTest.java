@@ -147,6 +147,8 @@ public class PatchFamilyTest {
         Settings.STICKER_PANEL_SIZE.resetToDefault();
         Settings.IGNORE_MUTED_MENTIONS.resetToDefault();
         Settings.HIDE_BLOCKED_IN_GROUPS.resetToDefault();
+        Settings.IGNORE_LIST.resetToDefault();
+        Settings.IGNORED_USERS.resetToDefault();
         Settings.HIDE_BY_KEYWORD.resetToDefault();
         Settings.HIDE_FEATURES_AND_INVITE.resetToDefault();
         Settings.MESSAGE_MENU_REPEAT.resetToDefault();
@@ -547,7 +549,9 @@ public class PatchFamilyTest {
     public void hideBlockedInGroupsHasItsOwnOffByDefaultSwitchThatAppliesAtOnce() {
         PatchFamily family = PatchFamily.HIDE_BLOCKED_IN_GROUPS;
         assertEquals("Hide blocked users in groups", family.patchName);
-        assertEquals(Collections.singletonList(Settings.HIDE_BLOCKED_IN_GROUPS), family.switches);
+        assertEquals(Arrays.asList(Settings.HIDE_BLOCKED_IN_GROUPS, Settings.IGNORE_LIST), family.switches);
+        assertFalse(Settings.IGNORE_LIST.defaultValue);
+        assertFalse(Settings.IGNORE_LIST.rebootApp);
         assertFalse(Settings.HIDE_BLOCKED_IN_GROUPS.defaultValue);
         assertFalse(Settings.HIDE_BLOCKED_IN_GROUPS.rebootApp);
         assertTrue(family.expectedCapabilities().isEmpty());

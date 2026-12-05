@@ -108,6 +108,7 @@ import app.hushtelegram.extension.telegram.misc.HiddenAccounts;
 import app.hushtelegram.extension.telegram.misc.GhostChats;
 import app.hushtelegram.extension.telegram.misc.HiddenChats;
 import app.hushtelegram.extension.telegram.misc.HiddenMessages;
+import app.hushtelegram.extension.telegram.misc.IgnoredUsers;
 import app.hushtelegram.extension.telegram.misc.KeepAlive;
 import app.hushtelegram.extension.telegram.misc.KeepDeleted;
 import app.hushtelegram.extension.telegram.misc.KeepEdits;
@@ -218,6 +219,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String FORWARDING_RULES_ROW = "action_forwarding_rules";
     /** The Tracked people row's key. The people themselves are kept by {@link SpecialContacts}, one list for each account. */
     static final String SPECIAL_CONTACTS_ROW = "action_special_contacts";
+    /** The Ignored users row's key. The people themselves are saved under {@link Settings#IGNORED_USERS}. */
+    static final String IGNORED_USERS_ROW = "action_ignored_users";
 
     /** Thrown by the next initialize() and then cleared: how a test reaches the recovery page. */
     static volatile RuntimeException failNextInitialization;
@@ -322,6 +325,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         // Back from a profile where someone was tracked, the row counts them.
         Preference tracked = findPreference(SPECIAL_CONTACTS_ROW);
         if (tracked != null) tracked.setSummary(SpecialContacts.summary());
+        // And back from one where someone was ignored, so does this one.
+        Preference ignored = findPreference(IGNORED_USERS_ROW);
+        if (ignored != null) ignored.setSummary(IgnoredUsers.summary());
     }
 
     @Override
@@ -1038,9 +1044,18 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                             + "camera tile. A chat picks this up the next time you open it."))));
         }
         if (build.contains(PatchFamily.HIDE_BLOCKED_IN_GROUPS)) {
-            on(pages, PatchFamily.HIDE_BLOCKED_IN_GROUPS).addPreference(toggle(context, Settings.HIDE_BLOCKED_IN_GROUPS, L10n.t("Hide blocked users in groups"),
+            PreferenceCategory page = on(pages, PatchFamily.HIDE_BLOCKED_IN_GROUPS);
+            page.addPreference(toggle(context, Settings.HIDE_BLOCKED_IN_GROUPS, L10n.t("Hide blocked users in groups"),
                     PatchFamily.HIDE_BLOCKED_IN_GROUPS.coverageSummary(L10n.t("Messages from people you've blocked are left out of groups and supergroups you "
                             + "open, and don't notify you. Nothing is deleted. Private chats and channel posts stay as they are."))));
+            // People go on the ignore list from their profile's menu, which only Show user and chat IDs adds to.
+            if (PatchFamily.Capability.PROFILE_LOCAL_IDS.installed()) {
+                page.addPreference(toggle(context, Settings.IGNORE_LIST, L10n.t("Ignore list for groups"),
+                        PatchFamily.HIDE_BLOCKED_IN_GROUPS.coverageSummary(L10n.t("A person's profile menu gets Ignore in groups. What they "
+                                + "write in groups and supergroups is left out, with their media, joins and quotes in replies, and it "
+                                + "doesn't notify you. Nobody is blocked or told, and the list stays on this phone."))));
+                page.addPreference(ignoredUsersRow(context));
+            }
         }
         if (build.contains(PatchFamily.HIDE_BY_KEYWORD)) {
             PreferenceCategory page = on(pages, PatchFamily.HIDE_BY_KEYWORD);
@@ -3437,6 +3452,40 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         show(new AlertDialog.Builder(context)
                 .setTitle(L10n.t("Tracked people"))
                 .setItems(labels, (dialog, which) -> showSpecialHistory(context, row, people.get(which)))
+                .setNegativeButton(L10n.t("Close"), null));
+    }
+
+    /** The ignore list: the row counts the people on it, and a tap lists them. */
+    private Preference ignoredUsersRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(IGNORED_USERS_ROW);
+        row.setTitle(L10n.t("Ignored users"));
+        row.setPersistent(false);
+        row.setSummary(IgnoredUsers.summary());
+        row.setOnPreferenceClickListener(p -> {
+            showIgnoredUsers(context, p);
+            return true;
+        });
+        return row;
+    }
+
+    /** Everyone on the ignore list, the most recently added first. A tap takes that person off at once and says so. */
+    void showIgnoredUsers(Context context, Preference row) {
+        if (SettingsLock.refuses()) return;
+        List<IgnoredUsers.Entry> people = IgnoredUsers.entries();
+        row.setSummary(IgnoredUsers.summary());
+        if (people.isEmpty()) {
+            Utils.showToastLong(L10n.t("Nobody ignored yet"));
+            return;
+        }
+        CharSequence[] labels = new CharSequence[people.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = people.get(i).label;
+        show(new AlertDialog.Builder(context)
+                .setTitle(L10n.t("Tap someone to stop ignoring them"))
+                .setItems(labels, (dialog, which) -> {
+                    Utils.showToastShort(IgnoredUsers.unignore(people.get(which).id));
+                    row.setSummary(IgnoredUsers.summary());
+                })
                 .setNegativeButton(L10n.t("Close"), null));
     }
 

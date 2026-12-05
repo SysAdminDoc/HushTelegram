@@ -463,6 +463,31 @@ Ignore mentions in muted chats	Erwähnungen in stummgeschalteten Chats ignoriere
 Mentions and replies in groups or channels you've muted no longer notify you. Chats you haven't muted notify as before.	Erwähnungen und Antworten in Gruppen oder Kanälen, die du stummgeschaltet hast, benachrichtigen dich nicht mehr. Chats, die du nicht stummgeschaltet hast, benachrichtigen wie bisher.
 Hide blocked users in groups	Blockierte Personen in Gruppen ausblenden
 Messages from people you've blocked are left out of groups and supergroups you open, and don't notify you. Nothing is deleted. Private chats and channel posts stay as they are.	Nachrichten von Personen, die du blockiert hast, werden in Gruppen und Supergruppen, die du öffnest, ausgelassen und benachrichtigen dich nicht. Nichts wird gelöscht. Private Chats und Kanalbeiträge bleiben unverändert.
+# context: a switch under Hide blocked users in groups (#127). With it on, a person's profile menu (the three dots on their profile) offers Ignore in groups, and the people ignored are left out of groups on this phone only
+Ignore list for groups	Ignorierliste für Gruppen
+# context: that switch's summary. Ignore in groups is the profile menu row it adds, translated the same as that row
+A person's profile menu gets Ignore in groups. What they write in groups and supergroups is left out, with their media, joins and quotes in replies, and it doesn't notify you. Nobody is blocked or told, and the list stays on this phone.	Das Profilmenü einer Person bekommt In Gruppen ignorieren. Was die Person in Gruppen und Supergruppen schreibt, wird ausgelassen, samt Medien, Beitritten und Zitaten in Antworten, und benachrichtigt dich nicht. Niemand wird blockiert oder erfährt davon, und die Liste bleibt auf diesem Telefon.
+# context: the Ignored users row under Ignore list for groups, which lists the people ignored
+Ignored users	Ignorierte Personen
+# context: title of the list the Ignored users row opens. A tap on a person takes them off the list at once
+Tap someone to stop ignoring them	Tippe auf eine Person, um sie nicht mehr zu ignorieren
+# context: summary of the Ignored users row when nobody is on the list, and the short message when it's tapped then
+Nobody ignored yet	Noch niemand ignoriert
+# context: summary of the Ignored users row; %1$d is how many people are on the list
+%1$d person ignored	%1$d Person wird ignoriert
+%1$d people ignored	%1$d Personen werden ignoriert
+# context: a row in a person's profile menu (the three dots on their profile) with Ignore list for groups on. A tap puts them on the ignore list
+Ignore in groups	In Gruppen ignorieren
+# context: the same profile menu row for someone already on the ignore list. A tap takes them off it
+Stop ignoring in groups	In Gruppen nicht mehr ignorieren
+# context: short message after Ignore in groups. Two short lines at most
+Ignored in groups	In Gruppen ignoriert
+# context: short message after Stop ignoring in groups, or after a tap in the Ignored users list. Two short lines at most
+No longer ignored	Wird nicht mehr ignoriert
+# context: Count of people on the ignore list in the settings import preview, one person
+%1$d person	%1$d Person
+# context: Count of people on the ignore list in the settings import preview, more than one
+%1$d people	%1$d Personen
 Hide Telegram Features and Invite Friends	Telegram-Funktionen und Freunde einladen ausblenden
 Removes the Telegram Features row from Settings and Invite Friends from Contacts. With no contacts yet, the invite list goes too.	Entfernt die Zeile Telegram-Funktionen aus den Einstellungen und Freunde einladen aus den Kontakten. Hast du noch keine Kontakte, verschwindet auch die Einladungsliste.
 Add Repeat to the message menu	Wiederholen zum Nachrichtenmenü hinzufügen

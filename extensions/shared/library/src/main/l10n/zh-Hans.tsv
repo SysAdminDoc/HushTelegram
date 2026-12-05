@@ -431,6 +431,31 @@ Ignore mentions in muted chats	忽略已静音聊天中的提及
 Mentions and replies in groups or channels you've muted no longer notify you. Chats you haven't muted notify as before.	你已静音的群组或频道中的提及和回复不再通知你。未静音的聊天照常通知.
 Hide blocked users in groups	在群组中隐藏已屏蔽的用户
 Messages from people you've blocked are left out of groups and supergroups you open, and don't notify you. Nothing is deleted. Private chats and channel posts stay as they are.	在你打开的群组和超级群组中，不显示你已屏蔽的人发的消息，也不会因此通知你。不会删除任何内容。私聊和频道帖子保持不变.
+# context: a switch under Hide blocked users in groups (#127). With it on, a person's profile menu (the three dots on their profile) offers Ignore in groups, and the people ignored are left out of groups on this phone only
+Ignore list for groups	群组忽略列表
+# context: that switch's summary. Ignore in groups is the profile menu row it adds, translated the same as that row
+A person's profile menu gets Ignore in groups. What they write in groups and supergroups is left out, with their media, joins and quotes in replies, and it doesn't notify you. Nobody is blocked or told, and the list stays on this phone.	个人资料菜单中会出现“在群组中忽略”。此人在群组和超级群组中发的内容会被隐藏，包括其媒体、加入消息和回复中的引用，也不会因此通知你。不会屏蔽或告知任何人，列表只保存在这部手机上.
+# context: the Ignored users row under Ignore list for groups, which lists the people ignored
+Ignored users	已忽略的用户
+# context: title of the list the Ignored users row opens. A tap on a person takes them off the list at once
+Tap someone to stop ignoring them	点按某人即可停止忽略
+# context: summary of the Ignored users row when nobody is on the list, and the short message when it's tapped then
+Nobody ignored yet	还没有忽略任何人
+# context: summary of the Ignored users row; %1$d is how many people are on the list
+%1$d person ignored	已忽略 %1$d 人
+%1$d people ignored	已忽略 %1$d 人
+# context: a row in a person's profile menu (the three dots on their profile) with Ignore list for groups on. A tap puts them on the ignore list
+Ignore in groups	在群组中忽略
+# context: the same profile menu row for someone already on the ignore list. A tap takes them off it
+Stop ignoring in groups	停止在群组中忽略
+# context: short message after Ignore in groups. Two short lines at most
+Ignored in groups	已在群组中忽略
+# context: short message after Stop ignoring in groups, or after a tap in the Ignored users list. Two short lines at most
+No longer ignored	已取消忽略
+# context: Count of people on the ignore list in the settings import preview, one person
+%1$d person	%1$d 人
+# context: Count of people on the ignore list in the settings import preview, more than one
+%1$d people	%1$d 人
 Hide Telegram Features and Invite Friends	隐藏“Telegram 功能”和“邀请朋友”
 Removes the Telegram Features row from Settings and Invite Friends from Contacts. With no contacts yet, the invite list goes too.	从“设置”中移除“Telegram 功能”一项，从“联系人”中移除“邀请朋友”。如果还没有联系人，邀请列表也会一起移除.
 Add Repeat to the message menu	在消息菜单中添加“重复发送”

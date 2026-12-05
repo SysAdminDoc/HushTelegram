@@ -51,6 +51,7 @@ import app.hushtelegram.extension.telegram.misc.KeepDeleted;
 import app.hushtelegram.extension.telegram.misc.DataSaverDownloads;
 import app.hushtelegram.extension.telegram.misc.FolderIcons;
 import app.hushtelegram.extension.telegram.misc.GalleryFolder;
+import app.hushtelegram.extension.telegram.misc.IgnoredUsers;
 import app.hushtelegram.extension.telegram.misc.KeepRemoved;
 import app.hushtelegram.extension.telegram.misc.VoiceChanger;
 import app.hushtelegram.extension.telegram.misc.LinkPreviewRules;
@@ -211,6 +212,7 @@ public final class SettingsBackup {
             Settings.KEEP_STICKER_CACHE,
             Settings.IGNORE_MUTED_MENTIONS,
             Settings.HIDE_BLOCKED_IN_GROUPS,
+            Settings.IGNORE_LIST,
             Settings.HIDE_BY_KEYWORD,
             Settings.HIDE_FEATURES_AND_INVITE,
             Settings.MESSAGE_MENU_REPEAT,
@@ -357,12 +359,12 @@ public final class SettingsBackup {
      * own folder, the kinds What to copy leaves out, which calls Record calls saves, the text shown
      * in place of Telegram's name, the link preview rules, the chats kept after you were removed
      * from them, the chat list banner's choice (never its picture) and the names given on this
-     * phone. A build from before them counts the name as unknown and leaves it out.
+     * phone, and the ignore list. A build from before them counts the name as unknown and leaves it out.
      */
     static final List<StringSetting> TEXTS = Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER,
             Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME, Settings.SAVE_KINDS_LEFT_OUT,
             Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS,
-            Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST);
+            Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS);
 
     /**
      * Bounds for the parser, well past anything this class writes, so a file built to be
@@ -896,6 +898,7 @@ public final class SettingsBackup {
         if (setting == Settings.CHAT_LIST_BANNER) return ChatListBanner.allowed(value);
         if (setting == Settings.VOICE_CHANGER) return VoiceChanger.PRESETS.contains(value);
         if (setting == Settings.LOCAL_NAME_LIST) return LocalNames.allowed(value);
+        if (setting == Settings.IGNORED_USERS) return IgnoredUsers.allowed(value);
         return setting == Settings.TITLE_EMOJI && TitleEmoji.allowed(value);
     }
 
