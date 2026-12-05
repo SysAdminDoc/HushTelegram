@@ -1679,6 +1679,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "person, bot, group or channel shows in place of theirs everywhere in Telegram on this phone. "
                                 + "Telegram and the other person never see it.")));
             }
+            // The menu row rides on the ID rows; the long press on the name needs its own hook.
+            on(pages, PatchFamily.SHOW_LOCAL_IDS).addPreference(toggle(context, Settings.COPY_PROFILE_NAME, L10n.t("Copy profile names"),
+                    PatchFamily.Capability.PROFILE_NAME_PRESS.installed()
+                            ? L10n.t("Long press the name at the top of a person's, bot's, group's or channel's profile to copy it. "
+                                    + "The profile's menu gets Copy name too.")
+                            : L10n.t("A profile's menu gets Copy name, which copies the name of a person, bot, group or channel.")));
         }
         if (build.contains(PatchFamily.HOLIDAY_LOOK)) {
             on(pages, PatchFamily.HOLIDAY_LOOK).addPreference(toggle(context, Settings.HOLIDAY_LOOK, L10n.t("New Year look all year"),

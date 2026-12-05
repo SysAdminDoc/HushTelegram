@@ -1602,6 +1602,18 @@ Names given on this phone	Имена, дадени на този телефон
 %1$d names	%1$d имена
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Show user and chat IDs that shows names given on this phone
 names given on this phone	имената, дадени на този телефон
+# context: Profiles section switch title, under Show user and chat IDs, off by default. When on, a long press on the name at the top of a person's, bot's, group's or channel's profile copies it, and the profile's three-dot menu gets Copy name (#145).
+Copy profile names	Копиране на имена от профили
+# context: that switch's summary when this build has the long press. Copy name is the menu row the switch adds to a profile's three-dot menu.
+Long press the name at the top of a person's, bot's, group's or channel's profile to copy it. The profile's menu gets Copy name too.	Задръжте името в горната част на профила на човек, бот, група или канал, за да го копирате. В менюто на профила се появява и „Копиране на името“.
+# context: the same switch's summary when this build only has the menu row. Copy name is the menu row the switch adds to a profile's three-dot menu.
+A profile's menu gets Copy name, which copies the name of a person, bot, group or channel.	В менюто на профила се появява „Копиране на името“, което копира името на човек, бот, група или канал.
+# context: Row in a profile's three-dot menu, under the ID rows. A tap copies the name the profile shows.
+Copy name	Копиране на името
+# context: Short toast after Copy name, or a long press on a profile's name, put the name on the clipboard.
+Name copied	Името е копирано
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Show user and chat IDs that copies a profile's name when you long press it (#145).
+copying a profile's name with a long press	копирането на името от профила с продължително натискане
 # context: short message after Stop tracking
 Stopped tracking	Следенето е спряно
 # context: short message after Track this user

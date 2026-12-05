@@ -139,6 +139,7 @@ public final class SettingsBackup {
             Settings.FORWARD_DATES,
             Settings.SPECIAL_CONTACTS,
             Settings.LOCAL_NAMES,
+            Settings.COPY_PROFILE_NAME,
             Settings.DISABLE_DOUBLE_TAP_REACTIONS,
             Settings.HIDE_REACTION_ROWS,
             Settings.HIDE_REACTION_PICKER,

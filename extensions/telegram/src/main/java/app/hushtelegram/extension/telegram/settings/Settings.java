@@ -198,6 +198,13 @@ public class Settings extends BaseSettings {
     public static final StringSetting LOCAL_NAME_LIST =
             new StringSetting("hushtelegram_local_name_list", "");
 
+    /**
+     * A long press on the name at the top of a profile copies it, and a profile's menu gets Copy
+     * name (#145, {@link app.hushtelegram.extension.telegram.misc.ProfileNames}).
+     */
+    public static final BooleanSetting COPY_PROFILE_NAME =
+            new BooleanSetting("hushtelegram_copy_profile_name", FALSE);
+
     public static final BooleanSetting DISABLE_DOUBLE_TAP_REACTIONS =
             new BooleanSetting("hushtelegram_disable_double_tap_reactions", FALSE);
 

@@ -2443,6 +2443,40 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Copy profile names gets its own switch, off until turned on, last on the IDs section. Its menu
+     * row rides on the ID rows, so every build has it; the summary names the long press only in a
+     * build where that hook went in (#145).
+     */
+    @Test
+    public void copyProfileNamesHasItsOwnSwitchThatNamesTheLongPressOnlyWhereItWentIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SHOW_LOCAL_IDS);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.LOCAL_NAMES);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.COPY_PROFILE_NAME.key);
+                assertEquals("Copy profile names", String.valueOf(toggle.getTitle()));
+                assertEquals("A profile's menu gets Copy name, which copies the name of a person, bot, group or channel.",
+                        String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                // It sits right under Rename on this phone.
+                Preference rename = page.findPreference(Settings.LOCAL_NAMES.key);
+                assertSame(rename.getParent(), toggle.getParent());
+                assertEquals(rename.getOrder() + 1, toggle.getOrder());
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.PROFILE_NAME_PRESS);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                SwitchPreference toggle = (SwitchPreference) pageOf(controller).findPreference(Settings.COPY_PROFILE_NAME.key);
+                assertEquals("Long press the name at the top of a person's, bot's, group's or channel's profile to copy it. "
+                        + "The profile's menu gets Copy name too.", String.valueOf(toggle.getSummary()));
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+            Settings.COPY_PROFILE_NAME.resetToDefault();
+        }
+    }
+
+    /**
      * Change avatar size gets its own switch, off until turned on, and its Avatar size row right
      * under it, only in a build where the avatar hook went in. A pick saves at once (#89).
      */
