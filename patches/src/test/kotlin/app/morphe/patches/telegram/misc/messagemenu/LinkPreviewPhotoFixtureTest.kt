@@ -16,6 +16,7 @@ import app.morphe.patches.telegram.misc.localcontrols.controlField
 import app.morphe.patches.telegram.misc.localcontrols.controlRef
 import app.morphe.util.call
 import app.morphe.util.namedRegisters
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.util.names.origName
 import app.morphe.util.names.origParameterTypes
 import app.morphe.util.names.origType
@@ -78,15 +79,15 @@ internal fun linkPreviewHosts(build: File, base: List<ClassDef>): List<ClassDef>
     }
     fun mentioned(methods: List<Method>) = methods.flatMap { it.controlBody() }.mapNotNull { it.reference() }
         .flatMap { reference -> REFERENCED_TYPE.findAll(reference).map { it.value } }
-        .filter { it.startsWith("Lorg/telegram/") }.toSet()
+        .filter { it.inTelegramPackage("Lorg/telegram/") }.toSet()
 
     val first = fetch(mentioned(base.flatMap { it.methods }.filter { it.isLinkPreviewMenu() }) + STUB_TYPES)
     fetch(mentioned(first.flatMap { it.methods }.filter { it.isLinkPreviewClick() }))
-    var parents = added.values.mapNotNull { it.superclass }.filter { it.startsWith("Lorg/telegram/") }.toSet()
+    var parents = added.values.mapNotNull { it.superclass }.filter { it.inTelegramPackage("Lorg/telegram/") }.toSet()
     while (true) {
         val fresh = fetch(parents)
         if (fresh.isEmpty()) break
-        parents = fresh.mapNotNull { it.superclass }.filter { it.startsWith("Lorg/telegram/") }.toSet()
+        parents = fresh.mapNotNull { it.superclass }.filter { it.inTelegramPackage("Lorg/telegram/") }.toSet()
     }
     added.values.toList()
 }

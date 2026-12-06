@@ -9,6 +9,7 @@ import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.hostsOf
 import app.morphe.PatchContexts
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.util.names.origRef
 import app.morphe.util.names.addInstructions
 import app.morphe.util.names.addInstructionsWithLabels
@@ -385,9 +386,9 @@ internal fun launchFolderHosts(build: File): List<ClassDef> = LAUNCH_FOLDER_HOST
         "Lorg/telegram/messenger/R\$string;", "Lorg/telegram/messenger/LocaleController;")
     for (instruction in tabs.body()) {
         val field = (instruction as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.FieldReference ?: continue
-        if (field.origDefiningClass == list || field.origDefiningClass.startsWith("Lorg/telegram/ui/")) {
+        if (field.origDefiningClass == list || field.origDefiningClass.inTelegramPackage("Lorg/telegram/ui/")) {
             wanted += field.definingClass
-            field.type.trimStart('[').takeIf { it.startsWith("Lorg/telegram/ui/") }?.let { wanted += it }
+            field.type.trimStart('[').takeIf { it.inTelegramPackage("Lorg/telegram/ui/") }?.let { wanted += it }
         }
     }
     // The strip's list of tabs, a RecyclerView, with each parent up to it, for the scroll to a picked tab.
@@ -417,7 +418,7 @@ internal fun launchFolderHosts(build: File): List<ClassDef> = LAUNCH_FOLDER_HOST
     // Parents up to Telegram's BaseFragment and FilterTabsView, so inherited members resolve.
     var loaded = FixtureDex.classes(build, wanted)
     repeat(6) {
-        val parents = loaded.values.mapNotNull { it.superclass }.filter { it.startsWith("Lorg/telegram/") && it !in wanted }
+        val parents = loaded.values.mapNotNull { it.superclass }.filter { it.inTelegramPackage("Lorg/telegram/") && it !in wanted }
         if (parents.isEmpty()) return@repeat
         wanted += parents
         loaded = FixtureDex.classes(build, wanted)

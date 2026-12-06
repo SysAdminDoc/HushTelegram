@@ -12,6 +12,7 @@ import app.morphe.patches.telegram.misc.extension.PatchLogCapture
 import app.morphe.patches.telegram.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.telegram.misc.localcontrols.controlBody
 import app.morphe.patches.telegram.misc.localcontrols.controlRef
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.util.names.origName
 import app.morphe.util.names.origParameterTypes
 import app.morphe.util.names.origReturnType
@@ -46,7 +47,7 @@ private fun Method.isMediaEditorOpener() = origParameterTypes == listOf("Ljava/l
 internal fun photoEditHosts(build: File, base: List<ClassDef>): List<ClassDef> {
     val calls = base.flatMap { it.methods }.filter { it.isMediaEditorOpener() }.flatMap { it.controlBody() }
         .mapNotNull { it.call()?.substringBefore("->") }
-    val wanted = calls.filter { it.startsWith("Lorg/telegram/") && base.none { b -> b.type == it } }.toSet()
+    val wanted = calls.filter { it.inTelegramPackage("Lorg/telegram/") && base.none { b -> b.type == it } }.toSet()
     return FixtureDex.classes(build, wanted).values.filter { cls -> base.none { it.type == cls.type } }.distinctBy { it.type }.map(ImmutableClassDef::of)
 }
 
@@ -64,7 +65,7 @@ class PhotoEditFixtureTest {
             val openerCalls = opener.controlBody().mapNotNull { it.call() }
             val open = context.tgMutableClassDefBy(PHOTO_EDIT).methods.single { it.origName == "open" }
             val body = open.controlBody()
-            val stubCalls = body.mapNotNull { it.call() }.filter { it.startsWith("Lorg/telegram/") }
+            val stubCalls = body.mapNotNull { it.call() }.filter { it.inTelegramPackage("Lorg/telegram/") }
             // Every Telegram call the stub makes is one the opener makes, in the opener's order.
             var from = 0
             for (call in stubCalls) {

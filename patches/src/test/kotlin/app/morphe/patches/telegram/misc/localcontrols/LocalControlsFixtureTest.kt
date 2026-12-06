@@ -8,6 +8,7 @@ import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.util.names.loadsInt
 import app.morphe.util.names.origRef
 import app.morphe.util.names.addInstruction
@@ -279,7 +280,7 @@ class LocalControlsFixtureTest {
                         assertEquals(case, before[bound - 1].namedRegisters(), after[bound].namedRegisters())
                         assertEquals(case, JD_CELL_HOOK, after[bound + 1].controlRef())
                         val cast = (bound downTo 0).first { before[it].opcode == Opcode.CHECK_CAST &&
-                            (before[it] as ReferenceInstruction).reference.toString().startsWith("Lorg/telegram/ui/Cells/") }
+                            (before[it] as ReferenceInstruction).reference.toString().inTelegramPackage("Lorg/telegram/ui/Cells/") }
                         assertEquals(case, listOf(before[cast].namedRegisters().first()), after[bound + 1].namedRegisters())
                         assertTrue(case, plan.cells.any { it.definingClass == (before[cast] as ReferenceInstruction).reference.toString() })
                     }
@@ -698,7 +699,7 @@ class LocalControlsFixtureTest {
         val menuLine = generateSequence(result.getValue(boundMenu)) { menu -> menu.superclass?.let { result[it] } }.toList()
         val rows = menuLine.flatMap { it.methods }.filter { it.controlShape(listOf("I", "I", "Ljava/lang/String;"), it.returnType) ||
             it.controlShape(listOf("I", "I", "Ljava/lang/CharSequence;"), it.returnType) }
-            .map { it.returnType }.filter { it.startsWith("Lorg/telegram/") }.toSet()
+            .map { it.returnType }.filter { it.inTelegramPackage("Lorg/telegram/") }.toSet()
         result.putAll(FixtureDex.classes(build, rows))
         loadAncestors(build, result)
         return result.values.map(ImmutableClassDef::of)
@@ -729,7 +730,7 @@ class LocalControlsFixtureTest {
 
     private fun loadAncestors(build: File, result: MutableMap<String, ClassDef>) {
         while (true) {
-            val ancestors = result.values.flatMap { listOfNotNull(it.superclass) + it.interfaces }.filter { it.startsWith("Lorg/telegram/") && it !in result }.toSet()
+            val ancestors = result.values.flatMap { listOfNotNull(it.superclass) + it.interfaces }.filter { it.inTelegramPackage("Lorg/telegram/") && it !in result }.toSet()
             if (ancestors.isEmpty()) break
             val found = FixtureDex.classes(build, ancestors)
             assertEquals("${build.name}: declared Telegram ancestor classes", ancestors, found.keys)

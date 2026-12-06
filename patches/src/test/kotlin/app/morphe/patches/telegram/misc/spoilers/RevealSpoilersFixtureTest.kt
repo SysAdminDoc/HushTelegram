@@ -47,7 +47,8 @@ import app.morphe.util.names.tgMutableClassDefBy
 private const val SEND_PARAMS = "Lorg/telegram/messenger/SendMessagesHelper\$SendMessageParams;"
 private const val BLUR_CHECK = "$MESSAGE_OBJECT->needDrawBluredPreview()Z"
 private const val BLURRED_HOOK = "$SPOILERS->blurred(Ljava/lang/Object;)Z"
-private const val FORCE_PREVIEW = "Lorg/telegram/messenger/ImageReceiver;->setForcePreview(Z)V"
+// 13.4 inlines ImageReceiver.setForcePreview into a write of its field.
+private const val FORCE_PREVIEW = "Lorg/telegram/messenger/ImageReceiver;->forcePreview:Z"
 private const val CAN_DOWNLOAD = "Lorg/telegram/messenger/DownloadController;->canDownloadMedia($MESSAGE_OBJECT)Z"
 private const val LOADS_PHOTO = "$SPOILERS->loadsPhoto(Ljava/lang/Object;Ljava/lang/Object;)Z"
 private const val CORE = "(Landroid/view/View;Landroid/text/Layout;IILandroid/text/Spanned;Ljava/util/Stack;Ljava/util/List;Ljava/util/ArrayList;)V"

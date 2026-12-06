@@ -18,6 +18,7 @@ import app.morphe.patches.telegram.misc.localcontrols.controlString
 import app.morphe.util.ControlFlow
 import app.morphe.util.namedRegisters
 import app.morphe.util.names.addInstructionsWithLabels
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.util.names.origDefiningClass
 import app.morphe.util.names.origRef
 import app.morphe.util.names.tgMutableClassDefBy
@@ -48,7 +49,7 @@ class ChatListAvatarFixtureTest {
             val name = build.name
             val context = PatchContexts.of((ExtensionDex.classes() + chatListAvatarHosts(build)).distinctBy { it.type })
             val plan = context.resolveChatListAvatar()
-            assertTrue("$name: ${plan.cellType}", plan.cellType.startsWith("Lorg/telegram/ui/Cells/"))
+            assertTrue("$name: ${plan.cellType}", plan.cellType.inTelegramPackage("Lorg/telegram/ui/Cells/"))
             // Each square and its row as the stock layout names them: the set's RectF, read off the row's params. Both
             // layouts use the same pair (v11 off v1 on Telegram's own builds, v12 off v1 on Plus Messenger).
             val stock = plan.method.controlBody()

@@ -376,7 +376,9 @@ private fun redLabel(bubble: ClassDef, measure: Method): RedLabel {
 /** What the extension reaches by name, with the class and member each one lives on. */
 private class Api(val owner: String, val name: String, val parameters: String, val result: String, val static: Boolean = false,
     /** The same parameters as a build where R8 reordered them, which the extension also calls. */
-    val reordered: String? = null)
+    val reordered: String? = null,
+    /** The public field a getter returns, which the extension reads where R8 dropped the getter (13.4). */
+    val field: String? = null)
 
 /** The push deletion's parameters: dialog, IDs and channel, or with the IDs last where R8 moved them (13.2). */
 private val PUSH_PARAMETERS = listOf("J", LIST, "J")
@@ -415,8 +417,8 @@ private val API = listOf(
     Api(MESSAGES_CONTROLLER, "getInstance", "I", MESSAGES_CONTROLLER, static = true),
     Api(STORAGE, "getChat", "J", TL_CHAT),
     Api(CHAT_OBJECT, "isChannel", TL_CHAT, "Z", static = true),
-    Api(STORAGE, "getStorageQueue", "", QUEUE),
-    Api(STORAGE, "getDatabase", "", DATABASE),
+    Api(STORAGE, "getStorageQueue", "", QUEUE, field = "storageQueue"),
+    Api(STORAGE, "getDatabase", "", DATABASE, field = "database"),
     // R8 turned the queue's boolean answer into void in 13.2; the extension reads either.
     Api(QUEUE, "postRunnable", "Ljava/lang/Runnable;", "V"),
     Api(DATABASE, "queryFinalized", "Ljava/lang/String;[Ljava/lang/Object;", CURSOR),
@@ -486,6 +488,8 @@ private fun BytecodePatchContext.requireTelegramNames() {
             it.origName == api.name && it.origParameterTypes.joinToString("").let { p -> p == api.parameters || p == api.reordered } &&
                 it.origReturnType == api.result &&
                 AccessFlags.PUBLIC.isSet(it.accessFlags) && AccessFlags.STATIC.isSet(it.accessFlags) == api.static
+        } || owner != null && AccessFlags.PUBLIC.isSet(owner.accessFlags) && api.field != null && owner.fields.any {
+            it.origName == api.field && it.origType == api.result && AccessFlags.PUBLIC.isSet(it.accessFlags) && !AccessFlags.STATIC.isSet(it.accessFlags)
         }, "${api.owner}->${api.name} is no longer a public method Keep deleted messages can call")
     }
     for ((owner, name, type) in FIELDS) {

@@ -7,6 +7,7 @@ package app.morphe.patches.telegram.misc.api
 import app.morphe.patcher.Fingerprint
 import app.morphe.util.names.addInstructions
 import app.morphe.util.names.addInstructionsWithLabels
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.bytecodePatch
@@ -49,7 +50,7 @@ internal val PROCESS_ERROR_ANCHORS = setOf("BALANCE_TOO_LOW", "CHANNELS_TOO_MUCH
 internal fun isProcessError(method: Method): Boolean {
     val types = method.parameterTypes.map { it.toString() }
     if (!AccessFlags.STATIC.isSet(method.accessFlags) || types.size != 5 || types[0] != "I" || types[1] != TL_ERROR ||
-        types[3] != TL_OBJECT || types[4] != "[$OBJECT" || !method.origDefiningClass.startsWith("Lorg/telegram/ui/")
+        types[3] != TL_OBJECT || types[4] != "[$OBJECT" || !method.origDefiningClass.inTelegramPackage("Lorg/telegram/ui/")
     ) return false
     val strings = method.implementation?.instructions
         ?.mapNotNull { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string }?.toSet().orEmpty()

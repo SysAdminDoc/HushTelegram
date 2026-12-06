@@ -68,6 +68,8 @@ private const val CONFIG_GET = "Lorg/telegram/messenger/AppGlobalConfig\$ConfigB
 // 13.2 inlines get(): the flag's handler, cast to its Internal, and that handler's value.
 private const val CONFIG_BOOLEAN_INTERNAL = "Lorg/telegram/messenger/AppGlobalConfig\$ConfigBoolean\$Internal;"
 private const val CONFIG_BOOLEAN_VALUE = "$CONFIG_BOOLEAN_INTERNAL->value:Z"
+// 13.4 keeps the value on ConfigBoolean itself, and get() inlines to a read of it.
+private const val CONFIG_BOOLEAN_OWN_VALUE = "Lorg/telegram/messenger/AppGlobalConfig\$ConfigBoolean;->value:Z"
 private const val WALLET_ROW = 25
 // The chat list's menu, found by the entries Telegram adds before Wallet with the same add.
 internal val MENU_NEIGHBORS = listOf("NewGroup", "SavedMessages").map { "Lorg/telegram/messenger/R\$string;->$it:I" }
@@ -551,7 +553,8 @@ private fun mergedConfigGet(getter: MethodReference, flagType: String): Boolean 
 /**
  * The if-eqz that decides on the walletAvailable value read at [read], with nothing else in
  * between: through ConfigBoolean.get() (13.2's merged one included) and its result, or, where 13.2
- * inlines get(), through the flag's handler cast to its Internal and that handler's value. Plus
+ * inlines get(), through the flag's handler cast to its Internal and that handler's value (13.4 keeps
+ * the value on the flag itself, so its inlined get() reads that field alone). Plus
  * Messenger loads the next entry's number into another register between the value and its branch,
  * and that constant may sit there too. Null for any other shape.
  */
@@ -565,6 +568,12 @@ internal fun walletGate(body: List<Instruction>, read: Int): Int? {
         body.getOrNull(read + 2)?.opcode == Opcode.MOVE_RESULT &&
         body.getOrNull(called)?.opcode == Opcode.IF_EQZ && body[called].namedRegisters() == body[read + 2].namedRegisters()
     ) return called
+    val own = body.getOrNull(read + 1)
+    if (own?.opcode == Opcode.IGET_BOOLEAN && own.reference() == CONFIG_BOOLEAN_OWN_VALUE && own.namedRegisters().getOrNull(1) == flag) {
+        val held = own.namedRegisters().first()
+        val branch = read + 2 + (if (body.getOrNull(read + 2)?.let { it.opcode in GATE_CONSTANTS && it.namedRegisters().single() != held } == true) 1 else 0)
+        return branch.takeIf { body.getOrNull(it)?.opcode == Opcode.IF_EQZ && body[it].namedRegisters() == listOf(held) }
+    }
     val handler = body.getOrNull(read + 1)
     val cast = body.getOrNull(read + 2)
     val value = body.getOrNull(read + 3)

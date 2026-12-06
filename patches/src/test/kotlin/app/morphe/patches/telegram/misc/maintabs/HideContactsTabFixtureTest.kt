@@ -616,7 +616,7 @@ class HideContactsTabFixtureTest {
                 assertEquals("$name: $flag", value, (status.first() as WideLiteralInstruction).wideLiteral)
             }
         }
-        assertTrue("$redrawn", listOf("telegram-web-13.3.1-", "telegram-play-13.3.1-").all { build -> redrawn.any { it.startsWith(build) } })
+        assertTrue("$redrawn", listOf("telegram-web-13.4.4-", "telegram-play-13.4.4-").all { build -> redrawn.any { it.startsWith(build) } })
     }
 
     @Test fun `a Downloads button that no longer animates leaves both Downloads switches out and the rest in`() {

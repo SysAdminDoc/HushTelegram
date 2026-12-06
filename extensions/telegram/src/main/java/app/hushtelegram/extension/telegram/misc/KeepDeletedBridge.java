@@ -101,7 +101,7 @@ final class KeepDeletedBridge implements KeepDeleted.Source, KeepEdits.Source {
 
     @Override public KeepEdits.Stored stored(long dialogId, int id) throws Exception {
         String sql = "SELECT out, ttl, data FROM messages_v2 WHERE mid = " + id + " AND uid = " + dialogId;
-        Object database = call(storage, "getDatabase");
+        Object database = HostNames.getterOrField(storage, "getDatabase", "database");
         Object cursor = method(database.getClass(), "queryFinalized", String.class, Object[].class).invoke(database, sql, new Object[0]);
         try {
             Class<?> type = cursor.getClass();
@@ -124,7 +124,7 @@ final class KeepDeletedBridge implements KeepDeleted.Source, KeepEdits.Source {
     }
 
     @Override public void post(Runnable work) throws Exception {
-        Object queue = call(storage, "getStorageQueue");
+        Object queue = HostNames.getterOrField(storage, "getStorageQueue", "storageQueue");
         Object accepted = method(queue.getClass(), "postRunnable", Runnable.class).invoke(queue, work);
         if (Boolean.FALSE.equals(accepted)) throw new IllegalStateException("the storage queue took no work");
     }
@@ -138,7 +138,7 @@ final class KeepDeletedBridge implements KeepDeleted.Source, KeepEdits.Source {
         // The same lookup Telegram's own deletion starts with: a chat's messages, or any chat but a channel.
         String sql = "SELECT uid, mid, out, ttl, data FROM messages_v2 WHERE mid IN(" + list + ")"
                 + (dialogId != 0 ? " AND uid = " + dialogId : " AND is_channel = 0");
-        Object database = call(storage, "getDatabase");
+        Object database = HostNames.getterOrField(storage, "getDatabase", "database");
         Object cursor = method(database.getClass(), "queryFinalized", String.class, Object[].class).invoke(database, sql, new Object[0]);
         ArrayList<KeepDeleted.Row> rows = new ArrayList<>();
         try {

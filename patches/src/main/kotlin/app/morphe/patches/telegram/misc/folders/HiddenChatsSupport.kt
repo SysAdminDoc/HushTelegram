@@ -25,7 +25,9 @@ import app.morphe.patches.telegram.misc.extension.freeLocalsAt
 import app.morphe.patches.telegram.misc.extension.localRegisterCount
 import app.morphe.patches.telegram.misc.extension.requireStatusMethod
 import app.morphe.patches.telegram.misc.extension.writeStub
+import app.morphe.patches.telegram.misc.localcontrols.CONFIG_INT_GET
 import app.morphe.patches.telegram.misc.localcontrols.Mention
+import app.morphe.patches.telegram.misc.localcontrols.configInt
 import app.morphe.patches.telegram.misc.localcontrols.controlBody
 import app.morphe.patches.telegram.misc.localcontrols.controlField
 import app.morphe.patches.telegram.misc.localcontrols.controlHook
@@ -112,9 +114,12 @@ internal const val FOLDER_PIN_LIMIT = "$MESSAGES_CONTROLLER->maxFolderPinnedDial
  * the controller into a runnable of its own, where it reads the limit like a pin check would.
  */
 private const val FOLDER_PIN_LIMIT_KEY = "maxFolderPinnedDialogsCountDefault"
-/** What those checks read for the chat list itself. The archive's and the folder tabs' read is one shared branch, left alone. */
+/**
+ * What those checks read for the chat list itself. The archive's and the folder tabs' read is one shared branch, left alone.
+ * 13.4 keeps these four in AppGlobalConfig, where each check reads a limit's holder and asks it with get().
+ */
 internal val MAIN_PIN_LIMITS = listOf("maxPinnedDialogsCountPremium", "maxPinnedDialogsCountDefault",
-    "dialogFiltersPinnedLimitPremium", "dialogFiltersPinnedLimitDefault").map { "$MESSAGES_CONTROLLER->$it:I" }.toSet()
+    "dialogFiltersPinnedLimitPremium", "dialogFiltersPinnedLimitDefault").map(::configInt).toSet()
 
 /** The call that hands the sorted lists to the extension: one instruction. */
 internal const val HIDDEN_CHATS_SIZE = 1
@@ -154,10 +159,35 @@ internal fun Instruction.buildsUnpinTask(task: String): Boolean {
     return opcode == Opcode.INVOKE_DIRECT && call.definingClass == task && call.name == "<init>" && call.origParameterTypes == UNPIN_TASK_SHAPE
 }
 
-/** Each read of the chat list's own pin limit in [this], looked up the same way. */
-internal fun Method.mainPinLimitReads(): List<Int> {
+/** Each read of one of the chat list's own pin limit holders in [this], looked up the same way. */
+internal fun Method.mainPinLimitHolders(): List<Int> {
     val body = controlBody()
-    return body.indices.filter { body[it].opcode == Opcode.IGET && body[it].controlRef() in MAIN_PIN_LIMITS }
+    return body.indices.filter { body[it].opcode == Opcode.IGET_OBJECT && body[it].controlRef() in MAIN_PIN_LIMITS }
+}
+
+/**
+ * Where those holders' limits arrive as numbers in [this]: the move-result after each one's get(),
+ * reached straight on or through a goto, since R8 lets the Premium branch jump to the free one's
+ * get() to share it. Each place once, in order, or null when a holder's read leads anywhere else.
+ */
+internal fun Method.mainPinLimitReads(): List<Int>? {
+    val body = controlBody()
+    val holders = mainPinLimitHolders()
+    if (holders.isEmpty()) return emptyList()
+    val flow = try {
+        ControlFlow.of(this)
+    } catch (unreadable: IllegalArgumentException) {
+        return null
+    }
+    return holders.map { holder ->
+        val register = (body[holder] as TwoRegisterInstruction).registerA
+        var get = holder + 1
+        if (body.getOrNull(get)?.opcode in GOTOS) get = flow.normal[get].singleOrNull() ?: return null
+        val result = body.getOrNull(get + 1)
+        if (body.getOrNull(get)?.let { it.opcode == Opcode.INVOKE_VIRTUAL && it.controlRef() == CONFIG_INT_GET &&
+                it.namedRegisters() == listOf(register) } != true || result?.opcode != Opcode.MOVE_RESULT) return null
+        get + 1
+    }.distinct().sorted()
 }
 
 /**
@@ -196,9 +226,12 @@ internal class HiddenChatsPlan(val sort: MutableMethod?, val at: Int, val contro
         for (reader in pinLimits.map(into)) {
             val untouched = reader.implementation!!.instructions.count { it.opcode != Opcode.NOP }
             val reads = reader.mainPinLimitReads()
-            // Last first, so the earlier index stays good. The read has just written over the controller, so the limit is all there is to hand on.
-            for (read in reads.asReversed()) {
-                val limit = (reader.controlBody()[read] as TwoRegisterInstruction).registerA
+            hiddenFits(!reads.isNullOrEmpty(), "a pin check's limit reads changed")
+            // Last first, so the earlier index stays good. The read has just written over the holder, so the limit is all there is to
+            // hand on. Right after its move-result, so only the path that read this limit runs the call: a branch that lands on the
+            // next instruction (the Premium side's jump past the free side's get()) keeps landing there, past it.
+            for (read in reads!!.asReversed()) {
+                val limit = (reader.controlBody()[read] as OneRegisterInstruction).registerA
                 reader.addInstructions(read + 1, """
                     invoke-static/range {v$limit .. v$limit}, $PIN_ROOM
                     move-result v$limit
@@ -571,7 +604,7 @@ private fun BytecodePatchContext.pinLimitReaders(): List<MutableMethod> {
     hiddenFits(readers.size == 2, "the pin checks are no longer two")
     return readers.map { (type, method) ->
         val reader = tgMutableClassDefBy(type).methods.single { it.toString() == method }
-        hiddenFits(reader.mainPinLimitReads().size == 2, "a pin check's limit reads changed")
+        hiddenFits(reader.mainPinLimitHolders().size == 2 && !reader.mainPinLimitReads().isNullOrEmpty(), "a pin check's limit reads changed")
         reader
     }
 }
@@ -613,6 +646,8 @@ internal const val UNCOUNTED = "$HIDDEN_CHATS->uncounted(${HIDDEN_OBJECT}J)Z"
 internal const val STORAGE_INSTANCE = "$STORAGE->getInstance(I)$STORAGE"
 internal const val RECOUNT = "$STORAGE->resetAllUnreadCounters(Z)V"
 internal const val STORAGE_QUEUE = "$STORAGE->getStorageQueue()Lorg/telegram/messenger/DispatchQueue;"
+/** The field getStorageQueue() returns, which every caller reads once 13.4's R8 drops the getter. */
+internal const val STORAGE_QUEUE_FIELD = "$STORAGE->storageQueue:Lorg/telegram/messenger/DispatchQueue;"
 internal const val POST_RUNNABLE = "Lorg/telegram/messenger/DispatchQueue;->postRunnable(Ljava/lang/Runnable;)Z"
 private const val CURSOR = "Lorg/telegram/SQLite/SQLiteCursor;"
 private const val QUERY = "Lorg/telegram/SQLite/SQLiteDatabase;->queryFinalized(Ljava/lang/String;[Ljava/lang/Object;)$CURSOR"
@@ -699,7 +734,7 @@ internal fun BytecodePatchContext.resolveUnreadCounts(): UnreadCountsPlan = try 
     UnreadCountsPlan(listOf(unreadRowSkip(), readChangeSkip()), null).also {
         // The hook hands controllerUser this MessagesStorage, and the settings page's recount reaches it by account.
         hiddenFits(tgMutableClassDefBy(STORAGE).origSuperclass == BASE_CONTROLLER, "MessagesStorage no longer reads its account the same way")
-        for ((reference, static) in listOf(STORAGE_INSTANCE to true, RECOUNT to false, STORAGE_QUEUE to false, POST_RUNNABLE to false)) {
+        for ((reference, static) in listOf(STORAGE_INSTANCE to true, RECOUNT to false, storageQueue() to false, POST_RUNNABLE to false)) {
             try {
                 requireReachable(reference, static)
             } catch (failed: PatchException) {
@@ -1254,12 +1289,16 @@ internal fun BytecodePatchContext.writeRecountStub() {
         invoke-virtual {v0, v1}, $RECOUNT
         return-void
     """)
-    writeStub(HIDDEN_CHATS, "onStorageThread", 3, """
-        invoke-static {p0}, $STORAGE_INSTANCE
-        move-result-object v0
-        invoke-virtual {v0}, $STORAGE_QUEUE
-        move-result-object v0
-        invoke-virtual {v0, p1}, $POST_RUNNABLE
-        return-void
-    """)
+    val queue = storageQueue()
+    val readQueue = if ('(' in queue) listOf("invoke-virtual {v0}, $queue", "move-result-object v0") else listOf("iget-object v0, v0, $queue")
+    writeStub(HIDDEN_CHATS, "onStorageThread", 3, (listOf("invoke-static {p0}, $STORAGE_INSTANCE", "move-result-object v0") + readQueue +
+        listOf("invoke-virtual {v0, p1}, $POST_RUNNABLE", "return-void")).joinToString("\n"))
+}
+
+/** How the stubs reach the storage queue: getStorageQueue(), or its field where 13.4's R8 dropped the getter. */
+private fun BytecodePatchContext.storageQueue(): String = try {
+    requireReachable(STORAGE_QUEUE, false)
+    STORAGE_QUEUE
+} catch (dropped: PatchException) {
+    STORAGE_QUEUE_FIELD
 }

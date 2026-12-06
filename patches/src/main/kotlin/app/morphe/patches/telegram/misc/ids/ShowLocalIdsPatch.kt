@@ -9,6 +9,7 @@ import app.morphe.util.names.loadsInt
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.util.names.addInstructionsWithLabels
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -213,7 +214,7 @@ internal fun BytecodePatchContext.resolveLocalIds(): LocalIdsPlan {
     val menuClass = tgMutableClassDefBy(menu!!.type)
     // 13.2 splits the item into a searchable item over a plain base; the base is the FrameLayout.
     val menuLine = generateSequence(menuClass as ClassDef) { owner -> owner.superclass?.let { classDefByOrNull(it) } }
-        .takeWhile { it.origType.startsWith("Lorg/telegram/") }.take(3).toList()
+        .takeWhile { it.origType.inTelegramPackage("Lorg/telegram/") }.take(3).toList()
     val menuTypes = menuLine.map { it.origType }
     controlShape(menuLine.all { AccessFlags.PUBLIC.isSet(it.accessFlags) } && menuLine.last().origSuperclass == "Landroid/widget/FrameLayout;",
         "native overflow owner changed")

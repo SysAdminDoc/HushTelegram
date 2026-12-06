@@ -13,7 +13,12 @@ import app.morphe.patches.telegram.misc.extension.freeLocalsAt
 import app.morphe.patches.telegram.misc.extension.parameterRegisterNumber
 import app.morphe.patches.telegram.misc.extension.requireParameterIntact
 import app.morphe.patches.telegram.misc.extension.writeStub
+import app.morphe.patches.telegram.misc.localcontrols.APP_GLOBAL_CONFIG
+import app.morphe.patches.telegram.misc.localcontrols.CONFIG_SET_VALUE
+import app.morphe.patches.telegram.misc.localcontrols.CONFIG_STRING_SET
+import app.morphe.patches.telegram.misc.localcontrols.CONTROLLER_CONFIG
 import app.morphe.patches.telegram.misc.localcontrols.Mention
+import app.morphe.patches.telegram.misc.localcontrols.configSet
 import app.morphe.patches.telegram.misc.localcontrols.classDefsMentioning
 import app.morphe.util.ControlFlow
 import app.morphe.util.call
@@ -78,6 +83,9 @@ private const val URI_BUILDER = "Landroid/net/Uri\$Builder;"
 internal const val INTENT = "Landroid/content/Intent;"
 private const val MC = "Lorg/telegram/messenger/MessagesController;"
 private const val UC = "Lorg/telegram/messenger/UserConfig;"
+/** The server's sign-in and autologin site lists, which 13.4 keeps in AppGlobalConfig holders. */
+internal val AUTH_DOMAINS = configSet("authDomains")
+internal val AUTOLOGIN_DOMAINS = configSet("autologinDomains")
 private const val TITLE = "Lorg/telegram/messenger/R\$string;->ShareLink:I"
 private const val CHOOSER = "$INTENT->createChooser($INTENT" + "Ljava/lang/CharSequence;)$INTENT"
 private const val TEXT_EXTRA = "$INTENT->putExtra(Ljava/lang/String;Ljava/lang/String;)$INTENT"
@@ -118,7 +126,7 @@ internal fun BytecodePatchContext.resolveLinkHooks(): LinkPlan {
     val classifierBody = classes[classifier.definingClass]?.methods?.singleOrNull { it.same(classifier) }
     checkShape(classifierBody != null && AccessFlags.PUBLIC.isSet(classes.getValue(classifier.definingClass).accessFlags) &&
         AccessFlags.PUBLIC.isSet(classifierBody.accessFlags) &&
-        AccessFlags.STATIC.isSet(classifierBody.accessFlags) && classifierBody.instructions().any { it.ref() == "$MC->authDomains:Ljava/util/Set;" },
+        AccessFlags.STATIC.isSet(classifierBody.accessFlags) && classifierBody.instructions().any { it.ref() == AUTH_DOMAINS },
         "native classifier isn't public static with the kept auth-domain check")
     checkShape(code[classification].opcode == Opcode.INVOKE_STATIC && code[classification + 1].opcode == Opcode.MOVE_RESULT,
         "native classification has no adjacent result")
@@ -240,15 +248,18 @@ internal data class AutologinGate(val index: Int, val code: String)
 
 /**
  * Telegram's dispatcher adds the account's sign-in token only when the link's host is on the
- * server's autologin list: it reads autologinDomains, asks the set, and skips the append when the
- * answer is false. The switch sits on that answer, so a token left off takes Telegram's own way for
+ * server's autologin list: it reads autologinDomains' holder and the set it holds (13.4's R8 reads
+ * the value in place of get()), asks the set, and skips the append when the answer is false. The switch sits on that answer, so a token left off takes Telegram's own way for
  * an unlisted site, rejoining routing exactly where the append would have.
  */
 internal fun resolveAutologinGate(plan: LinkPlan): AutologinGate {
     val browser = plan.browser
     val code = browser.instructions()
-    val domains = code.indices.singleOrNull { code[it].opcode == Opcode.IGET_OBJECT && code[it].ref() == "$MC->autologinDomains:Ljava/util/Set;" }
+    val holder = code.indices.singleOrNull { code[it].opcode == Opcode.IGET_OBJECT && code[it].ref() == AUTOLOGIN_DOMAINS }
         ?: fail("autologin domain check isn't unique")
+    val domains = holder + 1
+    checkShape(code.getOrNull(domains)?.let { it.opcode == Opcode.IGET_OBJECT && it.ref() == CONFIG_SET_VALUE &&
+        it.namedRegisters().getOrNull(1) == code[holder].namedRegisters()[0] } == true, "autologin domain list is no longer read from its holder")
     val set = code[domains].namedRegisters()[0]
     val contains = code.getOrNull(domains + 1) ?: fail("autologin domain check no longer asks the set")
     checkShape(contains.opcode == Opcode.INVOKE_INTERFACE && contains.ref() == "Ljava/util/Set;->contains(Ljava/lang/Object;)Z" &&
@@ -303,10 +314,13 @@ internal fun BytecodePatchContext.writeProtection(plan: LinkPlan) {
     val stub = tgMutableClassDefBy(LINKS).methods.singleOrNull { it.origName == "protectedByTelegram" &&
         it.origParameterTypes == listOf(URI) && it.origReturnType == "Z" && AccessFlags.STATIC.isSet(it.accessFlags) }
     checkShape(stub != null, "no native-protection stub")
-    for ((owner, name, type) in listOf(Triple(MC, "authDomains", "Ljava/util/Set;"),
-        Triple(MC, "autologinDomains", "Ljava/util/Set;"), Triple(UC, "selectedAccount", "I"))) {
-        val field = tgClassDefByOrNull(owner)?.fields?.singleOrNull { it.origName == name && it.origType == type }
-        checkShape(field != null && AccessFlags.PUBLIC.isSet(field.accessFlags) &&
+    // 13.4 keeps both lists in AppGlobalConfig holders, reached through the controller's config.
+    for ((owner, name, type) in listOf(Triple(MC, "config", APP_GLOBAL_CONFIG),
+        Triple(APP_GLOBAL_CONFIG, "authDomains", CONFIG_STRING_SET), Triple(APP_GLOBAL_CONFIG, "autologinDomains", CONFIG_STRING_SET),
+        Triple(CONFIG_STRING_SET, "value", "Ljava/util/Set;"), Triple(UC, "selectedAccount", "I"))) {
+        val host = tgClassDefByOrNull(owner)
+        val field = host?.fields?.singleOrNull { it.origName == name && it.origType == type }
+        checkShape(host != null && field != null && AccessFlags.PUBLIC.isSet(host.accessFlags) && AccessFlags.PUBLIC.isSet(field.accessFlags) &&
             AccessFlags.STATIC.isSet(field.accessFlags) == (owner == UC), "kept protection field $owner->$name is inaccessible")
     }
     val getter = tgClassDefByOrNull(MC)?.methods?.singleOrNull { it.origName == "getInstance" && it.origParameterTypes == listOf("I") && it.origReturnType == MC }
@@ -329,11 +343,14 @@ internal fun BytecodePatchContext.writeProtection(plan: LinkPlan) {
         sget v4, $UC->selectedAccount:I
         invoke-static {v4}, $MC->getInstance(I)$MC
         move-result-object v4
-        iget-object v5, v4, $MC->authDomains:Ljava/util/Set;
+        iget-object v4, v4, $CONTROLLER_CONFIG
+        iget-object v5, v4, $AUTH_DOMAINS
+        iget-object v5, v5, $CONFIG_SET_VALUE
         invoke-interface {v5, v3}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
         move-result v0
         if-nez v0, :hush_protected
-        iget-object v5, v4, $MC->autologinDomains:Ljava/util/Set;
+        iget-object v5, v4, $AUTOLOGIN_DOMAINS
+        iget-object v5, v5, $CONFIG_SET_VALUE
         invoke-interface {v5, v3}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
         move-result v0
         return v0

@@ -237,8 +237,11 @@ internal fun BytecodePatchContext.resolveBotSignIn(): BotSignInSites {
         CURRENT_USER to false, USER_IS_BOT to false, READ_AUTHORIZATION to true)) {
         requireReachable(reference, static)
     }
-    // The extension reads the app's API ID and hash at run time, the pair Telegram signs in with.
-    controlMembers(BUILD_SETTINGS, "static APP_ID:I", "static APP_HASH:Ljava/lang/String;")
+    // The extension reads the app's API ID and hash at run time, the pair Telegram signs in with. Its getInt
+    // also reads the byte or short 13.4's R8 narrows the ID to, until sign-in help gives the int back.
+    controlMembers(BUILD_SETTINGS, "static APP_HASH:Ljava/lang/String;")
+    controlShape(tgClassDefByOrNull(BUILD_SETTINGS)!!.fields.any { it.origName == "APP_ID" && it.origType in setOf("I", "S", "B") &&
+        AccessFlags.PUBLIC.isSet(it.accessFlags) && AccessFlags.STATIC.isSet(it.accessFlags) }, "$BUILD_SETTINGS no longer has static APP_ID")
     val authorization = tgClassDefByOrNull(AUTHORIZATION)
     controlShape(authorization != null && authorization.superclass == TelegramNames.of(this).type(ANY_AUTHORIZATION) &&
         tgClassDefByOrNull(ANY_AUTHORIZATION)?.superclass == TelegramNames.of(this).type(TLOBJECT),

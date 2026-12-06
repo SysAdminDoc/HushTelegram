@@ -7,6 +7,7 @@ package app.morphe.patches.telegram.misc.suggestions
 import app.morphe.patcher.Fingerprint
 import app.morphe.util.names.origRef
 import app.morphe.util.names.addInstructions
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -45,7 +46,7 @@ internal object ChatListSuggestionsFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf(),
     custom = { method, _ ->
-        method.origDefiningClass.startsWith("Lorg/telegram/ui/") && method.implementation?.instructions?.any {
+        method.origDefiningClass.inTelegramPackage("Lorg/telegram/ui/") && method.implementation?.instructions?.any {
             (it as? ReferenceInstruction)?.reference.let { it as? StringReference }?.string in BIRTHDAY_KEYS
         } == true
     },

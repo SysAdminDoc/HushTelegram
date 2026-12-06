@@ -8,6 +8,7 @@ import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.util.names.origRef
 import app.morphe.util.names.replaceInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
@@ -391,8 +392,9 @@ class KeepVideosMutedFixtureTest {
             assertTrue("$name: the viewer's player", refs.viewerPlayer in calls("player"))
             assertTrue("$name: the choice goes back to the player's selector", refs.setParameters in calls("apply"))
             assertTrue("$name: an override for the track picked", refs.overrideInit in calls("override"))
-            if (name == "telegram-web-13.3.1-73469.apk") {
-                assertEquals("Lorg/telegram/ui/ActionBar/q0;->e(IILjava/lang/CharSequence;)Lorg/telegram/ui/ActionBar/z0;", refs.addSubItem)
+            if (name == "telegram-web-13.4.4-74079.apk") {
+                // 13.4's R8 keeps the String overload, where 13.2's folded it into the CharSequence one.
+                assertEquals("Lp7;->e(IILjava/lang/String;)Ly7;", refs.addSubItem)
             }
             assertEquals(1L, status(context, "videoTracks"))
         }
@@ -502,7 +504,7 @@ class KeepVideosMutedFixtureTest {
             .filter { it.opcode == Opcode.INVOKE_VIRTUAL }
             .mapNotNull { (it as ReferenceInstruction).reference as? MethodReference }
             .filter { it.returnType == "V" && it.parameterTypes.map(CharSequence::toString).let { p -> p == listOf("Z") || p == listOf("F") } }
-            .map { it.origDefiningClass }.filter { it.startsWith("Lorg/telegram/") && it != PHOTO_VIEWER }.toSet() -
+            .map { it.origDefiningClass }.filter { it.inTelegramPackage("Lorg/telegram/") && it != PHOTO_VIEWER }.toSet() -
             turns.map { it.origType }.toSet()
         val playerDefs = FixtureDex.classes(build, players).values
         // The player's listeners, every media3 piece its quality choice names and the viewer's action bar
@@ -513,7 +515,7 @@ class KeepVideosMutedFixtureTest {
                     m.instructions().any { it.origRef() == "Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;" }
             }.flatMap { it.namedTypes() }
         }
-        val menus = turns.filter { it.origType == PHOTO_VIEWER }.flatMap { it.fields }.map { it.type }.filter { it.startsWith("Lorg/telegram/ui/ActionBar/") }
+        val menus = turns.filter { it.origType == PHOTO_VIEWER }.flatMap { it.fields }.map { it.type }.filter { it.inTelegramPackage("Lorg/telegram/ui/ActionBar/") }
         val known = (listOf(launch.type) + chats + players + turns.map { it.origType }).toMutableSet()
         val tracks = mutableListOf<ClassDef>()
         var wanted = (quality + menus).filter { it !in known && !it.startsWith("Lorg/telegram/messenger/") }.toSet()

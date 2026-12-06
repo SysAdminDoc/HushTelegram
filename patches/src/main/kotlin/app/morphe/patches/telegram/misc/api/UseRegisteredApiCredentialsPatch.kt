@@ -21,17 +21,23 @@ import app.morphe.util.call
 import app.morphe.util.namedRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21c
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.value.ByteEncodedValue
+import com.android.tools.smali.dexlib2.iface.value.EncodedValue
 import com.android.tools.smali.dexlib2.iface.value.IntEncodedValue
 import com.android.tools.smali.dexlib2.iface.value.NullEncodedValue
+import com.android.tools.smali.dexlib2.iface.value.ShortEncodedValue
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReference
 import app.morphe.util.names.origDefiningClass
 import app.morphe.util.names.origName
 import app.morphe.util.names.origParameterTypes
@@ -39,6 +45,7 @@ import app.morphe.util.names.origReturnType
 import app.morphe.util.names.origType
 import app.morphe.util.names.tgClassDefByOrNull
 import app.morphe.util.names.tgMutableClassDefBy
+import app.morphe.util.names.tgMutableClassDefByOrNull
 
 private const val PATCH = "Use registered Telegram API credentials"
 internal const val BUILD_VARS = "Lorg/telegram/messenger/BuildVars;"
@@ -59,6 +66,18 @@ private const val OUTPUT = "Lorg/telegram/tgnet/OutputSerializedData;"
 private const val UNKNOWN = -1
 internal const val QUOTE_ID_HINT =
     "On the command line, quote the ID (-O \"apiId='12345'\"): a bare number never reaches this option."
+
+/**
+ * The types APP_ID can have, with the opcodes that read and write each: the source's int, or since 13.4
+ * the smallest type the app's own ID fits, which R8 narrows it to (a byte on Telegram's builds, a short
+ * on Plus Messenger).
+ */
+private val ID_ACCESS = mapOf(
+    "I" to (Opcode.SGET to Opcode.SPUT),
+    "S" to (Opcode.SGET_SHORT to Opcode.SPUT_SHORT),
+    "B" to (Opcode.SGET_BYTE to Opcode.SPUT_BYTE),
+)
+private val STATIC_WRITES = setOf(Opcode.SPUT, Opcode.SPUT_SHORT, Opcode.SPUT_BYTE, Opcode.SPUT_OBJECT)
 
 /** Own registered application identity, configured while patching, before native initialization. */
 @Suppress("unused")
@@ -114,6 +133,8 @@ internal fun checkedApiCredentials(id: String?, hash: String?): ApiCredentials? 
 internal fun BytecodePatchContext.applyRegisteredApiCredentials(id: String?, hash: String?) {
     val credentials = checkedApiCredentials(id, hash) ?: return
     val plan = resolveApiCredentials()
+    // An ID from my.telegram.org rarely fits the byte or short 13.4's R8 leaves the field.
+    requireShape(widenApiId(), "the API ID field can't hold an int")
     plan.initializer.replaceInstruction(plan.id.index, "const v${plan.id.register}, ${credentials.id}")
     plan.initializer.replaceInstruction(plan.hash.index, "const-string v${plan.hash.register}, \"${credentials.hash}\"")
     // XOR preserves every ID and build-version bit. Zero is the uninitialized sentinel, so use
@@ -140,18 +161,20 @@ internal fun BytecodePatchContext.resolveApiCredentials(): ApiCredentialsPlan {
     val classes = types.map { tgMutableClassDefBy(it) }
     val build = classes.single { it.origType == BUILD_VARS }
     requireShape(AccessFlags.PUBLIC.isSet(build.accessFlags), "credential owner is inaccessible")
-    for ((name, type) in listOf("APP_ID" to "I", "APP_HASH" to STRING)) {
+    for (name in listOf("APP_ID", "APP_HASH")) {
         val field = build.fields.filter { it.origName == name }.unique("$name field")
         val initial = field.initialValue
-        val defaultValue = initial == null || if (name == "APP_ID")
-            (initial as? IntEncodedValue)?.value == 0 else initial is NullEncodedValue
+        val isId = name == "APP_ID"
+        val defaultValue = initial == null || if (isId) initial.isZero() else initial is NullEncodedValue
         // 13.2's R8 marks both fields final since only the initializer sets them. With no encoded value
         // that holds no constant a reader could have copied; a final field carrying one would.
         val constant = AccessFlags.FINAL.isSet(field.accessFlags) && initial != null
-        requireShape(field.origType == type && AccessFlags.PUBLIC.isSet(field.accessFlags) &&
-            AccessFlags.STATIC.isSet(field.accessFlags) && !constant &&
+        requireShape((if (isId) field.origType in ID_ACCESS else field.origType == STRING) &&
+            AccessFlags.PUBLIC.isSet(field.accessFlags) && AccessFlags.STATIC.isSet(field.accessFlags) && !constant &&
             defaultValue, "$name is not an initialized mutable static field")
     }
+    val idType = build.fields.single { it.origName == "APP_ID" }.origType
+    val idOpcodes = ID_ACCESS.getValue(idType).toList()
     val initializer = build.methods.filter { it.origName == "<clinit>" && it.parameterTypes.isEmpty() &&
         it.origReturnType == "V" && AccessFlags.STATIC.isSet(it.accessFlags) && it.implementation != null
     }.unique("credential initializer")
@@ -159,12 +182,12 @@ internal fun BytecodePatchContext.resolveApiCredentials(): ApiCredentialsPlan {
     val accesses = methods.flatMap { method -> method.instructions().mapIndexedNotNull { index, instruction ->
         instruction.credentialField()?.let { ApiAccess(method, index, instruction, it) }
     } }
-    val writes = accesses.filter { it.instruction.opcode in setOf(Opcode.SPUT, Opcode.SPUT_OBJECT) }
+    val writes = accesses.filter { it.instruction.opcode in STATIC_WRITES }
     requireShape(writes.size == 2 && writes.all { it.method === initializer } &&
         writes.map { it.field.origName }.toSet() == setOf("APP_ID", "APP_HASH"), "credential writes are not confined to initialization")
-    requireShape(accesses.all { access -> access.field.origType == (if (access.field.origName == "APP_ID") "I" else STRING) &&
-        access.instruction.opcode in (if (access.field.origName == "APP_ID") setOf(Opcode.SGET, Opcode.SPUT)
-            else setOf(Opcode.SGET_OBJECT, Opcode.SPUT_OBJECT))
+    requireShape(accesses.all { access -> if (access.field.origName == "APP_ID")
+        access.field.origType == idType && access.instruction.opcode in idOpcodes
+        else access.field.origType == STRING && access.instruction.opcode in setOf(Opcode.SGET_OBJECT, Opcode.SPUT_OBJECT)
     }, "a credential access lost its field type or static opcode")
 
     val origins = mutableMapOf<Method, ApiOrigins>()
@@ -209,7 +232,7 @@ internal fun BytecodePatchContext.resolveApiCredentials(): ApiCredentialsPlan {
             val fieldName = if (isId) "api_id" else "api_hash"
             val store = body.indices.filter { index -> body[index].field()?.let { field ->
                 (field.origName == fieldName || botFields(field.origDefiningClass)?.let { if (isId) it.first else it.second } == field.origName) &&
-                    field.origType == read.field.origType && body[index].opcode == if (isId) Opcode.IPUT else Opcode.IPUT_OBJECT
+                    field.origType == (if (isId) "I" else STRING) && body[index].opcode == if (isId) Opcode.IPUT else Opcode.IPUT_OBJECT
             } == true && body[index].namedRegisters().firstOrNull()?.let { register ->
                 origin(method, index, register) == setOf(read.index)
             } == true }.unique("authentication $fieldName binding")
@@ -273,6 +296,47 @@ internal fun BytecodePatchContext.resolveApiCredentials(): ApiCredentialsPlan {
     }
     return ApiCredentialsPlan(initializer, id, hash, reads.map { it.method }.distinct(), javaInit, nativeSites.second, versionRegister, apiRegister)
 }
+
+/**
+ * Gives BuildVars.APP_ID back the int the source declares: the field, its one write and every read.
+ * 13.4's R8 narrows it to the smallest type the app's own ID fits (see [ID_ACCESS]), and an ID registered
+ * at my.telegram.org rarely fits that, whether it goes in while patching or from the extension when the
+ * app starts. A build that kept the int, or a second call, changes nothing.
+ *
+ * @return false, having changed nothing, when BuildVars or the field is missing or an access isn't a plain
+ *   static read or write of its type
+ */
+internal fun BytecodePatchContext.widenApiId(): Boolean {
+    val build = tgMutableClassDefByOrNull(BUILD_VARS) ?: return false
+    val field = build.fields.singleOrNull { it.origName == "APP_ID" } ?: return false
+    if (field.type == "I") return true
+    val (read, write) = ID_ACCESS[field.type] ?: return false
+    if (!AccessFlags.STATIC.isSet(field.accessFlags) || field.initialValue?.isZero() == false) return false
+    val owners = linkedSetOf(build.origType)
+    forEachClassMentioning(Mention.member(BUILD_VARS, "APP_ID")) { owners += it.origType }
+    val sites = owners.flatMap { owner -> tgMutableClassDefBy(owner).methods.flatMap { method ->
+        method.instructions().mapIndexedNotNull { index, instruction ->
+            instruction.field()?.takeIf { it.definingClass == field.definingClass && it.name == field.name && it.type == field.type }
+                ?.let { Triple(method, index, instruction) }
+        }
+    } }
+    if (sites.any { it.third.opcode != read && it.third.opcode != write }) return false
+    val wide = ImmutableFieldReference(field.definingClass, field.name, "I")
+    for ((method, index, instruction) in sites) {
+        val opcode = if (instruction.opcode == read) Opcode.SGET else Opcode.SPUT
+        method.replaceInstruction(index, BuilderInstruction21c(opcode, (instruction as OneRegisterInstruction).registerA, wide))
+    }
+    // The class keeps its fields in a hashed set, and a field's hash takes in its type.
+    build.fields.remove(field)
+    field.setInitialValue(null)
+    field.setType("I")
+    build.fields.add(field)
+    return true
+}
+
+/** Whether [this] is the zero of an int, short or byte, what a field with no encoded value starts at. */
+private fun EncodedValue.isZero() = (this as? IntEncodedValue)?.value == 0 ||
+    (this as? ShortEncodedValue)?.value == 0.toShort() || (this as? ByteEncodedValue)?.value == 0.toByte()
 
 private data class ApiAccess(val method: Method, val index: Int, val instruction: Instruction, val field: FieldReference)
 

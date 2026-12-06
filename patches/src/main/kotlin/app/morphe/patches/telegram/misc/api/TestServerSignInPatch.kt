@@ -25,6 +25,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.util.names.addInstructions
 import app.morphe.util.names.addInstructionsWithLabels
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.util.names.origString
 import app.morphe.util.names.origType
 import app.morphe.util.names.tgMutableClassDefBy
@@ -251,7 +252,7 @@ internal fun BytecodePatchContext.resolveTestServerSignIn(): TestBackendCheck {
     val label = body.indices.filter { body[it].controlRef() == DEBUG_TEST_BACKEND }.controlSingle("the Test Backend label")
     val cell = (label - 1 downTo 0).firstOrNull { body[it].opcode == Opcode.NEW_INSTANCE }
     val cellType = cell?.let { body[it].controlRef() }
-    controlShape(cell != null && cellType != null && cellType.startsWith(CELLS_PACKAGE) &&
+    controlShape(cell != null && cellType != null && cellType.inTelegramPackage(CELLS_PACKAGE) &&
         body[cell + 1].opcode == Opcode.INVOKE_DIRECT && body[cell + 1].controlRef() == cellType + CELL_INIT,
         "the Test Backend label no longer goes on a checkbox cell")
     val test = (cell!! - 1 downTo 2).firstOrNull { body[it].opcode == Opcode.IF_EQZ }

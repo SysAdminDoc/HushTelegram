@@ -8,6 +8,7 @@ import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.util.names.origRef
 import app.morphe.util.names.addInstructions
 import app.morphe.util.names.replaceInstruction
@@ -381,7 +382,7 @@ class DisableDraftPreviewsFixtureTest {
             .filter { it.startsWith("L") && it !in owners.map(ClassDef::getType) }.toSet()
         val helperClasses = FixtureDex.classes(build, helpers + SAVE_DRAFT + INPUT_REPLY_TO + MONO_FORUM_REPLY).values
         // 13.2 names a callback's run as its interface's, so the interfaces come along.
-        val faces = FixtureDex.classes(build, helperClasses.flatMap { it.origInterfaces }.filter { it.startsWith("Lorg/telegram/") }.toSet()).values
+        val faces = FixtureDex.classes(build, helperClasses.flatMap { it.origInterfaces }.filter { it.inTelegramPackage("Lorg/telegram/") }.toSet()).values
         return PatchContexts.of((ExtensionDex.classes() + owners + helperClasses + faces +
             localSearchHosts(build) + (if (withSend) linkPreviewRulesClasses(build) else emptyList())).distinctBy(ClassDef::getType))
     }

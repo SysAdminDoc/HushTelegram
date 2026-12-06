@@ -5,6 +5,7 @@
 package app.morphe.patches.telegram.misc.theme
 
 import app.morphe.util.names.addInstructions
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
@@ -214,7 +215,7 @@ internal fun BytecodePatchContext.resolveBlackTheme(): BlackThemeSite {
         AccessFlags.STATIC.isSet(m.accessFlags) && m.parameterTypes.size == WALLPAPER_SHAPE.size &&
             WALLPAPER_SHAPE.indices.all { WALLPAPER_SHAPE[it] == null || WALLPAPER_SHAPE[it] == m.origParameterTypes[it].toString() }
     }.controlSingle("chat background builder")
-    controlShape(wallpaper.parameterTypes[WALLPAPER_PICKED].toString().let { it.startsWith("Lorg/telegram/") && it != wallpaper.origParameterTypes[0].toString() },
+    controlShape(wallpaper.parameterTypes[WALLPAPER_PICKED].toString().let { it.inTelegramPackage("Lorg/telegram/") && it != wallpaper.origParameterTypes[0].toString() },
         "the chat background builder no longer takes a picked wallpaper")
     controlShape(wallpaper.implementation!!.registerCount <= 256, "the chat background builder has too many registers to copy its parameters")
     controlShape(ControlFlow.of(wallpaper).normal.none { 0 in it }, "something jumps back to the start of the chat background builder")

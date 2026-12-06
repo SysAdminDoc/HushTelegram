@@ -17,6 +17,7 @@ import app.morphe.patches.telegram.misc.localcontrols.controlBody
 import app.morphe.patches.telegram.misc.localcontrols.controlRef
 import app.morphe.util.call
 import app.morphe.util.namedRegisters
+import app.morphe.util.names.inTelegramPackage
 import app.morphe.util.names.origName
 import app.morphe.util.names.origRef
 import app.morphe.util.names.tgMutableClassDefBy
@@ -43,7 +44,7 @@ class ChatPreviewFixtureTest {
     /** Every class of the action bar package, every class asking for a preview with a menu, and the extension. */
     private fun hosts(build: File): List<ClassDef> = (ExtensionDex.classes() + CHAT_PREVIEW_HOSTS.hostsOf(build.path) {
         FixtureDex.classesWhere(build, { true }) { m ->
-            m.definingClass.startsWith("Lorg/telegram/ui/ActionBar/") ||
+            m.definingClass.inTelegramPackage("Lorg/telegram/ui/ActionBar/") ||
                 m.controlBody().any { it.call()?.name == PRESENT_WITH_MENU }
         }
     }).distinctBy { it.type }
@@ -57,12 +58,13 @@ class ChatPreviewFixtureTest {
             val context = PatchContexts.of(hosts(build))
             val site = context.resolveChatPreview()
             // Plus Messenger's base hands the move to the layout, whose menu field and expand it names its own way.
+            // 13.4's R8 keeps the base in ActionBar and moves the menu row to the root package.
             val plus = name.startsWith("plus-")
-            val (base, item) = if (plus) "l2" to "c1" else if (name.contains("-73469")) "j2" to "z0" else "k2" to "a1"
-            assertEquals("Lorg/telegram/ui/ActionBar/$base;", site.base)
-            assertEquals("Lorg/telegram/ui/ActionBar/$item;", site.item)
-            assertEquals("$ACTION_BAR_LAYOUT->${if (plus) "f0" else "K"}:$PREVIEW_MENU", site.menuField)
-            assertEquals("$ACTION_BAR_LAYOUT->${if (plus) "r" else "q"}()V", site.expand)
+            val item = if (plus) "Lf9;" else if (name.contains("-74079")) "Ly7;" else "Lx7;"
+            assertEquals("Lorg/telegram/ui/ActionBar/e;", site.base)
+            assertEquals(item, site.item)
+            assertEquals("$ACTION_BAR_LAYOUT->${if (plus) "d0" else "K"}:$PREVIEW_MENU", site.menuField)
+            assertEquals("$ACTION_BAR_LAYOUT->${if (plus) "p" else "o"}()V", site.expand)
             val before = ImmutableMethod.of(site.present).code()
             assertEquals(emptyList<String>(), PatchLogCapture.warnings { chatPreviewButtonsPatch.execute(context) })
 
@@ -94,8 +96,11 @@ class ChatPreviewFixtureTest {
     @Test fun `a build whose previews build no menu items refuses before changing anything`() {
         for (build in Fixtures.declaredBuilds()) {
             val name = build.name
+            // The screens that ask for a preview go. 13.4 moved them and the base to the root package, so
+            // the base stays as the class that declares the preview.
             val context = PatchContexts.of(hosts(build).filter { cls ->
-                cls.type.startsWith("Lorg/telegram/ui/ActionBar/") || cls.methods.none { m -> m.controlBody().any { it.call()?.name == PRESENT_WITH_MENU } }
+                cls.type.startsWith("Lorg/telegram/ui/ActionBar/") || cls.methods.any { it.name == PRESENT_WITH_MENU } ||
+                    cls.methods.none { m -> m.controlBody().any { it.call()?.name == PRESENT_WITH_MENU } }
             })
             assertTrue("$name: resolving refuses", runCatching { context.resolveChatPreview() }.exceptionOrNull() is PatchException)
             val before = status(context).map { it.opcode }

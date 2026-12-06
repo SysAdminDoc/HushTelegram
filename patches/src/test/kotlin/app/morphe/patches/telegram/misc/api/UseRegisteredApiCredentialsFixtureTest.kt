@@ -56,6 +56,7 @@ import app.morphe.util.names.origParameterTypes
 import app.morphe.util.names.origString
 import app.morphe.util.names.tgMutableClassDefBy
 import app.morphe.util.names.tgClassDefBy
+import app.morphe.util.names.TelegramNames
 
 /** Registered credentials change two initialization literals and tag the native init version. Authentication stays intact. */
 class UseRegisteredApiCredentialsFixtureTest {
@@ -73,6 +74,10 @@ class UseRegisteredApiCredentialsFixtureTest {
             val context = PatchContexts.of(hosts)
             val plan = context.resolveApiCredentials()
             val before = state(context, hosts)
+            val stockId = context.tgClassDefBy(BUILD_VARS).fields.single { it.origName == "APP_ID" }.type
+            assertEquals("${build.name}: the API ID field's type in the app", STOCK_ID_TYPES.getValue(TelegramNames.of(context).build), stockId)
+            val stockAccesses = apiIdAccesses(context, hosts)
+            assertTrue("${build.name}: every API ID access names the field's type", stockAccesses.all { it.second == stockId })
             val oldInitializer = ImmutableMethod.of(plan.initializer)
             val oldConnection = ImmutableMethod.of(plan.connectionInitializer).instructions()
             withOptions(ID, HASH) { useRegisteredApiCredentialsPatch.execute(context) }
@@ -81,14 +86,23 @@ class UseRegisteredApiCredentialsFixtureTest {
             assertEquals(HASH, ((body[plan.hash.index] as ReferenceInstruction).reference as StringReference).string)
             assertEquals(oldInitializer.instructions().size, body.size)
             for (index in body.indices.filter { it !in setOf(plan.id.index, plan.hash.index) }) {
-                assertEquals("${build.name}: unchanged instruction $index", operation(oldInitializer.instructions()[index]), operation(body[index]))
+                assertEquals("${build.name}: unchanged instruction $index", widened(operation(oldInitializer.instructions()[index])),
+                    operation(body[index]))
             }
+            // An ID from my.telegram.org needs the int the source declares, which 13.4's R8 narrowed.
+            val idField = context.tgMutableClassDefBy(BUILD_VARS).fields.single { it.origName == "APP_ID" }
+            assertEquals("${build.name}: the API ID field is an int", "I", idField.type)
+            assertNull("${build.name}: starting at zero", idField.initialValue)
+            val accesses = apiIdAccesses(context, hosts)
+            assertEquals("${build.name}: every API ID read and its one write, now int ones",
+                stockAccesses.map { (opcode, _) -> (if (opcode in WRITES) Opcode.SPUT else Opcode.SGET) to "I" }, accesses)
+            assertEquals("${build.name}: one write", 1, accesses.count { it.first == Opcode.SPUT })
             val after = state(context, hosts)
             val buildVars = context.tgClassDefBy(BUILD_VARS).type
-            assertEquals("${build.name}: every class other than BuildVars and ConnectionsManager stays intact",
-                before - buildVars - CONNECTIONS, after - buildVars - CONNECTIONS)
-            assertEquals("${build.name}: every other connection method stays intact",
-                otherMethods(before, plan.connectionInitializer), otherMethods(after, plan.connectionInitializer))
+            assertEquals("${build.name}: every class other than BuildVars and ConnectionsManager stays intact, API ID reads aside",
+                widened(before) - buildVars - CONNECTIONS, after - buildVars - CONNECTIONS)
+            assertEquals("${build.name}: every other connection method stays intact, API ID reads aside",
+                otherMethods(widened(before), plan.connectionInitializer), otherMethods(after, plan.connectionInitializer))
             val connection = plan.connectionInitializer.instructions()
             val tag = connection[plan.nativeCall]
             assertEquals(Opcode.XOR_INT, tag.opcode)
@@ -108,7 +122,7 @@ class UseRegisteredApiCredentialsFixtureTest {
             assertEquals(-1, (invert as NarrowLiteralInstruction).narrowLiteral)
             assertEquals("native_init", connection[plan.nativeCall + 4].call()?.name)
             assertEquals(plan.versionRegister, connection[plan.nativeCall + 4].namedRegisters()[1])
-            assertEquals("${build.name}: only the version tag is added", oldConnection.map(::operation),
+            assertEquals("${build.name}: only the version tag is added", oldConnection.map { widened(operation(it)) },
                 connection.filterIndexed { index, _ -> index !in plan.nativeCall until plan.nativeCall + 4 }.map(::operation))
             assertEquals("${build.name}: initializer branches stay intact", ControlFlow.of(oldInitializer).normal.toList(),
                 ControlFlow.of(plan.initializer).normal.toList())
@@ -547,7 +561,28 @@ class UseRegisteredApiCredentialsFixtureTest {
             if (reference is StringReference) reference.string.hashCode() else reference?.origString(),
             (instruction as? WideLiteralInstruction)?.wideLiteral)
     }
+    /** Every read and write of BuildVars.APP_ID in [hosts], in order, as its opcode and the field type it names. */
+    private fun apiIdAccesses(context: BytecodePatchContext, hosts: List<ClassDef>) = hosts.flatMap { host ->
+        context.tgMutableClassDefBy(host.type).methods.flatMap { it.instructions() }
+    }.mapNotNull { instruction ->
+        instruction.field()?.takeIf { it.origDefiningClass == BUILD_VARS && it.origName == "APP_ID" }?.let { instruction.opcode to it.type }
+    }
+    /** [operation] as it reads once the API ID is an int: a narrow read or write of it a plain one. */
+    private fun widened(operation: List<Any?>): List<Any?> {
+        if ((operation[2] as? String)?.startsWith("$BUILD_VARS->APP_ID:") != true) return operation
+        return listOf(if ((operation[0] as Opcode) in WRITES) Opcode.SPUT else Opcode.SGET, operation[1], "$BUILD_VARS->APP_ID:I", operation[3])
+    }
+    /** [state] as it reads once the API ID is an int. */
+    @Suppress("UNCHECKED_CAST")
+    private fun widened(state: Map<String, List<Any?>>): Map<String, List<Any?>> = state.mapValues { (_, owner) ->
+        listOf(owner[0], owner[1], (owner[2] as List<List<Any?>>).map { method ->
+            method.toMutableList().also { it[5] = (method[5] as List<List<Any?>>).map { operation -> widened(operation) } }
+        })
+    }
     private companion object {
+        val WRITES = setOf(Opcode.SPUT, Opcode.SPUT_SHORT, Opcode.SPUT_BYTE)
+        /** BuildVars.APP_ID's type in each declared build: 13.4's R8 narrows it to what the app's own ID fits. */
+        val STOCK_ID_TYPES = mapOf("74079" to "B", "74071" to "B", "22790" to "S")
         const val ID = "12345678"
         const val HASH = "0123456789abcdef0123456789abcdef"
         const val FIREBASE_LOGIN = "Lorg/telegram/tgnet/TLRPC\$TL_auth_initFirebasePnvLogin;"

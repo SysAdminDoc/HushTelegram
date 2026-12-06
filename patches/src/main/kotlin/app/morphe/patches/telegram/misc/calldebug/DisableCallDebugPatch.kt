@@ -261,8 +261,10 @@ private fun Instruction.reference(): String? = origRef()
 private fun Instruction.field(): FieldReference? = (this as? ReferenceInstruction)?.reference as? FieldReference
 private fun Method.constructs(type: String) = instructions().any { it.opcode == Opcode.NEW_INSTANCE && it.reference() == type }
 private fun MethodReference.hasShape(parameters: List<String>, returns: String) = origReturnType == returns && origParameterTypes == parameters
+private val UPLOAD_PARAMETERS = listOf("Ljava/lang/String;", "Lorg/telegram/messenger/Utilities\$Callback;")
+/** FileLoader.uploadFile(path, callback); 13.4's R8 puts the callback first. */
 private fun Instruction.fileUpload() = call()?.let { it.origDefiningClass == "Lorg/telegram/messenger/FileLoader;" && it.origName == "uploadFile" &&
-    it.hasShape(listOf("Ljava/lang/String;", "Lorg/telegram/messenger/Utilities\$Callback;"), "V") } == true
+    (it.hasShape(UPLOAD_PARAMETERS, "V") || it.hasShape(UPLOAD_PARAMETERS.reversed(), "V")) } == true
 private fun Instruction.gzip() = call()?.let { it.origDefiningClass == "Lorg/telegram/messenger/AndroidUtilities;" && it.origName == "gzip" &&
     it.hasShape(listOf(FILE, FILE), "Z") } == true
 private fun Instruction.gzipWrite() = call()?.let { it.definingClass == "Ljava/util/zip/GZIPOutputStream;" && it.name == "write" } == true

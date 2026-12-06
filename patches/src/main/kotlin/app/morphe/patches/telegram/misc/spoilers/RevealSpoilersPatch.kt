@@ -62,6 +62,8 @@ private const val BLURRED = "$MESSAGE_OBJECT->needDrawBluredPreview()Z"
 private const val SENSITIVE = "$MESSAGE_OBJECT->isHiddenSensitive()Z"
 private const val PAID_PREVIEW = "$MESSAGE_OBJECT->hasExtendedMediaPreview()Z"
 private const val FORCE_PREVIEW = "Lorg/telegram/messenger/ImageReceiver;->setForcePreview(Z)V"
+/** The field setForcePreview sets, which 13.4's R8 writes in place of the call. */
+private const val FORCE_PREVIEW_FIELD = "Lorg/telegram/messenger/ImageReceiver;->forcePreview:Z"
 private const val MEDIA_EXISTS = "$MESSAGE_OBJECT->mediaExists:Z"
 private const val DOWNLOADS = "Lorg/telegram/messenger/DownloadController;"
 private const val CAN_DOWNLOAD = "$DOWNLOADS->canDownloadMedia($MESSAGE_OBJECT)Z"
@@ -347,7 +349,7 @@ internal fun BytecodePatchContext.resolveTimedBlur(): TimedBlurPlan {
 
 /**
  * Two checks jump straight to getFancyBlurFilter when the answer is true, one in front of them leads
- * to the first, and one goes straight into ImageReceiver.setForcePreview. Their indexes, the leading
+ * to the first, and one goes straight into ImageReceiver.setForcePreview (its field, from 13.4). Their indexes, the leading
  * one first and the preview last, or null when this isn't that method.
  */
 private fun Method.timedBlurIndexes(): List<Int>? {
@@ -366,8 +368,11 @@ private fun Method.timedBlurIndexes(): List<Int>? {
             tests(at, Opcode.IF_EQZ) && code.getOrNull(at + 3)?.opcode in JUMPS && code.landingOf(at + 3) == guards[0]
     }
     val preview = checks.singleOrNull { at ->
-        code.getOrNull(at + 2)?.controlRef() == FORCE_PREVIEW &&
-            code[at + 2].namedRegisters().last() == (code[at + 1] as OneRegisterInstruction).registerA
+        val sets = code.getOrNull(at + 2)
+        val answer = (code[at + 1] as OneRegisterInstruction).registerA
+        sets?.controlRef() == FORCE_PREVIEW && sets.namedRegisters().last() == answer ||
+            // 13.4 inlines setForcePreview into a write of its field.
+            sets?.opcode == Opcode.IPUT_BOOLEAN && sets.controlRef() == FORCE_PREVIEW_FIELD && sets.namedRegisters().first() == answer
     } ?: return null
     return listOf(leads.singleOrNull() ?: return null) + guards + preview
 }
