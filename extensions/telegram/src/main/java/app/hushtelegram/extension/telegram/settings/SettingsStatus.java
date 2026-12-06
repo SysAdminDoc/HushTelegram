@@ -243,6 +243,7 @@ public final class SettingsStatus {
     public static boolean skipAutologin() { return false; }
     public static boolean copiedLinkTracking() { return false; }
     public static boolean pastedLinkTracking() { return false; }
+    public static boolean sentLinkTracking() { return false; }
 
     public static boolean disableUpdateChecks() {
         return false;

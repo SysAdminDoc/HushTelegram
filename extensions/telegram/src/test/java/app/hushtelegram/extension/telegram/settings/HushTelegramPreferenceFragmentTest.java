@@ -1867,6 +1867,48 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * The ClearURLs list and redirect skipping change how every cleaned link is cleaned, so they show
+     * wherever link cleaning is in the build. Sent links have their own row, only on builds that hooked
+     * the send (#142). All three start off.
+     */
+    @Test
+    public void theClearUrlsRowsAreOffAndSentLinksNeedTheSendHook() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.STRIP_LINK_TRACKING);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.SENT_LINK_TRACKING);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            SwitchPreference sent = (SwitchPreference) page.findPreference(Settings.CLEAN_SENT_LINKS.key);
+            assertEquals("Clean links in messages you send", String.valueOf(sent.getTitle()));
+            assertEquals("Links in a message you send lose their tracking tags before it goes out, links hidden behind "
+                    + "words too. Bold, italics and other formatting stay where they were.", String.valueOf(sent.getSummary()));
+            SwitchPreference list = (SwitchPreference) page.findPreference(Settings.CLEARURLS_RULES.key);
+            assertEquals("Use the ClearURLs list", String.valueOf(list.getTitle()));
+            assertEquals("Wherever links are cleaned, the ClearURLs rule list picks which tags go. It knows the tracking "
+                    + "tags of about 200 sites and leaves the rest of a link alone. The list is built into this app and "
+                    + "never downloaded.", String.valueOf(list.getSummary()));
+            SwitchPreference redirects = (SwitchPreference) page.findPreference(Settings.UNWRAP_REDIRECTS.key);
+            assertEquals("Skip redirect links", String.valueOf(redirects.getTitle()));
+            assertEquals("Wherever links are cleaned, a link that only bounces you through a tracker, like Google's or "
+                    + "YouTube's, becomes the address it leads to.", String.valueOf(redirects.getSummary()));
+            for (SwitchPreference row : Arrays.asList(sent, list, redirects)) assertFalse(row.getKey(), row.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.CLEAN_SENT_LINKS.key));
+            assertNotNull(page.findPreference(Settings.CLEARURLS_RULES.key));
+            assertNotNull(page.findPreference(Settings.UNWRAP_REDIRECTS.key));
+        }
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.OPEN_EXTERNAL_LINKS);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNotNull(page.findPreference(Settings.OPEN_EXTERNAL_LINKS.key));
+            assertNull(page.findPreference(Settings.CLEARURLS_RULES.key));
+            assertNull(page.findPreference(Settings.UNWRAP_REDIRECTS.key));
+        }
+    }
+
+    /**
      * The Folder icons row sits with the folder tab rows, says what is picked, lists None and the
      * three packs with the saved one checked, and a pick saves at once and closes the list (#53).
      */

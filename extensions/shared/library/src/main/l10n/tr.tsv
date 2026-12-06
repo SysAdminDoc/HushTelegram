@@ -1357,6 +1357,17 @@ Clean links when you copy or paste	Kopyalarken veya yapıştırırken bağlantı
 A link you copy in Telegram, or paste into the message box, loses the same tracking tags. Only text that is one link and nothing else is changed.	Telegram'da kopyaladığınız ya da mesaj kutusuna yapıştırdığınız bağlantı aynı izleme etiketlerini kaybeder. Yalnızca tek bir bağlantıdan oluşan metin değişir.
 copied links	kopyalanan bağlantılar
 pasted links	yapıştırılan bağlantılar
+# context: Switch under Links (#142) that removes tracking tags from the links in a message as you send it, links behind formatted words included.
+Clean links in messages you send	Gönderdiğiniz mesajlardaki bağlantıları temizle
+Links in a message you send lose their tracking tags before it goes out, links hidden behind words too. Bold, italics and other formatting stay where they were.	Gönderdiğiniz mesajdaki bağlantılar, mesaj gitmeden önce izleme etiketlerini kaybeder. Kelimelerin arkasına gizlenmiş bağlantılar da buna dahildir. Kalın, italik ve diğer biçimlendirmeler yerinde kalır.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Strip link tracking that cleans the links in messages as you send them (#142).
+links in messages you send	gönderdiğiniz mesajlardaki bağlantılar
+# context: Switch under Links (#142). ClearURLs is the name of an open-source project and its list of tracking tags; keep the name as it is.
+Use the ClearURLs list	ClearURLs listesini kullan
+Wherever links are cleaned, the ClearURLs rule list picks which tags go. It knows the tracking tags of about 200 sites and leaves the rest of a link alone. The list is built into this app and never downloaded.	Bağlantıların temizlendiği her yerde, hangi etiketlerin kaldırılacağına ClearURLs kural listesi karar verir. Liste yaklaşık 200 sitenin izleme etiketlerini bilir ve bağlantının geri kalanına dokunmaz. Liste bu uygulamanın içinde gelir ve hiç indirilmez.
+# context: Switch under Links (#142). A redirect link is a tracker's address that only forwards you to the real page, like Google's /url?q= links.
+Skip redirect links	Yönlendirme bağlantılarını atla
+Wherever links are cleaned, a link that only bounces you through a tracker, like Google's or YouTube's, becomes the address it leads to.	Bağlantıların temizlendiği her yerde, sizi yalnızca Google'ınki veya YouTube'unki gibi bir izleyiciden geçiren bir bağlantı, gittiği adrese dönüşür.
 # context: Third switch under Faster downloads on the Playback page (#53). An upload is sending a file to Telegram; pieces are the chunks it is cut into.
 Faster uploads	Daha hızlı yüklemeler
 Uploads keep four times as many pieces on their way at once. Telegram's servers still decide how fast an account can send. The next upload picks this up.	Yüklemeler aynı anda dört kat daha fazla parçayı yolda tutar. Bir hesabın ne kadar hızlı gönderebileceğine yine Telegram'ın sunucuları karar verir. Sonraki yükleme bunu kullanır.

@@ -15,6 +15,7 @@ import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
+import app.morphe.patches.telegram.misc.drafts.linkPreviewRulesClasses
 import app.morphe.patches.telegram.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.telegram.misc.localcontrols.APP_GLOBAL_CONFIG
 import app.morphe.patches.telegram.misc.localcontrols.CONFIG_SET_VALUE
@@ -46,6 +47,7 @@ import org.junit.Test
 import java.io.File
 import app.morphe.util.names.origDefiningClass
 import app.morphe.util.names.origName
+import app.morphe.util.names.origParameterTypes
 import app.morphe.util.names.origReturnType
 import app.morphe.util.names.tgMutableClassDefBy
 
@@ -129,6 +131,30 @@ class LinkRoutingFixtureTest {
             assertEquals(if (external) 0 else 1, plan.browser.instructions().count { it.ref()?.startsWith("$LINKS->cleanOpenedUri(") == true })
             assertEquals(if (external) 1 else 0, plan.browser.instructions().count { it.ref()?.startsWith("$LINKS->tryOpenExternal(") == true })
             assertEquals(if (external) 0 else 1, plan.browser.instructions().count { it.ref() == AUTOLOGIN_GATE })
+        }
+    }
+
+    /** Sent links are a part of Strip link tracking a build can be without; the rest stays (#142). */
+    @Test fun `Strip link tracking hooks the send where it finds it and says so, and keeps the rest where it doesn't`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val context = PatchContexts.of((ExtensionDex.classes() + hostClasses(build) + linkPreviewRulesClasses(build)).distinctBy { it.type })
+            stripLinkTrackingPatch.execute(context)
+            (trackingFlags + "sentLinkTracking").forEach { assertFlag(context, it, true) }
+            assertEquals("${build.name}: the send's first call is the cleaner", CLEAN_SENT, sendOf(context).instructions().first().ref())
+
+            val without = PatchContexts.of(ExtensionDex.classes() + hostClasses(build))
+            stripLinkTrackingPatch.execute(without)
+            trackingFlags.forEach { assertFlag(without, it, true) }
+            assertFlag(without, "sentLinkTracking", false)
+            assertTrue("${build.name}: no send stub is written", without.tgMutableClassDefBy(LINKS).methods.single { it.origName == "sentText" }
+                .instructions().any { it.ref() == "Lapp/hushtelegram/extension/telegram/misc/LinkRouting\$Sent;" })
+
+            val noStatus = PatchContexts.of((ExtensionDex.classes() + hostClasses(build) + linkPreviewRulesClasses(build)).distinctBy { it.type })
+            val sendBefore = sendOf(noStatus).state()
+            noStatus.tgMutableClassDefBy(SETTINGS_STATUS).methods.removeAll { it.origName == "sentLinkTracking" }
+            assertThrows(PatchException::class.java) { stripLinkTrackingPatch.execute(noStatus) }
+            assertEquals("${build.name}: an extension without the flag changes no send", sendBefore, sendOf(noStatus).state())
+            trackingFlags.forEach { assertFlag(noStatus, it, false) }
         }
     }
 
@@ -381,6 +407,9 @@ class LinkRoutingFixtureTest {
         (instruction as? ArrayPayload)?.arrayElements,
     )
 
+    private fun sendOf(context: BytecodePatchContext): Method = context.tgMutableClassDefBy(SENT_HELPER).methods.single {
+        it.origName == "sendMessage" && it.origParameterTypes == listOf(SENT_PARAMS) && it.implementation != null }
+
     private fun assertFlag(context: BytecodePatchContext, name: String, enabled: Boolean) {
         val body = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == name }.instructions()
         assertEquals(Opcode.CONST_4, body[0].opcode)
@@ -408,7 +437,8 @@ class LinkRoutingFixtureTest {
         val HOST_CENSUS = FixtureDex.ClassCensus()
         const val MC = "Lorg/telegram/messenger/MessagesController;"
         const val UC = "Lorg/telegram/messenger/UserConfig;"
-        val RUNTIME_WORDS = mapOf("tryOpenExternal" to 5, "cleanOpenedUri" to 3, "cleanShareIntent" to 1, "addAutologinToken" to 1)
+        val RUNTIME_WORDS = mapOf("tryOpenExternal" to 5, "cleanOpenedUri" to 3, "cleanShareIntent" to 1, "addAutologinToken" to 1,
+            "cleanSent" to 1)
         const val AUTOLOGIN_GATE = "$LINKS->addAutologinToken(Z)Z"
     }
 }

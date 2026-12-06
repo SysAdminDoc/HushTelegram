@@ -1357,6 +1357,17 @@ Clean links when you copy or paste	Pulisci i link quando li copi o li incolli
 A link you copy in Telegram, or paste into the message box, loses the same tracking tags. Only text that is one link and nothing else is changed.	Un link che copi in Telegram o incolli nel campo del messaggio perde le stesse etichette di tracciamento. Viene modificato solo il testo che è un unico link e nient'altro.
 copied links	link copiati
 pasted links	link incollati
+# context: Switch under Links (#142) that removes tracking tags from the links in a message as you send it, links behind formatted words included.
+Clean links in messages you send	Pulisci i link nei messaggi che invii
+Links in a message you send lose their tracking tags before it goes out, links hidden behind words too. Bold, italics and other formatting stay where they were.	I link in un messaggio che invii perdono i tag di tracciamento prima che parta, anche quelli nascosti dietro le parole. Grassetto, corsivo e altra formattazione restano dove erano.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Strip link tracking that cleans the links in messages as you send them (#142).
+links in messages you send	link nei messaggi che invii
+# context: Switch under Links (#142). ClearURLs is the name of an open-source project and its list of tracking tags; keep the name as it is.
+Use the ClearURLs list	Usa l'elenco di ClearURLs
+Wherever links are cleaned, the ClearURLs rule list picks which tags go. It knows the tracking tags of about 200 sites and leaves the rest of a link alone. The list is built into this app and never downloaded.	Ovunque i link vengano puliti, l'elenco di regole di ClearURLs decide quali tag togliere. Conosce i tag di tracciamento di circa 200 siti e lascia stare il resto del link. L'elenco è incluso in questa app e non viene mai scaricato.
+# context: Switch under Links (#142). A redirect link is a tracker's address that only forwards you to the real page, like Google's /url?q= links.
+Skip redirect links	Salta i link di reindirizzamento
+Wherever links are cleaned, a link that only bounces you through a tracker, like Google's or YouTube's, becomes the address it leads to.	Ovunque i link vengano puliti, un link che ti fa solo passare da un tracker, come quello di Google o di YouTube, diventa l'indirizzo a cui porta.
 # context: Third switch under Faster downloads on the Playback page (#53). An upload is sending a file to Telegram; pieces are the chunks it is cut into.
 Faster uploads	Upload più veloci
 Uploads keep four times as many pieces on their way at once. Telegram's servers still decide how fast an account can send. The next upload picks this up.	Gli upload mantengono in viaggio quattro volte più parti contemporaneamente. I server di Telegram decidono comunque quanto velocemente un account può inviare. Il prossimo upload adotta questa modifica.

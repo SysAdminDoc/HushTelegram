@@ -2118,6 +2118,18 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("A link you copy in Telegram, or paste into the message box, loses the same tracking tags. "
                                 + "Only text that is one link and nothing else is changed.")));
             }
+            if (PatchFamily.Capability.SENT_LINK_TRACKING.installed()) {
+                links.addPreference(toggle(context, Settings.CLEAN_SENT_LINKS, L10n.t("Clean links in messages you send"),
+                        L10n.t("Links in a message you send lose their tracking tags before it goes out, links hidden behind "
+                                + "words too. Bold, italics and other formatting stay where they were.")));
+            }
+            links.addPreference(toggle(context, Settings.CLEARURLS_RULES, L10n.t("Use the ClearURLs list"),
+                    L10n.t("Wherever links are cleaned, the ClearURLs rule list picks which tags go. It knows the tracking "
+                            + "tags of about 200 sites and leaves the rest of a link alone. The list is built into this app "
+                            + "and never downloaded.")));
+            links.addPreference(toggle(context, Settings.UNWRAP_REDIRECTS, L10n.t("Skip redirect links"),
+                    L10n.t("Wherever links are cleaned, a link that only bounces you through a tracker, like Google's or "
+                            + "YouTube's, becomes the address it leads to.")));
             if (PatchFamily.Capability.SKIP_AUTOLOGIN.installed()) {
                 links.addPreference(toggle(context, Settings.SKIP_AUTOLOGIN, L10n.t("No automatic sign-in on Telegram's sites"),
                         L10n.t("Telegram adds a sign-in token for your account to links to some of its own websites. With this on, "

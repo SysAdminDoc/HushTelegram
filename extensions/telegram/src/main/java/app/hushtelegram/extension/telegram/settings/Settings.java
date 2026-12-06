@@ -1540,6 +1540,24 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_strip_link_copy_paste", FALSE);
 
     /**
+     * Links in a message you send lose their tracking tags before it leaves (#142): its text, its
+     * hidden links and a picked preview's address. Formatting keeps its place.
+     */
+    public static final BooleanSetting CLEAN_SENT_LINKS =
+            new BooleanSetting("hushtelegram_clean_sent_links", FALSE);
+
+    /**
+     * Wherever links are cleaned, the ClearURLs rule list the build carries decides which tags go
+     * (#142), and a link keeps every tag it doesn't name. Off, only the short built-in list is used.
+     */
+    public static final BooleanSetting CLEARURLS_RULES =
+            new BooleanSetting("hushtelegram_clearurls_rules", FALSE);
+
+    /** Wherever links are cleaned, a link that only redirects becomes the link it leads to (#142). */
+    public static final BooleanSetting UNWRAP_REDIRECTS =
+            new BooleanSetting("hushtelegram_unwrap_redirects", FALSE);
+
+    /**
      * telegram.org's build stops checking for its own updates, which can't install over a re-signed
      * build anyway ({@link app.hushtelegram.extension.telegram.misc.UpdateChecks}).
      */
