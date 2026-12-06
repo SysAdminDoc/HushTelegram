@@ -554,7 +554,9 @@ private fun caseConstant(flow: ControlFlow, use: Int, register: Int): Int? {
 /**
  * Whether [type]'s run does the same for cases [a] and [b]: the same case, or, in a lambda R8 merged,
  * two arms of the one switch on the case that take the same straight steps to a return without
- * reading the case. 13.4 posts its two link clears as two such cases.
+ * reading the case. 13.4 posts its two link clears as two such cases. Plus's in-try clear [b] (13.2.2.1
+ * and 13.4.3.0 alike) also skips the panel refresh once while a flag of its own is set and then lowers
+ * the flag; with that guard taken out it's the clear [a] the skip goes to, which always refreshes.
  */
 private fun BytecodePatchContext.sameClearWork(type: String, a: Int, b: Int): Boolean {
     if (a == b) return true
@@ -568,13 +570,28 @@ private fun BytecodePatchContext.sameClearWork(type: String, a: Int, b: Int): Bo
         ?: return false
     val reads = body.count { it.field()?.let { f -> f.definingClass == field.definingClass && f.name == field.name } == true }
     if (field.definingClass != type || reads != 1) return false
-    fun arm(key: Int): List<Instruction>? {
+    val flow = ControlFlow.of(run)
+    // Plus's one-shot guard at [at]: read a boolean of the screen the arm clears, step over the one
+    // instruction after the branch while it's set, and lower the same boolean right behind it.
+    fun guard(start: Int, at: Int): Boolean {
+        val read = body[at].takeIf { it.opcode == Opcode.IGET_BOOLEAN } ?: return false
+        val flag = read.field() ?: return false
+        val screen = body[start].takeIf { it.opcode == Opcode.IPUT_OBJECT }?.field()?.definingClass
+        val lower = body.getOrNull(at + 3)?.takeIf { it.opcode == Opcode.IPUT_BOOLEAN } ?: return false
+        return flag.definingClass == screen && read.namedRegisters()[1] == body[start].namedRegisters()[1] &&
+            body[at + 1].opcode == Opcode.IF_NEZ && body[at + 1].namedRegisters() == listOf(read.namedRegisters()[0]) &&
+            flow.normal[at + 1].toSet() == setOf(at + 2, at + 3) && body[at + 2] !is OffsetInstruction &&
+            lower.namedRegisters()[1] == read.namedRegisters()[1] && lower.field() == flag
+    }
+    fun arm(key: Int, guarded: Boolean): List<Instruction>? {
         val start = switchCaseStart(body, key)?.takeIf { it > switch } ?: return null
         val end = (start until body.size).firstOrNull { body[it].opcode == Opcode.RETURN_VOID } ?: return null
-        return body.subList(start, end + 1).takeIf { steps -> steps.none { it is OffsetInstruction || case in it.namedRegisters() } }
+        val skipped = if (guarded) (start until end).firstOrNull { guard(start, it) }?.let { setOf(it, it + 1, it + 3) }.orEmpty() else emptySet()
+        return (start..end).filter { it !in skipped }.map { body[it] }
+            .takeIf { steps -> steps.none { it is OffsetInstruction || case in it.namedRegisters() } }
     }
-    val first = arm(a) ?: return false
-    val second = arm(b) ?: return false
+    val first = arm(a, guarded = false) ?: return false
+    val second = arm(b, guarded = true) ?: return false
     return first.size == second.size && first.zip(second).all { (x, y) -> x.opcode == y.opcode &&
         x.namedRegisters() == y.namedRegisters() && x.reference() == y.reference() &&
         (x as? WideLiteralInstruction)?.wideLiteral == (y as? WideLiteralInstruction)?.wideLiteral }
