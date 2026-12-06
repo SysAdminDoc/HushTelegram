@@ -216,11 +216,23 @@ internal fun BytecodePatchContext.resolveLinkHooks(): LinkPlan {
         method.instructions().any { it.ref() == TITLE } && method.instructions().any { it.string() == "android.intent.action.SEND" }
     }.flatMap { method ->
         val body = method.instructions()
-        body.indices.filter { body[it].ref() == TITLE }.map { title ->
-            val chooser = (title + 1..minOf(title + 8, body.lastIndex)).firstOrNull { body[it].ref() == CHOOSER }
-                ?: fail("Share Link has no nearby external chooser in ${method.definingClass}->${method.name}")
+        // A chooser is Share Link's when its title can be the string looked up from the Share Link resource
+        // (the proxy list picks between two titles). 13.4's R8 merges Plus's Share Link dialogs into one
+        // switch and loads that resource once at the top, so the title can sit far from the chooser it labels.
+        fun titles(chooser: Int): Set<Int> {
+            val label = body[chooser].namedRegisters().getOrNull(1) ?: return emptySet()
+            val result = reachingWrites(method, label, chooser, required = false).singleOrNull() ?: return emptySet()
+            val lookup = body.getOrNull(result - 1)
+            val id = lookup?.namedRegisters()?.firstOrNull()
+            if (body[result].opcode != Opcode.MOVE_RESULT_OBJECT || lookup?.opcode != Opcode.INVOKE_STATIC || id == null) return emptySet()
+            return reachingWrites(method, id, result - 1, required = false).filter { body[it].ref() == TITLE }.toSet()
+        }
+        val titled = body.indices.filter { body[it].ref() == CHOOSER }.associateWith(::titles).filterValues { it.isNotEmpty() }
+        checkShape(body.indices.filter { body[it].ref() == TITLE }.all { title -> titled.values.any { title in it } },
+            "Share Link has no external chooser it titles in ${method.definingClass}->${method.name}")
+        titled.keys.map { chooser ->
             val register = body[chooser].namedRegisters().first()
-            val text = (maxOf(0, title - 15) until title).lastOrNull { body[it].ref() == TEXT_EXTRA && body[it].namedRegisters().first() == register }
+            val text = (maxOf(0, chooser - 20) until chooser).lastOrNull { body[it].ref() == TEXT_EXTRA && body[it].namedRegisters().first() == register }
                 ?: fail("Share Link chooser isn't fed by a String EXTRA_TEXT")
             val textKey = body[text].namedRegisters()[1]
             checkShape(reachingWrites(method, textKey, text).all { body[it].string() == "android.intent.extra.TEXT" }, "share text key changed")
