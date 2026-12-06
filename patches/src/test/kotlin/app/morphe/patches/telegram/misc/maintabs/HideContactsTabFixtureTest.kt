@@ -620,20 +620,32 @@ class HideContactsTabFixtureTest {
             assertEquals(name, listOf("Landroid/view/View;", "F"), stock[found.at].call()!!.parameterTypes.map { it.toString() })
             assertEquals(name, compactWarnings(build), PatchLogCapture.warnings { hideContactsTabPatch.execute(context) })
 
-            // Always show's flag hook sits higher up the same method, so this call moves down by its two.
-            val at = found.at + 2
+            // Always show's flag hook sits higher up the same method, so the rest moves down by its two.
+            val self = method.localRegisterCount()
+            val drawn = found.at - 1 + 2
             val after = method.controlBody()
-            assertEquals("$name: three calls and two answers", stock.count { it.opcode != Opcode.NOP } + 5, after.count { it.opcode != Opcode.NOP })
+            assertEquals("$name: three calls, two answers and a second read of the button", stock.count { it.opcode != Opcode.NOP } + 6,
+                after.count { it.opcode != Opcode.NOP })
+            // 13.4 reads the button over the chat list's own register, so first the button is read into a spare
+            // register and goes to the runtime with the chat list, so the settings closing can have it draw again.
+            assertEquals("$name: Telegram's read takes the chat list's register", self, read.namedRegisters()[0])
+            assertEquals(name, Opcode.IGET_OBJECT, after[drawn].opcode)
+            assertEquals(name, read.controlRef(), after[drawn].controlRef())
+            val spare = after[drawn].namedRegisters()[0]
+            assertEquals("$name: off this", self, after[drawn].namedRegisters()[1])
+            assertTrue("$name: a spare local, not the factor", spare < self && spare != found.factor)
+            assertTrue("$name: nothing from Telegram's read on names the spare register", stock.drop(found.at - 1).none { spare in it.namedRegisters() })
+            assertEquals(name, Opcode.INVOKE_STATIC, after[drawn + 1].opcode)
+            assertEquals(name, DOWNLOADS_DRAWN, after[drawn + 1].controlRef())
+            assertEquals("$name: this and the button", listOf(self, spare), after[drawn + 1].namedRegisters())
+            // Then Telegram's own read, and the factor's answer right before the call.
+            val at = found.at + 4
             assertEquals(name, Opcode.INVOKE_STATIC_RANGE, after[at].opcode)
             assertEquals(name, DOWNLOADS_BUTTON, after[at].controlRef())
             assertEquals(name, listOf(found.factor), after[at].namedRegisters())
             assertEquals(name, Opcode.MOVE_RESULT, after[at + 1].opcode)
             assertEquals(name, listOf(found.factor), after[at + 1].namedRegisters())
-            // Then the chat list and its button go to the runtime, so the settings closing can have it draw again.
-            assertEquals(name, Opcode.INVOKE_STATIC, after[at + 2].opcode)
-            assertEquals(name, DOWNLOADS_DRAWN, after[at + 2].controlRef())
-            assertEquals("$name: this and the button", listOf(method.localRegisterCount(), read.namedRegisters()[0]), after[at + 2].namedRegisters())
-            assertStock(name, stock, after) { it + (if (it >= shown.wanted) 2 else 0) + (if (it >= found.at) 3 else 0) }
+            assertStock(name, stock, after) { it + (if (it >= shown.wanted) 2 else 0) + (if (it >= found.at - 1) 2 else 0) + (if (it >= found.at) 2 else 0) }
             assertEquals("$name: the button's label stays Telegram's", labelStock, label.controlBody().map(::operands))
             // The runtime's stub runs the same method on the chat list it was handed.
             val stub = context.tgMutableClassDefBy(MAIN_TABS).methods.single { it.origName == "redrawDownloads" }.controlBody()
@@ -722,7 +734,7 @@ class HideContactsTabFixtureTest {
             assertEquals(name, listOf(shown.flag), after[shown.wanted].namedRegisters())
             assertEquals(name, Opcode.MOVE_RESULT, after[shown.wanted + 1].opcode)
             assertEquals(name, listOf(shown.flag), after[shown.wanted + 1].namedRegisters())
-            val moved = { index: Int -> index + (if (index >= shown.wanted) 2 else 0) + (if (index >= found.at) 3 else 0) }
+            val moved = { index: Int -> index + (if (index >= shown.wanted) 2 else 0) + (if (index >= found.at - 1) 2 else 0) + (if (index >= found.at) 2 else 0) }
             assertStock(name, stock, after, moved = moved)
             assertBranchesKept(name, stockMethod, method, moved)
             assertTrue("$name: only the read reaches the hook", onlyFallsInto(method, shown.wanted))
@@ -763,8 +775,9 @@ class HideContactsTabFixtureTest {
                 "The patch goes on without Always show Downloads button."), PatchLogCapture.warnings { hideContactsTabPatch.execute(context) })
             assertEquals("$name: the flag's writer stays as it was", writerBefore, writer.controlBody().map(::operands))
             val after = method.controlBody()
-            assertEquals("$name: only the Downloads switch's calls", stock.count { it.opcode != Opcode.NOP } + 3, after.count { it.opcode != Opcode.NOP })
-            assertEquals(name, DOWNLOADS_BUTTON, after[found.at].controlRef())
+            assertEquals("$name: only the Downloads switch's calls", stock.count { it.opcode != Opcode.NOP } + 4, after.count { it.opcode != Opcode.NOP })
+            assertEquals(name, DOWNLOADS_DRAWN, after[found.at].controlRef())
+            assertEquals(name, DOWNLOADS_BUTTON, after[found.at + 2].controlRef())
             for ((flag, value) in listOf("hideContactsTab" to 1L, "hideDownloadsButton" to 1L, "alwaysShowDownloadsButton" to 0L)) {
                 val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == flag }.controlBody()
                 assertEquals("$name: $flag", value, (status.first() as WideLiteralInstruction).wideLiteral)
@@ -791,9 +804,10 @@ class HideContactsTabFixtureTest {
             assertEquals(name, compactWarnings(build) + listOf("Hide Contacts tab: the chat list's code jumps past its read of the Downloads flag. " +
                 "The patch goes on without Always show Downloads button."), PatchLogCapture.warnings { hideContactsTabPatch.execute(context) })
             val after = method.controlBody()
-            assertEquals("$name: only the Downloads switch's calls", before.size + 3, after.size)
-            assertEquals(name, before.subList(0, found.at + 2), after.subList(0, found.at + 2).map(::operands))
-            assertEquals(name, DOWNLOADS_BUTTON, after[found.at + 2].controlRef())
+            assertEquals("$name: only the Downloads switch's calls", before.size + 4, after.size)
+            assertEquals(name, before.subList(0, found.at + 1), after.subList(0, found.at + 1).map(::operands))
+            assertEquals(name, DOWNLOADS_DRAWN, after[found.at + 2].controlRef())
+            assertEquals(name, DOWNLOADS_BUTTON, after[found.at + 4].controlRef())
             for ((flag, value) in listOf("hideDownloadsButton" to 1L, "alwaysShowDownloadsButton" to 0L)) {
                 val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == flag }.controlBody()
                 assertEquals("$name: $flag", value, (status.first() as WideLiteralInstruction).wideLiteral)
