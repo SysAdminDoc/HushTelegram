@@ -247,6 +247,7 @@ public final class SettingsBackup {
             Settings.SAVE_TIMED_MEDIA,
             Settings.SAVE_SECRET_CHATS,
             Settings.STORAGE_FOLDER,
+            Settings.PLUS_STORAGE_ROWS,
             Settings.FILE_ICONS,
             Settings.KNOWN_FILES,
             Settings.ASK_BEFORE_GIF,

@@ -1012,6 +1012,16 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_storage_folder", FALSE, true);
 
     /**
+     * Plus Messenger only (#125, #7): Plus Settings &gt; Shared Media shows Plus's own Use external
+     * main folder, Use Telegram data path and Move files now, which Plus hides in its Play build,
+     * the APK APKMirror carries included. Plus asks for All files access itself when one is turned
+     * on. Read when that screen opens and at startup, so turning it on needs no restart; turning it
+     * off puts Plus's folder back in Android/data the next time Plus starts.
+     */
+    public static final BooleanSetting PLUS_STORAGE_ROWS =
+            new BooleanSetting("hushtelegram_plus_storage_rows", FALSE);
+
+    /**
      * File icons and thumbnails (#79): a file sent as a document shows what it is in a chat and in
      * Shared media &gt; Files. An APK or EXE gets an Android-style or Windows-style glyph, and once
      * downloaded a PDF shows its first page and a video a frame from it. A file with a thumbnail

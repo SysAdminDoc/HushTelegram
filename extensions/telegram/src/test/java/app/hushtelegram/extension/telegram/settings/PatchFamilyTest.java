@@ -822,7 +822,8 @@ public class PatchFamilyTest {
         // File icons and thumbnails (#79) only changes how files look, so it starts off and applies at once,
         // and so does Recognize files you already have (#79), read each time Telegram looks up a file's path.
         assertEquals(Arrays.asList(Settings.SAVE_DOWNLOADS, Settings.SAVE_RESTRICTED_DOWNLOADS, Settings.SAVE_TIMED_MEDIA,
-                Settings.SAVE_SECRET_CHATS, Settings.STORAGE_FOLDER, Settings.FILE_ICONS, Settings.KNOWN_FILES), family.switches);
+                Settings.SAVE_SECRET_CHATS, Settings.STORAGE_FOLDER, Settings.FILE_ICONS, Settings.KNOWN_FILES,
+                Settings.PLUS_STORAGE_ROWS), family.switches);
         for (BooleanSetting setting : family.switches) {
             assertFalse(setting.key, setting.defaultValue);
             // Each finished download reads the first four switches, so they need no restart.
@@ -830,10 +831,14 @@ public class PatchFamilyTest {
         }
         // The gallery folder choice (#30) and the storage folder (#7) ride on this patch as its tracked targets,
         // and both start on Telegram's folders.
+        // Plus Messenger's own storage rows (#125) ride on it too, only in a Plus build.
         assertEquals(EnumSet.of(PatchFamily.Capability.GALLERY_FOLDER, PatchFamily.Capability.STORAGE_FOLDER,
-                PatchFamily.Capability.FILE_ICONS_CHAT, PatchFamily.Capability.FILE_ICONS_SHARED, PatchFamily.Capability.KNOWN_FILES),
+                PatchFamily.Capability.PLUS_STORAGE_ROWS, PatchFamily.Capability.FILE_ICONS_CHAT,
+                PatchFamily.Capability.FILE_ICONS_SHARED, PatchFamily.Capability.KNOWN_FILES),
                 family.expectedCapabilities());
         assertEquals("storageFolder", PatchFamily.Capability.STORAGE_FOLDER.statusMethod);
+        assertEquals("plusStorageRows", PatchFamily.Capability.PLUS_STORAGE_ROWS.statusMethod);
+        assertTrue(PatchFamily.Capability.PLUS_STORAGE_ROWS.rowOnly);
         assertEquals("knownFiles", PatchFamily.Capability.KNOWN_FILES.statusMethod);
         assertEquals("fileIconsChat", PatchFamily.Capability.FILE_ICONS_CHAT.statusMethod);
         assertEquals("fileIconsShared", PatchFamily.Capability.FILE_ICONS_SHARED.statusMethod);
@@ -1528,6 +1533,14 @@ public class PatchFamilyTest {
                 "Faster downloads coverage: switch only; missing: automatic downloads on Data Saver, uploads, download manager, "
                         + "photos and videos in their best quality"));
         assertTrue(report.toString(), report.contains("Hide ads coverage: none; missing: channel ads, video ads, search ads"));
+
+        // Plus Messenger's own storage rows (#125) are only in a Plus build: named when there, never missing.
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PLUS_STORAGE_ROWS);
+        report = PatchFamily.reportLines(build, false);
+        assertTrue(report.toString(), report.contains(
+                "Save downloaded files coverage: Plus Messenger's own storage folder settings; missing: gallery folder for saved photos and videos, "
+                        + "Telegram's own files in internal storage, file icons and thumbnails in chats, "
+                        + "file icons and thumbnails in Shared media, how files you already have show up"));
 
         PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.GALLERY_FOLDER,
                 PatchFamily.Capability.DATA_SAVER_DOWNLOADS);

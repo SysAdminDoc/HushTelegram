@@ -126,7 +126,7 @@ public enum PatchFamily {
             Settings.DATA_SAVER_DOWNLOADS, Settings.DOWNLOAD_MANAGER, Settings.FASTER_UPLOADS, Settings.BEST_QUALITY_MEDIA),
     SAVE_DOWNLOADS(FamilyNames.SAVE_DOWNLOADS, "saveDownloads", null, Settings.SAVE_DOWNLOADS,
             Settings.SAVE_RESTRICTED_DOWNLOADS, Settings.SAVE_TIMED_MEDIA, Settings.SAVE_SECRET_CHATS, Settings.STORAGE_FOLDER,
-            Settings.FILE_ICONS, Settings.KNOWN_FILES),
+            Settings.FILE_ICONS, Settings.KNOWN_FILES, Settings.PLUS_STORAGE_ROWS),
     CHAT_TYPE_FOLDERS(FamilyNames.CHAT_TYPE_FOLDERS, "chatTypeFolders", null, Settings.CHAT_TYPE_FOLDERS, Settings.ADMIN_FOLDER),
     DISABLE_ANALYTICS(FamilyNames.DISABLE_ANALYTICS, "disableAnalytics", null,
             Settings.DISABLE_ANALYTICS, Settings.GHOST_MODE, Settings.GHOST_READS, Settings.GHOST_STORIES,
@@ -477,6 +477,7 @@ public enum PatchFamily {
         BEST_QUALITY_MEDIA(FASTER_DOWNLOADS, "bestQualityMedia", "photos and videos in their best quality", true),
         GALLERY_FOLDER(SAVE_DOWNLOADS, "galleryFolder", "gallery folder for saved photos and videos", true),
         STORAGE_FOLDER(SAVE_DOWNLOADS, "storageFolder", "Telegram's own files in internal storage", true),
+        PLUS_STORAGE_ROWS(SAVE_DOWNLOADS, "plusStorageRows", "Plus Messenger's own storage folder settings", true, true),
         FILE_ICONS_CHAT(SAVE_DOWNLOADS, "fileIconsChat", "file icons and thumbnails in chats", true),
         FILE_ICONS_SHARED(SAVE_DOWNLOADS, "fileIconsShared", "file icons and thumbnails in Shared media", true),
         KNOWN_FILES(SAVE_DOWNLOADS, "knownFiles", "how files you already have show up", true),
@@ -522,16 +523,23 @@ public enum PatchFamily {
         public final String label;
         /** Its hook backs only its own row, so the family's switch works the same without it. */
         final boolean rowOnly;
+        /** Its target exists only in Plus Messenger, so a Telegram build without it isn't missing anything. */
+        final boolean plusOnly;
 
         Capability(PatchFamily family, String statusMethod, String label) {
             this(family, statusMethod, label, false);
         }
 
         Capability(PatchFamily family, String statusMethod, String label, boolean rowOnly) {
+            this(family, statusMethod, label, rowOnly, false);
+        }
+
+        Capability(PatchFamily family, String statusMethod, String label, boolean rowOnly, boolean plusOnly) {
             this.family = family;
             this.statusMethod = statusMethod;
             this.label = label;
             this.rowOnly = rowOnly;
+            this.plusOnly = plusOnly;
         }
 
         /** A patch-time fact, independent of whether its switch is on or the app is paused. */
@@ -591,6 +599,7 @@ public enum PatchFamily {
         boolean switchWorks = true;
         for (Capability capability : expectedCapabilities()) {
             boolean installed = capability.installed();
+            if (!installed && capability.plusOnly) continue;
             (installed ? covered : missing).add(capability.label);
             if (!installed && !capability.rowOnly) switchWorks = false;
         }

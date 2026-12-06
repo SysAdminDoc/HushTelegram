@@ -1917,6 +1917,32 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * A Plus build brings the switch for Plus's own storage folder rows (#125) after the storage
+     * folder rows; Telegram builds, which have no such rows, never show it.
+     */
+    @Test
+    public void thePlusStorageRowsSwitchShowsOnlyInAPlusBuildAndStartsOff() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SAVE_DOWNLOADS);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.STORAGE_FOLDER);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull("a Telegram build has no row", pageOf(controller).findPreference(Settings.PLUS_STORAGE_ROWS.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PLUS_STORAGE_ROWS);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference plus = (SwitchPreference) pageOf(controller).findPreference(Settings.PLUS_STORAGE_ROWS.key);
+            assertNotNull(plus);
+            assertEquals("Playback", String.valueOf(plus.getParent().getTitle()));
+            assertEquals("Plus's own storage folder settings", String.valueOf(plus.getTitle()));
+            assertFalse(plus.isChecked());
+            assertTrue(String.valueOf(plus.getSummary()).startsWith("Plus Settings > Shared Media shows Use external main folder,"));
+            assertNull("Plus moves its own folder, so the storage folder switch stays out",
+                    pageOf(controller).findPreference(Settings.STORAGE_FOLDER.key));
+        } finally {
+            Settings.PLUS_STORAGE_ROWS.resetToDefault();
+        }
+    }
+
+    /**
      * Save downloaded files brings the File icons and thumbnails switch last on its page when either
      * of its places went in (#79), and it starts off.
      */

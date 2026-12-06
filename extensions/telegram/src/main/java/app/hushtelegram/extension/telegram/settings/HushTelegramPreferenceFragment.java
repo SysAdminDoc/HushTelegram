@@ -1427,6 +1427,15 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + " here too when its folders hold one with the same name and size. With Keep Telegram's files"
                                 + " in internal storage on, files from before a reinstall count too.")));
             }
+            // Plus Messenger moves its own folder, behind rows its Play build hides (#125).
+            if (PatchFamily.Capability.PLUS_STORAGE_ROWS.installed() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                on(pages, PatchFamily.SAVE_DOWNLOADS).addPreference(toggle(context, Settings.PLUS_STORAGE_ROWS,
+                        L10n.t("Plus's own storage folder settings"),
+                        L10n.t("Plus Settings > Shared Media shows Use external main folder, Use Telegram data path and Move Files"
+                                + " Now again, which this Plus build hides. Use external main folder moves Plus's files out of"
+                                + " Android/data into Internal storage, where file managers can open them, and asks for All files"
+                                + " access the first time.")));
+            }
         }
     }
 
