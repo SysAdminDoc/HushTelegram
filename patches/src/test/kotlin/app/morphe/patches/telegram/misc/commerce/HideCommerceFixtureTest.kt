@@ -853,16 +853,25 @@ class HideCommerceFixtureTest {
         val kept = FixtureDex.classes(build, setOf(TABS, CONTROLLER, USER_CONFIG, EMOJI_USERS, EMOJI_DIALOGS, MESSAGE_OBJECT,
             "Lorg/telegram/messenger/LocaleController;", STATUS_IMAGE_RECEIVER) + flags).values
         val motion = FixtureDex.classesWhere(build, { true }) { it.isStatusLadder() }
-        return (icons + anchors + title + kept + motion).distinctBy { it.type }
+        // 13.4 types the ladder's parameter as the drawable's own ImageReceiver subclass, which the patch reads.
+        val receivers = FixtureDex.classes(build, motion.flatMap { it.methods }.filter { it.isStatusLadder() }
+            .map { it.parameterTypes.single().toString() }.toSet()).values
+        return (icons + anchors + title + kept + motion + receivers).distinctBy { it.type }
     }
 
     /** AnimatedEmojiDrawable's one method that sets an image's play count by the drawable's cache type. */
     private fun statusLadder(hosts: List<ClassDef>) = hosts.flatMap { it.methods.toList() }.single { it.isStatusLadder() }
 
-    /** Takes an ImageReceiver, reads an int first and weighs it against a status's cache types, 7 and 9. */
+    /**
+     * Takes one parameter, an ImageReceiver it sets a count on, reads an int first and weighs it
+     * against a status's cache types, 7 and 9.
+     */
     private fun Method.isStatusLadder(): Boolean {
         val body = instructions()
-        return returnType == "V" && parameterTypes.map { it.toString() } == listOf(STATUS_IMAGE_RECEIVER) &&
+        val parameter = (implementation?.registerCount ?: 0) - 1
+        return returnType == "V" && parameterTypes.size == 1 && parameterTypes.single().toString().startsWith("L") &&
+            body.any { it.opcode == Opcode.INVOKE_VIRTUAL && it.reference()?.startsWith("$STATUS_IMAGE_RECEIVER->") == true &&
+                it.namedRegisters().firstOrNull() == parameter } &&
             body.firstOrNull()?.opcode == Opcode.IGET && listOf(7, 9).all { type ->
                 body.any { it.opcode in setOf(Opcode.CONST_4, Opcode.CONST_16) && (it as NarrowLiteralInstruction).narrowLiteral == type }
             }
