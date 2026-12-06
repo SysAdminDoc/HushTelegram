@@ -192,11 +192,13 @@ internal fun BytecodePatchContext.resolveLocalIds(): LocalIdsPlan {
     val icons = view.indices.filter { view[it].controlRef() == OVERFLOW_ICON }
     // 13.1 adds the overflow item in place: the icon, const/16 10, the (I, I) maker, its result and
     // the store. 13.2's R8 moved the icon and the 10 into a no-argument helper on the menu bar whose
-    // whole body is that call, so the store follows the helper's call and result.
+    // whole body is that call, so the store follows the helper's call and result. 13.4 inlines it
+    // again with the 10 right after the icon.
     val made = if (icons.isNotEmpty()) icons.controlSingle("profile overflow icon").let { more ->
-        controlShape(view[more].loadsInt() && view[more + 2].opcode == Opcode.CONST_16 &&
-            (view[more + 2] as? NarrowLiteralInstruction)?.narrowLiteral == 10, "profile overflow binding changed")
-        more + 3
+        val ten = (more + 1..more + 2).firstOrNull { view.getOrNull(it)?.opcode == Opcode.CONST_16 &&
+            (view[it] as? NarrowLiteralInstruction)?.narrowLiteral == 10 }
+        controlShape(view[more].loadsInt() && ten != null, "profile overflow binding changed")
+        ten!! + 1
     } else view.indices.filter { at ->
         view[at].opcode == Opcode.INVOKE_VIRTUAL && view[at].call()?.parameterTypes?.isEmpty() == true &&
             view.getOrNull(at + 2)?.opcode == Opcode.IPUT_OBJECT && overflowHelper(view[at].call()!!) != null
@@ -234,11 +236,14 @@ internal fun BytecodePatchContext.resolveLocalIds(): LocalIdsPlan {
         Opcode.CONST_4, Opcode.IGET_OBJECT, Opcode.CONST_4, Opcode.CONST_4, Opcode.MOVE_OBJECT, Opcode.MOVE, Opcode.MOVE,
         Opcode.MOVE_OBJECT, Opcode.INVOKE_VIRTUAL_RANGE, Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT), "native submenu factory changed")
     val core = factoryBody[8].call()
+    // 13.4's R8 narrows the row builder's text to the String the factory takes; a CharSequence one takes either.
+    val coreText = core?.parameterTypes?.getOrNull(3)?.toString()
     controlShape(factoryBody.map { it.namedRegisters() } == listOf(listOf(6), listOf(7, 8), listOf(3), listOf(5), listOf(0, 8),
         listOf(1, 9), listOf(2, 10), listOf(4, 11), (0..7).toList(), listOf(9), listOf(9)) &&
         (factoryBody[0] as NarrowLiteralInstruction).narrowLiteral == 0 && (factoryBody[2] as NarrowLiteralInstruction).narrowLiteral == 0 &&
         (factoryBody[3] as NarrowLiteralInstruction).narrowLiteral == 1 && core?.origDefiningClass in menuTypes && core!!.origReturnType == add.origReturnType &&
-        core.parameterTypes.map { it.toString() } == listOf("I", "I", "Landroid/graphics/drawable/Drawable;", "Ljava/lang/CharSequence;", "Z", "Z", factoryBody[1].controlField()?.type),
+        (coreText == "Ljava/lang/CharSequence;" || coreText == "Ljava/lang/String;" && add.parameterTypes[2].toString() == coreText) &&
+        core.parameterTypes.map { it.toString() } == listOf("I", "I", "Landroid/graphics/drawable/Drawable;", coreText, "Z", "Z", factoryBody[1].controlField()?.type),
         "native submenu operands changed")
     val coreFactory = menuLine.flatMap { it.methods }.filter { it.toString() == core.toString() }.controlSingle("native submenu row builder")
     controlShape(coreFactory.controlCallable(false) && coreFactory.controlBody().none { it.controlRef()?.startsWith("Lorg/telegram/tgnet/") == true ||

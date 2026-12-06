@@ -69,7 +69,7 @@ class ChatRevealFixtureTest {
                 assertEquals("w3", site.search.name)
                 assertEquals("Lc92;->A6:Z", site.highlight.toString())
                 assertEquals("Lc92;->ib:Lw82;", site.delegate.toString())
-                assertEquals("Lw82;->D0(Lc92;Z)V", site.expand.toString())
+                assertEquals("Lw82;->p1(Lc92;Z)V", site.expand.toString())
                 assertEquals("y", site.blockSpoilers.name)
                 assertEquals("Lrr1;", menu.chat)
                 assertEquals("Lrr1;->M6:Ljava/util/ArrayList;", menu.messages.toString())

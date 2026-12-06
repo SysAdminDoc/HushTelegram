@@ -39,9 +39,11 @@ private const val VIEWER = "Lorg/telegram/ui/PhotoViewer;"
 /** The method a call instruction makes, by its source name, or null for anything else. */
 private fun Instruction.call() = if ((this as? ReferenceInstruction)?.reference is MethodReference) controlRef() else null
 
-/** The chat's media editor opener: takes a caption and a path, and hands the viewer a list, two numbers and a flag. */
+/** The chat's media editor opener: takes a caption and a path, and hands the viewer a list, two numbers and a flag (13.4 types the list as List). */
 private fun Method.isMediaEditorOpener() = origParameterTypes == listOf("Ljava/lang/CharSequence;", "Ljava/lang/String;") &&
-    origReturnType == "V" && controlBody().any { it.opcode == Opcode.INVOKE_VIRTUAL_RANGE && it.call()?.contains("(Ljava/util/ArrayList;IIZ") == true }
+    origReturnType == "V" && controlBody().any { ins ->
+        ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE && ins.call()?.let { "(Ljava/util/ArrayList;IIZ" in it || "(Ljava/util/List;IIZ" in it } == true
+    }
 
 /** The Telegram classes the chat's media editor opener calls into, beyond the ones [base] already has. */
 internal fun photoEditHosts(build: File, base: List<ClassDef>): List<ClassDef> {
@@ -75,7 +77,8 @@ class PhotoEditFixtureTest {
             }
             assertEquals("$name: the viewer's instance, parent, entry, visible, close, provider and open", 7, stubCalls.size)
             assertTrue("$name: ${stubCalls.first()}", stubCalls.first().startsWith("$VIEWER->"))
-            assertTrue("$name: ${stubCalls.last()}", stubCalls.last().startsWith("$VIEWER->") && stubCalls.last().contains("(Ljava/util/ArrayList;IIZ"))
+            assertTrue("$name: ${stubCalls.last()}", stubCalls.last().startsWith("$VIEWER->") &&
+                listOf("(Ljava/util/ArrayList;IIZ", "(Ljava/util/List;IIZ").any { stubCalls.last().contains(it) })
 
             // The entry is a photo: its path comes from the stub's path and its one flag (a video in the opener) is 0.
             val entryCall = body.single { it.opcode == Opcode.INVOKE_DIRECT_RANGE }

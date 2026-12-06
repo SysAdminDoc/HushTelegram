@@ -95,10 +95,12 @@ internal fun BytecodePatchContext.resolveNormalPaste(): List<NormalPasteSite> {
             it.origName == "onTextContextMenuItem" && it.controlShape(listOf("I"), "Z")
         } == true }.controlSingle("$capability stock clipboard fallback")
         val flow = ControlFlow.of(method)
+        // The answer comes back in the action's register, or on 13.4's compose editor in this's.
+        val answer = body[fallback + 1].namedRegisters()
         controlShape(fallback == body.size - 3 && (capability != "composePlainPaste" || fallback in flow.normal[branch]) &&
             body[fallback].namedRegisters() == listOf(self, action) && body[fallback + 1].opcode == Opcode.MOVE_RESULT &&
-            body[fallback + 1].namedRegisters() == listOf(action) && body.last().opcode == Opcode.RETURN &&
-            body.last().namedRegisters() == listOf(action), "$capability stock clipboard fallback changed")
+            answer.singleOrNull() in setOf(action, self) && body.last().opcode == Opcode.RETURN &&
+            body.last().namedRegisters() == answer, "$capability stock clipboard fallback changed")
         if (capability == "captionPlainPaste") {
             val copy = flow.normal[branch].single { it != branch + 1 }
             controlShape(body[copy].opcode == Opcode.CONST && (body[copy] as? NarrowLiteralInstruction)?.narrowLiteral == 0x1020021 &&

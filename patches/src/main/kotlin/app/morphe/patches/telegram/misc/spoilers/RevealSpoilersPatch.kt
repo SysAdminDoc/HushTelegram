@@ -74,6 +74,10 @@ internal val ADD = listOf("Landroid/view/View;", "Landroid/text/Layout;", "I", "
 private val ADD_CORE = listOf("Landroid/view/View;", "Landroid/text/Layout;", "I", "I", "Landroid/text/Spanned;", "Ljava/util/Stack;",
     "Ljava/util/List;", "Ljava/util/ArrayList;")
 
+/** SpoilerEffect's parameters match [shape], where 13.4's R8 may narrow a List to the ArrayList it always is. */
+internal fun List<String>.coversLike(shape: List<String>) = size == shape.size &&
+    indices.all { this[it] == shape[it] || shape[it] == "Ljava/util/List;" && this[it] == "Ljava/util/ArrayList;" }
+
 /** What Telegram's media check reads: the sender's spoiler, and the view-once and sensitive checks that stay. */
 private val MEDIA_CHECK = setOf(
     "$MESSAGE_OBJECT->isRepostPreview:Z",
@@ -261,11 +265,11 @@ internal fun BytecodePatchContext.resolveRevealSpoilers(): RevealSpoilersSite {
     val revealed = layout.indexOfFirst { it.controlRef() == SPOILERS_REVEALED }
     controlShape(revealed >= 0, "the text layout no longer checks whether spoilers are revealed")
     val add = layout.drop(revealed).mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
-        .firstOrNull { it.origParameterTypes == ADD && it.origReturnType == "V" }
+        .firstOrNull { it.origParameterTypes.coversLike(ADD) && it.origReturnType == "V" }
     controlShape(add != null, "the text layout no longer covers spoilers after checking")
     val effect = tgMutableClassDefByOrNull(add!!.definingClass)
     controlShape(effect != null && AccessFlags.PUBLIC.isSet(effect.accessFlags), "SpoilerEffect ${add.definingClass} is missing")
-    val textCovers = effect!!.methods.filter { it.origParameterTypes == ADD_CORE && it.origReturnType == "V" }
+    val textCovers = effect!!.methods.filter { it.origParameterTypes.coversLike(ADD_CORE) && it.origReturnType == "V" }
         .controlSingle("SpoilerEffect's text cover")
     controlShape(AccessFlags.STATIC.isSet(textCovers.accessFlags), "SpoilerEffect's text cover is no longer static")
     val covers = textCovers.controlBody()
@@ -348,7 +352,7 @@ internal fun BytecodePatchContext.resolveTimedBlur(): TimedBlurPlan {
 }
 
 /**
- * Two checks jump straight to getFancyBlurFilter when the answer is true, one in front of them leads
+ * Two checks go straight to getFancyBlurFilter when the answer is true, one in front of them leads
  * to the first, and one goes straight into ImageReceiver.setForcePreview (its field, from 13.4). Their indexes, the leading
  * one first and the preview last, or null when this isn't that method.
  */
@@ -361,7 +365,9 @@ private fun Method.timedBlurIndexes(): List<Int>? {
     }
     val checks = code.indices.filter(::asks)
     if (checks.size < 3) return null
-    val guards = checks.filter { at -> tests(at, Opcode.IF_NEZ) && code.landingOf(at + 2)?.let { code[it].picksBlurFilter() } == true }
+    // 13.4 turns the first guard around: a no jumps past the filter and a yes falls into it.
+    val guards = checks.filter { at -> tests(at, Opcode.IF_NEZ) && code.landingOf(at + 2)?.let { code[it].picksBlurFilter() } == true ||
+        tests(at, Opcode.IF_EQZ) && code.getOrNull(at + 3)?.picksBlurFilter() == true }
     if (guards.size != 2) return null
     val leads = (checks - guards.toSet()).filter { at ->
         tests(at, Opcode.IF_NEZ) && code.landingOf(at + 2) == guards[0] ||

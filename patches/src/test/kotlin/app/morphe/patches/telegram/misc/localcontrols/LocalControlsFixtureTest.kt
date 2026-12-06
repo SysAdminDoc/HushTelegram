@@ -675,7 +675,8 @@ class LocalControlsFixtureTest {
         // The menu is identified by its overflow icon/store, rather than any obfuscated name.
         val create = profile.methods.single { it.origName == "createView" }.controlBody()
         val icon = create.indexOfFirst { it.controlRef() == OVERFLOW_ICON }
-        val boundMenu = if (icon >= 0) create[icon + 5].controlField()!!.type else {
+        // The store sits five after the icon in 13.1 and four in 13.4.
+        val boundMenu = if (icon >= 0) (icon + 4..icon + 5).first { create[it].opcode == Opcode.IPUT_OBJECT }.let { create[it].controlField()!!.type } else {
             // 13.2 adds the overflow item through a helper of the menu that loads the icon itself.
             val calls = create.indices.filter { at -> create[at].opcode == Opcode.INVOKE_VIRTUAL &&
                 create[at].call()?.parameterTypes?.isEmpty() == true && create.getOrNull(at + 2)?.opcode == Opcode.IPUT_OBJECT }
