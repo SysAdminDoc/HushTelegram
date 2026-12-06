@@ -836,8 +836,8 @@ class HideCommerceFixtureTest {
             val refs = method.instructions().mapNotNull { it.reference() }.toSet()
             refs.contains(WALLET_LABEL) || refs.contains(SEND_GRAM) || refs.contains(PROFILE_GIFTS) || (refs.contains(GIFT_BUTTON) &&
                 method.parameterTypes.map { it.toString() } == listOf("I", "Z", "Z")) ||
-                (refs.containsAll(SETTINGS_SALES) && AccessFlags.STATIC.isSet(method.accessFlags) &&
-                    method.parameterTypes.map { it.toString() } == listOf(method.definingClass, "Ljava/util/ArrayList;")) ||
+                (refs.containsAll(SETTINGS_SALES) && !AccessFlags.STATIC.isSet(method.accessFlags) &&
+                    method.parameterTypes.map { it.toString() } == listOf("Ljava/util/ArrayList;")) ||
                 (refs.contains(JOIN) && refs.contains(UNMUTE)) ||
                 refs.contains(STICKER_TOOLTIP) || (refs.contains(PREMIUM_BLOCKED) && refs.contains(PREMIUM_DOCUMENT)) ||
                 (refs.contains(PREMIUM_EMOJI_PACK) && refs.contains(FREE_EMOJI)) || refs.contains(STATUSES_EQUAL)

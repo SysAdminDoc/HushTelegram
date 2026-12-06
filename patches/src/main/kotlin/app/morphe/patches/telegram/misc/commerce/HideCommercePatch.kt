@@ -247,9 +247,10 @@ internal fun BytecodePatchContext.resolveCommerceHooks(): CommercePlan {
     val hooks = mutableMapOf<CommerceTarget, List<CommerceEdit>>()
     val titles = titleCall()
 
-    val settings =methods(Mention.anyReference(SETTINGS_SALES)).filter { method ->
-        method.origReturnType == "V" && AccessFlags.STATIC.isSet(method.accessFlags) &&
-            method.parameterTypes.map { it.toString() } == listOf(method.definingClass, ARRAY_LIST) &&
+    // Since 13.4 the Settings screen fills its row list in a method of its own, no longer a static one handed the screen.
+    val settings = methods(Mention.anyReference(SETTINGS_SALES)).filter { method ->
+        method.origReturnType == "V" && !AccessFlags.STATIC.isSet(method.accessFlags) &&
+            method.parameterTypes.map { it.toString() } == listOf(ARRAY_LIST) &&
             SETTINGS_SALES.any { resource -> method.instructions().any { it.reference() == resource } }
     }.unique("Settings sales row builder")
     if (settings != null) {
@@ -648,7 +649,7 @@ private fun settingsEdits(method: MutableMethod, titles: TitleCall): List<Commer
         "Settings sales rows do not share one factory and destination")
     val rows = destinations.single()
     val alias = body.indices.filter { body[it].opcode in setOf(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16) &&
-        body[it].namedRegisters() == listOf(rows, method.parameterRegisterNumber(1)) }.unique("Settings destination parameter alias")
+        body[it].namedRegisters() == listOf(rows, method.parameterRegisterNumber(0)) }.unique("Settings destination parameter alias")
     shape(alias != null && body.indices.none { it != alias && body[it].writes(rows) }, "Settings destination is overwritten")
     return edits + walletEdits(method, factories.single(), rows)
 }
