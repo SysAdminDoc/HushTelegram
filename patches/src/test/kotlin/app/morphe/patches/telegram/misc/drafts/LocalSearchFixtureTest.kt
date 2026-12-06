@@ -232,7 +232,13 @@ class LocalSearchFixtureTest {
                             assertEquals("$what is the filtered search view's search", FILTERED,
                                 call.parameterTypes.map(CharSequence::toString).filterIndexed { at, _ -> at != 4 })
                             val view = before[edit.index].namedRegisters()[0]
-                            val source = (edit.index - 1 downTo 0).first { before[it].opcode.setsRegister() && before[it].namedRegisters()[0] == view }
+                            // 13.4 moves the cast page into the call's first register, so a move is followed back to what it copies.
+                            fun origin(at: Int, register: Int): Int {
+                                val write = (at - 1 downTo 0).first { before[it].opcode.setsRegister() && before[it].namedRegisters()[0] == register }
+                                return if (before[write].opcode in setOf(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16))
+                                    origin(write, before[write].namedRegisters()[1]) else write
+                            }
+                            val source = origin(edit.index, view)
                             assertEquals("$what's view", if (edit.lookup == SearchLookup.CHAT_FILTERS) Opcode.IGET_OBJECT else Opcode.CHECK_CAST,
                                 before[source].opcode)
                         }
