@@ -640,7 +640,11 @@ class HiddenChatsFixtureTest {
                 val saves = (reads.at - 2 - reads.restores.size until reads.at - 2).map { read[it].namedRegisters() }
                 assertEquals(name, reads.restores.map { listOf(it.from, it.into) }, saves)
                 assertEquals(name, setOf(reads.chat, reads.chat + 1), reads.restores.map { it.into }.toSet())
-                assertTrue(name, (value + 1 until reads.at).any { read[it].opcode == Opcode.GOTO && flow.normal[it] == listOf(reads.to) })
+                // The hooks can push that goto past its reach, and dexlib2 widens it. 13.4 lays the unchanged way
+                // out right under the count's last test, which falls into it.
+                assertTrue(name, (value + 1 until reads.at).any { at -> reads.to in flow.normal[at] &&
+                    (flow.normal[at].size == 2 || read[at].opcode in setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32))
+                })
             }
             val live = RegisterLiveness.of(reads.method).liveInto(reads.to)
             assertTrue("$name: $live", (listOf(reads.chat, reads.chat + 1) - reads.restores.map { it.into }.toSet()).none { it in live })
@@ -762,7 +766,10 @@ class HiddenChatsFixtureTest {
     private fun statusOf(context: BytecodePatchContext, flag: String) =
         (context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == flag }.body()[0] as WideLiteralInstruction).wideLiteral
 
-    private fun operands(instruction: Instruction): List<Any?> = listOf(instruction.opcode, instruction.namedRegisters(), instruction.ref())
+    /** An instruction by what it does: an insert can push a branch past a short goto's reach. */
+    private fun operands(instruction: Instruction): List<Any?> = listOf(
+        if (instruction.opcode == Opcode.GOTO_16 || instruction.opcode == Opcode.GOTO_32) Opcode.GOTO else instruction.opcode,
+        instruction.namedRegisters(), instruction.ref())
 
     private fun Method.body(): List<Instruction> = implementation?.instructions?.toList().orEmpty()
 
