@@ -1019,8 +1019,16 @@ Battery optimization: On	Otimização de bateria: Ativada
 Battery optimization: Off	Otimização de bateria: Desativada
 # context: Notification status line naming the UnifiedPush app's state; %1$s is a whole sentence such as "Telegram's wake-ups come through ntfy."
 UnifiedPush: %1$s	UnifiedPush: %1$s
-# context: Notification status, under a reply from Telegram that carries the error name APP_PUSH_APIKEY_MISSING. Keep the error name as it is
-APP_PUSH_APIKEY_MISSING means Telegram's servers have no push key set up for this app. That's configured on Telegram's side, so no setting on this phone fixes it.	APP_PUSH_APIKEY_MISSING significa que os servidores do Telegram não têm uma chave de push configurada para este app. Isso é configurado do lado do Telegram, então nenhuma configuração deste celular resolve.
+# context: Notification status, the %3$s value in "Telegram's reply to account %1$s on %2$s: %3$s, %4$s" when Telegram turned the sign-up down because the app uses the person's own API ID. Name the API ID as in "Enter your API ID"
+Refused for your own API ID	Recusado para seu próprio ID de API
+# context: Notification status, under the replies when Telegram answered APP_PUSH_APIKEY_MISSING, which it does for an app patched with the person's own API ID. Keep the error name as it is
+Telegram's servers have no push key for your own API ID, so they turn this sign-up down (APP_PUSH_APIKEY_MISSING). That's expected, and no setting on this phone changes it.	Os servidores do Telegram não têm uma chave de push para o seu próprio ID de API, então recusam este cadastro (APP_PUSH_APIKEY_MISSING). Isso é esperado, e nenhuma configuração deste celular muda isso.
+# context: Notification status, under "Keep-Alive Service and Background Connection on: Yes" after a refused push sign-up: Telegram's own connection (those two switches) is what still brings notifications
+Your notifications come over Telegram's own connection instead, so they still arrive while Telegram is closed.	Suas notificações chegam pela conexão do próprio Telegram, então continuam chegando com o Telegram fechado.
+# context: Notification status, when Telegram's own connection brings notifications and Android optimizes Telegram's battery or restricts it. The button below is "Open app info" or "Open battery optimization"
+Android may stop Telegram's own connection after you leave the app. To keep it running, let Telegram use the battery without limits. The button below opens that setting.	O Android pode parar a conexão do próprio Telegram quando você sai do app. Para mantê-la ativa, deixe o Telegram usar a bateria sem restrições. O botão abaixo abre essa configuração.
+# context: Notification status, when Android refused to run the Keep-Alive Service in front while Telegram was in the background. Name the service as Telegram's own Keep-Alive Service switch does (NotificationsService)
+Android kept the Keep-Alive Service from starting while Telegram was in the background, so some messages may have waited until you opened Telegram.	O Android não deixou o Manter Serviço Ativo iniciar com o Telegram em segundo plano, então algumas mensagens podem ter esperado até você abrir o Telegram.
 # context: Button in the Notification status dialog, shown when Android restricts Telegram in the background, or from Android 12 when it optimizes Telegram's battery; it opens Android's App info page for Telegram, where those are set. Then the toast when that page can't open
 Open app info	Abrir informações do app
 Couldn't open app info. Open Android settings.	As informações do app não abriram. Abra as configurações do Android.
