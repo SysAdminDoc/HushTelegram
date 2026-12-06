@@ -136,7 +136,7 @@ public final class SettingsEntry {
             Logger.printDebug(() -> "Settings entry: the application never reached its onCreate hook");
             return;
         }
-        onApplicationCreate(context);
+        startOnce(context);
     }
 
     /**
@@ -148,7 +148,7 @@ public final class SettingsEntry {
         application = context;
     }
 
-    static void onApplicationCreate(Context context) {
+    private static void startOnce(Context context) {
         try {
             if (!Utils.isMainProcess()) return;
             if (context instanceof Application && !callbacksRegistered) {

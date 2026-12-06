@@ -297,7 +297,8 @@ private fun BytecodePatchContext.requireSettingsEntry() {
     val owner = tgMutableClassDefBy(ENTRY)
     nativeShape(AccessFlags.PUBLIC.isSet(owner.accessFlags), "extension entry is inaccessible")
     for ((name, parameters, result) in listOf(
-        Triple("onApplicationCreate", listOf("Landroid/content/Context;"), "V"),
+        Triple("onApplicationStart", listOf("Landroid/content/Context;"), "V"),
+        Triple("onApplicationCreate", emptyList(), "V"),
         Triple("onActivityCreate", listOf("Landroid/app/Activity;"), "V"),
         Triple("onNewIntent", listOf("Landroid/app/Activity;", "Landroid/content/Intent;"), "V"),
         Triple("openFromNative", listOf("Landroid/app/Activity;"), "V"),
