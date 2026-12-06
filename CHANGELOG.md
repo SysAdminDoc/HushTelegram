@@ -2,6 +2,12 @@
 
 Every HushTelegram release, newest first.
 
+## Unreleased
+
+### Fixed
+
+* **Tooling:** The whole-app walk reads the screen dump as UTF-8 and ignores the dot a settings section gets when something in it is new since you last looked. It used to read the dot as three stray characters, so a dotted section looked missing and the one above it looked stuck open. The first walk after 0.0.27 failed on settings that worked fine.
+
 ## 0.0.28 (2026-12-06)
 
 ### Added

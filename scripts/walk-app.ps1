@@ -157,6 +157,10 @@ function ConvertFrom-WalkDump {
     $document = [xml]$Xml
     foreach ($node in $document.SelectNodes('//node')) {
         $text = [string]$node.GetAttribute('text')
+        # A section or switch that's new since the settings were last opened carries a dot, drawn
+        # as an image span: U+FFFC on the end of its text (and ", New" in its description). Without
+        # this, a dotted heading is never found and the heading above it never reads as closed.
+        $text = $text.Replace([string][char]0xFFFC, '').TrimEnd()
         if (-not $text) { continue }
         if ($node.GetAttribute('bounds') -notmatch '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$') { continue }
         [pscustomobject]@{
@@ -336,6 +340,10 @@ function Invoke-WalkProcess {
     $info.CreateNoWindow = $true
     $info.RedirectStandardOutput = $true
     $info.RedirectStandardError = $true
+    # adb passes the device's UTF-8 through. Left to the console code page, a dump's non-ASCII
+    # text (the new-switch dot's U+FFFC, any translated row) arrives as other characters.
+    $info.StandardOutputEncoding = [Text.UTF8Encoding]::new($false)
+    $info.StandardErrorEncoding = [Text.UTF8Encoding]::new($false)
     $process = [Diagnostics.Process]::Start($info)
     try {
         $stdout = $process.StandardOutput.ReadToEndAsync()
