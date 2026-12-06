@@ -38,6 +38,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReference
 import com.android.tools.smali.dexlib2.immutable.value.ImmutableIntEncodedValue
 import com.android.tools.smali.dexlib2.immutable.value.ImmutableNullEncodedValue
 import com.android.tools.smali.dexlib2.immutable.value.ImmutableStringEncodedValue
@@ -97,12 +98,19 @@ class UseRegisteredApiCredentialsFixtureTest {
             assertEquals("${build.name}: every API ID read and its one write, now int ones",
                 stockAccesses.map { (opcode, _) -> (if (opcode in WRITES) Opcode.SPUT else Opcode.SGET) to "I" }, accesses)
             assertEquals("${build.name}: one write", 1, accesses.count { it.first == Opcode.SPUT })
+            // Plus Messenger's bot sign-in would send a registered ID cut short to its request's narrowed field.
+            val copies = idCopies(hosts)
+            assertEquals("${build.name}: bot sign-in requests with a narrowed API ID", if (build.name.startsWith("plus-")) 1 else 0, copies.size)
+            for (copy in copies) {
+                val types = context.tgMutableClassDefBy(copy.definingClass).fields.filter { it.name == copy.name }.map { it.type }
+                assertTrue("${build.name}: the bot sign-in request's API ID field is an int, $types", "I" in types && copy.type !in types)
+            }
             val after = state(context, hosts)
             val buildVars = context.tgClassDefBy(BUILD_VARS).type
             assertEquals("${build.name}: every class other than BuildVars and ConnectionsManager stays intact, API ID reads aside",
-                widened(before) - buildVars - CONNECTIONS, after - buildVars - CONNECTIONS)
+                widened(before, copies) - buildVars - CONNECTIONS, after - buildVars - CONNECTIONS)
             assertEquals("${build.name}: every other connection method stays intact, API ID reads aside",
-                otherMethods(widened(before), plan.connectionInitializer), otherMethods(after, plan.connectionInitializer))
+                otherMethods(widened(before, copies), plan.connectionInitializer), otherMethods(after, plan.connectionInitializer))
             val connection = plan.connectionInitializer.instructions()
             val tag = connection[plan.nativeCall]
             assertEquals(Opcode.XOR_INT, tag.opcode)
@@ -514,7 +522,8 @@ class UseRegisteredApiCredentialsFixtureTest {
     }
     private fun state(context: BytecodePatchContext, hosts: List<ClassDef>) = hosts.associate { host ->
         val current = context.tgMutableClassDefBy(host.type)
-        host.type to listOf(current.accessFlags, current.fields.map { listOf(it.name, it.type, it.accessFlags, it.initialValue) },
+        // A set: a field that changes type goes to the end of its class's list.
+        host.type to listOf(current.accessFlags, current.fields.map { listOf(it.name, it.type, it.accessFlags, it.initialValue) }.toSet(),
             current.methods.map { method ->
                 val flow = method.implementation?.takeIf { method.instructions().isNotEmpty() }?.let { ControlFlow.of(method) }
                 listOf(method.name, method.parameterTypes, method.returnType, method.accessFlags,
@@ -567,18 +576,33 @@ class UseRegisteredApiCredentialsFixtureTest {
     }.mapNotNull { instruction ->
         instruction.field()?.takeIf { it.origDefiningClass == BUILD_VARS && it.origName == "APP_ID" }?.let { instruction.opcode to it.type }
     }
-    /** [operation] as it reads once the API ID is an int: a narrow read or write of it a plain one. */
-    private fun widened(operation: List<Any?>): List<Any?> {
-        if ((operation[2] as? String)?.startsWith("$BUILD_VARS->APP_ID:") != true) return operation
+    /**
+     * [operation] as it reads once the API ID is an int: a narrow read or write of it a plain one, and so
+     * is one of a request's narrow copy of it in [copies].
+     */
+    private fun widened(operation: List<Any?>, copies: List<FieldReference> = emptyList()): List<Any?> {
+        val reference = operation[2] as? String
+        copies.firstOrNull { it.origString() == reference }?.let { copy ->
+            val opcode = if ((operation[0] as Opcode) in setOf(Opcode.IPUT_SHORT, Opcode.IPUT_BYTE)) Opcode.IPUT else Opcode.IGET
+            return listOf(opcode, operation[1], ImmutableFieldReference(copy.definingClass, copy.name, "I").origString(), operation[3])
+        }
+        if (reference?.startsWith("$BUILD_VARS->APP_ID:") != true) return operation
         return listOf(if ((operation[0] as Opcode) in WRITES) Opcode.SPUT else Opcode.SGET, operation[1], "$BUILD_VARS->APP_ID:I", operation[3])
     }
-    /** [state] as it reads once the API ID is an int. */
+    /** [state] as it reads once the API ID is an int, a request's narrow copy of it in [copies] too. */
     @Suppress("UNCHECKED_CAST")
-    private fun widened(state: Map<String, List<Any?>>): Map<String, List<Any?>> = state.mapValues { (_, owner) ->
-        listOf(owner[0], owner[1], (owner[2] as List<List<Any?>>).map { method ->
-            method.toMutableList().also { it[5] = (method[5] as List<List<Any?>>).map { operation -> widened(operation) } }
+    private fun widened(state: Map<String, List<Any?>>, copies: List<FieldReference> = emptyList()) = state.mapValues { (owner, parts) ->
+        val fields = (parts[1] as Set<List<Any?>>).map { field ->
+            if (copies.any { it.definingClass == owner && it.name == field[0] && it.type == field[1] }) listOf(field[0], "I", field[2], null)
+            else field
+        }.toSet()
+        listOf(parts[0], fields, (parts[2] as List<List<Any?>>).map { method ->
+            method.toMutableList().also { it[5] = (method[5] as List<List<Any?>>).map { operation -> widened(operation, copies) } }
         })
     }
+    /** Plus Messenger's bot sign-in request's copy of the API ID, which 13.4's R8 narrowed along with it. */
+    private fun idCopies(hosts: List<ClassDef>) = hosts.flatMap { host -> host.methods.filter { it.isBotSerializer() } }
+        .mapNotNull { serializer -> serializer.instructions().firstOrNull { it.opcode in setOf(Opcode.IGET_SHORT, Opcode.IGET_BYTE) }?.field() }
     private companion object {
         val WRITES = setOf(Opcode.SPUT, Opcode.SPUT_SHORT, Opcode.SPUT_BYTE)
         /** BuildVars.APP_ID's type in each declared build: 13.4's R8 narrows it to what the app's own ID fits. */
