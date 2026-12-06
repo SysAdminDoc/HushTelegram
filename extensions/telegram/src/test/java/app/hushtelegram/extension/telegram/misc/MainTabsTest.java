@@ -102,6 +102,16 @@ public class MainTabsTest {
         assertEquals(-1, MainTabs.page(new Object()));
     }
 
+    @Test public void aPagerWithoutTheMainScreenSwipesAsTelegramDecides() {
+        Settings.HIDE_CONTACTS_TAB.save(true);
+        // The unpatched stubs find no main screen behind the pager and no Contacts page on it.
+        assertNull(MainTabs.pagerScreen(new Object()));
+        assertFalse(MainTabs.contactsShown(new Object()));
+        assertFalse(MainTabs.swipeBlocked(new Object(), true));
+        assertFalse(MainTabs.swipeBlocked(null, false));
+        assertFalse(report().contains("swipe to Contacts stopped"));
+    }
+
     @Test public void pausingAnEarlyStartOrAnUnreadableSwitchKeepsTheTab() {
         Settings.HIDE_CONTACTS_TAB.save(true);
         for (HushTelegramPause.Reason reason : HushTelegramPause.Reason.values()) {
