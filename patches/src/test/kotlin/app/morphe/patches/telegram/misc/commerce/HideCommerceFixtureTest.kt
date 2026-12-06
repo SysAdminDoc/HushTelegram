@@ -952,17 +952,14 @@ class HideCommerceFixtureTest {
 
     /**
      * [gate] decides on a walletAvailable read alone: three instructions back through
-     * ConfigBoolean.get() and its result, or four where 13.2 inlines get() as the flag's handler,
-     * its cast and its value, or five where Plus loads a number for its next entry before the branch.
+     * ConfigBoolean.get() and its result, four where 13.2 inlines get() as the flag's handler,
+     * its cast and its value, two where 13.4 reads the value off the flag itself, and one more
+     * where Plus loads a number for its next entry before the branch.
      */
     private fun assertWalletGate(where: String, body: List<Instruction>, gate: Int) {
-        val read = gate - when {
-            body[gate - 1].opcode == Opcode.IGET_BOOLEAN -> 4
-            body[gate - 2].opcode == Opcode.IGET_BOOLEAN -> 5
-            else -> 3
-        }
-        assertTrue("$where gate reads walletAvailable", body[read].readsWalletAvailable())
-        assertEquals("$where gate decides on that read alone", gate, walletGate(body, read))
+        val read = (gate - 1 downTo maxOf(0, gate - 5)).firstOrNull { body[it].readsWalletAvailable() }
+        assertTrue("$where gate reads walletAvailable", read != null)
+        assertEquals("$where gate decides on that read alone", gate, walletGate(body, read!!))
     }
     private fun Method.instructions(): List<Instruction> = implementation?.instructions?.toList().orEmpty()
     private fun Method.sameSignature(other: Method) = name == other.name && returnType == other.returnType &&
