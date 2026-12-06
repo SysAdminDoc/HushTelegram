@@ -220,13 +220,15 @@ class RevealSpoilersFixtureTest {
         // ChatMessageCell it draws for) now draw part of its media, and the bubble keeps 13 of its 14.
         // Reviewed 2026-12-05 for 13.4: a new view that lays out a message's photos (play's Lc54, a
         // FrameLayout) asks whether a photo can show in full before it picks the image to load, so it draws media too.
+        // Its text view (play's Li54, the only one it makes) covers spoilers in its text through the same
+        // core as the others, so the patched core covers it too and text covers go from 7 to 8.
         for (build in Fixtures.declaredBuilds()) {
             val methods = hosts(build).flatMap { it.methods }
             val checks = methods.filter { m -> m.controlBody().any { it.controlRef() == HAS_MEDIA_SPOILERS } }
             assertEquals("${build.name}: media checks ${checks.map { key(it) }}", 30, checks.size)
             val covers = FixtureDex.classesWhere(build, { true }) { m -> m.controlBody().any { it.controlRef()?.endsWithCore() == true } }
                 .flatMap { it.methods }.count { m -> m.controlBody().any { it.controlRef()?.endsWithCore() == true } }
-            assertEquals("${build.name}: text covers", 7, covers)
+            assertEquals("${build.name}: text covers", 8, covers)
         }
     }
 
