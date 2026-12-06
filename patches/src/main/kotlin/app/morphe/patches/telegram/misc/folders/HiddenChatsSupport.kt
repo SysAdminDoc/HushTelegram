@@ -40,6 +40,7 @@ import app.morphe.util.RegisterLiveness
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.definitionReaches
 import app.morphe.util.namedRegisters
+import app.morphe.util.writesReaching
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -150,6 +151,9 @@ internal class ServerPinsPlan(val method: MutableMethod, val controller: Int, va
 internal const val UNPIN_QUERY = "SELECT did, folder_id FROM dialogs WHERE pinned > 0 AND did NOT IN ("
 /** The unpin task's constructor: the storage, the server's ids and the folder. */
 private val UNPIN_TASK_SHAPE = listOf(STORAGE, HIDDEN_LIST, "I")
+/** How the unpin task stores and reads its case: an int in the source, a byte since 13.4's R8. */
+private val CASE_WRITES = mapOf(Opcode.IPUT to "I", Opcode.IPUT_SHORT to "S", Opcode.IPUT_BYTE to "B")
+private val CASE_READS = setOf(Opcode.IGET, Opcode.IGET_SHORT, Opcode.IGET_BYTE)
 /** The queue read and the new-instance come between the storage's result and the task's constructor. */
 private const val UNPIN_BUILT_AFTER = 2
 
@@ -451,11 +455,11 @@ private fun unpinCaseChecked(task: ClassDef) {
     val inits = task.methods.filter { it.name == "<init>" && it.origParameterTypes == UNPIN_TASK_SHAPE }
     hiddenFits(inits.size == 1, "the unpin task's constructor is missing or ambiguous")
     val init = inits.single().controlBody()
-    // The case: a constant the constructor stores in one of the task's int fields.
+    // The case: a constant the constructor stores in one of the task's int fields, which 13.4's R8 narrows to a byte.
     val cases = init.indices.mapNotNull { index ->
         val store = init[index] as? TwoRegisterInstruction ?: return@mapNotNull null
         val field = init[index].controlField()
-        if (init[index].opcode != Opcode.IPUT || field?.definingClass != task.type || field.type != "I") return@mapNotNull null
+        if (CASE_WRITES[init[index].opcode] == null || field?.definingClass != task.type || field.type != CASE_WRITES[init[index].opcode]) return@mapNotNull null
         val set = (index - 1 downTo 0).firstOrNull { (init[it] as? OneRegisterInstruction)?.registerA == store.registerA && init[it].opcode.setsRegister() }
         val literal = set?.let { init[it] as? NarrowLiteralInstruction }
         if (literal == null || init[set].opcode !in setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST)) null else field to literal.narrowLiteral
@@ -467,9 +471,12 @@ private fun unpinCaseChecked(task: ClassDef) {
     val run = runs.single()
     val body = run.controlBody()
     val switch = body.indexOfFirst { it.opcode == Opcode.PACKED_SWITCH || it.opcode == Opcode.SPARSE_SWITCH }
-    val selector = body.getOrNull(switch - 1)
-    hiddenFits(switch > 0 && selector?.opcode == Opcode.IGET && selector.controlField()?.toString() == caseField.toString() &&
-        body[switch].namedRegisters() == listOf((selector as OneRegisterInstruction).registerA), "the unpin task no longer switches on its case")
+    val flow = ControlFlow.of(run)
+    // 13.4 reads the case first and loads what the cases share before the switch; only that read may reach it.
+    val selector = switch.takeIf { it > 0 }?.let { flow.writesReaching(it, body[it].namedRegisters().single()).singleOrNull() }
+        ?.takeIf { it >= 0 }?.let { body[it] }
+    hiddenFits(selector?.opcode in CASE_READS && selector?.controlField()?.toString() == caseField.toString(),
+        "the unpin task no longer switches on its case")
     val address = IntArray(body.size + 1)
     for (index in body.indices) address[index + 1] = address[index] + body[index].codeUnits
     fun at(offset: Int) = body.indices.firstOrNull { address[it] == address[switch] + offset }
@@ -479,7 +486,6 @@ private fun unpinCaseChecked(task: ClassDef) {
     // A case the switch has no key for runs what follows it.
     val start = starts!![case] ?: (switch + 1)
     val query = body.indices.filter { body[it].controlString() == UNPIN_QUERY }
-    val flow = ControlFlow.of(run)
     fun reached(from: Int): Set<Int> {
         val seen = mutableSetOf<Int>()
         val pending = ArrayDeque(listOf(from))
