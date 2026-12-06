@@ -216,8 +216,9 @@ class HideCommerceFixtureTest {
             })
             val declared = hosts.flatMap { it.methods.toList() }.filter { it.origDefiningClass == CONTROLLER }.map { it.origName }.toSet()
             for (gate in listOf("premiumFeaturesBlocked", "premiumPurchaseBlocked", "starsPurchaseAvailable")) {
-                // 13.2's R8 inlined premiumPurchaseBlocked() into its callers as a premiumLocked read.
-                if (gate == "premiumPurchaseBlocked" && gate !in declared) continue
+                // 13.2's R8 inlined premiumPurchaseBlocked() into its callers as a premiumLocked read, and
+                // 13.4's name tables no longer know a starsPurchaseAvailable() of its own.
+                if (gate != "premiumFeaturesBlocked" && gate !in declared) continue
                 assertTrue("${build.name}: includes stock $gate", untouched.any { it.origDefiningClass == CONTROLLER && it.origName == gate })
             }
             assertTrue("${build.name}: includes stock Premium entitlement", untouched.any {
