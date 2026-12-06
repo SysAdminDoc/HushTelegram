@@ -31,6 +31,7 @@ import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.branchTarget
 import app.morphe.util.call
 import app.morphe.util.namedRegisters
+import app.morphe.util.writesReaching
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -306,9 +307,9 @@ internal fun BytecodePatchContext.resolveCommerceHooks(): CommercePlan {
     }
 
     // Telegram 13.0's attach menu: the button binder is the one bound by position that labels a
-    // button Wallet.
+    // button Wallet. 13.4's button grid also labels Wallet in its onMeasure(II), which binds no holder.
     val binder = methods(Mention.reference(WALLET_LABEL)).filter { method -> method.origReturnType == "V" && !AccessFlags.STATIC.isSet(method.accessFlags) &&
-        method.parameterTypes.size == 2 && method.parameterTypes[1].toString() == "I" &&
+        method.parameterTypes.size == 2 && method.parameterTypes[0].toString().startsWith("L") && method.parameterTypes[1].toString() == "I" &&
         method.instructions().any { it.reference() == WALLET_LABEL }
     }.unique("attach menu button binder")
     if (binder != null) hooks[CommerceTarget.ATTACH_WALLET] = attachWalletEdits(mutable(binder), ::methods, ::mutable)
@@ -432,19 +433,36 @@ private fun attachWalletEdits(binder: MutableMethod, methods: (Mention) -> List<
     val position = binder.parameterRegisterNumber(1)
     val field = read?.reference()
     val number = read?.namedRegisters()?.firstOrNull()
+    val compared = bound[label - 1].takeIf { it.opcode == Opcode.IF_NE }?.namedRegisters()
+    val held = compared?.singleOrNull { it != number }
+    // 13.4's R8 copies the position into a low register on entry, and the label compares that copy.
+    val copy = held?.takeIf { it != position }?.let { register ->
+        ControlFlow.of(binder).writesReaching(label - 1, register).singleOrNull()?.takeIf { at ->
+            at >= 0 && bound[at].opcode in MOVES && bound[at].namedRegisters() == listOf(register, position)
+        }
+    }
     shape(read?.opcode == Opcode.IGET && field != null && field.startsWith("${binder.definingClass}->") && field.endsWith(":I") &&
-        bound[label - 1].opcode == Opcode.IF_NE && number != null && number != position &&
-        bound[label - 1].namedRegisters().sorted() == listOf(position, number).sorted(),
+        number != null && number != position && compared != null && compared.size == 2 && number in compared && held != null &&
+        (held == position || copy != null),
         "attach menu no longer labels Wallet by its own button number")
     try {
-        binder.requireParameterIntact(PATCH, 1, listOf(label - 1))
+        binder.requireParameterIntact(PATCH, 1, listOf(copy ?: (label - 1)))
     } catch (overwritten: PatchException) {
         shape(false, "attach menu button position is overwritten before Wallet's label")
     }
-    // Only a class that mentions the field can read or write it.
+    // Only a class that mentions the field can read or write it. Every read must be one that labels a
+    // button Wallet when the number matches (13.4's grid measures the labels the same way), so an
+    // unnumbered Wallet just never matches.
     val touching = methods(Mention.reference(field!!))
-    shape(touching.sumOf { method -> method.instructions().count { it.opcode == Opcode.IGET && it.reference() == field } } == 1,
-        "attach menu Wallet number is read outside its binder")
+    val labelsOnly = touching.all { method ->
+        val code = method.instructions()
+        code.indices.filter { code[it].opcode == Opcode.IGET && code[it].reference() == field }.all { at ->
+            val read = code[at].namedRegisters().first()
+            code.getOrNull(at + 1)?.opcode == Opcode.IF_NE && read in code[at + 1].namedRegisters() &&
+                code.getOrNull(at + 2)?.reference() == WALLET_LABEL
+        }
+    }
+    shape(labelsOnly, "attach menu Wallet number is read outside its binder")
     val writers = touching.filter { method -> method.instructions().any { it.opcode == Opcode.IPUT && it.reference() == field } }
     shape(writers.size == 1 && writers.single().origDefiningClass == binder.origDefiningClass &&
         writers.single().hasShape(emptyList(), "V"), "attach menu Wallet number has no single numbering pass")
