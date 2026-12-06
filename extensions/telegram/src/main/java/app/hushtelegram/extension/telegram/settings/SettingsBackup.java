@@ -341,11 +341,13 @@ public final class SettingsBackup {
     /**
      * The numbers a file carries, each one of a few choices: the sticker size, how many days call
      * recordings stay, the chat list's avatar size, how much the picture behind the lists is
-     * dimmed, how many days kept deleted messages stay and the sticker panel's size. A build from
-     * before them counts the name as unknown and leaves it out.
+     * dimmed, how many days kept deleted messages stay, the sticker panel's size and the chat list
+     * banner's opacity and picture zoom. A build from before them counts the name as unknown and
+     * leaves it out.
      */
     static final List<IntegerSetting> NUMBERS = Arrays.asList(Settings.STICKER_SIZE, Settings.RECORD_CALLS_KEEP_DAYS,
-            Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE);
+            Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE,
+            Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM);
 
     /**
      * The short texts a file carries as they're saved: the emoji beside the chat list's title, the
@@ -873,6 +875,8 @@ public final class SettingsBackup {
         if (setting == Settings.CHAT_LIST_AVATAR_SIZE) return ChatListAvatar.percent(value) == value;
         if (setting == Settings.LIST_BACKGROUND_DIM) return ListBackground.dimOffered(value);
         if (setting == Settings.STICKER_PANEL_SIZE) return StickerPanel.choice(value) == value;
+        if (setting == Settings.CHAT_LIST_BANNER_OPACITY) return ChatListBanner.opacityOffered(value);
+        if (setting == Settings.CHAT_LIST_BANNER_ZOOM) return ChatListBanner.zoomOffered(value);
         return setting == Settings.STICKER_SIZE && StickerSize.percent(value) == value;
     }
 

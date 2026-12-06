@@ -78,6 +78,7 @@ import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.settings.BaseSettings;
 import app.hushtelegram.extension.shared.settings.BooleanSetting;
 import app.hushtelegram.extension.shared.settings.HushTelegramPause;
+import app.hushtelegram.extension.shared.settings.IntegerSetting;
 import app.hushtelegram.extension.shared.settings.StringSetting;
 import app.hushtelegram.extension.shared.settings.preference.AbstractPreferenceFragment;
 import app.hushtelegram.extension.shared.settings.preference.ClearLogBufferPreference;
@@ -198,6 +199,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String CHAT_LIST_BANNER_ROW = "action_chat_list_banner";
     /** The gallery picker for the chat list banner's picture. */
     static final int CHAT_LIST_BANNER_REQUEST = 7315;
+    /** The Banner opacity row's key. The opacity is saved under {@link Settings#CHAT_LIST_BANNER_OPACITY}. */
+    static final String BANNER_OPACITY_ROW = "action_chat_list_banner_opacity";
+    /** The Banner picture zoom row's key. The zoom is saved under {@link Settings#CHAT_LIST_BANNER_ZOOM}. */
+    static final String BANNER_ZOOM_ROW = "action_chat_list_banner_zoom";
     /** The Font file row's key. The file is kept by {@link CustomFont}, its name under {@link Settings#CUSTOM_FONT}. */
     static final String FONT_FILE_ROW = "action_custom_font";
     /** The file picker for the font file. */
@@ -1706,6 +1711,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             }
             if (PatchFamily.Capability.CHAT_LIST_BANNER.installed()) {
                 on(pages, PatchFamily.HOLIDAY_LOOK).addPreference(chatListBannerRow(context));
+                on(pages, PatchFamily.HOLIDAY_LOOK).addPreference(bannerPercentRow(context, BANNER_OPACITY_ROW,
+                        L10n.t("Banner opacity"), Settings.CHAT_LIST_BANNER_OPACITY, ChatListBanner.OPACITIES,
+                        HushTelegramPreferenceFragment::bannerOpacitySummary));
+                on(pages, PatchFamily.HOLIDAY_LOOK).addPreference(bannerPercentRow(context, BANNER_ZOOM_ROW,
+                        L10n.t("Banner picture zoom"), Settings.CHAT_LIST_BANNER_ZOOM, ChatListBanner.ZOOMS,
+                        HushTelegramPreferenceFragment::bannerZoomSummary));
             }
         }
         if (build.contains(PatchFamily.USE_SYSTEM_FONT)) {
@@ -4371,6 +4382,65 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         ChatListBanner.changed();
         Utils.showToastShort(L10n.t("Banner removed."));
         refreshSwitches();
+    }
+
+    /**
+     * One of the chat list banner's percents (#116), saved under [setting]: the row says the one
+     * picked, and a tap lists [choices].
+     */
+    private Preference bannerPercentRow(Context context, String key, String title, IntegerSetting setting, int[] choices,
+            Supplier<String> summary) {
+        Row row = new Row(context);
+        row.setKey(key);
+        row.setTitle(title);
+        row.setPersistent(false);
+        row.setSummary(summary.get());
+        row.setOnPreferenceClickListener(p -> {
+            showBannerPercents(context, p, title, setting, choices, summary);
+            return true;
+        });
+        return row;
+    }
+
+    /** [choices] as percents with the saved one checked. A pick is saved, and the chat list's bar shows it at once. */
+    void showBannerPercents(Context context, Preference row, String title, IntegerSetting setting, int[] choices,
+            Supplier<String> summary) {
+        if (SettingsLock.refuses()) return;
+        CharSequence[] labels = new CharSequence[choices.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = percent(choices[i]);
+        show(new AlertDialog.Builder(context)
+                .setTitle(title)
+                .setSingleChoiceItems(labels, savedPercentChoice(setting, choices), (dialog, which) -> {
+                    boolean started = save((AlertDialog) dialog, () -> setting.saveCommitted(choices[which]), landed -> {
+                        if (landed) {
+                            ChatListBanner.redraw();
+                            row.setSummary(summary.get());
+                            dialog.dismiss();
+                        } else {
+                            ((AlertDialog) dialog).getListView().setItemChecked(savedPercentChoice(setting, choices), true);
+                            Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+                        }
+                    });
+                    if (!started) ((AlertDialog) dialog).getListView().setItemChecked(savedPercentChoice(setting, choices), true);
+                })
+                .setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    /** Where [setting]'s saved percent sits among [choices], or -1 for one that's none of them. */
+    static int savedPercentChoice(IntegerSetting setting, int[] choices) {
+        int saved = setting.savedValue();
+        for (int i = 0; i < choices.length; i++) {
+            if (choices[i] == saved) return i;
+        }
+        return -1;
+    }
+
+    static String bannerOpacitySummary() {
+        return L10n.f("%1$s. Lower lets Telegram's bar show through.", percent(Settings.CHAT_LIST_BANNER_OPACITY.savedValue()));
+    }
+
+    static String bannerZoomSummary() {
+        return L10n.f("%1$s. Higher shows the middle of your picture larger.", percent(Settings.CHAT_LIST_BANNER_ZOOM.savedValue()));
     }
 
     /** Android's folder picker, asked for a folder Telegram can keep writing to after a restart. */

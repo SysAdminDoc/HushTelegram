@@ -238,7 +238,8 @@ public class SettingsBackupTest {
                 Collections.emptyList(), notSwitches);
         assertEquals(Arrays.asList(Settings.MESSAGE_FILTERS_GROUPS, Settings.MESSAGE_FILTERS_CHANNELS), SettingsBackup.FILTER_LISTS);
         assertEquals(Arrays.asList(Settings.STICKER_SIZE, Settings.RECORD_CALLS_KEEP_DAYS, Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM,
-                Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE), SettingsBackup.NUMBERS);
+                Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE, Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM),
+                SettingsBackup.NUMBERS);
         assertEquals(Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
                 Settings.LOCAL_NAME_LIST), SettingsBackup.TEXTS);
@@ -768,10 +769,11 @@ public class SettingsBackupTest {
         }
 
         // A saved state is read back as strictly: a size that isn't a choice is left out, and only the
-        // days recordings stay, the avatar size, the background's dim, the days kept messages stay and the
-        // sticker panel's size come back.
+        // days recordings stay, the avatar size, the background's dim, the days kept messages stay, the
+        // sticker panel's size and the banner's opacity and zoom come back.
         Set<Object> others = new HashSet<>(Arrays.asList(Settings.RECORD_CALLS_KEEP_DAYS, Settings.CHAT_LIST_AVATAR_SIZE,
-                Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE));
+                Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE,
+                Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM));
         Bundle state = snapshot.toBundle();
         state.getBundle("numbers").putInt(Settings.STICKER_SIZE.key, 100);
         assertEquals(others, new HashSet<Object>(SettingsBackup.Snapshot.fromBundle(state).numbers.keySet()));
@@ -805,6 +807,51 @@ public class SettingsBackupTest {
             assertTrue(AbstractPreferenceFragment.restartPending.isEmpty());
         } finally {
             Settings.CHAT_LIST_AVATAR_SIZE.resetToDefault();
+        }
+    }
+
+    /**
+     * The chat list banner's opacity and picture zoom (#116) go out as their numbers, come back only
+     * as percents their rows offer and show in the preview.
+     */
+    @Test
+    public void theBannerOpacityAndZoomRoundTripAsTheirChoicesAndShowInThePreview() throws Exception {
+        Settings.CHAT_LIST_BANNER_OPACITY.save(60);
+        Settings.CHAT_LIST_BANNER_ZOOM.save(150);
+        String file = SettingsBackup.create();
+        JSONObject written = new JSONObject(file).getJSONObject("settings");
+        assertEquals(60, written.get(Settings.CHAT_LIST_BANNER_OPACITY.key));
+        assertEquals(150, written.get(Settings.CHAT_LIST_BANNER_ZOOM.key));
+        for (Object bad : new Object[]{0, 10, 50, 110, -60, 60.5, "60", true, JSONObject.NULL}) {
+            JSONObject wrong = new JSONObject(file);
+            wrong.getJSONObject("settings").put(Settings.CHAT_LIST_BANNER_OPACITY.key, bad);
+            assertEquals("opacity " + bad, SettingsBackup.Reason.VALUE, reasonFor(wrong.toString()));
+        }
+        for (Object bad : new Object[]{0, 50, 110, 130, 250, 150.5, "150", true, JSONObject.NULL}) {
+            JSONObject wrong = new JSONObject(file);
+            wrong.getJSONObject("settings").put(Settings.CHAT_LIST_BANNER_ZOOM.key, bad);
+            assertEquals("zoom " + bad, SettingsBackup.Reason.VALUE, reasonFor(wrong.toString()));
+        }
+
+        Settings.CHAT_LIST_BANNER_OPACITY.resetToDefault();
+        Settings.CHAT_LIST_BANNER_ZOOM.resetToDefault();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            deliver(activity, tap(activity, page, IMPORT_ROW), file);
+            AlertDialog preview = shownPreview();
+            String message = String.valueOf(shadowOf(preview).getMessage());
+            assertTrue(message, message.contains("Banner opacity: 100% to 60%"));
+            assertTrue(message, message.contains("Banner picture zoom: 100% to 150%"));
+            preview.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("Settings imported.", ShadowToast.getTextOfLatestToast());
+            assertEquals(60, (int) Settings.CHAT_LIST_BANNER_OPACITY.savedValue());
+            assertEquals(150, (int) Settings.CHAT_LIST_BANNER_ZOOM.savedValue());
+            assertTrue(AbstractPreferenceFragment.restartPending.isEmpty());
+        } finally {
+            Settings.CHAT_LIST_BANNER_OPACITY.resetToDefault();
+            Settings.CHAT_LIST_BANNER_ZOOM.resetToDefault();
         }
     }
 

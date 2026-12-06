@@ -3968,6 +3968,70 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /**
+     * The banner's opacity and picture zoom (#116) sit right under the Chat list banner row, only in
+     * a build where the bar's hooks went in, and each saves a percent from its list at once.
+     */
+    @Test
+    public void theBannerOpacityAndZoomRowsSaveAPercentFromTheirLists() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.HOLIDAY_LOOK);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CHAT_LIST_TITLE);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNull("a build without the bar's hooks has no opacity row", page.findPreference(HushTelegramPreferenceFragment.BANNER_OPACITY_ROW));
+            assertNull("nor a zoom row", page.findPreference(HushTelegramPreferenceFragment.BANNER_ZOOM_ROW));
+        }
+        PatchFamily.capabilitiesForTests = null;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            int at = indexOfKey(rows, HushTelegramPreferenceFragment.CHAT_LIST_BANNER_ROW);
+            Preference opacity = rows.get(at + 1);
+            Preference zoom = rows.get(at + 2);
+            assertEquals(HushTelegramPreferenceFragment.BANNER_OPACITY_ROW, opacity.getKey());
+            assertEquals("Banner opacity", String.valueOf(opacity.getTitle()));
+            assertEquals("100%. Lower lets Telegram's bar show through.", String.valueOf(opacity.getSummary()));
+            assertFalse("it stores nothing itself", opacity.isPersistent());
+            assertEquals(HushTelegramPreferenceFragment.BANNER_ZOOM_ROW, zoom.getKey());
+            assertEquals("Banner picture zoom", String.valueOf(zoom.getTitle()));
+            assertEquals("100%. Higher shows the middle of your picture larger.", String.valueOf(zoom.getSummary()));
+            assertFalse("it stores nothing itself", zoom.isPersistent());
+
+            AlertDialog list = dialogOf(opacity);
+            assertEquals("Banner opacity", String.valueOf(shadowOf(list).getTitle()));
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < list.getListView().getCount(); i++) labels.add(String.valueOf(list.getListView().getItemAtPosition(i)));
+            assertEquals(Arrays.asList("100%", "80%", "60%", "40%", "20%"), labels);
+            assertEquals("the saved opacity is checked", 0, list.getListView().getCheckedItemPosition());
+            shadowOf(list).clickOnItem(2);
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals(60, (int) Settings.CHAT_LIST_BANNER_OPACITY.savedValue());
+            assertEquals("60%. Lower lets Telegram's bar show through.", String.valueOf(opacity.getSummary()));
+            list = dialogOf(opacity);
+            assertEquals("the new one is checked", 2, list.getListView().getCheckedItemPosition());
+            list.dismiss();
+
+            list = dialogOf(zoom);
+            assertEquals("Banner picture zoom", String.valueOf(shadowOf(list).getTitle()));
+            labels.clear();
+            for (int i = 0; i < list.getListView().getCount(); i++) labels.add(String.valueOf(list.getListView().getItemAtPosition(i)));
+            assertEquals(Arrays.asList("100%", "125%", "150%", "175%", "200%"), labels);
+            assertEquals("the saved zoom is checked", 0, list.getListView().getCheckedItemPosition());
+            shadowOf(list).clickOnItem(4);
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals(200, (int) Settings.CHAT_LIST_BANNER_ZOOM.savedValue());
+            assertEquals("200%. Higher shows the middle of your picture larger.", String.valueOf(zoom.getSummary()));
+            assertEquals("picking a zoom leaves the opacity alone", 60, (int) Settings.CHAT_LIST_BANNER_OPACITY.savedValue());
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+            Settings.CHAT_LIST_BANNER_OPACITY.resetToDefault();
+            Settings.CHAT_LIST_BANNER_ZOOM.resetToDefault();
+        }
+    }
+
     @Test
     public void aListThatIsTooLongOrHasALongLineIsSaid() {
         StringBuilder many = new StringBuilder();

@@ -261,6 +261,17 @@ public class Settings extends BaseSettings {
             new StringSetting("hushtelegram_chat_list_banner", "", false);
 
     /**
+     * How opaque {@link #CHAT_LIST_BANNER} is, in percent: one of ChatListBanner.OPACITIES. Below 100,
+     * the bar's own fill or the blurred list Telegram paints there shows through it (#116).
+     */
+    public static final IntegerSetting CHAT_LIST_BANNER_OPACITY =
+            new IntegerSetting("hushtelegram_chat_list_banner_opacity", 100).withRange(20, 100);
+
+    /** How far {@link #CHAT_LIST_BANNER}'s picture is zoomed in, in percent: one of ChatListBanner.ZOOMS (#116). */
+    public static final IntegerSetting CHAT_LIST_BANNER_ZOOM =
+            new IntegerSetting("hushtelegram_chat_list_banner_zoom", 100).withRange(100, 200);
+
+    /**
      * Medium, italic, extra bold, condensed and monospace text in the phone's own font instead of
      * Telegram's bundled Roboto files. Telegram keeps the faces it loaded, so a change waits for a restart.
      */
