@@ -76,7 +76,16 @@
     },
     {
       "paths": [
-        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10nTranslations.java"
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10nTranslations.java",
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10nTranslationsBg.java",
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10nTranslationsDe.java",
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10nTranslationsEs.java",
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10nTranslationsIn.java",
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10nTranslationsIt.java",
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10nTranslationsPt_rBR.java",
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10nTranslationsRu.java",
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10nTranslationsTr.java",
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10nTranslationsZh_Hans.java"
       ],
       "origin": "ported",
       "upstream": "https://github.com/SysAdminDoc/HushThreads",

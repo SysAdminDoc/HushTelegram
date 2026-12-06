@@ -25,6 +25,7 @@ Every HushTelegram release, newest first.
 * **Telegram:** HushTelegram now patches Telegram 13.4.4, telegram.org's build (`org.telegram.messenger.web`, version code 74079) and the Google Play build (`org.telegram.messenger`, version code 74071). Plus Messenger moves to 13.4.3.0 (version code 22790). 13.3.1 and Plus 13.2.2.1 aren't offered anymore, so patch the new versions.
 * **Telegram:** Built on Morphe patcher 2.8.2, so it needs Morphe Manager 2.10.2 or newer. Update Manager before you refresh the source.
 * **Tooling:** A source census older than two weeks no longer stops a release. The preflight summary says how old it is and to run `scripts/audit-telegram-sources.ps1`, and a ledger that breaks its rules still stops it.
+* **Tooling:** `scripts/gen-l10n.py` writes each language's table to its own class, `L10nTranslations` plus the language, and keeps the lookup in `L10nTranslations`. With Russian in, the single file had grown to 3.3 MB, and Android lint won't read a source over 2,500 KB, so the release build's lint stopped on it.
 
 ### Fixed
 
