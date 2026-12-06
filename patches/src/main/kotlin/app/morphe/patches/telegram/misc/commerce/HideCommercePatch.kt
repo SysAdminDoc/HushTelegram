@@ -323,8 +323,8 @@ internal fun BytecodePatchContext.resolveCommerceHooks(): CommercePlan {
     }.unique("chat list menu with Wallet")
     if (menu != null) hooks[CommerceTarget.MENU_WALLET] = listOf(menuWalletEdit(mutable(menu), titles))
 
-    // Send Gram, found by the kept types around it: the profile's menu builder, the static popup a
-    // TON address link's style opens, and the message menu builder that fills three lists.
+    // Send Gram, found by the kept types around it: the profile's menu builder, the chat's popup a
+    // TON address link's style opens (static before 13.4), and the message menu builder that fills three lists.
     val sendGram = methods(Mention.reference(SEND_GRAM)).filter { method -> method.instructions().any { it.reference() == SEND_GRAM } }
     val profileGram = sendGram.filter { it.origDefiningClass == PROFILE_ACTIVITY && it.hasShape(listOf("Z"), "V") }
         .unique("profile menu with Send Gram")
@@ -334,7 +334,7 @@ internal fun BytecodePatchContext.resolveCommerceHooks(): CommercePlan {
             method.instructions().let { body -> PROFILE_GIFT_ITEMS.all { label -> body.any { it.reference() == label } } }
     }.unique("profile menu with Send a Gift")
     if (giftMenu != null) hooks[CommerceTarget.PROFILE_GIFT_MENU] = profileGiftMenuEdits(mutable(giftMenu))
-    val addressGram = sendGram.filter { AccessFlags.STATIC.isSet(it.accessFlags) && it.parameterTypes.lastOrNull()?.toString() == LINK_STYLE }
+    val addressGram = sendGram.filter { !AccessFlags.STATIC.isSet(it.accessFlags) && it.parameterTypes.lastOrNull()?.toString() == LINK_STYLE }
         .unique("TON address popup with Send Gram")
     if (addressGram != null) {
         // The popup's own items stay: Copy address is the one every TON address gets.
