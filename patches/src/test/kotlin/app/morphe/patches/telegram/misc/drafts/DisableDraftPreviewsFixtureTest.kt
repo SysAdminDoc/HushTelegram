@@ -19,6 +19,8 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMuta
 import app.morphe.patches.telegram.misc.extension.PatchLogCapture
 import app.morphe.patches.telegram.misc.extension.SETTINGS_STATUS
 import app.morphe.util.ControlFlow
+import app.morphe.util.namedRegisters
+import app.morphe.util.writesReaching
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -118,6 +120,23 @@ class DisableDraftPreviewsFixtureTest {
                     }
                     assertEquals("${build.name}: $target false fetches as before", listOf(hook.index + 6), newFlow.normal[hook.index + 2].filter { it != hook.index + 3 })
                     assertEquals("${build.name}: $target skip leaves through the no-preview exit", listOf(moved(hook.finish)), newFlow.normal[hook.index + 5])
+                } else if (hook.size == 6) {
+                    // 13.4's story check leaves no local free: the answer borrows one holding a constant,
+                    // loaded again the same way on both ways out.
+                    assertEquals("${build.name}: $target exact borrowing guard", listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_EQZ,
+                        Opcode.CONST_4, Opcode.GOTO_16, Opcode.CONST_4), guard.map { it.opcode })
+                    val borrowed = guard[1].namedRegisters().single()
+                    val loads = oldFlow.writesReaching(hook.index, borrowed).map { old.getOrNull(it) }
+                    assertTrue("${build.name}: $target borrows a register the stock code loads with one constant",
+                        loads.isNotEmpty() && loads.all { it?.opcode == Opcode.CONST_4 } &&
+                            loads.map { (it as NarrowLiteralInstruction).narrowLiteral }.distinct().size == 1)
+                    for (reload in listOf(guard[3], guard[5])) {
+                        assertEquals("${build.name}: $target loads the stock constant again", listOf(borrowed), reload.namedRegisters())
+                        assertEquals((loads.first() as NarrowLiteralInstruction).narrowLiteral, (reload as NarrowLiteralInstruction).narrowLiteral)
+                    }
+                    assertEquals("${build.name}: $target skip leaves through the no-preview exit", listOf(moved(hook.finish)), newFlow.normal[hook.index + 4])
+                    assertEquals("${build.name}: $target false fetches as before", setOf(hook.index + 3, hook.index + 5), newFlow.normal[hook.index + 2].toSet())
+                    assertEquals("${build.name}: $target false goes on to the original code", listOf(hook.index + 6), newFlow.normal[hook.index + 5])
                 } else {
                     assertEquals("${build.name}: $target exact guard", listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_NEZ),
                         guard.map { it.opcode })

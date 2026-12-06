@@ -16,6 +16,7 @@ import app.morphe.patches.telegram.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.telegram.misc.extension.enableCapability
 import app.morphe.patches.telegram.misc.extension.enableStatus
 import app.morphe.patches.telegram.misc.extension.freeLocalsAt
+import app.morphe.patches.telegram.misc.extension.liveAcrossInjection
 import app.morphe.patches.telegram.misc.extension.localRegisterCount
 import app.morphe.patches.telegram.misc.extension.patchLog
 import app.morphe.patches.telegram.misc.extension.parameterRegisterNumber
@@ -468,11 +469,28 @@ private fun BytecodePatchContext.botShareHook(method: MutableMethod): DraftPrevi
     return DraftPreviewHook(method, index, finish, code, 8)
 }
 
-/** A skip to [finish]; [forget], given a free register, is two instructions run on a skip before it leaves. */
+/**
+ * A skip to [finish]; [forget], given a free register, is two instructions run on a skip before it leaves.
+ * Where every local is still wanted, as in 13.4's story URL check, which loads its flag and two constants
+ * before its branch, a plain skip takes its answer in a local holding a small constant loaded earlier and
+ * loads that constant again on both ways out, so each goes on with what it had.
+ */
 private fun gate(target: DraftPreviewTarget, method: MutableMethod, index: Int, finish: Int, request: Int,
                  forget: ((Int) -> String)? = null): DraftPreviewHook {
     requireGuarded(method, index, request)
-    val answer = method.freeLocalsAt(PATCH, index, 1, targets = listOf(finish), highest = if (forget == null) 255 else 15).single()
+    val highest = if (forget == null) 255 else 15
+    val live = method.liveAcrossInjection(index, listOf(finish))
+    if (forget == null && (0 until minOf(method.localRegisterCount(), highest + 1)).all { it in live }) {
+        val flow = ControlFlow.of(method)
+        val borrowed = (0 until minOf(method.localRegisterCount(), 16)).firstOrNull { caseConstant(flow, index, it)?.let { value -> value in -8..7 } == true }
+        if (borrowed != null) {
+            val value = caseConstant(flow, index, borrowed)!!
+            val load = "const/4 v$borrowed, ${if (value < 0) "-" else ""}0x${Math.abs(value).toString(16)}"
+            return DraftPreviewHook(method, index, finish, listOf("invoke-static {}, $DRAFT_PREVIEWS->${target.hook}()Z",
+                "move-result v$borrowed", "if-eqz v$borrowed, :hush_fetch", load, "goto/16 :hush_done", ":hush_fetch", load).joinToString("\n"), 6)
+        }
+    }
+    val answer = method.freeLocalsAt(PATCH, index, 1, targets = listOf(finish), highest = highest).single()
     val ask = "invoke-static {}, $DRAFT_PREVIEWS->${target.hook}()Z\nmove-result v$answer"
     if (forget == null) return DraftPreviewHook(method, index, finish, "$ask\nif-nez v$answer, :hush_done", 3)
     return DraftPreviewHook(method, index, finish,

@@ -133,8 +133,11 @@ class LocalSearchFixtureTest {
                         val held = (after[at + 4] as ReferenceInstruction).reference as FieldReference
                         assertEquals("$what reads chat search from the object the step read",
                             listOf(Opcode.IGET_OBJECT, listOf(text, before[load].namedRegisters()[1])), searchOperands(after[at + 4]).take(2))
-                        assertEquals("$what reads the step's own chat search", listOf(before[load].ref()!!.substringBefore("->"), adapter),
-                            listOf(held.definingClass, held.type))
+                        assertEquals("$what reads the step's own field", before[load].ref()!!.substringBefore("->"), held.definingClass)
+                        // 13.4's R8 types that field as the subclass of chat search the chats screen makes.
+                        val heldTypes = generateSequence(held.type) { type ->
+                            (hosts[type] ?: FixtureDex.classes(build, setOf(type)).values.singleOrNull())?.superclass }
+                        assertTrue("$what reads chat search", adapter in heldTypes.take(8).toList())
                         val redraw = after[at + 5].call()!!
                         assertEquals("$what has chat search's list redraw", listOf(Opcode.INVOKE_VIRTUAL, listOf(text)),
                             searchOperands(after[at + 5]).take(2))
