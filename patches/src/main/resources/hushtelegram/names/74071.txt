@@ -3591,7 +3591,7 @@ f Lorg/telegram/messenger/FileLoader$2; val$parentObject Ljava/lang/Object; Lj74
 f Lorg/telegram/messenger/FileLoader; Instance [Lorg/telegram/messenger/FileLoader; Ll74; M [Ll74; w
 f Lorg/telegram/messenger/FileLoader; currentUploadOperationsCount I Ll74; r I
 f Lorg/telegram/messenger/FileLoader; currentUploadSmallOperationsCount I Ll74; s I
-f Lorg/telegram/messenger/FileLoader; delegate Lorg/telegram/messenger/FileLoader$FileLoaderDelegate; Ll74; I Le74; w
+f Lorg/telegram/messenger/FileLoader; delegate Lorg/telegram/messenger/FileLoader$FileLoaderDelegate; Ll74; F Lmi5;
 f Lorg/telegram/messenger/FileLoader; fileLoaderQueue Lorg/telegram/messenger/DispatchQueue; Ll74; K Lek3;
 f Lorg/telegram/messenger/FileLoader; filePathDatabase Lorg/telegram/messenger/FilePathDatabase; Ll74; d Lv74; w
 f Lorg/telegram/messenger/FileLoader; largeFilesQueue [Lorg/telegram/messenger/FileLoaderPriorityQueue; Ll74; c [Ln74;

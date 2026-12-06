@@ -70,7 +70,7 @@ class LyricsFixtureTest {
             val dates = context.resolveSongDates(menu.player)
             if (name.contains("-74079")) {
                 assertEquals("Lb30;", menu.player)
-                assertEquals("Ljj2;", menu.method.definingClass)
+                assertEquals("Lq10;", menu.method.definingClass)
                 assertEquals("Laq5;", menu.item.definingClass)
                 assertEquals("l", menu.item.name)
                 assertEquals("Lc30;", dates.rows.map { it.first.definingClass }.distinct().single())
