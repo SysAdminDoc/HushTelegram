@@ -500,6 +500,58 @@ public class MainTabsTest {
         assertTrue(chats.up());
     }
 
+    @Test public void aButtonUpOnlyForTheSwitchHasItsIconSettledEachLook() {
+        List<Object> settled = new ArrayList<>();
+        FrameLayout button = new FrameLayout(RuntimeEnvironment.getApplication());
+        View image = new View(RuntimeEnvironment.getApplication());
+        View icon = new View(RuntimeEnvironment.getApplication());
+        View after = new View(RuntimeEnvironment.getApplication());
+        button.addView(image);
+        button.addView(icon);
+        button.addView(after);
+        MainTabs.downloadsSettle = view -> {
+            settled.add(view);
+            return view == icon;
+        };
+        ChatList chats = new ChatList();
+        chats.button = button;
+        chats.look(false);
+        assertTrue("off, Telegram's icon is its own", settled.isEmpty());
+
+        Settings.ALWAYS_SHOW_DOWNLOADS_BUTTON.save(true);
+        chats.look(false);
+        assertTrue(chats.up());
+        assertEquals("up to the icon and no further", List.of(image, icon), settled);
+        // The icon starts its arrow again when it's first attached, so every look settles it.
+        chats.look(false);
+        assertEquals(4, settled.size());
+
+        // A real download is Telegram's to draw.
+        settled.clear();
+        chats.downloading = true;
+        chats.look(true);
+        assertTrue(chats.up());
+        assertTrue(settled.isEmpty());
+
+        // Hide Downloads button wins, even mid-frame.
+        chats.downloading = false;
+        chats.look(true);
+        assertEquals(2, settled.size());
+        settled.clear();
+        Settings.HIDE_DOWNLOADS_BUTTON.save(true);
+        chats.show();
+        assertTrue(settled.isEmpty());
+
+        // A stub that throws is reported, and the button still draws.
+        Settings.HIDE_DOWNLOADS_BUTTON.save(false);
+        MainTabs.downloadsSettle = view -> {
+            throw new IllegalStateException("icon");
+        };
+        chats.look(false);
+        assertTrue(chats.up());
+        assertFalse(HookStatus.missing(FamilyNames.HIDE_CONTACTS_TAB).isEmpty());
+    }
+
     @Test public void pausingAnEarlyStartOrAnUnreadableSwitchLeavesTheDownloadsButtonToTelegram() {
         Settings.ALWAYS_SHOW_DOWNLOADS_BUTTON.save(true);
         for (HushTelegramPause.Reason reason : HushTelegramPause.Reason.values()) {

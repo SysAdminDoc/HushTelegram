@@ -6,6 +6,7 @@ Every HushTelegram release, newest first.
 
 ### Fixed
 
+* **Telegram:** With **Always show Downloads button** on and nothing downloading, the button's arrow doesn't keep playing its download animation anymore. It sits still on Telegram's usual Downloads picture, and a real download still animates it the way Telegram always has. (#113)
 * **Tooling:** The whole-app walk reads the screen dump as UTF-8 and ignores the dot a settings section gets when something in it is new since you last looked. It used to read the dot as three stray characters, so a dotted section looked missing and the one above it looked stuck open. The first walk after 0.0.27 failed on settings that worked fine.
 
 ## 0.0.28 (2026-12-06)

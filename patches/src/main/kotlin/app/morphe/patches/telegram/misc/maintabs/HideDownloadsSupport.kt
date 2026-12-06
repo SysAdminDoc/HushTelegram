@@ -292,6 +292,62 @@ internal fun BytecodePatchContext.resolveDownloadsShown(button: DownloadsButton)
 
 private val FLAG_TESTS = setOf(Opcode.IF_EQZ, Opcode.IF_NEZ)
 
+internal const val DOWNLOAD_PROGRESS = "Lorg/telegram/messenger/R\$raw;->download_progress:I"
+
+/**
+ * The body of the runtime's stub that has the Downloads icon work out its progress again, or null
+ * with [missing], why this build can't. [icon] is the icon's class and [progress] its method.
+ */
+internal class DownloadsIcon(val icon: String?, val progress: String?, val missing: String?) {
+    fun stub(): String? {
+        if (icon == null || progress == null) return null
+        return """
+            instance-of v0, p0, $icon
+            if-eqz v0, :other
+            check-cast p0, $icon
+            invoke-virtual {p0}, $icon->$progress()V
+            const/4 v0, 0x1
+            return v0
+            :other
+            const/4 v0, 0x0
+            return v0
+        """
+    }
+}
+
+/**
+ * Telegram's Downloads icon is a view of its own that loads the looping download arrow as it's
+ * made. It starts that loop right away, and only its progress method, run on a change in the
+ * downloads, settles it: with nothing downloading the progress comes out done and the arrow gives
+ * way to Telegram's finished picture. That method is the icon's one no-argument method that turns
+ * byte counts into a fraction and redraws. Always show Downloads button runs it on a button that's
+ * up only for the switch, so the arrow doesn't loop over nothing.
+ */
+internal fun BytecodePatchContext.resolveDownloadsIcon(): DownloadsIcon {
+    fun missing(why: String) = DownloadsIcon(null, null, why)
+    val icons = mutableSetOf<String>()
+    forEachClassMentioning(Mention.reference(DOWNLOAD_PROGRESS)) { cls ->
+        if (cls.origType.startsWith("Lapp/hushtelegram/") || cls.superclass != "Landroid/view/View;") return@forEachClassMentioning
+        val made = cls.methods.any { m ->
+            m.name == "<init>" && m.implementation != null && m.controlBody().any { it.loadsInt() && it.controlRef() == DOWNLOAD_PROGRESS }
+        }
+        if (made) icons += cls.type
+    }
+    if (icons.size != 1) return missing("the Downloads icon is no longer one view that makes the download arrow (${icons.size})")
+    val icon = icons.single()
+    val progress = tgMutableClassDefBy(icon).methods.filter { m ->
+        if (AccessFlags.STATIC.isSet(m.accessFlags) || AccessFlags.PRIVATE.isSet(m.accessFlags) || m.implementation == null) return@filter false
+        if (m.parameterTypes.isNotEmpty() || m.returnType != "V") return@filter false
+        val body = m.controlBody()
+        body.any { it.opcode == Opcode.LONG_TO_FLOAT } && body.any { instruction ->
+            val call = instruction.call()
+            instruction.opcode == Opcode.INVOKE_VIRTUAL && call?.origName == "invalidate" && call.parameterTypes.isEmpty() && call.returnType == "V"
+        }
+    }
+    if (progress.size != 1) return missing("the Downloads icon no longer works out its progress in one method (${progress.size})")
+    return DownloadsIcon(icon, progress.single().name, null)
+}
+
 private fun memberKey(owner: String, method: Method) =
     "$owner->${method.name}(${method.parameterTypes.joinToString("") { it.toString() }})${method.returnType}"
 

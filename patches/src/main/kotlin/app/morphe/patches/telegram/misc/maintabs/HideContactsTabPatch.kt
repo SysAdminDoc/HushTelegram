@@ -137,6 +137,7 @@ val hideContactsTabPatch = bytecodePatch(
         val outline = resolveBarOutline(plan)
         val downloads = resolveDownloadsButton()
         val shown = resolveDownloadsShown(downloads)
+        val icon = resolveDownloadsIcon()
         // Assembled on copies first, so a refusal leaves the app untouched.
         plan.insert { target, apply -> apply(MutableMethod(ImmutableMethod.of(target))) }
         compact.rehearse()
@@ -146,6 +147,7 @@ val hideContactsTabPatch = bytecodePatch(
         downloads.rehearse()
         shown.rehearse()
         downloads.redrawStub()?.let { writeStub(MAIN_TABS, "redrawDownloads", 1, it, install = false) }
+        icon.stub()?.let { writeStub(MAIN_TABS, "settleDownloadsIcon", 2, it, install = false) }
         writeMainTabsStubs(plan)
         plan.insert { target, apply -> apply(target) }
         // Each extra switch's own targets: a build where one changed keeps the Contacts switch.
@@ -190,6 +192,13 @@ val hideContactsTabPatch = bytecodePatch(
         if (shown.missing == null) {
             shown.apply()
             enableCapability("alwaysShowDownloadsButton")
+            // The icon settles from the button's draw hook, which goes in with the redraw.
+            val settle = icon.stub()
+            if (settle != null && downloads.redrawMissing == null) {
+                writeStub(MAIN_TABS, "settleDownloadsIcon", 2, settle)
+            } else {
+                patchLog.warning("$PATCH: ${icon.missing ?: downloads.redrawMissing}. Always show Downloads button keeps Telegram's looping arrow.")
+            }
         } else {
             patchLog.warning("$PATCH: ${shown.missing}. The patch goes on without Always show Downloads button.")
         }

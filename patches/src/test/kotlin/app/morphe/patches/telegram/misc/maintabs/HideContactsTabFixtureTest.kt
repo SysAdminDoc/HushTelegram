@@ -654,6 +654,23 @@ class HideContactsTabFixtureTest {
             assertEquals("$name: its Downloads button method", "${method.definingClass}->${method.name}()V",
                 (stub[1] as ReferenceInstruction).reference.toString())
             assertEquals(name, listOf(0), stub[1].namedRegisters())
+            // Always show's second stub has Telegram's Downloads icon, a view made with the looping
+            // arrow, work its progress out, and says whether the view it was handed was that icon.
+            val icon = context.resolveDownloadsIcon()
+            assertNull("$name: ${icon.missing}", icon.missing)
+            val iconClass = context.tgMutableClassDefBy(icon.icon!!)
+            assertEquals("$name: the icon is a view", "Landroid/view/View;", iconClass.superclass)
+            assertTrue("$name: made with the download arrow", iconClass.methods.any { m ->
+                m.name == "<init>" && m.controlBody().any { it.controlRef() == DOWNLOAD_PROGRESS }
+            })
+            val settle = context.tgMutableClassDefBy(MAIN_TABS).methods.single { it.origName == "settleDownloadsIcon" }.controlBody()
+            assertEquals(name, listOf(Opcode.INSTANCE_OF, Opcode.IF_EQZ, Opcode.CHECK_CAST, Opcode.INVOKE_VIRTUAL, Opcode.CONST_4, Opcode.RETURN,
+                Opcode.CONST_4, Opcode.RETURN), settle.map { it.opcode })
+            assertEquals("$name: only the icon", icon.icon, (settle[0] as ReferenceInstruction).reference.toString())
+            assertEquals("$name: its progress method", "${icon.icon}->${icon.progress}()V", (settle[3] as ReferenceInstruction).reference.toString())
+            val progress = iconClass.methods.single { it.name == icon.progress && it.parameterTypes.isEmpty() }.controlBody()
+            assertTrue("$name: it turns byte counts into a fraction", progress.any { it.opcode == Opcode.LONG_TO_FLOAT })
+            assertEquals("$name: and redraws", "invalidate", progress.mapNotNull { it.call() }.last().name)
             redrawn += name
             for ((flag, value) in listOf("hideContactsTab" to 1L, "hideNewMessage" to 1L, "barOutline" to 1L, "hideDownloadsButton" to 1L,
                 "alwaysShowDownloadsButton" to 1L)) {
@@ -1005,6 +1022,8 @@ class HideContactsTabFixtureTest {
                 } }.toSet()
             }
             loaded.putAll(FixtureDex.classes(build, buttonTypes))
+            // The Downloads icon the chat list's button holds, which Always show settles.
+            FixtureDex.classesWhere(build, { true }, ::isDownloadsIcon).forEach { loaded[it.type] = it }
         }
         val asked = HashSet<String>(leaveOut)
         var wanted = setOfNotNull(screens.single().superclass) + (SIDE_MENU_HOSTS - leaveOut)
@@ -1046,6 +1065,8 @@ class HideContactsTabFixtureTest {
     private fun isChatListButton(method: Method) = method.controlBody().let { body ->
         body.any { it.controlRef() == COMPOSE_ICON } && body.any { it.controlRef() == NEW_MESSAGE_TITLE }
     }
+
+    private fun isDownloadsIcon(method: Method) = method.name == "<init>" && method.controlBody().any { it.controlRef() == DOWNLOAD_PROGRESS }
 
     private fun isMainBuild(method: Method) = method.origName == "createView" && method.controlBody().let { body ->
         listOf(CONTACTS_LABEL, CALLS_LABEL).all { ref -> body.any { it.controlRef() == ref } }

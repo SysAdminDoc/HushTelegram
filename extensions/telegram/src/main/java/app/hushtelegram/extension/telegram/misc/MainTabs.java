@@ -6,6 +6,7 @@ package app.hushtelegram.extension.telegram.misc;
 
 import android.content.res.Resources;
 import android.view.View;
+import android.view.ViewGroup;
 
 import java.lang.ref.WeakReference;
 import java.util.Collections;
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.diagnostics.HookStatus;
@@ -211,6 +213,7 @@ public final class MainTabs {
         downloadsUpForSwitch = false;
         downloadsScreen = new WeakReference<>(null);
         downloadsRedraw = MainTabs::redrawDownloads;
+        downloadsSettle = MainTabs::settleDownloadsIcon;
     }
 
     /** The chat list that last drew its Downloads button. */
@@ -228,6 +231,36 @@ public final class MainTabs {
      */
     public static void downloadsDrawn(Object screen, Object button) {
         if (button != null && downloadsScreen.get() != screen) downloadsScreen = new WeakReference<>(screen);
+        if (downloadsUpForSwitch && button instanceof ViewGroup) settleIconIn((ViewGroup) button);
+    }
+
+    /**
+     * Telegram's Downloads icon plays its looping arrow from the moment it's made, and only a change
+     * in the downloads has it work out its progress again, which with nothing downloading comes out
+     * done. A button up only for Always show Downloads button never sees that change, so the arrow
+     * kept looping over nothing. Each look hands the button's views to the patched stub, which has
+     * the icon work its progress out the way a download change would.
+     */
+    private static void settleIconIn(ViewGroup button) {
+        try {
+            if (!Utils.settingsReady() || !Settings.ALWAYS_SHOW_DOWNLOADS_BUTTON.get() || Settings.HIDE_DOWNLOADS_BUTTON.get()) return;
+            for (int index = 0; index < button.getChildCount(); index++) {
+                if (downloadsSettle.test(button.getChildAt(index))) return;
+            }
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.HIDE_CONTACTS_TAB, "Downloads icon", failure);
+        }
+    }
+
+    /** Has the Downloads icon work out its progress. A field so a test can stand in for the patched stub. */
+    static Predicate<Object> downloadsSettle = MainTabs::settleDownloadsIcon;
+
+    /**
+     * Whether {@code view} is the Downloads icon, after having it work out its progress again. Replaced
+     * when patching; a build without the icon keeps this answer.
+     */
+    public static boolean settleDownloadsIcon(Object view) {
+        return false;
     }
 
     /**
