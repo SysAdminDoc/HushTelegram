@@ -141,7 +141,8 @@ internal fun BytecodePatchContext.resolveLinkHooks(): LinkPlan {
     val cleanAt = classification + 2
     val uriParameter = browser.parameterRegisterNumber(1)
     browser.requireParameterIntact("link URI", 1, listOf(classification))
-    checkShape(holdsLinkUri(browser, uriAlias, classification, uriParameter), "classified URI isn't the original Uri parameter")
+    val bodyOf = { call: MethodReference -> classes[call.definingClass]?.methods?.singleOrNull { it.same(call) } }
+    checkShape(holdsLinkUri(browser, uriAlias, classification, uriParameter, bodyOf), "classified URI isn't the original Uri parameter")
 
     val append = autologinAppend(code) ?: fail("autologin augmentation no longer has its unique builder call")
     val built = code[append + 3].namedRegisters().singleOrNull()
@@ -386,19 +387,29 @@ private fun reachingWrites(method: Method, register: Int, at: Int, required: Boo
 /**
  * Whether [register] holds the link at [at] on every path: a copy of [parameter], or (since 13.2)
  * Telegram's own rebuild of it through [parameter]'s buildUpon(), which drops tracking from the
- * query and fragment. The parameter is checked intact up to the classification, which every read
- * here reaches.
+ * query and fragment. 13.4's R8 moved that rebuild into a static (Uri)Uri method of the dispatcher's
+ * own class, which [bodyOf] finds for [rebuildsLink] to read. The parameter is checked intact up to
+ * the classification, which every read here reaches.
  */
-private fun holdsLinkUri(method: Method, register: Int, at: Int, parameter: Int, depth: Int = 0): Boolean {
+private fun holdsLinkUri(
+    method: Method, register: Int, at: Int, parameter: Int, bodyOf: (MethodReference) -> Method?, depth: Int = 0,
+): Boolean {
     if (depth > 4) return false
     val code = method.instructions()
     val firstParameter = method.parameterRegisterNumber(0)
+    fun holds(source: Int, read: Int) =
+        if (source >= firstParameter) source == parameter else holdsLinkUri(method, source, read, parameter, bodyOf, depth + 1)
     return reachingWrites(method, register, at).all { write ->
         val instruction = code[write]
         val source = instruction.namedRegisters().getOrNull(1)
+        val rebuild = code.getOrNull(write - 1)?.takeIf { it.opcode in STATIC_CALLS }?.call()?.takeIf { call ->
+            call.definingClass == method.definingClass && call.parameterTypes.map(CharSequence::toString) == listOf(URI) &&
+                call.returnType == URI
+        }
         when {
-            instruction.opcode in OBJECT_MOVES && source != null ->
-                if (source >= firstParameter) source == parameter else holdsLinkUri(method, source, write, parameter, depth + 1)
+            instruction.opcode in OBJECT_MOVES && source != null -> holds(source, write)
+            instruction.opcode == Opcode.MOVE_RESULT_OBJECT && rebuild != null ->
+                bodyOf(rebuild)?.let(::rebuildsLink) == true && holds(code[write - 1].namedRegisters().single(), write - 1)
             instruction.opcode == Opcode.MOVE_RESULT_OBJECT && write > 0 && code[write - 1].ref() == "$URI_BUILDER->build()$URI" -> {
                 val builder = code[write - 1].namedRegisters().single()
                 builder < firstParameter && reachingWrites(method, builder, write - 1).all { start ->
@@ -411,7 +422,32 @@ private fun holdsLinkUri(method: Method, register: Int, at: Int, parameter: Int,
     }
 }
 
+/**
+ * Whether static [method] hands back only its Uri argument as it came in, or that argument's
+ * buildUpon() rebuilt through build(): 13.4's outlined form of the dispatcher's own query and
+ * fragment cleanup.
+ */
+private fun rebuildsLink(method: Method): Boolean {
+    if (!AccessFlags.STATIC.isSet(method.accessFlags)) return false
+    val code = method.instructions()
+    val argument = method.parameterRegisterNumber(0)
+    fun original(register: Int, at: Int) = register == argument && reachingWrites(method, register, at, required = false).isEmpty()
+    val returns = code.indices.filter { code[it].opcode == Opcode.RETURN_OBJECT }
+    return returns.isNotEmpty() && returns.all { at ->
+        val returned = code[at].namedRegisters().single()
+        val writes = reachingWrites(method, returned, at, required = false)
+        (writes.isNotEmpty() || returned == argument) && writes.all { write ->
+            code[write].opcode == Opcode.MOVE_RESULT_OBJECT && write > 0 && code[write - 1].ref() == "$URI_BUILDER->build()$URI" &&
+                reachingWrites(method, code[write - 1].namedRegisters().single(), write - 1).all { start ->
+                    code[start].opcode == Opcode.MOVE_RESULT_OBJECT && start > 0 && code[start - 1].ref() == "$URI->buildUpon()$URI_BUILDER" &&
+                        original(code[start - 1].namedRegisters().single(), start - 1)
+                }
+        }
+    }
+}
+
 private val OBJECT_MOVES = setOf(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16)
+private val STATIC_CALLS = setOf(Opcode.INVOKE_STATIC, Opcode.INVOKE_STATIC_RANGE)
 private val GOTOS = setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32)
 private fun Method.instructions(): List<Instruction> = implementation?.instructions?.toList().orEmpty()
 private fun Instruction.ref() = origRef()
