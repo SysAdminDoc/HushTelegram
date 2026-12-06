@@ -226,8 +226,11 @@ private fun BytecodePatchContext.memberJoinDatesPlan(): MemberJoinDatesPlan {
             val participant = body[read].namedRegisters().last()
             val flow = ControlFlow.of(method)
             // Every earlier read comes before the last on every way there, from the member the last one reads, left in place.
+            // Plus 13.4.3.0 makes its first read conditional; that one still reads the member the last one reads, since the
+            // same writes of the member's register reach both and the list reads it again on every way to the role.
             if (reads.dropLast(1).any { earlier -> val (to, from) = body[earlier].namedRegisters()
-                    from != participant || to == participant || to + 1 == participant || !flow.definitionReaches(earlier, read, participant) })
+                    from != participant || to == participant || to + 1 == participant || !(flow.definitionReaches(earlier, read, participant) ||
+                        flow.writesReaching(earlier, participant) == flow.writesReaching(read, participant)) })
                 return@mapNotNull null
             // A list looking a member up in a loop (the invite link sheet) isn't binding that member.
             if (!flow.definitionReaches(read, roles.single()) || reads.any { flow.loops(it) }) return@mapNotNull null
