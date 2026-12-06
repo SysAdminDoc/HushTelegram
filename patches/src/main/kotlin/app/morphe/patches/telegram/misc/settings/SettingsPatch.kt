@@ -954,10 +954,20 @@ val settingsPatch = bytecodePatch(
         // Before each return of the application's onCreate, after Telegram's own startup: the
         // extension registers activity lifecycle callbacks there, and that's only safe once Telegram
         // has set itself up. 13.2.2 also returns early in its isolated :widgets process, before any
-        // of that startup, and the extension's main-process check leaves that start alone.
+        // of that startup, and the extension's main-process check leaves that start alone. 13.4's R8
+        // reuses `this`'s register before the returns (an xs8 reached the hook on web 74079 and the
+        // whole class failed to verify), so `this` is read only right after the extension's own
+        // first instruction and the return hooks name no register.
         val applicationOnCreate = declaredInHierarchy(TELEGRAM_APPLICATION, "onCreate")
-        val hooked = applicationOnCreate.beforeEveryReturn(
-            "invoke-static/range { p0 .. p0 }, $ENTRY->onApplicationCreate(Landroid/content/Context;)V")
+        val setContext = applicationOnCreate.implementation!!.instructions.firstOrNull() as? ReferenceInstruction
+        if (setContext?.reference?.origString()?.endsWith("->setContext(Landroid/content/Context;)V") != true) {
+            throw PatchException("$TELEGRAM_APPLICATION.onCreate doesn't start with the extension's setContext")
+        }
+        applicationOnCreate.addInstruction(
+            1,
+            "invoke-static/range { p0 .. p0 }, $ENTRY->onApplicationStart(Landroid/content/Context;)V",
+        )
+        val hooked = applicationOnCreate.beforeEveryReturn("invoke-static {}, $ENTRY->onApplicationCreate()V")
         if (hooked == 0) throw PatchException("$TELEGRAM_APPLICATION.onCreate never returns")
 
         activityCreate.addInstruction(
