@@ -799,7 +799,9 @@ private fun profileEdits(method: MutableMethod, gifts: Int, hasTab: String, clea
     val cached = body.indices.filter { index -> body[index].reference() == hasTab &&
         body[index].namedRegisters().size == 2 && constantBefore(body, index, body[index].namedRegisters()[1]) == gifts
     }.unique("cached Gifts presence comparison") ?: throw PatchException("$PATCH: no cached Gifts presence comparison (before editing)")
-    shape(body.getOrNull(cached + 1)?.opcode == Opcode.MOVE_RESULT && body.getOrNull(cached + 2)?.opcode == Opcode.IF_EQ,
+    // Since 13.4 a mismatch jumps to the rebuild count (if-ne), and a match goes on to check the
+    // emoji hash, which a hidden tab skips since it reads the same visibility.
+    shape(body.getOrNull(cached + 1)?.opcode == Opcode.MOVE_RESULT && body.getOrNull(cached + 2)?.opcode == Opcode.IF_NE,
         "cached Gifts presence no longer compares its stock visibility")
     val exists = body[cached + 1].namedRegisters().single()
     val operands = body[cached + 2].namedRegisters()
