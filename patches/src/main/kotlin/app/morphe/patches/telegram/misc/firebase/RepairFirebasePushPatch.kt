@@ -13,7 +13,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.util.names.origRef
 import app.morphe.util.names.addInstructionsWithLabels
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels as rawAddInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions as rawAddInstructions
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
@@ -444,7 +444,7 @@ internal fun BytecodePatchContext.resolveLocalNotificationReaders(): LocalNotifi
     fun method(owner: ClassDef, name: String, registers: Int, smali: String, original: Method? = null, raw: Boolean = false): MutableMethod =
         ImmutableMethod(owner.type, name, original?.parameters ?: emptyList(), "I", original?.accessFlags ?: publicStatic,
             original?.annotations ?: emptySet(), original?.hiddenApiRestrictions ?: emptySet(), MutableMethodImplementation(registers))
-            .toMutable().apply { if (raw) rawAddInstructionsWithLabels(0, smali) else addInstructionsWithLabels(0, smali) }
+            .toMutable().apply { if (raw) rawAddInstructions(0, smali) else addInstructionsWithLabels(0, smali) }
     val runtime = tgMutableClassDefBy(FIREBASE_PUSH)
     fun stub(name: String, target: String): Triple<MutableClass, MutableMethod?, MutableMethod> {
         val original = runtime.methods.filter { it.origName == name }.unique("extension $name stub")
