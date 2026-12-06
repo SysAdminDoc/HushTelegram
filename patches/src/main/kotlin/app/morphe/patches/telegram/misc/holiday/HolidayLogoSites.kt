@@ -688,11 +688,12 @@ private fun BytecodePatchContext.requireTitleStorage(setter: MethodReference, ti
     val nested = wrapper.body().getOrNull(1)?.call() ?: refuse("no logo title storage call")
     shape(nested.origDefiningClass == titleType && nested.parameterTypes.map(CharSequence::toString) == listOf(TEXT, "Z") &&
         nested.origReturnType == "Z", "the logo title storage signature changed")
+    val forwarded = answerParameter(wrapper, 2)
     window(wrapper, 0, """
         const/4 v0, 0x0
         invoke-virtual {p0, p1, v0}, $nested
-        move-result p1
-        return p1
+        move-result $forwarded
+        return $forwarded
         nop
     """.trimIndent(), "logo title forwarding")
     val storage = method(nested)
@@ -702,6 +703,8 @@ private fun BytecodePatchContext.requireTitleStorage(setter: MethodReference, ti
     val refresh = storage.body()[13].call() ?: refuse("no title layout refresh")
     shape(refresh.origDefiningClass == titleType && refresh.parameterTypes.isEmpty() && refresh.origReturnType == "Z",
         "the logo text layout refresh changed")
+    val same = answerParameter(storage, 8)
+    val updated = answerParameter(storage, 14)
     window(storage, 0, """
         iget-object v0, p0, $textField
         if-nez v0, :existing
@@ -713,15 +716,15 @@ private fun BytecodePatchContext.requireTitleStorage(setter: MethodReference, ti
         move-result p2
         if-eqz p2, :update
         :same
-        const/4 p1, 0x0
-        return p1
+        const/4 $same, 0x0
+        return $same
         :update
         iput-object p1, p0, $textField
         const/16 p1, 0x1f4
         iput p1, p0, $refreshField
         invoke-virtual {p0}, $refresh
-        const/4 p1, 0x1
-        return p1
+        const/4 $updated, 0x1
+        return $updated
         nop
     """.trimIndent(), "owned logo CharSequence storage")
     val getter = tgMutableClassDefBy(titleType).methods.single { it.origName == "getText" && it.parameterTypes.isEmpty() }
@@ -772,6 +775,15 @@ private fun window(method: MutableMethod, start: Int, smali: String, what: Strin
     for (i in body.indices) if (i !in start until start + size) {
         shape(stock.normal[i].none { it in start + 1 until start + size }, "$what gained an outside entry")
     }
+}
+
+/**
+ * "p0" when [method]'s instruction at [at] writes this's register, else "p1": 13.4's R8 takes the title
+ * view's answers into this, where 13.3 took them into the text. A window pinned with it still pins the rest.
+ */
+private fun answerParameter(method: MutableMethod, at: Int): String {
+    val self = method.implementation!!.registerCount - method.parameterTypes.size - 1
+    return if (method.body().getOrNull(at)?.namedRegisters()?.firstOrNull() == self) "p0" else "p1"
 }
 
 private fun ControlFlow.dominates(source: Int, use: Int): Boolean {

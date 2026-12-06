@@ -238,8 +238,11 @@ internal fun BytecodePatchContext.resolveLocalIds(): LocalIdsPlan {
     val core = factoryBody[8].call()
     // 13.4's R8 narrows the row builder's text to the String the factory takes; a CharSequence one takes either.
     val coreText = core?.parameterTypes?.getOrNull(3)?.toString()
-    controlShape(factoryBody.map { it.namedRegisters() } == listOf(listOf(6), listOf(7, 8), listOf(3), listOf(5), listOf(0, 8),
-        listOf(1, 9), listOf(2, 10), listOf(4, 11), (0..7).toList(), listOf(9), listOf(9)) &&
+    // 13.4 takes the row into this's register (v8) to return it, where 13.3 took it into the first id's (v9).
+    val row = factoryBody[9].namedRegisters()
+    controlShape(factoryBody.take(9).map { it.namedRegisters() } == listOf(listOf(6), listOf(7, 8), listOf(3), listOf(5), listOf(0, 8),
+        listOf(1, 9), listOf(2, 10), listOf(4, 11), (0..7).toList()) && row in listOf(listOf(8), listOf(9)) &&
+        factoryBody[10].namedRegisters() == row &&
         (factoryBody[0] as NarrowLiteralInstruction).narrowLiteral == 0 && (factoryBody[2] as NarrowLiteralInstruction).narrowLiteral == 0 &&
         (factoryBody[3] as NarrowLiteralInstruction).narrowLiteral == 1 && core?.origDefiningClass in menuTypes && core!!.origReturnType == add.origReturnType &&
         (coreText == "Ljava/lang/CharSequence;" || coreText == "Ljava/lang/String;" && add.parameterTypes[2].toString() == coreText) &&
