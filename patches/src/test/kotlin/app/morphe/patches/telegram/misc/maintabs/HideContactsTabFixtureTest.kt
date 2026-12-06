@@ -248,12 +248,19 @@ class HideContactsTabFixtureTest {
             assertEquals(name, listOf(Opcode.MOVE_RESULT_OBJECT), listOf(after[hook - 1].opcode))
             assertEquals(name, listOf(colors), after[hook - 1].namedRegisters())
             for ((answer, runtime) in listOf(outline.color to BAR_OUTLINE_COLOR, outline.width to BAR_OUTLINE_WIDTH)) {
-                val body = answer.controlBody()
-                assertEquals(name, listOf(Opcode.CONST_4, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.RETURN), body.map { it.opcode })
-                assertEquals(name, runtime, body[1].controlRef())
-                // p0, the colors themselves, the second of two registers, then Telegram's own answer.
-                assertEquals(name, listOf(1, 0), body[1].namedRegisters())
-                assertEquals(name, listOf(listOf(0), listOf(0)), listOf(body[2].namedRegisters(), body[3].namedRegisters()))
+                // 13.4 puts the zero in this's own register, so the answer comes back one register wider.
+                val stockRegisters = answer.implementation!!.registerCount
+                val installed = installed(context, answer)
+                assertEquals(name, stockRegisters + 1, installed.implementation!!.registerCount)
+                val zero = answer.controlBody()[0].namedRegisters().single()
+                val body = installed.controlBody()
+                assertEquals(name, listOf(Opcode.MOVE_OBJECT, Opcode.CONST_4, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.RETURN), body.map { it.opcode })
+                // p0, the colors themselves, arrives in the added register and is copied where Telegram's code had it.
+                assertEquals(name, listOf(stockRegisters - 1, stockRegisters), body[0].namedRegisters())
+                assertEquals(name, runtime, body[2].controlRef())
+                // Then p0 and Telegram's own answer go to the runtime.
+                assertEquals(name, listOf(stockRegisters, zero), body[2].namedRegisters())
+                assertEquals(name, listOf(listOf(zero), listOf(zero)), listOf(body[3].namedRegisters(), body[4].namedRegisters()))
             }
             val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "barOutline" }.controlBody()
             assertEquals("$name: barOutline", 1L, (status.first() as WideLiteralInstruction).wideLiteral)
@@ -284,13 +291,19 @@ class HideContactsTabFixtureTest {
                 val what = "$name: ${answer.definingClass}->${answer.name}"
                 assertEquals(what, if (answer.returnType == "I") BAR_OUTLINE_COLOR else BAR_OUTLINE_WIDTH, runtime)
                 val before = stock.getValue("${answer.definingClass}->${answer.name}()${answer.returnType}")
-                val self = before.implementation!!.registerCount - 1
+                // One register wider: p0 arrives in the added one, which Telegram's code never names.
+                val self = before.implementation!!.registerCount
                 val beforeBody = before.controlBody()
                 val returns = beforeBody.indices.filter { beforeBody[it].opcode == Opcode.RETURN }
                 assertTrue(what, returns.isNotEmpty())
-                val after = answer.controlBody()
-                assertEquals("$what: two instructions before each return", beforeBody.size + 2 * returns.size, after.size)
-                val moved = { i: Int -> i + 2 * returns.count { it <= i } }
+                val installed = installed(context, answer)
+                assertEquals(what, self + 1, installed.implementation!!.registerCount)
+                val after = installed.controlBody()
+                assertEquals("$what: this copied first, then two instructions before each return", beforeBody.size + 1 + 2 * returns.size, after.size)
+                assertEquals(what, Opcode.MOVE_OBJECT, after[0].opcode)
+                assertEquals(what, listOf(self - 1, self), after[0].namedRegisters())
+                assertTrue("$what: Telegram's code never names the added register", beforeBody.none { self in it.namedRegisters() })
+                val moved = { i: Int -> i + 1 + 2 * returns.count { it <= i } }
                 assertStock(what, beforeBody, after, moved = moved)
                 for (r in returns) {
                     val value = beforeBody[r].namedRegisters().single()
@@ -946,6 +959,12 @@ class HideContactsTabFixtureTest {
             assertEquals("$what: stock $i", expected, listOf(after[j].opcode, after[j].namedRegisters(), after[j].controlRef()))
         }
     }
+
+    /** The method the patch put in [answer]'s place, an outline answer the bar's colors class hands the runtime. */
+    private fun installed(context: BytecodePatchContext, answer: Method): Method =
+        context.tgMutableClassDefBy(answer.definingClass).methods.single { m ->
+            m.name == answer.name && m.parameterTypes.isEmpty() && m.returnType == answer.returnType
+        }.also { assertTrue("${answer.definingClass}->${answer.name}: replaced", it !== answer) }
 
     /**
      * The main screen, found the way the patch finds it, with the classes it names that the patch
