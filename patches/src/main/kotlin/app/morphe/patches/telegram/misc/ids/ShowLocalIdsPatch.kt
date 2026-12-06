@@ -260,15 +260,17 @@ internal fun BytecodePatchContext.resolveLocalIds(): LocalIdsPlan {
     val menuSelf = dismiss.localRegisterCount()
     val dismissFlow = ControlFlow.of(dismiss)
     // 13.2 first closes a shown submenu overlay, animated, and returns; the popup's dismissal follows unchanged.
+    // 13.4 has one local: the overlay's flag and the popup it dismisses go into this's register (v1), past its last read.
     val overlay = if (dismissal.size == 14) 6 else 0
-    controlShape(overlay == 0 || (menuSelf == 2 && dismissal.take(6).map { it.opcode } == listOf(Opcode.INVOKE_DIRECT, Opcode.MOVE_RESULT_OBJECT,
+    controlShape(overlay == 0 || (menuSelf in 1..2 && dismissal.take(6).map { it.opcode } == listOf(Opcode.INVOKE_DIRECT, Opcode.MOVE_RESULT_OBJECT,
         Opcode.IF_EQZ, Opcode.CONST_4, Opcode.INVOKE_VIRTUAL, Opcode.RETURN_VOID) &&
-        dismissal.take(6).map { it.namedRegisters() } == listOf(listOf(2), listOf(0), listOf(0), listOf(1), listOf(0, 1), emptyList()) &&
+        dismissal.take(6).map { it.namedRegisters() } == listOf(listOf(menuSelf), listOf(0), listOf(0), listOf(1), listOf(0, 1), emptyList()) &&
         dismissal[0].call()?.origDefiningClass in menuTypes && dismissFlow.normal[2].toSet() == setOf(3, 6)), "native menu dismissal changed")
     val tail = dismissal.drop(overlay)
+    val popup = tail.getOrNull(6)?.namedRegisters()?.singleOrNull()
     controlShape((overlay != 0 || menuSelf == 1) && tail.map { it.opcode } == listOf(Opcode.IGET_OBJECT, Opcode.IF_EQZ, Opcode.INVOKE_VIRTUAL,
-        Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.IGET_OBJECT, Opcode.INVOKE_VIRTUAL, Opcode.RETURN_VOID) &&
-        tail.map { it.namedRegisters() } == listOf(listOf(0, menuSelf), listOf(0), listOf(0), listOf(0), listOf(0), listOf(0, menuSelf), listOf(0), emptyList()) &&
+        Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.IGET_OBJECT, Opcode.INVOKE_VIRTUAL, Opcode.RETURN_VOID) && popup in listOf(0, menuSelf) &&
+        tail.map { it.namedRegisters() } == listOf(listOf(0, menuSelf), listOf(0), listOf(0), listOf(0), listOf(0), listOf(popup, menuSelf), listOf(popup), emptyList()) &&
         tail[0].controlField() == tail[5].controlField() && dismissFlow.normal[overlay + 1].toSet() == setOf(overlay + 2, overlay + 7) &&
         dismissFlow.normal[overlay + 4].toSet() == setOf(overlay + 5, overlay + 7), "native menu dismissal changed")
     controlMembers("Lorg/telegram/messenger/R\$drawable;", "static msg_copy:I")
