@@ -52,7 +52,6 @@ private const val INPUT_FILE = "Lorg/telegram/tgnet/TLRPC\$InputFile;"
 private const val FILE = "Ljava/io/File;"
 private const val BOOL_FALSE = "Lorg/telegram/tgnet/TLRPC\$TL_boolFalse;"
 private const val CONNECTIONS = "Lorg/telegram/tgnet/ConnectionsManager;"
-private val GOTOS = setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32)
 
 @Suppress("unused")
 val disableCallDebugPatch = bytecodePatch(
@@ -134,16 +133,16 @@ internal fun BytecodePatchContext.resolveCallDebugHooks(): Map<CallDebugTarget, 
     val dataResult = cleanup + 1
     val cast = dataResult + 1
     val dataBranch = cast + 1
-    val requestedBranch = request - 2
-    val skip = request - 1
+    // Since 13.4 an unrequested report jumps straight to the return and a requested one falls into the request.
+    val requestedBranch = request - 1
     shape(instructions.getOrNull(dataResult)?.opcode == Opcode.MOVE_RESULT_OBJECT &&
         instructions.getOrNull(cast)?.opcode == Opcode.CHECK_CAST &&
         instructions.getOrNull(dataBranch)?.opcode == Opcode.IF_EQZ &&
         instructions[dataResult].namedRegisters() == instructions[cast].namedRegisters() &&
         instructions[dataBranch].namedRegisters() == instructions[cast].namedRegisters() &&
-        dataBranch < requestedBranch && instructions.getOrNull(requestedBranch)?.opcode == Opcode.IF_NEZ &&
-        instructions.getOrNull(skip)?.opcode in GOTOS, "pending cleanup/data/request guards changed")
-    val finish = flow.normal[skip].single()
+        dataBranch < requestedBranch && instructions.getOrNull(requestedBranch)?.opcode == Opcode.IF_EQZ,
+        "pending cleanup/data/request guards changed")
+    val finish = flow.normal[requestedBranch].filter { it != request }.one("unrequested report exit", ::refuse)
     val requested = done.parameterRegisterNumber(1)
     shape(instructions[requestedBranch].namedRegisters() == listOf(requested) &&
         request in flow.normal[requestedBranch] && finish in flow.normal[dataBranch] &&
