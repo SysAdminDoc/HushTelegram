@@ -526,10 +526,12 @@ private fun menuWalletEdit(method: MutableMethod, titles: TitleCall): CommerceEd
     val entry = gate + 1..add
     val exit = add + 1
     // One straight run from the branch to the add, and the instruction after it is where the menu
-    // also arrives without Wallet, so the jump takes a path Telegram already takes.
+    // also arrives without Wallet, so the jump takes a path Telegram already takes. Plus Messenger
+    // 13.4.3 ends the entry with a goto to that meeting point instead.
+    val meet = if (body[exit].opcode in setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32)) flow.normal[exit].single() else exit
     shape(entry.all { flow.normal[it] == listOf(it + 1) && flow.exceptional[it].isEmpty() } &&
         body.indices.none { at -> at != gate && at !in entry && flow.normal[at].any { it in entry } } &&
-        exit < skip && body.indices.any { at -> at !in gate..add && exit in flow.normal[at] },
+        exit < skip && body.indices.any { at -> at !in gate..add && at != exit && meet in flow.normal[at] },
         "chat list menu Wallet entry has another way in or out")
     shape(available <= 255, "chat list menu Wallet answer is out of a branch's reach")
     return CommerceEdit(method, gate + 1,
