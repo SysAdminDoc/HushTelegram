@@ -68,6 +68,7 @@ private const val LIST = "Ljava/util/ArrayList;"
 private const val OBJECT = "Ljava/lang/Object;"
 /** How a storage lambda's case key gets loaded. */
 private val KEY_LOADS = setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST)
+private val KEY_TYPES = setOf("I", "B", "S")
 internal const val REQUEST_DELEGATE = "Lorg/telegram/tgnet/RequestDelegate;"
 internal const val TL_ERROR = "Lorg/telegram/tgnet/TLRPC\$TL_error;"
 internal const val GET_FILTERS = "Lorg/telegram/tgnet/TLRPC\$TL_messages_getDialogFilters;"
@@ -248,7 +249,8 @@ private fun BytecodePatchContext.postedFolderStorage(method: String, what: Strin
                 val roles = init.parameterTypes.mapIndexed { n, type ->
                     val register = passed.getOrNull(n + 1)
                     when {
-                        type.toString() == "I" && register in constants -> "key"
+                        // 13.4's R8 passes a merged lambda's case as a byte.
+                        type.toString() in KEY_TYPES && register in constants -> "key"
                         type.toString() == "Z" -> "flag"
                         !type.startsWith("L") -> "?"
                         register == storage -> "storage"

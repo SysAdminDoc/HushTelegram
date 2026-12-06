@@ -118,8 +118,10 @@ class ChatTypeFoldersFixtureTest {
         val init = body[call].call()!!
         val passed = body[call].namedRegisters().map { copies[it] ?: it }
         val ints = init.parameterTypes.map { it.toString() }
-        assertEquals("$name: $stub takes one case", 1, ints.count { it == "I" })
-        val keyAt = ints.indexOf("I") + 1
+        // 13.4's R8 passes a merged lambda's case as a byte.
+        val cases = setOf("I", "B", "S")
+        assertEquals("$name: $stub takes one case", 1, ints.count { it in cases })
+        val keyAt = ints.indexOfFirst { it in cases } + 1
         val key = checkNotNull(literals[passed[keyAt]]) { "$name: $stub case isn't a literal" }
         val posted = body[call + 1]
         assertEquals("$name: $stub init", lambda, init.definingClass)

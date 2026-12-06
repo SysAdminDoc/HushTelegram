@@ -282,8 +282,9 @@ class DisableDraftPreviewsFixtureTest {
                 assertEquals("${build.name}: only a run() calls the story request", "run", callers.single().name)
                 callers.single().definingClass
             }
+            // 13.4's R8 makes the sheet's static URL check one of its own methods.
             val check = FixtureDex.methodsWhere(build, { true }) { method -> method.definingClass == sheet &&
-                method.parameterTypes.map(CharSequence::toString) == listOf(sheet, "Ljava/lang/String;") &&
+                method.parameterTypes.map(CharSequence::toString).let { it == listOf(sheet, "Ljava/lang/String;") || it == listOf("Ljava/lang/String;") } &&
                 method.instructions().any { it.call()?.origName == "cancelRunOnUIThread" } }.single()
             val field = check.instructions().map { (it as? ReferenceInstruction)?.reference }.filterIsInstance<FieldReference>()
                 .single { it.origType == runnable }

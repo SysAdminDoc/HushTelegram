@@ -41,14 +41,18 @@ internal val BIRTHDAY_KEYS = setOf("BIRTHDAY_SETUP", "BIRTHDAY_CONTACTS_TODAY")
  * no-argument UI method that names a birthday suggestion (each build through 13.2). It used to be
  * found by its ApplicationLoader.onSuggestionFill call, which the Play build of 13.2 drops since
  * it always answers no there. Either key is enough, so one missing target still leaves the other.
+ * 13.4's R8 made the birthday banner's static close handler an instance method with no arguments
+ * too; it names BIRTHDAY_CONTACTS_TODAY but reads neither suggestion set, so the renderer is the one
+ * that also reads the pending or the dismissed set.
  */
 internal object ChatListSuggestionsFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf(),
     custom = { method, _ ->
-        method.origDefiningClass.inTelegramPackage("Lorg/telegram/ui/") && method.implementation?.instructions?.any {
+        val body = method.implementation?.instructions?.toList().orEmpty()
+        method.origDefiningClass.inTelegramPackage("Lorg/telegram/ui/") && body.any {
             (it as? ReferenceInstruction)?.reference.let { it as? StringReference }?.string in BIRTHDAY_KEYS
-        } == true
+        } && body.any { it.origRef() in setOf(PENDING_SUGGESTIONS, DISMISSED_SUGGESTIONS) }
     },
 )
 

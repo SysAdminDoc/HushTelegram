@@ -207,9 +207,12 @@ class LocalSearchFixtureTest {
                         // The tab's empty box: its text checked, then its lists cleared, nothing left to load and nothing posted.
                         SearchLookup.CHANNELS, SearchLookup.APPS -> {
                             val check = jump - 1
-                            val field = (before[check - 3] as ReferenceInstruction).reference as FieldReference
-                            assertEquals("$what's tab text check", listOf(Opcode.IGET_OBJECT, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_EQZ),
-                                before.subList(check - 3, check + 1).map { it.opcode })
+                            // 13.4 reads the tab's list for the empty box path between the result and the branch.
+                            val hoisted = if (before[check - 1].opcode == Opcode.IGET_OBJECT) 1 else 0
+                            val load = check - 3 - hoisted
+                            val field = (before[load] as ReferenceInstruction).reference as FieldReference
+                            assertEquals("$what's tab text check", listOf(Opcode.IGET_OBJECT, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT) +
+                                List(hoisted) { Opcode.IGET_OBJECT } + Opcode.IF_EQZ, before.subList(load, check + 1).map { it.opcode })
                             assertEquals("$what's check sends a typed text to the hook", setOf(jump, edit.index), oldFlow.normal[check].toSet())
                             assertTrue("$what's tab asks for ${TABS.getValue(edit.lookup)} accounts",
                                 context.tgClassDefByOrNull(field.definingClass)!!.methods.any { method -> method.body().any {
@@ -416,7 +419,10 @@ internal fun localSearchHosts(build: File): List<ClassDef> = HOSTS.getOrPut(buil
         above = next.superclass
     }
     val observed = FixtureDex.classes(build, supers.lastOrNull()?.fields?.map { it.type }?.toSet().orEmpty()).values
-    (listOf(adapter) + users + views + supers + observed + FixtureDex.classes(build, named.toSet()).values)
+    // 13.4's R8 types the step's chat search field as the subclass the chats screen makes.
+    val subclasses = FixtureDex.classes(build, users.flatMap { it.fields }.map { it.type }.filter { it.startsWith("L") }.toSet()).values
+        .filter { it.superclass == adapter.type }
+    (listOf(adapter) + users + views + supers + observed + subclasses + FixtureDex.classes(build, named.toSet()).values)
         .distinctBy { it.type }.map(ImmutableClassDef::of)
 } }
 

@@ -17,7 +17,6 @@ import app.morphe.patches.telegram.misc.localcontrols.controlBody
 import app.morphe.patches.telegram.misc.localcontrols.controlRef
 import app.morphe.util.call
 import app.morphe.util.namedRegisters
-import app.morphe.util.names.inTelegramPackage
 import app.morphe.util.names.origName
 import app.morphe.util.names.origRef
 import app.morphe.util.names.tgMutableClassDefBy
@@ -41,12 +40,20 @@ class ChatPreviewFixtureTest {
     private fun Instruction.shape() = listOf(opcode, namedRegisters(), origRef())
     private fun Method.code() = controlBody().filter { it.opcode != Opcode.NOP }
 
-    /** Every class of the action bar package, every class asking for a preview with a menu, and the extension. */
+    /**
+     * Every class of the action bar package, every class asking for a preview with a menu, the menu items
+     * they build, and the extension. 13.4's R8 moved most classes to the root package, which inTelegramPackage
+     * counts as every package's, so the action bar package goes by its own name (all of it overran the heap).
+     */
     private fun hosts(build: File): List<ClassDef> = (ExtensionDex.classes() + CHAT_PREVIEW_HOSTS.hostsOf(build.path) {
-        FixtureDex.classesWhere(build, { true }) { m ->
-            m.definingClass.inTelegramPackage("Lorg/telegram/ui/ActionBar/") ||
+        val found = FixtureDex.classesWhere(build, { true }) { m ->
+            m.definingClass.startsWith("Lorg/telegram/ui/ActionBar/") ||
                 m.controlBody().any { it.call()?.name == PRESENT_WITH_MENU }
         }
+        val items = found.flatMap { cls -> cls.methods.flatMap { m -> m.controlBody().mapNotNull { it.call() }
+            .filter { it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/content/Context;", "Z", "Z") }
+            .map { it.definingClass } } }.toSet()
+        found + FixtureDex.classes(build, items).values
     }).distinctBy { it.type }
 
     private fun status(context: BytecodePatchContext) =
@@ -78,7 +85,7 @@ class ChatPreviewFixtureTest {
 
             val stub = { n: String -> context.tgMutableClassDefBy(CHAT_PREVIEW).methods.single { it.origName == n }.controlBody() }
             val made = stub("item")
-            assertEquals("$name: Telegram's item", "Lorg/telegram/ui/ActionBar/$item;-><init>(Landroid/content/Context;ZZ)V",
+            assertEquals("$name: Telegram's item", "$item-><init>(Landroid/content/Context;ZZ)V",
                 made.single { it.opcode == Opcode.INVOKE_DIRECT }.controlRef())
             // The context, top off, and the last item's flag as the bottom.
             assertEquals("$name: the item's corners", listOf(0, 2, 1, 5), made.single { it.opcode == Opcode.INVOKE_DIRECT }.namedRegisters())
