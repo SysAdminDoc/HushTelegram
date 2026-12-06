@@ -20867,6 +20867,7 @@ f Lorg/telegram/messenger/NotificationCenter; hashtagSearchUpdated I Lgy8; H0 I
 # added by hand: BuildVars, where 13.4's R8 narrows APP_ID to the smallest type its value fits and the matcher swaps the passkey and billing flags (told apart by their reads)
 f Lorg/telegram/messenger/BuildVars; APP_ID I Lx91; e S
 f Lorg/telegram/messenger/BuildVars; SUPPORTS_PASSKEYS Z Lx91; j Z
+f Lorg/telegram/messenger/BuildVars; IS_BILLING_UNAVAILABLE Z Lx91; l Z
 # added by hand: Callback5Return, found by its one method's shape (five arguments, a Boolean back) beside Callback5
 c Lorg/telegram/messenger/Utilities$Callback5Return; Lnee; Ljava/lang/Object; Ljava/lang/Object;
 # added by hand: event ids Plus shares with Play by name and value, where the Plus match placed two elsewhere
