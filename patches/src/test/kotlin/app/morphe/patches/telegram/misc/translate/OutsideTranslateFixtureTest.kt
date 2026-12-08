@@ -26,6 +26,7 @@ import app.morphe.patches.telegram.misc.messagemenu.FILL
 import app.morphe.patches.telegram.misc.messagemenu.isSelectionCanCopy
 import app.morphe.patches.telegram.misc.messagemenu.messageMenuPatch
 import app.morphe.patches.telegram.misc.messagemenu.MessageMenuFixtureTest
+import app.morphe.patches.telegram.misc.messagemenu.VIEW_THREAD_HOOK
 import app.morphe.util.ControlFlow
 import app.morphe.util.namedRegisters
 import app.morphe.util.superclassChain
@@ -360,7 +361,9 @@ class OutsideTranslateFixtureTest {
                 shown.mapNotNull { it.controlRef() }.filter { it.endsWith("isDialogTranslatable(J)Z") || it.endsWith("->offered(Ljava/lang/Object;J)Z") })
 
             val built = site.fill.controlBody()
-            assertEquals("$name: both builder calls and nothing else", builtBefore.size + 2, built.size)
+            // The message menu's View Thread also answers the builder's two linked-chat reads, a call and its result each.
+            assertEquals("$name: View Thread's answers", 2, built.count { it.controlRef() == VIEW_THREAD_HOOK })
+            assertEquals("$name: both builder calls, View Thread's answers and nothing else", builtBefore.size + 2 + 2 * 2, built.size)
             assertEquals(Opcode.RETURN_VOID, built.last().opcode)
             assertEquals("$name: both calls sit right before the return",
                 setOf(FILL, "$OUTSIDE_TRANSLATE->fill(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/ArrayList;Ljava/util/ArrayList;Ljava/util/ArrayList;)V"),

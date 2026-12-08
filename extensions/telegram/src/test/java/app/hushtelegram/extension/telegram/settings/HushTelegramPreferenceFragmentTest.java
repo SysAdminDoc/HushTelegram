@@ -1866,6 +1866,25 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** View Thread on every reply in a group without a linked channel has its own switch, off at first, on builds that hooked the menu (#161). */
+    @Test
+    public void theViewThreadRowIsOffAndOnlyOnBuildsWhoseMenuTookTheHook() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.VIEW_THREAD);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference row = (SwitchPreference) pageOf(controller).findPreference(Settings.MESSAGE_MENU_VIEW_THREAD.key);
+            assertNotNull(row);
+            assertEquals("Add View Thread to replies in every group", String.valueOf(row.getTitle()));
+            assertEquals("In a group with no linked channel, Telegram only opens a reply thread from its first message. This puts "
+                    + "Telegram's own View Thread in the menu of every reply as well, opening that same thread.", String.valueOf(row.getSummary()));
+            assertFalse(row.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(Settings.MESSAGE_MENU_VIEW_THREAD.key));
+        }
+    }
+
     /**
      * The ClearURLs list and redirect skipping change how every cleaned link is cleaned, so they show
      * wherever link cleaning is in the build. Sent links have their own row, only on builds that hooked

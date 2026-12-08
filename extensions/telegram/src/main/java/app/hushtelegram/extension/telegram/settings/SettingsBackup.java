@@ -288,6 +288,7 @@ public final class SettingsBackup {
             Settings.LINK_PREVIEW_PHOTO,
             Settings.VIEW_JSON,
             Settings.HIDE_PICKED,
+            Settings.MESSAGE_MENU_VIEW_THREAD,
             Settings.ALSO_DELETE_CHECKED,
             Settings.DISABLE_ANALYTICS,
             Settings.GHOST_MODE,

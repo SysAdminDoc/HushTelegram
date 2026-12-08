@@ -1269,6 +1269,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting VIEW_JSON =
             new BooleanSetting("hushtelegram_view_json", FALSE);
 
+    /** View Thread on any reply in a group without a linked channel (#161): Telegram's own menu row and thread view ({@link app.hushtelegram.extension.telegram.misc.ViewThread}). */
+    public static final BooleanSetting MESSAGE_MENU_VIEW_THREAD =
+            new BooleanSetting("hushtelegram_message_menu_view_thread", FALSE);
+
     /**
      * Hide this sticker, Hide this sticker pack and Hide forwards from this source in a group's or
      * channel's message menu (#128): what you pick is left out of every group and channel on this

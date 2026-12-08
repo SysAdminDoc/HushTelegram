@@ -2812,3 +2812,8 @@ Double-tapping the left or right side of a playing video skips back or ahead %1$
 %1$d seconds	%1$d secondi
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that sets how far a double tap skips
 double tap skip length	la durata del salto con doppio tocco
+# context: View Thread in every group (#161). A switch on the Conversations page under Add Repeat to the message menu. View Thread is Telegram's own row in a message's long-press menu that opens the reply thread the message belongs to; use the applied translation of Telegram's label (key ViewThread on translations.telegram.org, "View Thread"). A linked channel is the channel a group is attached to as its discussion group.
+Add View Thread to replies in every group	Aggiungi «Apri discussione» alle risposte in ogni gruppo
+In a group with no linked channel, Telegram only opens a reply thread from its first message. This puts Telegram's own View Thread in the menu of every reply as well, opening that same thread.	In un gruppo senza canale collegato, Telegram apre una discussione di risposte solo dal suo primo messaggio. Così il «Apri discussione» di Telegram compare anche nel menu di ogni risposta e apre la stessa discussione.
+# context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that offers Telegram's View Thread (key ViewThread) on every reply in a group that has no linked channel
+View Thread in groups without a linked channel	«Apri discussione» nei gruppi senza canale collegato

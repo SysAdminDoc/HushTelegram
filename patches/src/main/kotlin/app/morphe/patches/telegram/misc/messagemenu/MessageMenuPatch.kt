@@ -228,6 +228,13 @@ val messageMenuPatch = bytecodePatch(
         } else {
             patchLog.warning("Add Repeat to the message menu: ${viewJson.missing}. The patch goes on without View JSON.")
         }
+        val viewThread = resolveViewThread(site.fill)
+        if (viewThread.missing == null) {
+            viewThread.apply()
+            enableCapability("viewThread")
+        } else {
+            patchLog.warning("Add Repeat to the message menu: ${viewThread.missing}. The patch goes on without View Thread in every group.")
+        }
         enableStatus("messageMenuRepeat")
     }
 }

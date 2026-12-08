@@ -1200,6 +1200,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "Show user and chat IDs is in. It shows the Telegram data this phone holds for it, IDs, flags, entities, "
                                 + "media and rights included, with a search box, Copy and Share as a .json file.")));
             }
+            if (PatchFamily.Capability.VIEW_THREAD.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_VIEW_THREAD,
+                        L10n.t("Add View Thread to replies in every group"),
+                        L10n.t("In a group with no linked channel, Telegram only opens a reply thread from its first message. This puts "
+                                + "Telegram's own View Thread in the menu of every reply as well, opening that same thread.")));
+            }
             if (PatchFamily.Capability.SELECT_BETWEEN.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.SELECT_BETWEEN, L10n.t("Select between"),
                         L10n.t("Adds a Select between button to the bar that shows while you pick messages. It selects everything between the first and"

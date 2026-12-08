@@ -492,6 +492,7 @@ public final class SelectionCheck {
         hook(calls, flags, "emojiPackNote", "misc/DoubleTapReactions", "packNote");
         hook(calls, flags, "allowScreenshots", "misc/Screenshots", "protectedContent", "storyAllowed", "secretChat");
         hook(calls, flags, "timedScreenshots", "misc/Screenshots", "timedViewer");
+        hook(calls, flags, "viewThread", "misc/ViewThread", "linked");
         hook(calls, flags, "hideFolderCounters", "misc/FolderTabs", "countersHidden");
         hook(calls, flags, "launchFolder", "misc/LaunchFolder", "firstTabs");
         hook(calls, flags, "hideAllChats", "misc/LaunchFolder", "allChatsTab", "tabsAdded", "editing", "skipsDone");
