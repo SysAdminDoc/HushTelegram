@@ -235,6 +235,13 @@ val messageMenuPatch = bytecodePatch(
         } else {
             patchLog.warning("Add Repeat to the message menu: ${viewThread.missing}. The patch goes on without View Thread in every group.")
         }
+        val chatButtons = resolveChatButtons(site.chat)
+        if (chatButtons.missing == null) {
+            chatButtons.apply(this)
+            enableCapability("chatButtons")
+        } else {
+            patchLog.warning("Add Repeat to the message menu: ${chatButtons.missing}. The patch goes on without the Search and Media buttons in chats.")
+        }
         enableStatus("messageMenuRepeat")
     }
 }

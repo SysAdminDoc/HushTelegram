@@ -289,6 +289,8 @@ public final class SettingsBackup {
             Settings.VIEW_JSON,
             Settings.HIDE_PICKED,
             Settings.MESSAGE_MENU_VIEW_THREAD,
+            Settings.CHAT_SEARCH_BUTTON,
+            Settings.CHAT_MEDIA_BUTTON,
             Settings.ALSO_DELETE_CHECKED,
             Settings.DISABLE_ANALYTICS,
             Settings.GHOST_MODE,

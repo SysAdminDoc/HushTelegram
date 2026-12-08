@@ -154,6 +154,7 @@ public final class SettingsStatus {
     public static boolean linkPreviewPhoto() { return false; }
     public static boolean viewJson() { return false; }
     public static boolean viewThread() { return false; }
+    public static boolean chatButtons() { return false; }
     public static boolean silenceNonContacts() { return false; }
     public static boolean disableArchivePull() { return false; }
     public static boolean rearCameraFirst() { return false; }

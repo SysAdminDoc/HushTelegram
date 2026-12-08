@@ -2818,3 +2818,13 @@ Add View Thread to replies in every group	在所有群组的回复中添加“�
 In a group with no linked channel, Telegram only opens a reply thread from its first message. This puts Telegram's own View Thread in the menu of every reply as well, opening that same thread.	在没有关联频道的群组中，Telegram 只能从回复串的第一条消息打开它。开启后，每条回复的菜单里也会出现 Telegram 自带的“查看跟评”，打开的是同一个回复串.
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that offers Telegram's View Thread (key ViewThread) on every reply in a group that has no linked channel
 View Thread in groups without a linked channel	没有关联频道的群组中的“查看跟评”
+# context: Floating Search and Media buttons in a chat (#161). Two switches on the Conversations page under Add Repeat to the message menu. Each adds a small round button on the right edge of a chat, just above the message field; Search opens Telegram's search inside that chat, Media opens the screen listing the chat's shared photos, videos and files.
+Floating Search button in chats	聊天中的悬浮搜索按钮
+A small round button on the right, just above the message field, that opens Telegram's search in the open chat. It sits above Telegram's own round buttons and steps aside while you type, select messages or search.	在右侧消息输入框正上方的小圆按钮，用来打开 Telegram 在当前聊天中的搜索。它位于 Telegram 自带的圆形按钮上方，在你输入、选择消息或搜索时会自动隐藏.
+Floating Media button in chats	聊天中的悬浮媒体按钮
+A small round button above the message field that opens Telegram's shared media screen for the open chat. It sits with the Search button and steps aside while you type, select messages or search.	消息输入框上方的小圆按钮，用来打开当前聊天在 Telegram 中的共享媒体页面。它和搜索按钮放在一起，在你输入、选择消息或搜索时会自动隐藏.
+# context: Spoken labels (accessibility content descriptions) of the two floating buttons in a chat (#161): the first opens a search inside the open chat, the second its shared photos, videos and files.
+Search this chat	搜索此聊天
+This chat's media	此聊天的媒体
+# context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that adds the floating Search and Media buttons in chats
+floating Search and Media buttons in chats	聊天中的悬浮搜索和媒体按钮

@@ -2818,3 +2818,13 @@ Add View Thread to replies in every group	Tambahkan Lihat Utas ke balasan di set
 In a group with no linked channel, Telegram only opens a reply thread from its first message. This puts Telegram's own View Thread in the menu of every reply as well, opening that same thread.	Di grup tanpa saluran tertaut, Telegram hanya membuka utas balasan dari pesan pertamanya. Ini menambahkan Lihat Utas milik Telegram ke menu setiap balasan juga, dan membuka utas yang sama.
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that offers Telegram's View Thread (key ViewThread) on every reply in a group that has no linked channel
 View Thread in groups without a linked channel	Lihat Utas di grup tanpa saluran tertaut
+# context: Floating Search and Media buttons in a chat (#161). Two switches on the Conversations page under Add Repeat to the message menu. Each adds a small round button on the right edge of a chat, just above the message field; Search opens Telegram's search inside that chat, Media opens the screen listing the chat's shared photos, videos and files.
+Floating Search button in chats	Tombol Cari mengambang di obrolan
+A small round button on the right, just above the message field, that opens Telegram's search in the open chat. It sits above Telegram's own round buttons and steps aside while you type, select messages or search.	Tombol bulat kecil di kanan, tepat di atas kolom pesan, yang membuka pencarian Telegram di obrolan yang terbuka. Tombol ini berada di atas tombol bulat Telegram sendiri dan menyingkir saat Anda mengetik, memilih pesan, atau mencari.
+Floating Media button in chats	Tombol Media mengambang di obrolan
+A small round button above the message field that opens Telegram's shared media screen for the open chat. It sits with the Search button and steps aside while you type, select messages or search.	Tombol bulat kecil di atas kolom pesan yang membuka layar media bersama Telegram untuk obrolan yang terbuka. Tombol ini berada bersama tombol Cari dan menyingkir saat Anda mengetik, memilih pesan, atau mencari.
+# context: Spoken labels (accessibility content descriptions) of the two floating buttons in a chat (#161): the first opens a search inside the open chat, the second its shared photos, videos and files.
+Search this chat	Cari di obrolan ini
+This chat's media	Media obrolan ini
+# context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that adds the floating Search and Media buttons in chats
+floating Search and Media buttons in chats	tombol Cari dan Media mengambang di obrolan

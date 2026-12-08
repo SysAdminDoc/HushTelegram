@@ -2818,3 +2818,13 @@ Add View Thread to replies in every group	Her grupta yanıtlara Konuyu Görünt�
 In a group with no linked channel, Telegram only opens a reply thread from its first message. This puts Telegram's own View Thread in the menu of every reply as well, opening that same thread.	Bağlı kanalı olmayan bir grupta Telegram bir yanıt konusunu yalnızca ilk mesajından açar. Bu, Telegram'ın kendi Konuyu Görüntüle seçeneğini her yanıtın menüsüne de ekler ve aynı konuyu açar.
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that offers Telegram's View Thread (key ViewThread) on every reply in a group that has no linked channel
 View Thread in groups without a linked channel	bağlı kanalı olmayan gruplarda Konuyu Görüntüle
+# context: Floating Search and Media buttons in a chat (#161). Two switches on the Conversations page under Add Repeat to the message menu. Each adds a small round button on the right edge of a chat, just above the message field; Search opens Telegram's search inside that chat, Media opens the screen listing the chat's shared photos, videos and files.
+Floating Search button in chats	Sohbetlerde kayan Arama düğmesi
+A small round button on the right, just above the message field, that opens Telegram's search in the open chat. It sits above Telegram's own round buttons and steps aside while you type, select messages or search.	Sağda, mesaj alanının hemen üstünde, açık sohbette Telegram'ın aramasını açan küçük yuvarlak bir düğme. Telegram'ın kendi yuvarlak düğmelerinin üstünde durur ve yazarken, mesaj seçerken veya ararken kenara çekilir.
+Floating Media button in chats	Sohbetlerde kayan Medya düğmesi
+A small round button above the message field that opens Telegram's shared media screen for the open chat. It sits with the Search button and steps aside while you type, select messages or search.	Mesaj alanının üstünde, açık sohbet için Telegram'ın paylaşılan medya ekranını açan küçük yuvarlak bir düğme. Arama düğmesiyle birlikte durur ve yazarken, mesaj seçerken veya ararken kenara çekilir.
+# context: Spoken labels (accessibility content descriptions) of the two floating buttons in a chat (#161): the first opens a search inside the open chat, the second its shared photos, videos and files.
+Search this chat	Bu sohbette ara
+This chat's media	Bu sohbetin medyası
+# context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that adds the floating Search and Media buttons in chats
+floating Search and Media buttons in chats	sohbetlerdeki kayan Arama ve Medya düğmeleri

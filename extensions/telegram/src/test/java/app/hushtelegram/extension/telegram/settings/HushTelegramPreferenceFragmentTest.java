@@ -1885,6 +1885,32 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** The floating Search and Media buttons in a chat each have a switch, both off at first, on builds whose chat screen took the hook (#161). */
+    @Test
+    public void theChatButtonRowsAreOffAndOnlyOnBuildsWhoseChatTookTheHook() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CHAT_BUTTONS);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference search = (SwitchPreference) pageOf(controller).findPreference(Settings.CHAT_SEARCH_BUTTON.key);
+            SwitchPreference media = (SwitchPreference) pageOf(controller).findPreference(Settings.CHAT_MEDIA_BUTTON.key);
+            assertNotNull(search);
+            assertNotNull(media);
+            assertEquals("Floating Search button in chats", String.valueOf(search.getTitle()));
+            assertEquals("A small round button on the right, just above the message field, that opens Telegram's search in the open chat. "
+                    + "It sits above Telegram's own round buttons and steps aside while you type, select messages or search.", String.valueOf(search.getSummary()));
+            assertEquals("Floating Media button in chats", String.valueOf(media.getTitle()));
+            assertEquals("A small round button above the message field that opens Telegram's shared media screen for the open chat. "
+                    + "It sits with the Search button and steps aside while you type, select messages or search.", String.valueOf(media.getSummary()));
+            assertFalse(search.isChecked());
+            assertFalse(media.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(Settings.CHAT_SEARCH_BUTTON.key));
+            assertNull(pageOf(controller).findPreference(Settings.CHAT_MEDIA_BUTTON.key));
+        }
+    }
+
     /**
      * The ClearURLs list and redirect skipping change how every cleaned link is cleaned, so they show
      * wherever link cleaning is in the build. Sent links have their own row, only on builds that hooked

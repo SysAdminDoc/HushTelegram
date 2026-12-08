@@ -2814,3 +2814,13 @@ Add View Thread to replies in every group	Добавяне на „Прегле�
 In a group with no linked channel, Telegram only opens a reply thread from its first message. This puts Telegram's own View Thread in the menu of every reply as well, opening that same thread.	В група без свързан канал Telegram отваря нишката с отговори само от първото ѝ съобщение. Това добавя собственото „Преглед на нишката“ на Telegram и в менюто на всеки отговор, което отваря същата нишка.
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that offers Telegram's View Thread (key ViewThread) on every reply in a group that has no linked channel
 View Thread in groups without a linked channel	„Преглед на нишката“ в групи без свързан канал
+# context: Floating Search and Media buttons in a chat (#161). Two switches on the Conversations page under Add Repeat to the message menu. Each adds a small round button on the right edge of a chat, just above the message field; Search opens Telegram's search inside that chat, Media opens the screen listing the chat's shared photos, videos and files.
+Floating Search button in chats	Плаващ бутон за търсене в чатовете
+A small round button on the right, just above the message field, that opens Telegram's search in the open chat. It sits above Telegram's own round buttons and steps aside while you type, select messages or search.	Малък кръгъл бутон вдясно, точно над полето за съобщение, който отваря търсенето на Telegram в отворения чат. Стои над собствените кръгли бутони на Telegram и се скрива, докато пишете, избирате съобщения или търсите.
+Floating Media button in chats	Плаващ бутон за медия в чатовете
+A small round button above the message field that opens Telegram's shared media screen for the open chat. It sits with the Search button and steps aside while you type, select messages or search.	Малък кръгъл бутон над полето за съобщение, който отваря екрана на Telegram със споделената медия на отворения чат. Стои до бутона за търсене и се скрива, докато пишете, избирате съобщения или търсите.
+# context: Spoken labels (accessibility content descriptions) of the two floating buttons in a chat (#161): the first opens a search inside the open chat, the second its shared photos, videos and files.
+Search this chat	Търсене в този чат
+This chat's media	Медия от този чат
+# context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that adds the floating Search and Media buttons in chats
+floating Search and Media buttons in chats	плаващите бутони за търсене и медия в чатовете

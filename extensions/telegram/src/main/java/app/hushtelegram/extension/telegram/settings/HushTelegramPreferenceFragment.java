@@ -1206,6 +1206,16 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("In a group with no linked channel, Telegram only opens a reply thread from its first message. This puts "
                                 + "Telegram's own View Thread in the menu of every reply as well, opening that same thread.")));
             }
+            if (PatchFamily.Capability.CHAT_BUTTONS.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.CHAT_SEARCH_BUTTON,
+                        L10n.t("Floating Search button in chats"),
+                        L10n.t("A small round button on the right, just above the message field, that opens Telegram's search in the open chat. "
+                                + "It sits above Telegram's own round buttons and steps aside while you type, select messages or search.")));
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.CHAT_MEDIA_BUTTON,
+                        L10n.t("Floating Media button in chats"),
+                        L10n.t("A small round button above the message field that opens Telegram's shared media screen for the open chat. "
+                                + "It sits with the Search button and steps aside while you type, select messages or search.")));
+            }
             if (PatchFamily.Capability.SELECT_BETWEEN.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.SELECT_BETWEEN, L10n.t("Select between"),
                         L10n.t("Adds a Select between button to the bar that shows while you pick messages. It selects everything between the first and"

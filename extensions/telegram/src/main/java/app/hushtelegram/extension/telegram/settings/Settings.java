@@ -1273,6 +1273,14 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MESSAGE_MENU_VIEW_THREAD =
             new BooleanSetting("hushtelegram_message_menu_view_thread", FALSE);
 
+    /** A floating Search button in a chat, above the message field (#161): Telegram's own search in that chat ({@link app.hushtelegram.extension.telegram.misc.ChatButtons}). */
+    public static final BooleanSetting CHAT_SEARCH_BUTTON =
+            new BooleanSetting("hushtelegram_chat_search_button", FALSE);
+
+    /** A floating Media button in a chat, above the message field (#161): Telegram's own shared media screen for that chat. */
+    public static final BooleanSetting CHAT_MEDIA_BUTTON =
+            new BooleanSetting("hushtelegram_chat_media_button", FALSE);
+
     /**
      * Hide this sticker, Hide this sticker pack and Hide forwards from this source in a group's or
      * channel's message menu (#128): what you pick is left out of every group and channel on this
