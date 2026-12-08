@@ -1819,8 +1819,12 @@ Forwarding rules	Правила пересылки
 No rules yet.	Правил пока нет.
 %1$s to %2$s	%1$s → %2$s
 %1$s to %2$s, media only	%1$s → %2$s, только медиа
+%1$s to %2$s, without sender name	%1$s → %2$s, без имени отправителя
+%1$s to %2$s, without sender name or caption	%1$s → %2$s, без имени отправителя и подписи
+%1$s to %2$s, media only, without sender name	%1$s → %2$s, только медиа, без имени отправителя
+%1$s to %2$s, media only, without sender name or caption	%1$s → %2$s, только медиа, без имени отправителя и подписи
 Add rule	Добавить правило
-Tap a rule to remove it	Нажмите на правило, чтобы удалить его
+Tap a rule to change or remove it	Нажмите на правило, чтобы изменить или удалить его
 Couldn't save the rules. Try again in a moment.	Правила не сохранились. Повторите позже.
 Rule removed	Правило удалено
 A rule needs two chats.	Для правила нужны два чата.

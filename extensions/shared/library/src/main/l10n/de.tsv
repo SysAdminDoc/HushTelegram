@@ -1771,8 +1771,12 @@ Forwarding rules	Weiterleitungsregeln
 No rules yet.	Noch keine Regeln.
 %1$s to %2$s	%1$s an %2$s
 %1$s to %2$s, media only	%1$s an %2$s, nur Medien
+%1$s to %2$s, without sender name	%1$s an %2$s, ohne Absendernamen
+%1$s to %2$s, without sender name or caption	%1$s an %2$s, ohne Absendernamen und Bildunterschrift
+%1$s to %2$s, media only, without sender name	%1$s an %2$s, nur Medien, ohne Absendernamen
+%1$s to %2$s, media only, without sender name or caption	%1$s an %2$s, nur Medien, ohne Absendernamen und Bildunterschrift
 Add rule	Regel hinzufügen
-Tap a rule to remove it	Tippe auf eine Regel, um sie zu entfernen
+Tap a rule to change or remove it	Tippe auf eine Regel, um sie zu ändern oder zu entfernen
 Couldn't save the rules. Try again in a moment.	Regeln nicht gespeichert. Versuch es gleich noch mal.
 Rule removed	Regel entfernt
 A rule needs two chats.	Eine Regel braucht zwei Chats.

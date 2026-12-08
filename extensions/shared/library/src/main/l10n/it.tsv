@@ -1771,8 +1771,12 @@ Forwarding rules	Regole di inoltro
 No rules yet.	Nessuna regola ancora.
 %1$s to %2$s	Da %1$s a %2$s
 %1$s to %2$s, media only	Da %1$s a %2$s, solo media
+%1$s to %2$s, without sender name	Da %1$s a %2$s, senza nome del mittente
+%1$s to %2$s, without sender name or caption	Da %1$s a %2$s, senza nome del mittente né didascalia
+%1$s to %2$s, media only, without sender name	Da %1$s a %2$s, solo media, senza nome del mittente
+%1$s to %2$s, media only, without sender name or caption	Da %1$s a %2$s, solo media, senza nome del mittente né didascalia
 Add rule	Aggiungi regola
-Tap a rule to remove it	Tocca una regola per rimuoverla
+Tap a rule to change or remove it	Tocca una regola per modificarla o rimuoverla
 Couldn't save the rules. Try again in a moment.	Impossibile salvare le regole. Riprova tra poco.
 Rule removed	Regola rimossa
 A rule needs two chats.	Una regola richiede due chat.

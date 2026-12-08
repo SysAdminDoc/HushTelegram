@@ -1771,8 +1771,12 @@ Forwarding rules	Aturan penerusan
 No rules yet.	Belum ada aturan.
 %1$s to %2$s	%1$s ke %2$s
 %1$s to %2$s, media only	%1$s ke %2$s, hanya media
+%1$s to %2$s, without sender name	%1$s ke %2$s, tanpa nama pengirim
+%1$s to %2$s, without sender name or caption	%1$s ke %2$s, tanpa nama pengirim dan keterangan
+%1$s to %2$s, media only, without sender name	%1$s ke %2$s, hanya media, tanpa nama pengirim
+%1$s to %2$s, media only, without sender name or caption	%1$s ke %2$s, hanya media, tanpa nama pengirim dan keterangan
 Add rule	Tambah aturan
-Tap a rule to remove it	Ketuk aturan untuk menghapusnya
+Tap a rule to change or remove it	Ketuk aturan untuk mengubah atau menghapusnya
 Couldn't save the rules. Try again in a moment.	Aturan tidak tersimpan. Coba lagi sebentar lagi.
 Rule removed	Aturan dihapus
 A rule needs two chats.	Aturan butuh dua obrolan.

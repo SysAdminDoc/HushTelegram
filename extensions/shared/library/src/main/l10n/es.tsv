@@ -1771,8 +1771,12 @@ Forwarding rules	Reglas de reenvío
 No rules yet.	Aún no hay reglas.
 %1$s to %2$s	%1$s a %2$s
 %1$s to %2$s, media only	%1$s a %2$s, solo multimedia
+%1$s to %2$s, without sender name	%1$s a %2$s, sin nombre del remitente
+%1$s to %2$s, without sender name or caption	%1$s a %2$s, sin nombre del remitente ni pie de foto
+%1$s to %2$s, media only, without sender name	%1$s a %2$s, solo multimedia, sin nombre del remitente
+%1$s to %2$s, media only, without sender name or caption	%1$s a %2$s, solo multimedia, sin nombre del remitente ni pie de foto
 Add rule	Añadir regla
-Tap a rule to remove it	Toca una regla para quitarla
+Tap a rule to change or remove it	Toca una regla para cambiarla o quitarla
 Couldn't save the rules. Try again in a moment.	No se guardaron las reglas. Inténtalo en un momento.
 Rule removed	Regla quitada
 A rule needs two chats.	Una regla necesita dos chats.

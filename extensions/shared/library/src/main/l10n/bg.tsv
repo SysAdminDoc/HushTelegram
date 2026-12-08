@@ -1767,8 +1767,12 @@ Forwarding rules	Правила за препращане
 No rules yet.	Още няма правила.
 %1$s to %2$s	%1$s към %2$s
 %1$s to %2$s, media only	%1$s към %2$s, само медия
+%1$s to %2$s, without sender name	%1$s към %2$s, без име на подателя
+%1$s to %2$s, without sender name or caption	%1$s към %2$s, без име на подателя и надпис
+%1$s to %2$s, media only, without sender name	%1$s към %2$s, само медия, без име на подателя
+%1$s to %2$s, media only, without sender name or caption	%1$s към %2$s, само медия, без име на подателя и надпис
 Add rule	Добавяне на правило
-Tap a rule to remove it	Докоснете правило, за да го премахнете
+Tap a rule to change or remove it	Докоснете правило, за да го промените или премахнете
 Couldn't save the rules. Try again in a moment.	Правилата не се запазиха. Опитайте пак след малко.
 Rule removed	Правилото е премахнато
 A rule needs two chats.	Правилото изисква два чата.

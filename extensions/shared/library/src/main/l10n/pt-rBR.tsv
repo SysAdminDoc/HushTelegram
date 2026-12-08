@@ -1768,8 +1768,12 @@ Forwarding rules	Regras de encaminhamento
 No rules yet.	Nenhuma regra ainda.
 %1$s to %2$s	%1$s para %2$s
 %1$s to %2$s, media only	%1$s para %2$s, só mídia
+%1$s to %2$s, without sender name	%1$s para %2$s, sem o nome do remetente
+%1$s to %2$s, without sender name or caption	%1$s para %2$s, sem o nome do remetente e sem legenda
+%1$s to %2$s, media only, without sender name	%1$s para %2$s, só mídia, sem o nome do remetente
+%1$s to %2$s, media only, without sender name or caption	%1$s para %2$s, só mídia, sem o nome do remetente e sem legenda
 Add rule	Adicionar regra
-Tap a rule to remove it	Toque em uma regra para removê-la
+Tap a rule to change or remove it	Toque em uma regra para alterá-la ou removê-la
 Couldn't save the rules. Try again in a moment.	As regras não foram salvas. Tente de novo em instantes.
 Rule removed	Regra removida
 A rule needs two chats.	Uma regra precisa de duas conversas.

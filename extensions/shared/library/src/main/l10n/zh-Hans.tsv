@@ -1739,8 +1739,12 @@ Forwarding rules	转发规则
 No rules yet.	还没有规则.
 %1$s to %2$s	从 %1$s 转发到 %2$s
 %1$s to %2$s, media only	从 %1$s 转发到 %2$s，仅媒体
+%1$s to %2$s, without sender name	从 %1$s 转发到 %2$s，不带发送者名称
+%1$s to %2$s, without sender name or caption	从 %1$s 转发到 %2$s，不带发送者名称和说明
+%1$s to %2$s, media only, without sender name	从 %1$s 转发到 %2$s，仅媒体，不带发送者名称
+%1$s to %2$s, media only, without sender name or caption	从 %1$s 转发到 %2$s，仅媒体，不带发送者名称和说明
 Add rule	添加规则
-Tap a rule to remove it	点按规则即可移除
+Tap a rule to change or remove it	点按规则即可更改或移除
 Couldn't save the rules. Try again in a moment.	无法保存规则。请稍后再试.
 Rule removed	已移除规则
 A rule needs two chats.	一条规则需要两个聊天.

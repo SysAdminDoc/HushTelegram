@@ -1771,8 +1771,12 @@ Forwarding rules	İletme kuralları
 No rules yet.	Henüz kural yok.
 %1$s to %2$s	%1$s → %2$s
 %1$s to %2$s, media only	%1$s → %2$s, yalnızca medya
+%1$s to %2$s, without sender name	%1$s → %2$s, gönderen adı olmadan
+%1$s to %2$s, without sender name or caption	%1$s → %2$s, gönderen adı ve açıklama olmadan
+%1$s to %2$s, media only, without sender name	%1$s → %2$s, yalnızca medya, gönderen adı olmadan
+%1$s to %2$s, media only, without sender name or caption	%1$s → %2$s, yalnızca medya, gönderen adı ve açıklama olmadan
 Add rule	Kural ekle
-Tap a rule to remove it	Kaldırmak için bir kurala dokunun
+Tap a rule to change or remove it	Değiştirmek veya kaldırmak için bir kurala dokunun
 Couldn't save the rules. Try again in a moment.	Kurallar kaydedilemedi. Birazdan tekrar deneyin.
 Rule removed	Kural kaldırıldı
 A rule needs two chats.	Bir kural için iki sohbet gerekir.

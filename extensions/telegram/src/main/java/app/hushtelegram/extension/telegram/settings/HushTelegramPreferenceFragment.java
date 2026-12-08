@@ -4671,12 +4671,20 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     private static String ruleLabel(AutoForwarding.Shown shown, AutoForwarding.Rule rule) {
         String from = shown.name(rule.source);
         String to = shown.name(rule.destination);
+        if (rule.hideCaption) {
+            return rule.mediaOnly ? L10n.f("%1$s to %2$s, media only, without sender name or caption", from, to)
+                    : L10n.f("%1$s to %2$s, without sender name or caption", from, to);
+        }
+        if (rule.hideSender) {
+            return rule.mediaOnly ? L10n.f("%1$s to %2$s, media only, without sender name", from, to)
+                    : L10n.f("%1$s to %2$s, without sender name", from, to);
+        }
         return rule.mediaOnly ? L10n.f("%1$s to %2$s, media only", from, to) : L10n.f("%1$s to %2$s", from, to);
     }
 
     /**
-     * The account's rules: a tap on one takes it off the list, and Add rule picks the chat new
-     * messages come from, the chat they go to and what goes.
+     * The account's rules: a tap on one opens its choices, where it can also be removed, and Add
+     * rule picks the chat new messages come from, the chat they go to, what goes and how.
      */
     void showForwardingRules(Context context) {
         if (SettingsLock.refuses()) return;
@@ -4698,13 +4706,51 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         } else {
             CharSequence[] labels = new CharSequence[rules.size()];
             for (int i = 0; i < rules.size(); i++) labels[i] = ruleLabel(shown, rules.get(i));
-            builder.setTitle(L10n.t("Tap a rule to remove it")).setItems(labels, null);
+            builder.setTitle(L10n.t("Tap a rule to change or remove it"))
+                    .setItems(labels, (d, which) -> forwardingRuleChoices(context, shown, rules.get(which), true));
         }
+        show(builder);
+    }
+
+    /**
+     * A rule's two choices, the ones Telegram's Forward options offer: without the sender's name,
+     * and without captions, which as there takes the sender's name too. Save keeps them, and on a
+     * saved rule Remove takes it off the list.
+     */
+    void forwardingRuleChoices(Context context, AutoForwarding.Shown shown, AutoForwarding.Rule rule, boolean saved) {
+        boolean[] ticked = {rule.hideSender, rule.hideCaption};
+        AlertDialog.Builder builder = new AlertDialog.Builder(context)
+                .setTitle(ruleLabel(shown, rule.with(false, false)))
+                .setMultiChoiceItems(new CharSequence[]{L10n.t("Without sender name"), L10n.t("Without caption")}, ticked,
+                        (d, which, checked) -> {
+                            if (which == 1 && checked) ticked[0] = true;
+                            if (which == 0 && !checked) ticked[1] = false;
+                            ListView list = ((AlertDialog) d).getListView();
+                            list.setItemChecked(0, ticked[0]);
+                            list.setItemChecked(1, ticked[1]);
+                        })
+                .setPositiveButton(L10n.t("Save"), null)
+                .setNegativeButton(L10n.t("Cancel"), null);
+        if (saved) builder.setNeutralButton(L10n.t("Remove"), null);
         AlertDialog dialog = show(builder);
-        if (dialog == null || rules.isEmpty()) return;
-        // Set here rather than on the builder, so a tap waits for the save instead of closing the list.
-        dialog.getListView().setOnItemClickListener((parent, view, position, id) ->
-                save(dialog, () -> AutoForwarding.remove(rules.get(position)), landed -> {
+        if (dialog == null) return;
+        // Set here rather than on the builder, so a tap waits for the save instead of closing the dialog.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            AutoForwarding.Rule chosen = rule.with(ticked[0], ticked[1]);
+            save(dialog, () -> saved ? AutoForwarding.change(chosen) : AutoForwarding.add(chosen), landed -> {
+                if (!landed) {
+                    Utils.showToastLong(L10n.t("Couldn't save the rules. Try again in a moment."));
+                    return;
+                }
+                Utils.showToastShort(L10n.t("Rule saved"));
+                refreshForwardingRulesRow();
+                dialog.dismiss();
+                if (saved) showForwardingRules(context);
+            });
+        });
+        if (!saved) return;
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v ->
+                save(dialog, () -> AutoForwarding.remove(rule), landed -> {
                     if (!landed) {
                         Utils.showToastLong(L10n.t("Couldn't save the rules. Try again in a moment."));
                         return;
@@ -4742,7 +4788,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 .setNegativeButton(L10n.t("Cancel"), null));
     }
 
-    /** Then what goes: every message, or only the ones with media. A tap saves the rule. */
+    /** Then what goes: every message, or only the ones with media. A tap moves on to the rule's choices, where Save saves it. */
     private void pickForwardingKind(Context context, AutoForwarding.Shown shown, long source, long destination) {
         AutoForwarding.Rule every = new AutoForwarding.Rule(shown.user, source, destination, false);
         for (AutoForwarding.Rule held : shown.rules) {
@@ -4751,23 +4797,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 return;
             }
         }
-        AlertDialog dialog = show(new AlertDialog.Builder(context)
+        show(new AlertDialog.Builder(context)
                 .setTitle(L10n.t("What to forward"))
-                .setItems(new CharSequence[]{L10n.t("Every message"), L10n.t("Only messages with media")}, null)
+                .setItems(new CharSequence[]{L10n.t("Every message"), L10n.t("Only messages with media")}, (d, which) ->
+                        forwardingRuleChoices(context, shown, new AutoForwarding.Rule(shown.user, source, destination, which == 1), false))
                 .setNegativeButton(L10n.t("Cancel"), null));
-        if (dialog == null) return;
-        dialog.getListView().setOnItemClickListener((parent, view, position, id) -> {
-            AutoForwarding.Rule rule = new AutoForwarding.Rule(shown.user, source, destination, position == 1);
-            save(dialog, () -> AutoForwarding.add(rule), landed -> {
-                if (!landed) {
-                    Utils.showToastLong(L10n.t("Couldn't save the rules. Try again in a moment."));
-                    return;
-                }
-                Utils.showToastShort(L10n.t("Rule saved"));
-                refreshForwardingRulesRow();
-                dialog.dismiss();
-            });
-        });
     }
 
     private static CharSequence[] chatNames(List<AutoForwarding.Chat> chats) {
