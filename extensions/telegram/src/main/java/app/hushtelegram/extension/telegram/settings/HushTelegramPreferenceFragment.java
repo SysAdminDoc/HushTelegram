@@ -131,6 +131,7 @@ import app.hushtelegram.extension.telegram.misc.TabFit;
 import app.hushtelegram.extension.telegram.misc.UnifiedPush;
 import app.hushtelegram.extension.telegram.misc.V2RayProxies;
 import app.hushtelegram.extension.telegram.misc.VideoSeek;
+import app.hushtelegram.extension.telegram.misc.VpnProxy;
 
 /**
  * The preference list, built in code rather than from an XML resource so the bundle adds no
@@ -937,6 +938,21 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             proxies.addPreference(toggle(context, Settings.SIGN_IN_PROXY, L10n.t("Proxy button when signing in"),
                     PatchFamily.FREE_PROXIES.coverageSummary(L10n.t("The phone number screen always has the proxy "
                             + "button, so you can add a proxy before you sign in."))));
+            SwitchPreference vpn = toggle(context, Settings.VPN_PROXY_OFF, L10n.t("Turn off the proxy while a VPN is on"),
+                    PatchFamily.FREE_PROXIES.coverageSummary(L10n.t("While Telegram's connection goes through a VPN, the proxy "
+                            + "in use is turned off, and the same proxy comes back on once the VPN is gone. If you change "
+                            + "the proxy yourself in between, it stays the way you left it.")));
+            vpn.setOnPreferenceChangeListener((row, value) -> {
+                // Once the switch is saved, so the proxy follows what it says.
+                Utils.runOnMainThreadDelayed(VpnProxy::switched, 0);
+                return true;
+            });
+            proxies.addPreference(vpn);
+            if (PatchFamily.Capability.PROXY_CHECK_ALL.installed()) {
+                proxies.addPreference(toggle(context, Settings.PROXY_CHECK_ALL, L10n.t("Check all now on the proxy screen"),
+                        PatchFamily.FREE_PROXIES.coverageSummary(L10n.t("Telegram's proxy screen gets a Check all now button. "
+                                + "A tap has Telegram check every saved proxy again, even ones it checked in the last 2 minutes."))));
+            }
             FreeProxies.watch(this);
         }
         if (build.contains(PatchFamily.TEST_SERVER_SIGN_IN)) {

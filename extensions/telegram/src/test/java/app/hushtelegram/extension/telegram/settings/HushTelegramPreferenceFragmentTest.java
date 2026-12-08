@@ -1912,6 +1912,31 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Free proxies has a switch that turns the proxy off while a VPN is on, and one for Check all
+     * now on builds whose proxy screen took the hook, both off at first (#163).
+     */
+    @Test
+    public void theVpnAndCheckAllRowsAreOffAndCheckAllOnlyOnBuildsWhoseProxyScreenTookTheHook() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.FREE_PROXIES);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROXY_CHECK_ALL);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference vpn = (SwitchPreference) pageOf(controller).findPreference(Settings.VPN_PROXY_OFF.key);
+            SwitchPreference check = (SwitchPreference) pageOf(controller).findPreference(Settings.PROXY_CHECK_ALL.key);
+            assertNotNull(vpn);
+            assertNotNull(check);
+            assertEquals("Turn off the proxy while a VPN is on", String.valueOf(vpn.getTitle()));
+            assertEquals("Check all now on the proxy screen", String.valueOf(check.getTitle()));
+            assertFalse(vpn.isChecked());
+            assertFalse(check.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNotNull("the VPN switch needs only the patch itself", pageOf(controller).findPreference(Settings.VPN_PROXY_OFF.key));
+            assertNull(pageOf(controller).findPreference(Settings.PROXY_CHECK_ALL.key));
+        }
+    }
+
+    /**
      * The ClearURLs list and redirect skipping change how every cleaned link is cleaned, so they show
      * wherever link cleaning is in the build. Sent links have their own row, only on builds that hooked
      * the send (#142). All three start off.

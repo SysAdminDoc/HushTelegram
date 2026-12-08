@@ -339,6 +339,8 @@ public final class SettingsBackup {
             Settings.PROXY_MENU,
             Settings.DND_MENU,
             Settings.SIGN_IN_PROXY,
+            Settings.VPN_PROXY_OFF,
+            Settings.PROXY_CHECK_ALL,
             Settings.MY_MESSAGES,
             Settings.ADMIN_TOOLS,
             Settings.TEXT_DIRECTION));

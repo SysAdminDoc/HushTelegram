@@ -263,7 +263,7 @@ public class SettingsBackupTest {
                         Settings.GALLERY_CAMERA_ON_TAP, Settings.OPEN_EXTERNAL_LINKS, Settings.MINI_APP_LOCATION_OFF, Settings.SKIP_LINK_CONFIRM, Settings.STRIP_LINK_TRACKING, Settings.SKIP_AUTOLOGIN, Settings.STRIP_LINK_COPY_PASTE, Settings.CLEAN_SENT_LINKS, Settings.CLEARURLS_RULES, Settings.UNWRAP_REDIRECTS, Settings.DISABLE_UPDATE_CHECKS, Settings.REPAIR_FIREBASE_PUSH, Settings.KEEP_ALIVE_RUNNING,
                         Settings.SUPPRESS_SCREENSHOT_NOTIFICATION, Settings.BYPASS_CHANNEL_RESTRICTIONS,
                         Settings.OPEN_RESTRICTED_CHATS, Settings.BYPASS_INTEGRITY_CHECK, Settings.AUTO_FORWARDING, Settings.CROP_GUARD, Settings.CAPTION_ORDER, Settings.PROXY_MENU,
-                        Settings.DND_MENU, Settings.SIGN_IN_PROXY, Settings.MY_MESSAGES, Settings.ADMIN_TOOLS, Settings.TEXT_DIRECTION),
+                        Settings.DND_MENU, Settings.SIGN_IN_PROXY, Settings.VPN_PROXY_OFF, Settings.PROXY_CHECK_ALL, Settings.MY_MESSAGES, Settings.ADMIN_TOOLS, Settings.TEXT_DIRECTION),
                 SettingsBackup.ALLOWLIST);
     }
 

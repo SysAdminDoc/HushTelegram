@@ -865,6 +865,21 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_v2ray_proxies", FALSE, false, false);
 
     /**
+     * While Android says Telegram's network is a VPN, the proxy Telegram had on is turned off the way
+     * its own Use proxy switch does it, and the same proxy comes back on once the VPN is gone (#163,
+     * {@link app.hushtelegram.extension.telegram.misc.VpnProxy}). Off by default.
+     */
+    public static final BooleanSetting VPN_PROXY_OFF =
+            new BooleanSetting("hushtelegram_vpn_proxy_off", FALSE);
+
+    /**
+     * A Check all now button on Telegram's proxy screen that has Telegram check every saved proxy
+     * again at once (#163, {@link app.hushtelegram.extension.telegram.misc.ProxyCheck}). Off by default.
+     */
+    public static final BooleanSetting PROXY_CHECK_ALL =
+            new BooleanSetting("hushtelegram_proxy_check_all", FALSE);
+
+    /**
      * A group's menu at the top has My messages, which searches the group for the messages you
      * sent the way Telegram's search does once you pick yourself as the sender. Off by default.
      */

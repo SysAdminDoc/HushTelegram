@@ -2825,3 +2825,15 @@ Search this chat	Buscar nesta conversa
 This chat's media	Mídia desta conversa
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that adds the floating Search and Media buttons in chats
 floating Search and Media buttons in chats	botões flutuantes de busca e mídia nas conversas
+# context: Switch under Free proxies on the Chat list page (#163), with its summary. While Android says Telegram's network is a VPN, HushTelegram turns Telegram's own Use proxy off, then back on with the same proxy once the VPN is gone. "Proxy" is the server Telegram connects through, as on Telegram's proxy screen
+Turn off the proxy while a VPN is on	Desligar o proxy enquanto uma VPN estiver ativa
+While Telegram's connection goes through a VPN, the proxy in use is turned off, and the same proxy comes back on once the VPN is gone. If you change the proxy yourself in between, it stays the way you left it.	Enquanto a conexão do Telegram passar por uma VPN, o proxy em uso é desligado, e o mesmo proxy volta a ser ligado assim que a VPN sai. Se você mudar o proxy por conta própria nesse meio-tempo, ele fica do jeito que você deixou.
+# context: Switch under Free proxies on the Chat list page (#163), with its summary. It adds a button to Telegram's own proxy screen (Settings > Data and Storage > Proxy) that checks every saved proxy again. The button's text is the next row, Check all now: use the same words for it in all three places
+Check all now on the proxy screen	Botão Verificar todos agora na tela de proxies
+Telegram's proxy screen gets a Check all now button. A tap has Telegram check every saved proxy again, even ones it checked in the last 2 minutes.	A tela de proxies do Telegram ganha um botão Verificar todos agora. Um toque faz o Telegram verificar de novo cada proxy salvo, até os que ele verificou nos últimos 2 minutos.
+# context: Text of the button on Telegram's proxy screen (#163), its spoken label (accessibility content description), and its text while the check runs. Keep the button text short, it sits under the proxy list
+Check all now	Verificar todos agora
+Check all proxies now	Verificar todos os proxies agora
+Checking proxies	Verificando proxies
+# context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Check all now button that Free proxies adds to Telegram's proxy screen
+Check all now button	o botão Verificar todos agora

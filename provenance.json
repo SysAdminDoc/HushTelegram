@@ -509,6 +509,8 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/FreeProxies.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/FreeProxyTransport.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/TelegramProxies.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VpnProxy.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/ProxyCheck.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/V2RayCrypto.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/V2RayDialer.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/V2RayLinks.java",

@@ -2824,3 +2824,15 @@ Search this chat	Търсене в този чат
 This chat's media	Медия от този чат
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that adds the floating Search and Media buttons in chats
 floating Search and Media buttons in chats	плаващите бутони за търсене и медия в чатовете
+# context: Switch under Free proxies on the Chat list page (#163), with its summary. While Android says Telegram's network is a VPN, HushTelegram turns Telegram's own Use proxy off, then back on with the same proxy once the VPN is gone. "Proxy" is the server Telegram connects through, as on Telegram's proxy screen
+Turn off the proxy while a VPN is on	Изключване на проксито, докато е включен VPN
+While Telegram's connection goes through a VPN, the proxy in use is turned off, and the same proxy comes back on once the VPN is gone. If you change the proxy yourself in between, it stays the way you left it.	Докато връзката на Telegram минава през VPN, използваното прокси се изключва, а същото прокси се включва отново, щом VPN връзката изчезне. Ако междувременно смениш проксито сам, то остава такова, каквото го направиш.
+# context: Switch under Free proxies on the Chat list page (#163), with its summary. It adds a button to Telegram's own proxy screen (Settings > Data and Storage > Proxy) that checks every saved proxy again. The button's text is the next row, Check all now: use the same words for it in all three places
+Check all now on the proxy screen	„Провери всички сега“ на екрана за прокси
+Telegram's proxy screen gets a Check all now button. A tap has Telegram check every saved proxy again, even ones it checked in the last 2 minutes.	Екранът за прокси на Telegram получава бутон „Провери всички сега“. С едно докосване Telegram проверява отново всяко запазено прокси, дори тези, които е проверил през последните 2 минути.
+# context: Text of the button on Telegram's proxy screen (#163), its spoken label (accessibility content description), and its text while the check runs. Keep the button text short, it sits under the proxy list
+Check all now	Провери всички сега
+Check all proxies now	Провери всички проксита сега
+Checking proxies	Проверка на проксита
+# context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Check all now button that Free proxies adds to Telegram's proxy screen
+Check all now button	бутонът „Провери всички сега“

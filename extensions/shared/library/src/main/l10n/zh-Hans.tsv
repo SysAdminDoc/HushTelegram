@@ -2828,3 +2828,15 @@ Search this chat	搜索此聊天
 This chat's media	此聊天的媒体
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that adds the floating Search and Media buttons in chats
 floating Search and Media buttons in chats	聊天中的悬浮搜索和媒体按钮
+# context: Switch under Free proxies on the Chat list page (#163), with its summary. While Android says Telegram's network is a VPN, HushTelegram turns Telegram's own Use proxy off, then back on with the same proxy once the VPN is gone. "Proxy" is the server Telegram connects through, as on Telegram's proxy screen
+Turn off the proxy while a VPN is on	开启 VPN 时关闭代理
+While Telegram's connection goes through a VPN, the proxy in use is turned off, and the same proxy comes back on once the VPN is gone. If you change the proxy yourself in between, it stays the way you left it.	当 Telegram 的连接经过 VPN 时，正在使用的代理会被关闭，VPN 断开后同一个代理会重新开启。如果你在这期间自己更改了代理，它会保持你设置的样子.
+# context: Switch under Free proxies on the Chat list page (#163), with its summary. It adds a button to Telegram's own proxy screen (Settings > Data and Storage > Proxy) that checks every saved proxy again. The button's text is the next row, Check all now: use the same words for it in all three places
+Check all now on the proxy screen	代理页面上的“立即全部检查”
+Telegram's proxy screen gets a Check all now button. A tap has Telegram check every saved proxy again, even ones it checked in the last 2 minutes.	Telegram 的代理页面会多出一个“立即全部检查”按钮。点一下，Telegram 会重新检查每个已保存的代理，包括最近 2 分钟内已检查过的.
+# context: Text of the button on Telegram's proxy screen (#163), its spoken label (accessibility content description), and its text while the check runs. Keep the button text short, it sits under the proxy list
+Check all now	立即全部检查
+Check all proxies now	立即检查所有代理
+Checking proxies	正在检查代理
+# context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Check all now button that Free proxies adds to Telegram's proxy screen
+Check all now button	“立即全部检查”按钮

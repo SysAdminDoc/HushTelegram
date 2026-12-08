@@ -679,7 +679,13 @@ public class PatchFamilyTest {
         PatchFamily family = PatchFamily.FREE_PROXIES;
         assertEquals("Free proxies", family.patchName);
         assertEquals("freeProxies", family.statusMethod);
-        assertEquals(Arrays.asList(Settings.FREE_PROXIES, Settings.SIGN_IN_PROXY, Settings.V2RAY_PROXIES), family.switches);
+        assertEquals(Arrays.asList(Settings.FREE_PROXIES, Settings.SIGN_IN_PROXY, Settings.V2RAY_PROXIES, Settings.VPN_PROXY_OFF,
+                Settings.PROXY_CHECK_ALL), family.switches);
+        // Turning the proxy off for a VPN and the Check all now button are new behavior, so both start off.
+        assertFalse(Settings.VPN_PROXY_OFF.defaultValue);
+        assertFalse(Settings.PROXY_CHECK_ALL.defaultValue);
+        assertFalse(Settings.VPN_PROXY_OFF.rebootApp);
+        assertFalse(Settings.PROXY_CHECK_ALL.rebootApp);
         // Going online through strangers' proxies is the person's choice; the button only offers it.
         assertFalse(Settings.FREE_PROXIES.defaultValue);
         assertTrue(Settings.SIGN_IN_PROXY.defaultValue);
@@ -690,9 +696,10 @@ public class PatchFamilyTest {
         assertFalse(Settings.V2RAY_PROXIES.rebootApp);
         assertFalse("the switch stays on this phone", Settings.V2RAY_PROXIES.includeWithImportExport);
         // The proxy order has no switch of its own: the order saved is the setting.
-        assertEquals(EnumSet.of(PatchFamily.Capability.PROXY_ORDER, PatchFamily.Capability.V2RAY_PROXIES),
-                family.expectedCapabilities());
+        assertEquals(EnumSet.of(PatchFamily.Capability.PROXY_ORDER, PatchFamily.Capability.V2RAY_PROXIES,
+                PatchFamily.Capability.PROXY_CHECK_ALL), family.expectedCapabilities());
         assertEquals("proxyOrder", PatchFamily.Capability.PROXY_ORDER.statusMethod);
+        assertEquals("proxyCheckAll", PatchFamily.Capability.PROXY_CHECK_ALL.statusMethod);
         assertEquals("v2rayProxies", PatchFamily.Capability.V2RAY_PROXIES.statusMethod);
         assertEquals(PatchFamily.Page.CHAT_LIST, PatchFamily.Page.of(family));
         assertOnItsPage(family);
