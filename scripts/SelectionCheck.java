@@ -476,6 +476,7 @@ public final class SelectionCheck {
         hook(calls, flags, "videoStartsSilent", "misc/VideoSound", "setMute", "setVolume");
         hook(calls, flags, "videoTracks", "misc/VideoTracks", "menu", "menuChoice", "cues");
         hook(calls, flags, "externalPlayer", "misc/ExternalVideo", "open", "pressed");
+        hook(calls, flags, "videoSeek", "misc/VideoSeek", "seekMillis", "seekStep", "seekFloor");
         hook(calls, flags, "swipeBackOnProfiles", "misc/SwipeBack", "touchBlocks");
         hook(calls, flags, "hidePhoneNumber", "misc/HidePhone", "shown");
         hook(calls, flags, "shareNumberUnticked", "misc/ContactShare", "startsTicked");

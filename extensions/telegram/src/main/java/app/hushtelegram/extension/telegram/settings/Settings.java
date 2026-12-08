@@ -411,6 +411,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_external_player", FALSE);
 
     /**
+     * How many seconds a double tap at either side of a playing video skips (#160). 10 is
+     * Telegram's own and leaves its players as they are.
+     */
+    public static final IntegerSetting VIDEO_SEEK_SECONDS =
+            new IntegerSetting("hushtelegram_video_seek_seconds", 10).withRange(3, 30);
+
+    /**
      * A swipe to the right on a profile's photos or media tabs goes back instead of to the previous
      * photo or tab.
      */

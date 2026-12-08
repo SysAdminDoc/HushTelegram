@@ -552,6 +552,10 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Banner picture zoom"),
                         HushTelegramPreferenceFragment.percent(Settings.CHAT_LIST_BANNER_ZOOM.savedValue()),
                         HushTelegramPreferenceFragment.percent((Integer) change.getValue())));
+            } else if (change.getKey() == Settings.VIDEO_SEEK_SECONDS) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Double tap skips"),
+                        HushTelegramPreferenceFragment.videoSeekLabel(Settings.VIDEO_SEEK_SECONDS.savedValue()),
+                        HushTelegramPreferenceFragment.videoSeekLabel((Integer) change.getValue())));
             }
         }
         return lines;

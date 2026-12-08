@@ -66,6 +66,7 @@ import app.hushtelegram.extension.telegram.misc.StickerPanel;
 import app.hushtelegram.extension.telegram.misc.StickerSize;
 import app.hushtelegram.extension.telegram.misc.TitleEmoji;
 import app.hushtelegram.extension.telegram.misc.TranslateTarget;
+import app.hushtelegram.extension.telegram.misc.VideoSeek;
 
 /**
  * HushTelegram's switches as a file, and back.
@@ -350,13 +351,14 @@ public final class SettingsBackup {
     /**
      * The numbers a file carries, each one of a few choices: the sticker size, how many days call
      * recordings stay, the chat list's avatar size, how much the picture behind the lists is
-     * dimmed, how many days kept deleted messages stay, the sticker panel's size and the chat list
-     * banner's opacity and picture zoom. A build from before them counts the name as unknown and
+     * dimmed, how many days kept deleted messages stay, the sticker panel's size, the chat list
+     * banner's opacity and picture zoom and how far a double tap skips a video. A build from before
+     * them counts the name as unknown and
      * leaves it out.
      */
     static final List<IntegerSetting> NUMBERS = Arrays.asList(Settings.STICKER_SIZE, Settings.RECORD_CALLS_KEEP_DAYS,
             Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE,
-            Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM);
+            Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM, Settings.VIDEO_SEEK_SECONDS);
 
     /**
      * The short texts a file carries as they're saved: the emoji beside the chat list's title, the
@@ -888,6 +890,7 @@ public final class SettingsBackup {
         if (setting == Settings.STICKER_PANEL_SIZE) return StickerPanel.choice(value) == value;
         if (setting == Settings.CHAT_LIST_BANNER_OPACITY) return ChatListBanner.opacityOffered(value);
         if (setting == Settings.CHAT_LIST_BANNER_ZOOM) return ChatListBanner.zoomOffered(value);
+        if (setting == Settings.VIDEO_SEEK_SECONDS) return VideoSeek.CHOICES.contains(value);
         return setting == Settings.STICKER_SIZE && StickerSize.percent(value) == value;
     }
 

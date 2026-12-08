@@ -2805,3 +2805,11 @@ Media %1$s	Multimedia %1$s
 Mark as opened	Marcar como abierto
 # context: Shown once that opened mark has gone out
 Marked as opened.	Marcado como abierto.
+# context: Double tap skip length (#160). A row on the Playback page under Keep videos muted on volume keys, and the single-choice dialog it opens. Telegram skips a playing video 10 seconds back or ahead when you double-tap its left or right side; this row picks 3, 5, 10 or 30 seconds. In the summary, %1$s is one of the choice labels, like "5 seconds". The choice labels also show in the settings import preview.
+Double tap skips	El doble toque salta
+Double-tapping the left or right side of a playing video skips back or ahead %1$s.	Al tocar dos veces el lado izquierdo o derecho de un vídeo en reproducción, retrocede o avanza %1$s.
+10 seconds, like Telegram	10 segundos, como Telegram
+%1$d second	%1$d segundo
+%1$d seconds	%1$d segundos
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that sets how far a double tap skips
+double tap skip length	la duración del salto con doble toque

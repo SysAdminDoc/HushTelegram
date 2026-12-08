@@ -508,6 +508,7 @@ public enum PatchFamily {
         VIDEO_STARTS_SILENT(KEEP_VIDEOS_MUTED, "videoStartsSilent", "videos starting without sound", true),
         VIDEO_TRACKS(KEEP_VIDEOS_MUTED, "videoTracks", "audio track and subtitle choice", true),
         EXTERNAL_PLAYER(KEEP_VIDEOS_MUTED, "externalPlayer", "opening videos in another app", true),
+        VIDEO_SEEK(KEEP_VIDEOS_MUTED, "videoSeek", "double tap skip length", true),
         HIDE_CHANNEL_MUTE(HIDE_CHANNEL_BUTTONS, "hideChannelMute", "Mute button on the channel bar", true),
         HIDE_CHANNEL_SHARE(HIDE_CHANNEL_BUTTONS, "hideChannelShare", "share button beside channel posts", true),
         FIREBASE_CERTIFICATE_HEADER(REPAIR_FIREBASE_PUSH, "firebaseCertificateHeader", "Firebase certificate header"),

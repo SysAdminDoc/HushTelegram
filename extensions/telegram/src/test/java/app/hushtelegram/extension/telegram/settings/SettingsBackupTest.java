@@ -238,8 +238,8 @@ public class SettingsBackupTest {
                 Collections.emptyList(), notSwitches);
         assertEquals(Arrays.asList(Settings.MESSAGE_FILTERS_GROUPS, Settings.MESSAGE_FILTERS_CHANNELS), SettingsBackup.FILTER_LISTS);
         assertEquals(Arrays.asList(Settings.STICKER_SIZE, Settings.RECORD_CALLS_KEEP_DAYS, Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM,
-                Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE, Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM),
-                SettingsBackup.NUMBERS);
+                Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE, Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM,
+                Settings.VIDEO_SEEK_SECONDS), SettingsBackup.NUMBERS);
         assertEquals(Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
                 Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS), SettingsBackup.TEXTS);
@@ -770,10 +770,10 @@ public class SettingsBackupTest {
 
         // A saved state is read back as strictly: a size that isn't a choice is left out, and only the
         // days recordings stay, the avatar size, the background's dim, the days kept messages stay, the
-        // sticker panel's size and the banner's opacity and zoom come back.
+        // sticker panel's size, the banner's opacity and zoom and the double tap skip come back.
         Set<Object> others = new HashSet<>(Arrays.asList(Settings.RECORD_CALLS_KEEP_DAYS, Settings.CHAT_LIST_AVATAR_SIZE,
                 Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE,
-                Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM));
+                Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM, Settings.VIDEO_SEEK_SECONDS));
         Bundle state = snapshot.toBundle();
         state.getBundle("numbers").putInt(Settings.STICKER_SIZE.key, 100);
         assertEquals(others, new HashSet<Object>(SettingsBackup.Snapshot.fromBundle(state).numbers.keySet()));
@@ -852,6 +852,39 @@ public class SettingsBackupTest {
         } finally {
             Settings.CHAT_LIST_BANNER_OPACITY.resetToDefault();
             Settings.CHAT_LIST_BANNER_ZOOM.resetToDefault();
+        }
+    }
+
+    /**
+     * How far a double tap skips a video (#160) goes out as its seconds, comes back only as a length
+     * the row offers and shows by name in the preview.
+     */
+    @Test
+    public void theDoubleTapSkipRoundTripsAsItsChoicesAndShowsInThePreview() throws Exception {
+        Settings.VIDEO_SEEK_SECONDS.save(5);
+        String file = SettingsBackup.create();
+        assertEquals(5, new JSONObject(file).getJSONObject("settings").get(Settings.VIDEO_SEEK_SECONDS.key));
+        for (Object bad : new Object[]{0, 1, 4, 15, 31, 60, -5, 5.5, "5", true, JSONObject.NULL}) {
+            JSONObject wrong = new JSONObject(file);
+            wrong.getJSONObject("settings").put(Settings.VIDEO_SEEK_SECONDS.key, bad);
+            assertEquals("seek " + bad, SettingsBackup.Reason.VALUE, reasonFor(wrong.toString()));
+        }
+
+        Settings.VIDEO_SEEK_SECONDS.resetToDefault();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            deliver(activity, tap(activity, page, IMPORT_ROW), file);
+            AlertDialog preview = shownPreview();
+            String message = String.valueOf(shadowOf(preview).getMessage());
+            assertTrue(message, message.contains("Double tap skips: 10 seconds, like Telegram to 5 seconds"));
+            preview.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("Settings imported.", ShadowToast.getTextOfLatestToast());
+            assertEquals(5, (int) Settings.VIDEO_SEEK_SECONDS.savedValue());
+            assertTrue(AbstractPreferenceFragment.restartPending.isEmpty());
+        } finally {
+            Settings.VIDEO_SEEK_SECONDS.resetToDefault();
         }
     }
 

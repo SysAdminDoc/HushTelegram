@@ -130,6 +130,7 @@ import app.hushtelegram.extension.telegram.misc.BottomFolderTabs;
 import app.hushtelegram.extension.telegram.misc.TabFit;
 import app.hushtelegram.extension.telegram.misc.UnifiedPush;
 import app.hushtelegram.extension.telegram.misc.V2RayProxies;
+import app.hushtelegram.extension.telegram.misc.VideoSeek;
 
 /**
  * The preference list, built in code rather than from an XML resource so the bundle adds no
@@ -190,6 +191,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String RECORD_CHATS_ROW = "action_record_chats";
     /** The Keep recordings row's key. The days are saved under {@link Settings#RECORD_CALLS_KEEP_DAYS}. */
     static final String RECORD_KEEP_ROW = "action_record_calls_keep";
+    static final String VIDEO_SEEK_ROW = "action_video_seek";
     /** The Recordings folder row's key. The folder is saved under {@link Settings#RECORD_CALLS_FOLDER}. */
     static final String RECORD_FOLDER_ROW = "action_record_calls_folder";
     /** The folder picker's request, next to the settings file's 7311 and 7312. */
@@ -461,6 +463,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (voiceChanger != null) voiceChanger.setSummary(voiceChangerLabel(Settings.VOICE_CHANGER.get()));
         Preference recordKeep = findPreference(RECORD_KEEP_ROW);
         if (recordKeep != null) recordKeep.setSummary(recordKeepLabel(Settings.RECORD_CALLS_KEEP_DAYS.get()));
+        Preference videoSeek = findPreference(VIDEO_SEEK_ROW);
+        if (videoSeek != null) videoSeek.setSummary(videoSeekSummary(Settings.VIDEO_SEEK_SECONDS.get()));
         Preference keptDays = findPreference(KEPT_DAYS_ROW);
         if (keptDays != null) keptDays.setSummary(keptDaysLabel(Settings.KEEP_DELETED_DAYS.get()));
         Preference kinds = findPreference(SAVE_KINDS_ROW);
@@ -1363,6 +1367,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Turn videos only from the full screen button"), L10n.t("An open video stays upright when you"
                                 + " turn your phone. It goes landscape only when you tap full screen, and back only when"
                                 + " you tap the button again.")));
+            }
+            if (PatchFamily.Capability.VIDEO_SEEK.installed()) {
+                on(pages, PatchFamily.KEEP_VIDEOS_MUTED).addPreference(videoSeekRow(context));
             }
         }
         if (build.contains(PatchFamily.VOICE_ONE_AT_A_TIME)) {
@@ -3996,6 +4003,59 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (days <= 0 || !RECORD_KEEP_DAYS.contains(days)) return L10n.t("Recordings stay until you delete them.");
         return L10n.quantity(days, "Recordings older than %1$d day are deleted when the next one is saved.",
                 "Recordings older than %1$d days are deleted when the next one is saved.", days);
+    }
+
+    /** How far a double tap at either side of a video skips: the row names it, and a tap lists the lengths. */
+    private Preference videoSeekRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(VIDEO_SEEK_ROW);
+        row.setTitle(L10n.t("Double tap skips"));
+        row.setPersistent(false);
+        row.setSummary(videoSeekSummary(Settings.VIDEO_SEEK_SECONDS.get()));
+        row.setOnPreferenceClickListener(p -> {
+            showVideoSeek(context, p);
+            return true;
+        });
+        return row;
+    }
+
+    void showVideoSeek(Context context, Preference row) {
+        if (SettingsLock.refuses()) return;
+        CharSequence[] labels = new CharSequence[VideoSeek.CHOICES.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = videoSeekLabel(VideoSeek.CHOICES.get(i));
+        show(new AlertDialog.Builder(context)
+                .setTitle(L10n.t("Double tap skips"))
+                .setSingleChoiceItems(labels, savedSeekChoice(), (dialog, which) -> {
+                    boolean started = save((AlertDialog) dialog,
+                            () -> Settings.VIDEO_SEEK_SECONDS.saveCommitted(VideoSeek.CHOICES.get(which)), landed -> {
+                                if (landed) {
+                                    row.setSummary(videoSeekSummary(Settings.VIDEO_SEEK_SECONDS.get()));
+                                    dialog.dismiss();
+                                } else {
+                                    checkSaved((AlertDialog) dialog, savedSeekChoice());
+                                    Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+                                }
+                            });
+                    if (!started) checkSaved((AlertDialog) dialog, savedSeekChoice());
+                })
+                .setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    /** Where the saved length sits in the list. A number that isn't one of them reads as Telegram's 10 seconds. */
+    static int savedSeekChoice() {
+        return VideoSeek.CHOICES.indexOf(VideoSeek.choice(Settings.VIDEO_SEEK_SECONDS.get()));
+    }
+
+    /** A length in a few words, for the choice list and a line in the import preview. */
+    static String videoSeekLabel(int seconds) {
+        int s = VideoSeek.choice(seconds);
+        if (s == VideoSeek.STOCK) return L10n.t("10 seconds, like Telegram");
+        return L10n.quantity(s, "%1$d second", "%1$d seconds", s);
+    }
+
+    static String videoSeekSummary(int seconds) {
+        return L10n.f("Double-tapping the left or right side of a playing video skips back or ahead %1$s.",
+                videoSeekLabel(seconds));
     }
 
     static String recordCallsSummary() {

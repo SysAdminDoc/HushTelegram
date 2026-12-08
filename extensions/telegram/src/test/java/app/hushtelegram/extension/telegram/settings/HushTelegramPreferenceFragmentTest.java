@@ -3647,6 +3647,51 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Keep videos muted on volume keys has a row for how far a double tap skips a video (#160). It
+     * starts on Telegram's 10 seconds, lists the four lengths, and a build without the hooks has no row.
+     */
+    @Test
+    public void theDoubleTapSkipRowPicksHowFarAVideoSkips() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.KEEP_VIDEOS_MUTED);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            Preference seek = rows.get(indexOfKey(rows, Settings.VIDEO_ONLY_FROM_BUTTON.key) + 1);
+            assertEquals(HushTelegramPreferenceFragment.VIDEO_SEEK_ROW, seek.getKey());
+            assertEquals("Double tap skips", String.valueOf(seek.getTitle()));
+            assertFalse(seek.isPersistent());
+            assertEquals("Double-tapping the left or right side of a playing video skips back or ahead 10 seconds, like Telegram.",
+                    String.valueOf(seek.getSummary()));
+
+            AlertDialog list = dialogOf(seek);
+            assertEquals("Double tap skips", String.valueOf(shadowOf(list).getTitle()));
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < list.getListView().getCount(); i++) {
+                labels.add(String.valueOf(list.getListView().getAdapter().getItem(i)));
+            }
+            assertEquals(Arrays.asList("3 seconds", "5 seconds", "10 seconds, like Telegram", "30 seconds"), labels);
+            assertEquals(2, list.getListView().getCheckedItemPosition());
+            shadowOf(list).clickOnItem(1);
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals(5, (int) Settings.VIDEO_SEEK_SECONDS.get());
+            assertEquals("Double-tapping the left or right side of a playing video skips back or ahead 5 seconds.",
+                    String.valueOf(seek.getSummary()));
+            assertEquals(1, dialogOf(seek).getListView().getCheckedItemPosition());
+        } finally {
+            Settings.VIDEO_SEEK_SECONDS.resetToDefault();
+        }
+
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNotNull(page.findPreference(Settings.KEEP_VIDEOS_MUTED.key));
+            assertNull(page.findPreference(HushTelegramPreferenceFragment.VIDEO_SEEK_ROW));
+        }
+    }
+
+    /**
      * Record calls has three rows under it (#72): which calls it saves, the chats picked for it
      * when that's chosen, and how long recordings stay. Picking chats needs Hide picked chats'
      * hooks, so a build without them offers three choices and no chats row.
