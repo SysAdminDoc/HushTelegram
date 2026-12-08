@@ -65,32 +65,10 @@ function Set-Advisory([string]$Severity) {
     $script:answers = @{ $purl = (@{ vulns = @($advisory) } | ConvertTo-Json -Depth 6) }
 }
 function Assert-ReviewedBuildGraph($Report) {
-    $utpNames = @('_internal-unified-test-platform-core',
-        '_internal-unified-test-platform-android-test-plugin-host-emulator-control')
-    foreach ($name in $utpNames) {
-        if (@($Report.Configurations | Where-Object { $_.EndsWith(':' + $name) }).Count -eq 0) {
-            throw "The resolved build graph is missing the Android host test configuration $name."
-        }
-    }
-    $netty = @($Report.Libraries | Where-Object {
-        $_.Group -eq 'io.netty' -and @($_.Configurations | Where-Object {
-            $origin = $_
-            @($utpNames | Where-Object { $origin.EndsWith(':' + $_) }).Count -gt 0
-        }).Count -gt 0
-    })
-    foreach ($name in @('netty-common', 'netty-handler', 'netty-codec-http2')) {
-        if (@($netty | Where-Object { $_.Name -eq $name }).Count -eq 0) {
-            throw "The resolved Android host test graph is missing $name."
-        }
-    }
-    foreach ($library in $netty) {
-        if ($library.Version -cne '4.1.140.Final') {
-            throw "Android host test Netty is not aligned at 4.1.140.Final: $($library.Purl)"
-        }
-    }
+    # AGP 9.5.3's unified test platform resolves no Netty, so there is no host test Netty to align.
     $settingsVersions = @{
         'org.bitbucket.b_c:jose4j' = '0.9.7'; 'org.jdom:jdom2' = '2.0.6.1'
-        'org.jetbrains.kotlin:kotlin-gradle-plugin' = '2.4.20'
+        'org.jetbrains.kotlin:kotlin-gradle-plugin' = '2.4.21'
         'org.bouncycastle:bcprov-jdk18on' = '1.86'; 'org.bouncycastle:bcpkix-jdk18on' = '1.86'
         'org.bouncycastle:bcutil-jdk18on' = '1.86'
     }
@@ -104,8 +82,8 @@ function Assert-ReviewedBuildGraph($Report) {
             throw "Settings $package did not resolve exactly at $($settingsVersions[$package])."
         }
     }
-    # Guava up to 33.7.1 has CVE-2026-102554. Every graph this build owns resolves the fixed
-    # release. The patcher's own Guava is the Morphe patcher's contract, the one Manager and the
+    # Guava up to 33.7.1 has CVE-2026-102554 and up to 33.7.2 CVE-2026-118042. Every graph this
+    # build owns resolves the fixed release. The patcher's own Guava is the Morphe patcher's contract, the one Manager and the
     # CLI run with, so its provided classpath keeps what the patcher asks for and is never rewritten.
     $provided = ':patches:patcherProvidedClasspath'
     $guava = @($Report.Libraries | Where-Object { $_.Group -ceq 'com.google.guava' -and $_.Name -ceq 'guava' })
@@ -114,31 +92,28 @@ function Assert-ReviewedBuildGraph($Report) {
     }
     foreach ($library in $guava) {
         $owned = @($library.Configurations | Where-Object { $_ -cne $provided })
-        if ($owned.Count -and $library.Version -notin @('33.7.2-jre', '33.7.2-android')) {
-            throw "Guava is not at the reviewed 33.7.2 on $($owned[0]): $($library.Purl)"
+        if ($owned.Count -and $library.Version -notin @('33.8.0-jre', '33.8.0-android')) {
+            throw "Guava is not at the reviewed 33.8.0 on $($owned[0]): $($library.Purl)"
         }
     }
 }
 function New-ReviewedBuildReport {
-    $core = ':extensions:telegram:_internal-unified-test-platform-core'
-    $emulator = ':extensions:telegram:_internal-unified-test-platform-android-test-plugin-host-emulator-control'
     $modules = [ordered]@{
-        'io.netty:netty-common' = '4.1.140.Final'; 'io.netty:netty-handler' = '4.1.140.Final'
-        'io.netty:netty-codec-http2' = '4.1.140.Final'; 'org.bitbucket.b_c:jose4j' = '0.9.7'
-        'org.jdom:jdom2' = '2.0.6.1'; 'org.jetbrains.kotlin:kotlin-gradle-plugin' = '2.4.20'
+        'org.bitbucket.b_c:jose4j' = '0.9.7'
+        'org.jdom:jdom2' = '2.0.6.1'; 'org.jetbrains.kotlin:kotlin-gradle-plugin' = '2.4.21'
         'org.bouncycastle:bcprov-jdk18on' = '1.86'; 'org.bouncycastle:bcpkix-jdk18on' = '1.86'
         'org.bouncycastle:bcutil-jdk18on' = '1.86'
-        'com.google.guava:guava' = '33.7.2-jre'
+        'com.google.guava:guava' = '33.8.0-jre'
     }
     # The Gradle this repo builds with, outside every recorded advisory, so these cases are about the libraries.
     return [ordered]@{
-        schemaVersion = 1; gradleVersion = '9.9.3'; configurations = @('settings:classpath', $core, $emulator)
+        schemaVersion = 1; gradleVersion = '9.9.3'; configurations = @('settings:classpath')
         components = @(foreach ($package in $modules.Keys) {
             $parts = $package.Split(':')
             [ordered]@{
                 group = $parts[0]; name = $parts[1]; version = $modules[$package]
                 purl = ('pkg:maven/' + $parts[0] + '/' + $parts[1] + '@' + $modules[$package])
-                configurations = @(if ($parts[0] -eq 'io.netty') { $core; $emulator } else { 'settings:classpath' })
+                configurations = @('settings:classpath')
             }
         })
     }
@@ -431,32 +406,22 @@ try {
     Remove-Item -LiteralPath $reportPath
     Assert-Fails { Read-BuildDependencyReport $reportPath | Out-Null } '*report is missing*buildDependencyReport*'
 
-    # Exercise the resolved values, including mixed Netty versions and the previous settings
-    # dependencies. -ResolvedReportPath runs these same checks against Gradle's real output.
+    # Exercise the resolved values, including the previous settings dependencies.
+    # -ResolvedReportPath runs these same checks against Gradle's real output.
     Write-Report (New-ReviewedBuildReport)
     Assert-ReviewedBuildGraph (Read-BuildDependencyReport $reportPath)
     $cases++
-    foreach ($oldVersion in @('4.1.93.Final', '4.1.110.Final')) {
-        $fixture = New-ReviewedBuildReport
-        $fixture.components[1].version = $oldVersion
-        $fixture.components[1].purl = 'pkg:maven/io.netty/netty-handler@' + $oldVersion
-        Write-Report $fixture
-        Assert-Fails { Assert-ReviewedBuildGraph (Read-BuildDependencyReport $reportPath) } '*Netty is not aligned*'
-    }
-    foreach ($package in @('org.bitbucket.b_c:jose4j', 'org.jdom:jdom2')) {
+    $previous = @{ 'org.bitbucket.b_c:jose4j' = '0.9.5'; 'org.jdom:jdom2' = '2.0.6'
+        'org.jetbrains.kotlin:kotlin-gradle-plugin' = '2.4.20' }
+    foreach ($package in $previous.Keys) {
         $fixture = New-ReviewedBuildReport
         $parts = $package.Split(':')
         $component = $fixture.components | Where-Object { $_.group -eq $parts[0] -and $_.name -eq $parts[1] }
-        $component.version = $(if ($component.name -eq 'jose4j') { '0.9.5' } else { '2.0.6' })
+        $component.version = $previous[$package]
         $component.purl = 'pkg:maven/' + $component.group + '/' + $component.name + '@' + $component.version
         Write-Report $fixture
         Assert-Fails { Assert-ReviewedBuildGraph (Read-BuildDependencyReport $reportPath) } "*Settings $package did not resolve exactly*"
     }
-    $fixture = New-ReviewedBuildReport
-    $fixture.configurations = @('settings:classpath')
-    foreach ($component in $fixture.components) { $component.configurations = @('settings:classpath') }
-    Write-Report $fixture
-    Assert-Fails { Assert-ReviewedBuildGraph (Read-BuildDependencyReport $reportPath) } '*missing the Android host test configuration*'
 
     # Guava: the patcher's provided copy keeps the patcher's version, every owned graph the fixed one.
     function Add-Guava($Fixture, [string]$Version, [string[]]$Configurations) {
@@ -466,22 +431,22 @@ try {
     }
     $fixture = New-ReviewedBuildReport
     Add-Guava $fixture '33.5.0-jre' @(':patches:patcherProvidedClasspath')
-    Add-Guava $fixture '33.7.2-android' @(':extensions:telegram:debugUnitTestRuntimeClasspath')
+    Add-Guava $fixture '33.8.0-android' @(':extensions:telegram:debugUnitTestRuntimeClasspath')
     Write-Report $fixture
     Assert-ReviewedBuildGraph (Read-BuildDependencyReport $reportPath)
     $cases++
     foreach ($owned in @('settings:classpath', ':extensions:telegram:debugUnitTestRuntimeClasspath', ':patches:testRuntimeClasspath',
-            ':extensions:telegram:_internal-unified-test-platform-core')) {
+            ':extensions:telegram:androidLintTool')) {
         $fixture = New-ReviewedBuildReport
-        Add-Guava $fixture '33.7.1-jre' @($owned)
+        Add-Guava $fixture '33.7.2-jre' @($owned)
         Write-Report $fixture
-        Assert-Fails { Assert-ReviewedBuildGraph (Read-BuildDependencyReport $reportPath) } "*Guava is not at the reviewed 33.7.2 on $owned*"
+        Assert-Fails { Assert-ReviewedBuildGraph (Read-BuildDependencyReport $reportPath) } "*Guava is not at the reviewed 33.8.0 on $owned*"
     }
     # A version shared by the provided classpath and an owned one is still the owned graph's.
     $fixture = New-ReviewedBuildReport
     Add-Guava $fixture '33.5.0-jre' @(':patches:patcherProvidedClasspath', 'settings:classpath')
     Write-Report $fixture
-    Assert-Fails { Assert-ReviewedBuildGraph (Read-BuildDependencyReport $reportPath) } '*Guava is not at the reviewed 33.7.2 on settings:classpath*'
+    Assert-Fails { Assert-ReviewedBuildGraph (Read-BuildDependencyReport $reportPath) } '*Guava is not at the reviewed 33.8.0 on settings:classpath*'
     $fixture = New-ReviewedBuildReport
     $fixture.components = @($fixture.components | Where-Object { $_.name -ne 'guava' })
     Write-Report $fixture
