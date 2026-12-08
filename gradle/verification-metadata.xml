@@ -3341,6 +3341,9 @@
          </artifact>
       </component>
       <component group="org.junit" name="junit-bom" version="5.13.4">
+         <artifact name="junit-bom-5.13.4.module">
+            <sha256 value="e959288fde1b1b050d9bc082fc786789128da5d2853091468fca504104bdf400" origin="Maven Central's published sha1 and sha256 matched to the cached artifact on 2026-12-08"/>
+         </artifact>
          <artifact name="junit-bom-5.13.4.pom">
             <sha256 value="d7a08a99b2502f0bb68cd4e1f984f0bf69324aaa208bd0f73366c03fc3548a42" origin="Independently retrieved from Maven Central and matched by SHA-256 to the cached artifact on 2026-10-03"/>
          </artifact>
