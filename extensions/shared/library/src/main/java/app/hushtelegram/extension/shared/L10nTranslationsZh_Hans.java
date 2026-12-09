@@ -21,7 +21,7 @@ final class L10nTranslationsZh_Hans {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(3566);
+        Map<String, String> table = new HashMap<>(3572);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -1534,6 +1534,8 @@ final class L10nTranslationsZh_Hans {
     private static void fill12(Map<String, String> table) {
         table.put("Keep the Keep-Alive Service running",
                 "\u8ba9\u201c\u540e\u53f0\u670d\u52a1\u5e38\u9a7b\u201d\u4fdd\u6301\u8fd0\u884c");
+        table.put("Keep the search field showing",
+                "\u4fdd\u6301\u663e\u793a\u641c\u7d22\u680f");
         table.put("Keep videos muted on volume keys",
                 "\u97f3\u91cf\u952e\u4e0d\u53d6\u6d88\u89c6\u9891\u9759\u97f3");
         table.put("Keep view-once and timed media",
@@ -1650,11 +1652,11 @@ final class L10nTranslationsZh_Hans {
                 "\u5df2\u521b\u5efa\u201c\u7ba1\u7406\u201d\u6587\u4ef6\u5939.");
         table.put("Made the Admin folder. Some chats didn't fit.",
                 "\u5df2\u521b\u5efa\u201c\u7ba1\u7406\u201d\u6587\u4ef6\u5939\u3002\u6709\u4e9b\u804a\u5929\u653e\u4e0d\u4e0b.");
-        table.put("Made the folders. Telegram didn't save their order.",
-                "\u5df2\u521b\u5efa\u6587\u4ef6\u5939\u3002Telegram \u6ca1\u6709\u4fdd\u5b58\u5b83\u4eec\u7684\u987a\u5e8f.");
     }
 
     private static void fill13(Map<String, String> table) {
+        table.put("Made the folders. Telegram didn't save their order.",
+                "\u5df2\u521b\u5efa\u6587\u4ef6\u5939\u3002Telegram \u6ca1\u6709\u4fdd\u5b58\u5b83\u4eec\u7684\u987a\u5e8f.");
         table.put("Makes every setting here read-only. A tap within %1$d min unlocks them again. After that, unlocking takes 24 hours.",
                 "\u8ba9\u8fd9\u91cc\u7684\u6240\u6709\u8bbe\u7f6e\u53d8\u4e3a\u53ea\u8bfb\u3002\u5728 %1$d \u5206\u949f\u5185\u70b9\u6309\u53ef\u518d\u6b21\u89e3\u9501\u3002\u4e4b\u540e\u89e3\u9501\u9700\u8981 24 \u5c0f\u65f6.");
         table.put("Man",
@@ -1773,11 +1775,11 @@ final class L10nTranslationsZh_Hans {
                 "\u6ca1\u6709\u6d4f\u89c8\u5668\u80fd\u6253\u5f00 %1$s.");
         table.put("No changed switches",
                 "\u6ca1\u6709\u5df2\u66f4\u6539\u7684\u5f00\u5173");
-        table.put("No chat to forward to",
-                "\u6ca1\u6709\u53ef\u8f6c\u53d1\u7684\u804a\u5929");
     }
 
     private static void fill14(Map<String, String> table) {
+        table.put("No chat to forward to",
+                "\u6ca1\u6709\u53ef\u8f6c\u53d1\u7684\u804a\u5929");
         table.put("No chats hidden yet.",
                 "\u8fd8\u6ca1\u6709\u9690\u85cf\u4efb\u4f55\u804a\u5929.");
         table.put("No chats picked yet.",
@@ -1896,11 +1898,11 @@ final class L10nTranslationsZh_Hans {
                 "\u53ea\u641c\u7d22\u4e86\u8fd9\u90e8\u624b\u673a\u4e0a\u7684\u804a\u5929\u548c\u8054\u7cfb\u4eba.");
         table.put("Only messages with media",
                 "\u4ec5\u542b\u5a92\u4f53\u7684\u6d88\u606f");
-        table.put("Only some of Telegram's web addresses are selected for this app, and links to the rest open elsewhere. Tap to select them in Android's settings.",
-                "\u6b64\u5e94\u7528\u53ea\u9009\u4e2d\u4e86\u90e8\u5206 Telegram \u7f51\u5740\uff0c\u5176\u4f59\u7f51\u5740\u7684\u94fe\u63a5\u4f1a\u5728\u5176\u4ed6\u5730\u65b9\u6253\u5f00\u3002\u70b9\u6309\u4ee5\u5728 Android \u8bbe\u7f6e\u4e2d\u9009\u62e9.");
     }
 
     private static void fill15(Map<String, String> table) {
+        table.put("Only some of Telegram's web addresses are selected for this app, and links to the rest open elsewhere. Tap to select them in Android's settings.",
+                "\u6b64\u5e94\u7528\u53ea\u9009\u4e2d\u4e86\u90e8\u5206 Telegram \u7f51\u5740\uff0c\u5176\u4f59\u7f51\u5740\u7684\u94fe\u63a5\u4f1a\u5728\u5176\u4ed6\u5730\u65b9\u6253\u5f00\u3002\u70b9\u6309\u4ee5\u5728 Android \u8bbe\u7f6e\u4e2d\u9009\u62e9.");
         table.put("Only stories from chats you're in",
                 "\u4ec5\u663e\u793a\u4f60\u5df2\u52a0\u5165\u7684\u804a\u5929\u7684\u52a8\u6001");
         table.put("Only switches go back. Anything a switch already cleared, like chats' translate choices, stays cleared.",
@@ -2019,11 +2021,11 @@ final class L10nTranslationsZh_Hans {
                 "\u9010\u6761\u64ad\u653e\u8bed\u97f3\u6d88\u606f");
         table.put("Playback",
                 "\u64ad\u653e");
-        table.put("Playing video in another app",
-                "\u6b63\u5728\u5176\u4ed6\u5e94\u7528\u4e2d\u64ad\u653e\u89c6\u9891");
     }
 
     private static void fill16(Map<String, String> table) {
+        table.put("Playing video in another app",
+                "\u6b63\u5728\u5176\u4ed6\u5e94\u7528\u4e2d\u64ad\u653e\u89c6\u9891");
         table.put("Plus Messenger's own storage folder settings",
                 "Plus Messenger \u81ea\u5e26\u7684\u5b58\u50a8\u6587\u4ef6\u5939\u8bbe\u7f6e");
         table.put("Plus Settings > Shared Media shows Use external main folder, Use Telegram data path and Move Files Now again, which this Plus build hides. Use external main folder moves Plus's files out of Android/data into Internal storage, where file managers can open them, and asks for All files access the first time.",
@@ -2142,11 +2144,11 @@ final class L10nTranslationsZh_Hans {
                 "\u8bc6\u522b\u4f60\u5df2\u6709\u7684\u6587\u4ef6");
         table.put("Record button on calls",
                 "\u901a\u8bdd\u4e2d\u7684\u5f55\u97f3\u6309\u94ae");
-        table.put("Record call",
-                "\u5f55\u5236\u901a\u8bdd");
     }
 
     private static void fill17(Map<String, String> table) {
+        table.put("Record call",
+                "\u5f55\u5236\u901a\u8bdd");
         table.put("Record calls",
                 "\u901a\u8bdd\u5f55\u97f3");
         table.put("Record calls here",
@@ -2265,11 +2267,11 @@ final class L10nTranslationsZh_Hans {
                 "\u91cd\u8bd5");
         table.put("Reveal spoilers",
                 "\u76f4\u63a5\u663e\u793a\u906e\u7f69\u5185\u5bb9");
-        table.put("Right to left",
-                "\u4ece\u53f3\u5230\u5de6");
     }
 
     private static void fill18(Map<String, String> table) {
+        table.put("Right to left",
+                "\u4ece\u53f3\u5230\u5de6");
         table.put("Right-to-left isolate",
                 "\u53f3\u81f3\u5de6\u9694\u79bb");
         table.put("Right-to-left mark",
@@ -2388,11 +2390,11 @@ final class L10nTranslationsZh_Hans {
                 "\u8981\u5c06\u8fd9\u4e2a\u8d34\u7eb8\u53d1\u9001\u5230\u6b64\u804a\u5929\u5417?");
         table.put("Send this video message to this chat?",
                 "\u8981\u5c06\u8fd9\u6761\u89c6\u9891\u6d88\u606f\u53d1\u9001\u5230\u6b64\u804a\u5929\u5417?");
-        table.put("Send this voice message to this chat?",
-                "\u8981\u5c06\u8fd9\u6761\u8bed\u97f3\u6d88\u606f\u53d1\u9001\u5230\u6b64\u804a\u5929\u5417?");
     }
 
     private static void fill19(Map<String, String> table) {
+        table.put("Send this voice message to this chat?",
+                "\u8981\u5c06\u8fd9\u6761\u8bed\u97f3\u6d88\u606f\u53d1\u9001\u5230\u6b64\u804a\u5929\u5417?");
         table.put("Send video message",
                 "\u53d1\u9001\u89c6\u9891\u6d88\u606f");
         table.put("Send voice message",
@@ -2511,11 +2513,11 @@ final class L10nTranslationsZh_Hans {
                 "\u8bf7\u5148\u767b\u5f55\u7b2c\u4e8c\u4e2a\u8d26\u53f7.");
         table.put("Sign in with a bot token",
                 "\u4f7f\u7528\u673a\u5668\u4eba\u4ee4\u724c\u767b\u5f55");
-        table.put("Signed-in accounts: %1$s",
-                "\u5df2\u767b\u5f55\u7684\u8d26\u53f7\uff1a%1$s");
     }
 
     private static void fill20(Map<String, String> table) {
+        table.put("Signed-in accounts: %1$s",
+                "\u5df2\u767b\u5f55\u7684\u8d26\u53f7\uff1a%1$s");
         table.put("Signing in or adding an account shows Telegram's Test Backend box on the phone number screen. Tick it to sign that account in on Telegram's test servers, kept apart from your other accounts.",
                 "\u767b\u5f55\u6216\u6dfb\u52a0\u8d26\u53f7\u65f6\uff0c\u624b\u673a\u53f7\u7801\u9875\u9762\u4f1a\u663e\u793a Telegram \u7684\u201c\u6d4b\u8bd5\u540e\u53f0\u201d\u9009\u9879\u3002\u52fe\u9009\u540e\uff0c\u8be5\u8d26\u53f7\u4f1a\u767b\u5f55\u5230 Telegram \u7684\u6d4b\u8bd5\u670d\u52a1\u5668\uff0c\u4e0e\u4f60\u7684\u5176\u4ed6\u8d26\u53f7\u5206\u5f00.");
         table.put("Signing in or adding an account shows a Sign in with a bot token button on the phone number screen. Paste the token from @BotFather to use that account as your bot. A chat shows up once someone messages the bot, without older history, and a bot has no contacts, stickers or folders. A bot with a webhook set, or one another program is reading, may not get its messages here. Turning this off only hides the button.",
@@ -2634,11 +2636,11 @@ final class L10nTranslationsZh_Hans {
                 "\u5728\u4e2a\u4eba\u8d44\u6599\u4e2d\u6ed1\u52a8\u8fd4\u56de");
         table.put("Swipe right on your first chat folder and a menu slides in, like the one older Telegram had. It has your profile, new message, contacts, calls, saved messages and settings, plus a way to switch accounts. Back or a tap beside it closes it.",
                 "\u5728\u7b2c\u4e00\u4e2a\u804a\u5929\u6587\u4ef6\u5939\u4e0a\u5411\u53f3\u6ed1\u52a8\uff0c\u5c31\u4f1a\u6ed1\u51fa\u4e00\u4e2a\u83dc\u5355\uff0c\u548c\u65e7\u7248 Telegram \u7684\u4e00\u6837\u3002\u5176\u4e2d\u6709\u4f60\u7684\u4e2a\u4eba\u8d44\u6599\u3001\u65b0\u5efa\u5bf9\u8bdd\u3001\u8054\u7cfb\u4eba\u3001\u901a\u8bdd\u3001\u6211\u7684\u6536\u85cf\u548c\u8bbe\u7f6e\uff0c\u8fd8\u53ef\u4ee5\u5207\u6362\u8d26\u53f7\u3002\u6309\u8fd4\u56de\u6216\u70b9\u6309\u83dc\u5355\u65c1\u8fb9\u5373\u53ef\u5173\u95ed.");
-        table.put("Swiping a chat in your list no longer archives, mutes, pins, deletes or marks it read. Press and hold still offers every action.",
-                "\u5728\u5217\u8868\u4e2d\u6ed1\u52a8\u804a\u5929\u4e0d\u518d\u4f1a\u5f52\u6863\u3001\u9759\u97f3\u3001\u7f6e\u9876\u3001\u5220\u9664\u6216\u6807\u4e3a\u5df2\u8bfb\u3002\u957f\u6309\u804a\u5929\u4ecd\u53ef\u4f7f\u7528\u6240\u6709\u64cd\u4f5c.");
     }
 
     private static void fill21(Map<String, String> table) {
+        table.put("Swiping a chat in your list no longer archives, mutes, pins, deletes or marks it read. Press and hold still offers every action.",
+                "\u5728\u5217\u8868\u4e2d\u6ed1\u52a8\u804a\u5929\u4e0d\u518d\u4f1a\u5f52\u6863\u3001\u9759\u97f3\u3001\u7f6e\u9876\u3001\u5220\u9664\u6216\u6807\u4e3a\u5df2\u8bfb\u3002\u957f\u6309\u804a\u5929\u4ecd\u53ef\u4f7f\u7528\u6240\u6709\u64cd\u4f5c.");
         table.put("Swiping right on a profile's photos or media tabs goes back, like the rest of the profile, instead of showing the previous photo or tab.",
                 "\u5728\u4e2a\u4eba\u8d44\u6599\u7684\u7167\u7247\u6216\u5a92\u4f53\u6807\u7b7e\u9875\u4e0a\u5411\u53f3\u6ed1\u52a8\u4f1a\u8fd4\u56de\u4e0a\u4e00\u9875\uff08\u548c\u4e2a\u4eba\u8d44\u6599\u7684\u5176\u4ed6\u90e8\u5206\u4e00\u6837\uff09\uff0c\u800c\u4e0d\u662f\u663e\u793a\u4e0a\u4e00\u5f20\u7167\u7247\u6216\u4e0a\u4e00\u4e2a\u6807\u7b7e\u9875.");
         table.put("Switch account",
@@ -2757,11 +2759,11 @@ final class L10nTranslationsZh_Hans {
                 "Telegram \u5bf9\u901a\u77e5\u6ce8\u518c\u7684\u56de\u590d\uff1a%1$s");
         table.put("Telegram's servers have no push key for your own API ID, so they turn this sign-up down (APP_PUSH_APIKEY_MISSING). That's expected, and no setting on this phone changes it.",
                 "Telegram \u7684\u670d\u52a1\u5668\u6ca1\u6709\u4e3a\u4f60\u81ea\u5df1\u7684 API ID \u8bbe\u7f6e\u63a8\u9001\u5bc6\u94a5\uff0c\u6240\u4ee5\u62d2\u7edd\u4e86\u8fd9\u6b21\u6ce8\u518c\uff08APP_PUSH_APIKEY_MISSING\uff09\u3002\u8fd9\u662f\u6b63\u5e38\u7684\uff0c\u8fd9\u90e8\u624b\u673a\u4e0a\u7684\u4efb\u4f55\u8bbe\u7f6e\u90fd\u6539\u53d8\u4e0d\u4e86.");
-        table.put("Telegram's size",
-                "Telegram \u539f\u59cb\u5927\u5c0f");
     }
 
     private static void fill22(Map<String, String> table) {
+        table.put("Telegram's size",
+                "Telegram \u539f\u59cb\u5927\u5c0f");
         table.put("Telegram's two emulator checks always say this phone isn't an emulator.",
                 "Telegram \u7684\u4e24\u9879\u6a21\u62df\u5668\u68c0\u67e5\u59cb\u7ec8\u4f1a\u62a5\u544a\u8fd9\u90e8\u624b\u673a\u4e0d\u662f\u6a21\u62df\u5668.");
         table.put("Telegram's wake-ups come through %1$s.",
@@ -2880,11 +2882,11 @@ final class L10nTranslationsZh_Hans {
                 "\u65e0\u6cd5\u5220\u9664\u6587\u4ef6 %1$s\u3002\u8bf7\u4ece %2$s \u4e2d\u5220\u9664\u5b83\uff0c\u7136\u540e\u518d\u6b21\u70b9\u6309\u201c\u6062\u590d\u201d.");
         table.put("The folder for Telegram's files will change.",
                 "Telegram \u6587\u4ef6\u6240\u5728\u7684\u6587\u4ef6\u5939\u5c06\u4f1a\u66f4\u6539.");
-        table.put("The folder tabs leave out All Chats, so the chat list opens on the folder picked above or your first one. Archived Chats moves to the chat list's menu, and to the side menu when that's on. Tabs can't be dragged into a new order while this is on. Restart Telegram to see the change.",
-                "\u6587\u4ef6\u5939\u6807\u7b7e\u9875\u4e0d\u518d\u5305\u542b\u201c\u6240\u6709\u804a\u5929\u201d\uff0c\u56e0\u6b64\u804a\u5929\u5217\u8868\u4f1a\u6253\u5f00\u4e0a\u65b9\u9009\u62e9\u7684\u6587\u4ef6\u5939\u6216\u4f60\u7684\u7b2c\u4e00\u4e2a\u6587\u4ef6\u5939\u3002\u201c\u5df2\u5f52\u6863\u7684\u804a\u5929\u201d\u4f1a\u79fb\u5230\u804a\u5929\u5217\u8868\u7684\u83dc\u5355\u4e2d\uff0c\u4fa7\u8fb9\u83dc\u5355\u5f00\u542f\u65f6\u4e5f\u4f1a\u51fa\u73b0\u5728\u4fa7\u8fb9\u83dc\u5355\u4e2d\u3002\u5f00\u542f\u671f\u95f4\u65e0\u6cd5\u62d6\u52a8\u6807\u7b7e\u9875\u8c03\u6574\u987a\u5e8f\u3002\u91cd\u542f Telegram \u540e\u751f\u6548.");
     }
 
     private static void fill23(Map<String, String> table) {
+        table.put("The folder tabs leave out All Chats, so the chat list opens on the folder picked above or your first one. Archived Chats moves to the chat list's menu, and to the side menu when that's on. Tabs can't be dragged into a new order while this is on. Restart Telegram to see the change.",
+                "\u6587\u4ef6\u5939\u6807\u7b7e\u9875\u4e0d\u518d\u5305\u542b\u201c\u6240\u6709\u804a\u5929\u201d\uff0c\u56e0\u6b64\u804a\u5929\u5217\u8868\u4f1a\u6253\u5f00\u4e0a\u65b9\u9009\u62e9\u7684\u6587\u4ef6\u5939\u6216\u4f60\u7684\u7b2c\u4e00\u4e2a\u6587\u4ef6\u5939\u3002\u201c\u5df2\u5f52\u6863\u7684\u804a\u5929\u201d\u4f1a\u79fb\u5230\u804a\u5929\u5217\u8868\u7684\u83dc\u5355\u4e2d\uff0c\u4fa7\u8fb9\u83dc\u5355\u5f00\u542f\u65f6\u4e5f\u4f1a\u51fa\u73b0\u5728\u4fa7\u8fb9\u83dc\u5355\u4e2d\u3002\u5f00\u542f\u671f\u95f4\u65e0\u6cd5\u62d6\u52a8\u6807\u7b7e\u9875\u8c03\u6574\u987a\u5e8f\u3002\u91cd\u542f Telegram \u540e\u751f\u6548.");
         table.put("The gallery folder will change.",
                 "\u76f8\u518c\u6587\u4ef6\u5939\u5c06\u4f1a\u66f4\u6539.");
         table.put("The keyboard closes when you start scrolling a chat. The emoji and sticker panel stays open.",
@@ -2919,6 +2921,8 @@ final class L10nTranslationsZh_Hans {
                 "\u957f\u6309\u83dc\u5355\u9876\u90e8\u7684\u8868\u60c5\u56de\u5e94\u680f\u3001\u5b83\u6253\u5f00\u7684\u9762\u677f\uff0c\u4ee5\u53ca\u9009\u4e2d\u6d88\u606f\u4e0a\u65b9\u7684\u8868\u60c5\u56de\u5e94\u6c14\u6ce1\u90fd\u4f1a\u6d88\u5931\u3002\u83dc\u5355\u7684\u5176\u4f59\u90e8\u5206\u7167\u5e38\u5de5\u4f5c.");
         table.put("The row of reactions under each message isn't drawn. Nothing is removed, so turn it off and they're back. Tags in Saved Messages stay.",
                 "\u4e0d\u518d\u7ed8\u5236\u6bcf\u6761\u6d88\u606f\u4e0b\u65b9\u7684\u8868\u60c5\u56de\u5e94\u3002\u4e0d\u4f1a\u79fb\u9664\u4efb\u4f55\u5185\u5bb9\uff0c\u5173\u95ed\u540e\u5b83\u4eec\u5c31\u4f1a\u56de\u6765\u3002\u201c\u6211\u7684\u6536\u85cf\u201d\u4e2d\u7684\u6807\u7b7e\u4fdd\u7559.");
+        table.put("The search field at the top of the chat list stays in place while you scroll, and so do the folder tabs under it. The story bar still folds away as you scroll.",
+                "\u6eda\u52a8\u65f6\uff0c\u804a\u5929\u5217\u8868\u9876\u90e8\u7684\u641c\u7d22\u680f\u4f1a\u7559\u5728\u539f\u5904\uff0c\u4e0b\u9762\u7684\u6587\u4ef6\u5939\u6807\u7b7e\u9875\u4e5f\u4e00\u6837\u3002\u52a8\u6001\u680f\u4ecd\u4f1a\u968f\u6eda\u52a8\u6536\u8d77.");
         table.put("The server behind %1$s is down for now. Wake-ups come back once it's up.",
                 "%1$s \u80cc\u540e\u7684\u670d\u52a1\u5668\u6682\u65f6\u4e0d\u53ef\u7528\u3002\u670d\u52a1\u5668\u6062\u590d\u540e\uff0c\u5524\u9192\u4e5f\u4f1a\u6062\u590d.");
         table.put("The sticker keyboard's Trending tab and row and the emoji keyboard's trending packs go away, so both list only packs you've added. Search and the Stickers and Emoji screen still show them. A chat picks this up the next time you open it.",
@@ -3001,13 +3005,13 @@ final class L10nTranslationsZh_Hans {
                 "\u8ffd\u8e2a\u7684\u4eba");
         table.put("Tracking this user",
                 "\u6b63\u5728\u8ffd\u8e2a\u6b64\u7528\u6237");
+    }
+
+    private static void fill24(Map<String, String> table) {
         table.put("Translate here",
                 "\u5728\u6b64\u7ffb\u8bd1");
         table.put("Translate into",
                 "\u7ffb\u8bd1\u4e3a");
-    }
-
-    private static void fill24(Map<String, String> table) {
         table.put("Translate this chat",
                 "\u7ffb\u8bd1\u6b64\u804a\u5929");
         table.put("Translate with an outside service",
@@ -3124,13 +3128,13 @@ final class L10nTranslationsZh_Hans {
                 "\u53d6\u6d88\u7f6e\u9876");
         table.put("Unpinned proxies sort by speed again.",
                 "\u672a\u7f6e\u9876\u7684\u4ee3\u7406\u91cd\u65b0\u6309\u901f\u5ea6\u6392\u5e8f.");
+    }
+
+    private static void fill25(Map<String, String> table) {
         table.put("Unpinned.",
                 "\u5df2\u53d6\u6d88\u7f6e\u9876.");
         table.put("Untick a part to leave it out. Copy and Save use only what's ticked.",
                 "\u53d6\u6d88\u52fe\u9009\u67d0\u90e8\u5206\u5373\u53ef\u5c06\u5176\u6392\u9664\u3002\u201c\u590d\u5236\u201d\u548c\u201c\u4fdd\u5b58\u201d\u53ea\u4f7f\u7528\u5df2\u52fe\u9009\u7684\u5185\u5bb9.");
-    }
-
-    private static void fill25(Map<String, String> table) {
         table.put("Until you delete them",
                 "\u76f4\u5230\u4f60\u5220\u9664");
         table.put("Until you resume, every switch except Debug logging acts as if it were off. Your choices stay saved. Edits made when you patched stay in.",
@@ -3247,13 +3251,13 @@ final class L10nTranslationsZh_Hans {
                 "\u8bed\u97f3\u6216\u89c6\u9891\u6d88\u606f\u64ad\u653e\u7ed3\u675f\u540e\uff0c\u4e0b\u4e00\u6761\u4e0d\u4f1a\u81ea\u52a8\u5f00\u59cb\u64ad\u653e.");
         table.put("When someone asks for a secret chat, this phone ignores it. Nothing is saved or shown, and nothing is sent back, so they just see it waiting. Secret chats you already have keep working.",
                 "\u6709\u4eba\u8bf7\u6c42\u79c1\u5bc6\u804a\u5929\u65f6\uff0c\u8fd9\u90e8\u624b\u673a\u4f1a\u5ffd\u7565\u5b83\u3002\u4e0d\u4f1a\u4fdd\u5b58\u6216\u663e\u793a\u4efb\u4f55\u5185\u5bb9\uff0c\u4e5f\u4e0d\u4f1a\u56de\u590d\uff0c\u6240\u4ee5\u5bf9\u65b9\u53ea\u4f1a\u770b\u5230\u8bf7\u6c42\u4e00\u76f4\u5728\u7b49\u5f85\u3002\u4f60\u5df2\u6709\u7684\u79c1\u5bc6\u804a\u5929\u7167\u5e38\u5de5\u4f5c.");
+    }
+
+    private static void fill26(Map<String, String> table) {
         table.put("When someone deletes a whole chat for both of you, your own messages stay here along with theirs. So do messages you delete on another of your devices. Works with Keep deleted messages on.",
                 "\u6709\u4eba\u4e3a\u4f60\u4eec\u53cc\u65b9\u5220\u9664\u6574\u4e2a\u804a\u5929\u65f6\uff0c\u4f60\u81ea\u5df1\u7684\u6d88\u606f\u4f1a\u548c\u5bf9\u65b9\u7684\u6d88\u606f\u4e00\u8d77\u7559\u5728\u8fd9\u91cc\u3002\u4f60\u5728\u5176\u4ed6\u8bbe\u5907\u4e0a\u5220\u9664\u7684\u6d88\u606f\u4e5f\u662f\u5982\u6b64\u3002\u5728\u201c\u4fdd\u7559\u5df2\u5220\u9664\u6d88\u606f\u201d\u5f00\u542f\u65f6\u751f\u6548.");
         table.put("When someone reacts to a message, the emoji doesn't fly across the screen and burst. The reaction still shows on the message.",
                 "\u6709\u4eba\u5bf9\u6d88\u606f\u505a\u51fa\u8868\u60c5\u56de\u5e94\u65f6\uff0c\u8868\u60c5\u4e0d\u4f1a\u98de\u8fc7\u5c4f\u5e55\u5e76\u7206\u5f00\u3002\u8868\u60c5\u56de\u5e94\u4ecd\u4f1a\u663e\u793a\u5728\u6d88\u606f\u4e0a.");
-    }
-
-    private static void fill26(Map<String, String> table) {
         table.put("When the link preview above the message box has a picture, its menu gets Send photo. The picture goes to the chat with what you typed as its caption, and the preview is removed. Text too long for a caption stays in the box.",
                 "\u5f53\u6d88\u606f\u6846\u4e0a\u65b9\u7684\u94fe\u63a5\u9884\u89c8\u5e26\u6709\u56fe\u7247\u65f6\uff0c\u5176\u83dc\u5355\u4f1a\u51fa\u73b0\u201c\u53d1\u9001\u7167\u7247\u201d\u3002\u56fe\u7247\u4f1a\u53d1\u9001\u5230\u804a\u5929\uff0c\u4f60\u8f93\u5165\u7684\u6587\u5b57\u4f5c\u4e3a\u8bf4\u660e\uff0c\u9884\u89c8\u968f\u4e4b\u79fb\u9664\u3002\u6587\u5b57\u8fc7\u957f\u3001\u653e\u4e0d\u8fdb\u8bf4\u660e\u65f6\u4f1a\u7559\u5728\u8f93\u5165\u6846\u4e2d.");
         table.put("When you add someone as a contact from their chat, Telegram ticks the box that shares your phone number with them. With this on, the box starts clear and your number goes only if you tick it.",
@@ -3370,13 +3374,13 @@ final class L10nTranslationsZh_Hans {
                 "\u4f60\u7684\u5f00\u5173\u6b63\u5728\u751f\u6548.");
         table.put("Zero width joiner",
                 "\u96f6\u5bbd\u8fde\u63a5\u7b26");
+    }
+
+    private static void fill27(Map<String, String> table) {
         table.put("Zero width non-joiner",
                 "\u96f6\u5bbd\u975e\u8fde\u63a5\u7b26");
         table.put("Zero width space",
                 "\u96f6\u5bbd\u7a7a\u683c");
-    }
-
-    private static void fill27(Map<String, String> table) {
         table.put("a font file of your own",
                 "\u4f60\u81ea\u5df1\u7684\u5b57\u4f53\u6587\u4ef6");
         table.put("a picture behind the lists",
@@ -3493,13 +3497,13 @@ final class L10nTranslationsZh_Hans {
                 "\u804a\u5929\u4e2d\u7684\u6587\u4ef6\u56fe\u6807\u548c\u7f29\u7565\u56fe");
         table.put("floating Search and Media buttons in chats",
                 "\u804a\u5929\u4e2d\u7684\u60ac\u6d6e\u641c\u7d22\u548c\u5a92\u4f53\u6309\u94ae");
+    }
+
+    private static void fill28(Map<String, String> table) {
         table.put("forward dates",
                 "\u8f6c\u53d1\u65e5\u671f");
         table.put("full screen video turning either way",
                 "\u5168\u5c4f\u89c6\u9891\u53cc\u5411\u6a2a\u5c4f");
-    }
-
-    private static void fill28(Map<String, String> table) {
         table.put("gallery folder for saved photos and videos",
                 "\u4fdd\u5b58\u7167\u7247\u548c\u89c6\u9891\u7684\u76f8\u518c\u6587\u4ef6\u5939");
         table.put("hidden chats in the unread counts",
@@ -3520,6 +3524,8 @@ final class L10nTranslationsZh_Hans {
                 "\u52a0\u5165\u65b0\u7684\u9891\u9053\u548c\u7fa4\u7ec4");
         table.put("keeping a video upright until full screen",
                 "\u5728\u70b9\u6309\u5168\u5c4f\u524d\u4fdd\u6301\u89c6\u9891\u7ad6\u5c4f");
+        table.put("keeping the search field showing",
+                "\u59cb\u7ec8\u663e\u793a\u641c\u7d22\u680f");
         table.put("less than a minute ago",
                 "\u4e0d\u5230\u4e00\u5206\u949f\u524d");
         table.put("link preview rules",
@@ -3614,15 +3620,15 @@ final class L10nTranslationsZh_Hans {
                 "\u53d1\u9001\u94fe\u63a5\u9884\u89c8\u4e2d\u7684\u7167\u7247");
         table.put("share button beside channel posts",
                 "\u9891\u9053\u5e16\u5b50\u65c1\u7684\u5206\u4eab\u6309\u94ae");
+    }
+
+    private static void fill29(Map<String, String> table) {
         table.put("share sheet comments",
                 "\u5206\u4eab\u9762\u677f\u4e2d\u7684\u8bc4\u8bba");
         table.put("shared link tracking",
                 "\u5df2\u5206\u4eab\u94fe\u63a5\u7684\u8ddf\u8e2a\u53c2\u6570");
         table.put("showing a message's or profile's JSON",
                 "\u663e\u793a\u6d88\u606f\u6216\u8d44\u6599\u7684 JSON");
-    }
-
-    private static void fill29(Map<String, String> table) {
         table.put("showing the Downloads button all the time",
                 "\u59cb\u7ec8\u663e\u793a\u4e0b\u8f7d\u6309\u94ae");
         table.put("side menu",

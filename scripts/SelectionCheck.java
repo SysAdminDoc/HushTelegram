@@ -535,6 +535,7 @@ public final class SelectionCheck {
         hook(calls, flags, "barOutline", "misc/MainTabs", "barGlass", "barOutlineColor", "barOutlineWidth");
         hook(calls, flags, "hideDownloadsButton", "misc/MainTabs", "downloadsButton", "downloadsDrawn");
         hook(calls, flags, "alwaysShowDownloadsButton", "misc/MainTabs", "downloadsWanted", "downloadsKept");
+        hook(calls, flags, "keepSearchField", "misc/PinnedSearch", "offset");
         hook(calls, flags, "forwardDates", "misc/ForwardDates", "header", "compact");
         hook(calls, flags, "localNames", "misc/LocalNames", "user", "chat", "updates", "storedUser", "storedChat", "outgoing",
                 "mentionName", "phoneBookUser");

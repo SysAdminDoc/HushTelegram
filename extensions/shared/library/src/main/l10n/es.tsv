@@ -2840,3 +2840,8 @@ Check all proxies now	Comprobar todos los proxies ahora
 Checking proxies	Comprobando proxies
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Check all now button that Free proxies adds to Telegram's proxy screen
 Check all now button	el botón Comprobar todos ahora
+# context: Chat list page switch title, under Always show Downloads button (#147), with its summary. When on, the search field at the top of the chat list stays put while the list scrolls, and the folder tabs under it stay too. The story bar is the one in Hide Stories' summary; use the same words for it
+Keep the search field showing	Mantener visible el campo de búsqueda
+The search field at the top of the chat list stays in place while you scroll, and so do the folder tabs under it. The story bar still folds away as you scroll.	El campo de búsqueda de la parte superior de la lista de chats se queda en su sitio al desplazarte, igual que las pestañas de carpetas de debajo. La barra de historias se sigue plegando al desplazarte.
+# context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Hide Contacts tab that keeps the chat list's search field showing while the list scrolls
+keeping the search field showing	mantener visible el campo de búsqueda

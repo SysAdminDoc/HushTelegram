@@ -892,6 +892,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("The Downloads button stays in the bar at the top of the chat list even when nothing is "
                                 + "downloading, so your downloads are one tap away. Hide Downloads button wins.")));
             }
+            if (PatchFamily.Capability.KEEP_SEARCH_FIELD.installed()) {
+                on(pages, PatchFamily.HIDE_CONTACTS_TAB).addPreference(toggle(context, Settings.KEEP_SEARCH_FIELD,
+                        L10n.t("Keep the search field showing"),
+                        L10n.t("The search field at the top of the chat list stays in place while you scroll, and so do the "
+                                + "folder tabs under it. The story bar still folds away as you scroll.")));
+            }
         }
         if (build.contains(PatchFamily.PROXY_MENU)) {
             on(pages, PatchFamily.PROXY_MENU).addPreference(toggle(context, Settings.PROXY_MENU, L10n.t("Proxy in the chat list menu"),

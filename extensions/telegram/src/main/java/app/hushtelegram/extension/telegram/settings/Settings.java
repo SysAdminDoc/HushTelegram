@@ -998,6 +998,15 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_always_show_downloads_button", FALSE);
 
     /**
+     * The chat list's search field stays showing while the list scrolls (#147): its top bar stops
+     * moving where the stories row ends, so the stories row still folds away while the search field
+     * and the folder tabs under it stay put. The settings closing moves the bar again, so no restart
+     * is needed. The Downloads button sits in the bar's top row, which never moves, either way.
+     */
+    public static final BooleanSetting KEEP_SEARCH_FIELD =
+            new BooleanSetting("hushtelegram_keep_search_field", FALSE);
+
+    /**
      * The bar at the bottom of the main screen gets a thin Telegram blue outline. Its glass reads the
      * outline when the main screen is built, so a restart shows the change.
      */

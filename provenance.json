@@ -252,6 +252,7 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/ChannelShare.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/SendAs.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/MainTabs.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/PinnedSearch.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/DownloadSpeed.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/UploadSpeed.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/DownloadManager.java",

@@ -1207,6 +1207,14 @@ public class HushTelegramPreferenceFragmentTest {
             assertEquals(page.findPreference(Settings.HIDE_DOWNLOADS_BUTTON.key).getOrder() + 1,
                     page.findPreference(Settings.ALWAYS_SHOW_DOWNLOADS_BUTTON.key).getOrder());
             assertFalse(((SwitchPreference) page.findPreference(Settings.ALWAYS_SHOW_DOWNLOADS_BUTTON.key)).isChecked());
+            assertEquals("Keep the search field showing",
+                    String.valueOf(page.findPreference(Settings.KEEP_SEARCH_FIELD.key).getTitle()));
+            assertEquals("The search field at the top of the chat list stays in place while you scroll, and so do the"
+                    + " folder tabs under it. The story bar still folds away as you scroll.",
+                    String.valueOf(page.findPreference(Settings.KEEP_SEARCH_FIELD.key).getSummary()));
+            assertEquals(page.findPreference(Settings.ALWAYS_SHOW_DOWNLOADS_BUTTON.key).getOrder() + 1,
+                    page.findPreference(Settings.KEEP_SEARCH_FIELD.key).getOrder());
+            assertFalse(((SwitchPreference) page.findPreference(Settings.KEEP_SEARCH_FIELD.key)).isChecked());
             assertEquals("Test server sign-in", String.valueOf(page.findPreference(Settings.TEST_SERVER_SIGN_IN.key).getTitle()));
             assertEquals("Signing in or adding an account shows Telegram's Test Backend box on the phone number screen. "
                             + "Tick it to sign that account in on Telegram's test servers, kept apart from your other accounts.",
