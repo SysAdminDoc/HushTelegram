@@ -21,6 +21,8 @@ Every HushTelegram release, newest first.
 
 ### Fixed
 
+* **Telegram:** HushTelegram now patches Telegram 13.4.6, telegram.org's build (`org.telegram.messenger.web`, version code 74219) and the Google Play build (`org.telegram.messenger`, version code 74211). Plus Messenger stays on 13.4.3.0 (version code 22790). 13.4.4 isn't offered anymore, so patch 13.4.6.
+* **Telegram:** Patching on a phone with a 32-bit Morphe Manager no longer depends on float math that its Java runtime can get wrong. Two patches compared a number from Telegram's code against a float, and they now compare its exact bits instead.
 * **Telegram:** Translate this chat, Translate into, My messages and the other HushTelegram items in a chat's menu work again on Telegram 13.4, and a tap that can't start now says so. (#162)
 * **Telegram:** Expand all quotes no longer crashes Telegram, and Show all spoilers no longer brings up the delete prompt. (#156)
 * **Telegram:** Forwarding from a protected chat by reference no longer moves the rest of the forward to downloads after one post is turned down. A stale file reference gets refreshed and sent again, albums included, and a short flood wait is waited out. (#84)
@@ -28,6 +30,7 @@ Every HushTelegram release, newest first.
 * **Telegram:** With **Always show Downloads button** on and nothing downloading, the button's arrow doesn't keep playing its download animation anymore. It sits still on Telegram's usual Downloads picture, and a real download still animates it the way Telegram always has. (#113)
 * **Tooling:** The whole-app walk reads the screen dump as UTF-8 and ignores the dot a settings section gets when something in it is new since you last looked. It used to read the dot as three stray characters, so a dotted section looked missing and the one above it looked stuck open. The first walk after 0.0.27 failed on settings that worked fine.
 * **Tooling:** The build moved to Gradle 9.9.3, the Morphe settings plugin 2.2.0 with AGP 9.5.3 and Kotlin 2.4.21, and newer annotation, gson and Bouncy Castle libraries. The advisory check now covers Gradle's advisories published since October.
+* **Tooling:** The Morphe settings plugin moved to 2.3.0 from the Gradle Plugin Portal, and the patcher now comes from Maven Central, so building from source no longer needs a GitHub token.
 
 ## 0.0.28 (2026-12-06)
 
