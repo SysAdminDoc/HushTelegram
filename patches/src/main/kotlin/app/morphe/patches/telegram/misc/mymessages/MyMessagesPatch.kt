@@ -136,6 +136,7 @@ internal fun BytecodePatchContext.resolveMyMessages(): MyMessagesSite {
     for (name in listOf("hasHeader", "group", "search")) controlHook(MY_MESSAGES, name, listOf(OBJECT), "Z")
     controlHook(MY_MESSAGES, "addHeaderItem", listOf(OBJECT, "I", "I", "Ljava/lang/String;"), OBJECT)
     controlHook(MY_MESSAGES, "chatOf", listOf(OBJECT), OBJECT)
+    controlHook(MY_MESSAGES, "dialog", listOf(OBJECT), "J")
 
     // The instant search: the one method of a screen that reads the argument from its bundle and looks
     // the member up. Plus keeps a second reader that reads it and drops it, so a reader that looks
@@ -248,6 +249,12 @@ internal fun BytecodePatchContext.writeMyMessagesStubs(site: MyMessagesSite) {
         check-cast p0, ${header.outer.definingClass}
         iget-object v0, p0, ${header.outer}
         return-object v0
+    """)
+    writeStub(MY_MESSAGES, "dialog", 3, """
+        check-cast p0, $chat
+        invoke-virtual {p0}, ${header.dialogGetter}
+        move-result-wide v0
+        return-wide v0
     """)
     // The instant search's steps with the account's own user: open the search, press the
     // search-by-member button where the chat has one, then pick the user.

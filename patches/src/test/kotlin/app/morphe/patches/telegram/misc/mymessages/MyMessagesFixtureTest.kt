@@ -133,6 +133,10 @@ class MyMessagesFixtureTest {
                 stub("chatOf").controlBody().single { it.opcode == Opcode.IGET_OBJECT }.buildRef())
             assertEquals("$name: the item adder Telegram's own Translate uses", site.header.lazyAdd.toString(),
                 stub("addHeaderItem").controlBody().single { it.opcode == Opcode.INVOKE_VIRTUAL }.buildRef())
+            // The ignore list's item (#127) reads the group it's in through the chat's own dialog ID.
+            assertEquals("$name: the chat's dialog ID", site.header.dialogGetter.toString(),
+                stub("dialog").controlBody().single { it.opcode == Opcode.INVOKE_VIRTUAL }.buildRef())
+            assertEquals("$name: cast to the chat first", site.chat, stub("dialog").controlBody().first().buildRef())
 
             val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "myMessages" }.controlBody()
             assertEquals(1L, (status.first() as WideLiteralInstruction).wideLiteral)

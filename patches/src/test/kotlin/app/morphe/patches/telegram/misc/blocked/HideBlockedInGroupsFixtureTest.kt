@@ -44,7 +44,8 @@ class HideBlockedInGroupsFixtureTest {
             val hosts = FixtureDex.classesWhere(build, { true }) { m ->
                 m.origDefiningClass in hostTypes || m.runsNotificationsLambda() || m.controlBody().any { it.opcode == Opcode.INSTANCE_OF && it.controlRef() == MIGRATE_TO }
             }.map(ImmutableClassDef::of)
-            val context = PatchContexts.of(ExtensionDex.classes() + hosts)
+            // The ignore list's own places too, or the patch goes on without them and logs it.
+            val context = PatchContexts.of(ExtensionDex.classes() + (hosts + IgnoreListFixtureTest.ignoreHosts(build)).distinctBy { it.type })
             val sites = context.resolveHideBlockedInGroups()
             assertEquals("$name: a page load and a new-message method", 2, sites.size)
             assertEquals("$name: one load test, two new-message tests", listOf(1, 2), sites.map { it.second.size }.sorted())

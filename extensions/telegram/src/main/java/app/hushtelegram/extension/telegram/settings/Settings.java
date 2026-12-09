@@ -736,6 +736,13 @@ public class Settings extends BaseSettings {
             new StringSetting("hushtelegram_ignored_users", "");
 
     /**
+     * People ignored in one group only, as group:person pairs (the group's dialog ID, which is
+     * negative, then the user ID), comma separated, in the order they were added.
+     */
+    public static final StringSetting IGNORED_IN_GROUPS =
+            new StringSetting("hushtelegram_ignored_in_groups", "");
+
+    /**
      * Messages that match one of your filters are left out of the groups and channels you open
      * ({@link app.hushtelegram.extension.telegram.misc.MessageFilters}).
      */

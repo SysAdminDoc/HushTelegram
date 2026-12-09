@@ -5,6 +5,15 @@
 package app.hushtelegram.extension.telegram.misc;
 
 import android.os.SystemClock;
+import androidx.annotation.Nullable;
+
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.diagnostics.HookStatus;
 import app.hushtelegram.extension.telegram.settings.FamilyNames;
@@ -20,7 +29,10 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  * is on, group messages also ask Telegram for the rest of the list a page at a time.
  *
  * <p>The same three places leave out the people on this phone's ignore list
- * ({@link IgnoredUsers}, #127) while its own switch is on, with or without this one.
+ * ({@link IgnoredUsers}, #127) while its own switch is on, with or without this one. With that
+ * switch on, a group also keeps an ignored person's picture off its reaction chips and out of the
+ * list of who reacted, their typing out of its header and the chat list, and their message out of
+ * its preview in the chat list. A count stays the one Telegram's server sent.
  */
 public final class BlockedSenders {
     private BlockedSenders() {}
@@ -47,9 +59,12 @@ public final class BlockedSenders {
         boolean ignoring = IgnoredUsers.on();
         if (!blocking && !ignoring) return type;
         try {
+            long chat = chat(message);
+            boolean post = post(message);
             long sender = sender(message);
-            if (!listedInGroup(chat(message), post(message), sender)) return type;
-            if (ignoring && IgnoredUsers.ids().contains(sender)) {
+            if (ignoring && chat < 0 && !post && !IgnoredUsers.listed(chat, sender)) seen(message, chat);
+            if (!listedInGroup(chat, post, sender)) return type;
+            if (ignoring && IgnoredUsers.listed(chat, sender)) {
                 HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "ignored person's message hidden");
                 return HIDDEN;
             }
@@ -78,9 +93,10 @@ public final class BlockedSenders {
         boolean ignoring = IgnoredUsers.on();
         if (!blocking && !ignoring) return false;
         try {
+            long chat = chat(message);
             long sender = sender(message);
-            if (!listedInGroup(chat(message), post(message), sender)) return false;
-            if (ignoring && IgnoredUsers.ids().contains(sender)) {
+            if (!listedInGroup(chat, post(message), sender)) return false;
+            if (ignoring && IgnoredUsers.listed(chat, sender)) {
                 HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "ignored person's notification skipped");
                 return true;
             }
@@ -112,15 +128,178 @@ public final class BlockedSenders {
         try {
             Object quoted = quoted(message);
             if (quoted == null) return false;
+            long chat = chat(quoted);
             long sender = sender(quoted);
-            if (!listedInGroup(chat(quoted), post(quoted), sender)) return false;
-            if (!(ignoring && IgnoredUsers.ids().contains(sender)) && !(blocking && blocked(quoted, sender))) return false;
+            if (!listedInGroup(chat, post(quoted), sender)) return false;
+            if (!(ignoring && IgnoredUsers.listed(chat, sender)) && !(blocking && blocked(quoted, sender))) return false;
             HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "reply quote hidden");
             return true;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "reply quote", failure);
             return false;
         }
+    }
+
+    // ---- The ignore list's other places (#127) ------------------------------------------------
+
+    /** The message whose reaction chips are being laid out, from the layout's start. Main thread only. */
+    private static WeakReference<Object> reacting = new WeakReference<>(null);
+
+    /** Called first thing when a message lays out its reaction chips. */
+    public static void reactionsOf(Object message) {
+        reacting = new WeakReference<>(message);
+    }
+
+    /**
+     * Asked with the pictures a reaction chip is about to show, the latest people to react with
+     * it. When one is an ignored person in a group the chip shows none, so it falls back to the
+     * count the server sent rather than a picture row with someone missing.
+     *
+     * @return the same list, or an empty one
+     */
+    public static ArrayList<?> reactors(ArrayList<?> users) {
+        if (users == null || users.isEmpty()) return users;
+        Object message = reacting.get();
+        if (message == null || !IgnoredUsers.on()) return users;
+        try {
+            long chat = chat(message);
+            if (chat >= 0 || post(message)) return users;
+            for (Object user : users) {
+                if (IgnoredUsers.listed(chat, userOf(user))) {
+                    HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "ignored person's reaction picture hidden");
+                    return new ArrayList<>();
+                }
+            }
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "reaction pictures", failure);
+        }
+        return users;
+    }
+
+    /**
+     * Asked before the list of who reacted to a message sorts its rows, each time a page of them
+     * comes in. An ignored person's rows go; the counts on its tabs stay the server's.
+     */
+    public static void reacted(Object list, List<?> rows) {
+        if (list == null || rows == null || rows.isEmpty() || !IgnoredUsers.on()) return;
+        try {
+            Object message = reactedMessage(list);
+            if (message == null) return;
+            long chat = chat(message);
+            if (chat >= 0 || post(message)) return;
+            boolean removed = false;
+            for (Iterator<?> row = rows.iterator(); row.hasNext(); ) {
+                if (IgnoredUsers.listed(chat, peerUser(row.next()))) {
+                    row.remove();
+                    removed = true;
+                }
+            }
+            if (removed) HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "ignored person's reaction left out of the list");
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "who reacted", failure);
+        }
+    }
+
+    /**
+     * Asked with the people typing in a chat while Telegram builds its "is typing" lines, which a
+     * group's header and the chat list show. Telegram's own list is never changed.
+     *
+     * @param dialog the chat's ID, a {@link Long}
+     * @return the same list, or a copy without the ignored people in a group
+     */
+    public static ArrayList<?> typing(Object dialog, ArrayList<?> users) {
+        if (users == null || users.isEmpty() || !(dialog instanceof Long) || (Long) dialog >= 0 || !IgnoredUsers.on()) return users;
+        long chat = (Long) dialog;
+        try {
+            ArrayList<Object> kept = null;
+            for (int i = 0; i < users.size(); i++) {
+                Object user = users.get(i);
+                if (IgnoredUsers.listed(chat, typingUser(user))) {
+                    if (kept == null) kept = new ArrayList<>(users.subList(0, i));
+                } else if (kept != null) {
+                    kept.add(user);
+                }
+            }
+            if (kept == null) return users;
+            HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "ignored person's typing hidden");
+            return kept;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "typing", failure);
+            return users;
+        }
+    }
+
+    /** How many chats' stand-in previews are kept. */
+    static final int PREVIEWS_KEPT = 64;
+
+    /** The newest message seen from someone not ignored, per account and group, the least recently used going first. */
+    private static final Map<String, Object> PREVIEWS = new LinkedHashMap<String, Object>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Object> eldest) {
+            return size() > PREVIEWS_KEPT;
+        }
+    };
+
+    /**
+     * Asked with the messages a chat list row is about to preview, the newest first. When that's an
+     * ignored person's in a group, the row previews the newest message loaded from anyone else, or
+     * nothing when none is loaded, so Telegram shows its own text for a chat without one.
+     *
+     * @return the same list, a list of the stand-in, or null
+     */
+    @Nullable
+    public static ArrayList<?> preview(ArrayList<?> messages) {
+        if (messages == null || messages.isEmpty() || !IgnoredUsers.on()) return messages;
+        try {
+            Object top = messages.get(0);
+            if (top == null) return messages;
+            long chat = chat(top);
+            if (chat >= 0 || post(top)) return messages;
+            if (!IgnoredUsers.listed(chat, sender(top))) {
+                seen(top, chat);
+                return messages;
+            }
+            Object standIn = standIn(top, chat);
+            if (standIn == null) {
+                HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "ignored person's preview left empty");
+                return null;
+            }
+            HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "ignored person's preview replaced");
+            ArrayList<Object> shown = new ArrayList<>(1);
+            shown.add(standIn);
+            return shown;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "chat preview", failure);
+            return messages;
+        }
+    }
+
+    /** Keeps [message] as the group's stand-in preview when it's newer than the one kept. */
+    static void seen(Object message, long chat) {
+        String key = account(message) + ":" + chat;
+        int id = messageId(message);
+        synchronized (PREVIEWS) {
+            Object kept = PREVIEWS.get(key);
+            if (kept == null || messageId(kept) < id) PREVIEWS.put(key, message);
+        }
+    }
+
+    /** The kept stand-in for [top]'s group, unless it's [top] itself or its sender is ignored now. */
+    @Nullable
+    static Object standIn(Object top, long chat) {
+        Object kept;
+        synchronized (PREVIEWS) {
+            kept = PREVIEWS.get(account(top) + ":" + chat);
+        }
+        if (kept == null || kept == top || messageId(kept) == messageId(top) || IgnoredUsers.listed(chat, sender(kept))) return null;
+        return kept;
+    }
+
+    static void resetForTests() {
+        synchronized (PREVIEWS) {
+            PREVIEWS.clear();
+        }
+        reacting = new WeakReference<>(null);
     }
 
     /**
@@ -187,4 +366,22 @@ public final class BlockedSenders {
 
     /** Whether the message's account has blocked {@code peer}. Replaced when patching. */
     public static boolean blocked(Object message, long peer) { return false; }
+
+    /** A Telegram user's ID, or 0 for anything else, a chat included. Replaced when patching. */
+    public static long userOf(Object user) { return 0L; }
+
+    /** The message the list of who reacted is about. Replaced when patching. */
+    public static Object reactedMessage(Object list) { return null; }
+
+    /** The person behind a row of the list of who reacted, or 0 for a chat or anything else. Replaced when patching. */
+    public static long peerUser(Object row) { return 0L; }
+
+    /** The person behind one of a chat's typing entries, or 0 for anything else. Replaced when patching. */
+    public static long typingUser(Object typing) { return 0L; }
+
+    /** The account the message belongs to. Replaced when patching. */
+    public static int account(Object message) { return 0; }
+
+    /** The message's ID. Replaced when patching. */
+    public static int messageId(Object message) { return 0; }
 }

@@ -382,7 +382,7 @@ public final class SettingsBackup {
             Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME, Settings.SAVE_KINDS_LEFT_OUT,
             Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS,
             Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS,
-            Settings.PICKED_FILTERS);
+            Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS);
 
     /**
      * Bounds for the parser, well past anything this class writes, so a file built to be
@@ -919,6 +919,7 @@ public final class SettingsBackup {
         if (setting == Settings.VOICE_CHANGER) return VoiceChanger.PRESETS.contains(value);
         if (setting == Settings.LOCAL_NAME_LIST) return LocalNames.allowed(value);
         if (setting == Settings.IGNORED_USERS) return IgnoredUsers.allowed(value);
+        if (setting == Settings.IGNORED_IN_GROUPS) return IgnoredUsers.allowedInGroups(value);
         if (setting == Settings.PICKED_FILTERS) return PickedFilters.allowed(value);
         return setting == Settings.TITLE_EMOJI && TitleEmoji.allowed(value);
     }

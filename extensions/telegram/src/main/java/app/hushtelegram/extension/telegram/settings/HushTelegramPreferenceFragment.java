@@ -1107,8 +1107,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             // People go on the ignore list from their profile's menu, which only Show user and chat IDs adds to.
             if (PatchFamily.Capability.PROFILE_LOCAL_IDS.installed()) {
                 page.addPreference(toggle(context, Settings.IGNORE_LIST, L10n.t("Ignore list for groups"),
-                        PatchFamily.HIDE_BLOCKED_IN_GROUPS.coverageSummary(L10n.t("A person's profile menu gets Ignore in groups. What they "
-                                + "write in groups and supergroups is left out, with their media, joins and quotes in replies, and it "
+                        PatchFamily.HIDE_BLOCKED_IN_GROUPS.coverageSummary(L10n.t("A person's profile menu gets Ignore in groups, and a "
+                                + "long press on their picture in a group can ignore them there alone. What they write in groups and "
+                                + "supergroups is left out, with their media, joins, quotes in replies, reactions and typing, and it "
                                 + "doesn't notify you. Nobody is blocked or told, and the list stays on this phone."))));
                 page.addPreference(ignoredUsersRow(context));
             }
@@ -3646,7 +3647,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         return row;
     }
 
-    /** Everyone on the ignore list, the most recently added first. A tap takes that person off at once and says so. */
+    /**
+     * Everyone on the ignore list, the most recently added first, then the people ignored in one
+     * group only, each with the group. A tap takes that entry off at once and says so.
+     */
     void showIgnoredUsers(Context context, Preference row) {
         if (SettingsLock.refuses()) return;
         List<IgnoredUsers.Entry> people = IgnoredUsers.entries();
@@ -3660,7 +3664,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         show(new AlertDialog.Builder(context)
                 .setTitle(L10n.t("Tap someone to stop ignoring them"))
                 .setItems(labels, (dialog, which) -> {
-                    Utils.showToastShort(IgnoredUsers.unignore(people.get(which).id));
+                    Utils.showToastShort(IgnoredUsers.remove(people.get(which)));
                     row.setSummary(IgnoredUsers.summary());
                 })
                 .setNegativeButton(L10n.t("Close"), null));

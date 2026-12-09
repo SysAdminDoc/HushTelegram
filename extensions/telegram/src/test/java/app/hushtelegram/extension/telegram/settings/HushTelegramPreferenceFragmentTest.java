@@ -1038,8 +1038,9 @@ public class HushTelegramPreferenceFragmentTest {
             assertFalse(Settings.HIDE_BLOCKED_IN_GROUPS.key,
                     ((SwitchPreference) page.findPreference(Settings.HIDE_BLOCKED_IN_GROUPS.key)).isChecked());
             assertEquals("Ignore list for groups", String.valueOf(page.findPreference(Settings.IGNORE_LIST.key).getTitle()));
-            assertEquals("A person's profile menu gets Ignore in groups. What they write in groups and supergroups is left "
-                    + "out, with their media, joins and quotes in replies, and it doesn't notify you. Nobody is blocked or "
+            assertEquals("A person's profile menu gets Ignore in groups, and a long press on their picture in a group can "
+                    + "ignore them there alone. What they write in groups and supergroups is left out, with their media, "
+                    + "joins, quotes in replies, reactions and typing, and it doesn't notify you. Nobody is blocked or "
                     + "told, and the list stays on this phone.",
                     String.valueOf(page.findPreference(Settings.IGNORE_LIST.key).getSummary()));
             // Nobody is ignored until the switch is turned on.

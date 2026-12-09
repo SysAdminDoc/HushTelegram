@@ -38,6 +38,7 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import app.morphe.patches.telegram.misc.analytics.READS_MENU_ITEM
+import app.morphe.patches.telegram.misc.blocked.IGNORED_IN_GROUP_ITEM
 import app.morphe.patches.telegram.misc.channelbar.CHANNEL_NEWS_ITEM
 import app.morphe.patches.telegram.misc.mymessages.ADMIN_TOOLS_ITEM
 import app.morphe.patches.telegram.misc.mymessages.MY_MESSAGES_ITEM
@@ -263,7 +264,7 @@ class OutsideTranslateFixtureTest {
      */
     @Test fun `every chat menu number comes back from the item's number field unchanged`() {
         val numbers = listOf(TRANSLATE_NUMBERS[1], TRANSLATE_NUMBERS[2], MY_MESSAGES_ITEM, SPOILERS_ITEM, QUOTES_ITEM, READS_MENU_ITEM,
-            ADMIN_TOOLS_ITEM, CHANNEL_NEWS_ITEM)
+            ADMIN_TOOLS_ITEM, IGNORED_IN_GROUP_ITEM, CHANNEL_NEWS_ITEM)
         assertEquals("the patch checks the same numbers", numbers, CHAT_HEADER_ITEMS)
         val stores = setOf(Opcode.IPUT, Opcode.IPUT_BYTE, Opcode.IPUT_SHORT, Opcode.IPUT_CHAR)
         for (build in Fixtures.declaredBuilds()) {

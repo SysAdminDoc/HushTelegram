@@ -242,7 +242,7 @@ public class SettingsBackupTest {
                 Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS), SettingsBackup.NUMBERS);
         assertEquals(Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS), SettingsBackup.TEXTS);
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS), SettingsBackup.TEXTS);
         assertEquals(Arrays.asList(Settings.HIDE_ADS, Settings.HIDE_STORIES, Settings.STORIES_JOINED_ONLY, Settings.HIDE_RECOMMENDATIONS, Settings.HIDE_KEYBOARD_FEATURED, Settings.HIDE_COMMERCE, Settings.HIDE_EMOJI_STATUS, Settings.MOVING_EMOJI_STATUS,
                         Settings.HIDE_PROMOTIONAL_BANNERS, Settings.HIDE_SPONSORED_PROXY, Settings.HIDE_POPULAR_APPS, Settings.SEARCH_ONLY_MY_CHATS, Settings.SEARCH_STYLED_NAMES, Settings.BLOCK_NEW_CHATS, Settings.DISABLE_SECRET_CHATS, Settings.HIDE_CONTACTS_BLOCK,
                         Settings.HIDE_GREETING_STICKERS, Settings.DISABLE_CHAT_SWIPE, Settings.CHAT_PREVIEW_BUTTONS, Settings.DISABLE_CHANNEL_PULL, Settings.DISABLE_TOPIC_PULL, Settings.NORMAL_PASTE, Settings.MENTION_BY_ID, Settings.SHOW_LOCAL_IDS, Settings.PROFILE_DATA_CENTER, Settings.REGISTRATION_DATE, Settings.MEMBER_JOIN_DATES, Settings.FORWARD_DATES,
@@ -937,7 +937,7 @@ public class SettingsBackupTest {
         state.getBundle("texts").putString(Settings.TITLE_EMOJI.key, tooLong.toString());
         Set<StringSetting> others = new java.util.HashSet<>(Arrays.asList(Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.STORAGE_FOLDER_NAME, Settings.FOLDER_ICON_PACK,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS));
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS));
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
         state.getBundle("texts").putInt(Settings.TITLE_EMOJI.key, 1);
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
@@ -1942,6 +1942,65 @@ public class SettingsBackupTest {
             assertTrue(AbstractPreferenceFragment.restartPending.isEmpty());
         } finally {
             Settings.IGNORED_USERS.resetToDefault();
+        }
+    }
+
+    /**
+     * The people ignored in one group (#127) are a second list beside the first, so a 0.0.28 file
+     * still reads the same: it comes back with its list and leaves the one-group list alone. A
+     * newer file carries the pairs, held to what a long press would write, and the preview counts
+     * people, never names a group.
+     */
+    @Test
+    public void theOneGroupListRoundTripsAndAnOlderFileStillImports() throws Exception {
+        Settings.IGNORED_USERS.save("42");
+        Settings.IGNORED_IN_GROUPS.save("-5:42,-1001234567890:43,-7:42");
+        String file = SettingsBackup.create();
+        assertEquals("42", new JSONObject(file).getJSONObject("settings").get(Settings.IGNORED_USERS.key));
+        assertEquals("-5:42,-1001234567890:43,-7:42",
+                new JSONObject(file).getJSONObject("settings").get(Settings.IGNORED_IN_GROUPS.key));
+
+        StringBuilder tooMany = new StringBuilder("-1:1");
+        for (int i = 2; i <= app.hushtelegram.extension.telegram.misc.IgnoredUsers.LIMIT + 1; i++) tooMany.append(",-1:").append(i);
+        for (Object bad : new Object[]{"-5:42,-5:42", "5:42", "-5:-42", "-5:0", "-0:42", "-5", "42", "-5:42,", ",-5:42", "-5:4a",
+                " -5:42", "-5: 42", "--5:42", "-5:42:1", "-99999999999999999999:42", tooMany.toString(), 42, true}) {
+            JSONObject wrong = new JSONObject(file);
+            wrong.getJSONObject("settings").put(Settings.IGNORED_IN_GROUPS.key, bad);
+            assertEquals(String.valueOf(bad), SettingsBackup.Reason.VALUE, reasonFor(wrong.toString()));
+        }
+
+        // The format 0.0.28 wrote: the same file without the one-group list.
+        JSONObject older = new JSONObject(file);
+        older.getJSONObject("settings").remove(Settings.IGNORED_IN_GROUPS.key);
+        older.getJSONObject("settings").put(Settings.IGNORED_USERS.key, "42,43");
+        assertEquals("42,43", SettingsBackup.parse(older.toString()).texts.get(Settings.IGNORED_USERS));
+        assertFalse(SettingsBackup.parse(older.toString()).texts.containsKey(Settings.IGNORED_IN_GROUPS));
+
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            deliver(activity, tap(activity, page, IMPORT_ROW), older.toString());
+            AlertDialog preview = shownPreview();
+            assertEquals("Ignored users: 1 person to 2 people", String.valueOf(shadowOf(preview).getMessage()));
+            preview.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("Settings imported.", ShadowToast.getTextOfLatestToast());
+            assertEquals("42,43", Settings.IGNORED_USERS.savedValue());
+            assertEquals("left alone", "-5:42,-1001234567890:43,-7:42", Settings.IGNORED_IN_GROUPS.savedValue());
+
+            Settings.IGNORED_USERS.save("42");
+            Settings.IGNORED_IN_GROUPS.resetToDefault();
+            deliver(activity, tap(activity, page, IMPORT_ROW), file);
+            preview = shownPreview();
+            // Three pairs, two people: Ann in two groups and Bob in one.
+            assertEquals("Ignored in one group: 0 people to 2 people", String.valueOf(shadowOf(preview).getMessage()));
+            preview.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("-5:42,-1001234567890:43,-7:42", Settings.IGNORED_IN_GROUPS.savedValue());
+            assertTrue(AbstractPreferenceFragment.restartPending.isEmpty());
+        } finally {
+            Settings.IGNORED_USERS.resetToDefault();
+            Settings.IGNORED_IN_GROUPS.resetToDefault();
         }
     }
 

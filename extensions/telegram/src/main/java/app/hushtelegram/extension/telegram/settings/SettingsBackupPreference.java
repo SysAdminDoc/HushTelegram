@@ -493,6 +493,11 @@ public class SettingsBackupPreference extends Preference {
                 // How many, not who.
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Ignored users"),
                         ignoredCount(Settings.IGNORED_USERS.savedValue()), ignoredCount((String) change.getValue())));
+            } else if (change.getKey() == Settings.IGNORED_IN_GROUPS) {
+                // How many, not who or where.
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Ignored in one group"),
+                        ignoredCount(IgnoredUsers.countInGroups(Settings.IGNORED_IN_GROUPS.savedValue())),
+                        ignoredCount(IgnoredUsers.countInGroups((String) change.getValue()))));
             } else if (change.getKey() == Settings.PICKED_FILTERS) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Hidden stickers and sources"),
                         PickedFilters.quantity(PickedFilters.count(Settings.PICKED_FILTERS.savedValue())),
@@ -573,7 +578,10 @@ public class SettingsBackupPreference extends Preference {
 
     /** "2 people" for the people the ignore list [saved] holds. */
     private static String ignoredCount(String saved) {
-        int count = IgnoredUsers.count(saved);
+        return ignoredCount(IgnoredUsers.count(saved));
+    }
+
+    private static String ignoredCount(int count) {
         return L10n.quantity(count, "%1$d person", "%1$d people", count);
     }
 

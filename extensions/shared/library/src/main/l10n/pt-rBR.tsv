@@ -462,8 +462,8 @@ Hide blocked users in groups	Ocultar usuários bloqueados em grupos
 Messages from people you've blocked are left out of groups and supergroups you open, and don't notify you. Nothing is deleted. Private chats and channel posts stay as they are.	Mensagens de pessoas que você bloqueou ficam de fora dos grupos e supergrupos que você abre e não geram notificações. Nada é apagado. Conversas privadas e publicações de canais continuam como estão.
 # context: a switch under Hide blocked users in groups (#127). With it on, a person's profile menu (the three dots on their profile) offers Ignore in groups, and the people ignored are left out of groups on this phone only
 Ignore list for groups	Lista de ignorados para grupos
-# context: that switch's summary. Ignore in groups is the profile menu row it adds, translated the same as that row
-A person's profile menu gets Ignore in groups. What they write in groups and supergroups is left out, with their media, joins and quotes in replies, and it doesn't notify you. Nobody is blocked or told, and the list stays on this phone.	O menu do perfil de uma pessoa ganha Ignorar em grupos. O que ela escreve em grupos e supergrupos fica de fora, com a mídia, as entradas e as citações em respostas, e não gera notificações. Ninguém é bloqueado nem avisado, e a lista fica neste celular.
+# context: that switch's summary. Ignore in groups is the profile menu row it adds, translated the same as that row. The long press is on a person's picture beside their message in a group, which then offers Ignore in this group
+A person's profile menu gets Ignore in groups, and a long press on their picture in a group can ignore them there alone. What they write in groups and supergroups is left out, with their media, joins, quotes in replies, reactions and typing, and it doesn't notify you. Nobody is blocked or told, and the list stays on this phone.	O menu do perfil de uma pessoa ganha Ignorar em grupos, e tocar e segurar a foto dela em um grupo a ignora só ali. O que ela escreve em grupos e supergrupos fica de fora, com a mídia, as entradas, as citações em respostas, as reações e o aviso de que está digitando, e não gera notificações. Ninguém é bloqueado nem avisado, e a lista fica neste celular.
 # context: the Ignored users row under Ignore list for groups, which lists the people ignored
 Ignored users	Usuários ignorados
 # context: title of the list the Ignored users row opens. A tap on a person takes them off the list at once
@@ -481,6 +481,24 @@ Stop ignoring in groups	Parar de ignorar em grupos
 Ignored in groups	Ignorado em grupos
 # context: short message after Stop ignoring in groups, or after a tap in the Ignored users list. Two short lines at most
 No longer ignored	Não é mais ignorado
+# context: an item in a group's menu at the top (the three dots in the chat's top bar) with Ignore list for groups on. It opens the people ignored in that group, and a tap takes one off
+Ignored in this group	Ignorados neste grupo
+# context: short message after Ignored in this group when nobody is ignored in that group. Two short lines at most
+Nobody is ignored in this group	Ninguém é ignorado neste grupo
+# context: a line under a person in the Ignored users list when they're ignored in one group only; %1$s is that group's name
+Only in %1$s	Só em %1$s
+# context: the same line when this phone doesn't know the group's name
+Only in one group	Só em um grupo
+# context: a line under a person in a group's Ignored in this group list when they're ignored in every group, not that one alone
+In all groups	Em todos os grupos
+# context: a row in the menu a long press on a person's picture beside their message in a group opens. A tap ignores them in that group only
+Ignore in this group	Ignorar neste grupo
+# context: the next row in that menu. A tap puts them on the ignore list for every group, the same as Ignore in groups
+Ignore in all groups	Ignorar em todos os grupos
+# context: short message after Ignore in this group. Two short lines at most
+Now ignored in this group	Agora ignorado neste grupo
+# context: a line in the settings import preview, how many people are ignored in one group only before and after the import
+Ignored in one group	Ignorados em um grupo
 # context: Count of people on the ignore list in the settings import preview, one person
 %1$d person	%1$d pessoa
 # context: Count of people on the ignore list in the settings import preview, more than one

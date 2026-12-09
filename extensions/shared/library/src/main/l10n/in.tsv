@@ -465,8 +465,8 @@ Hide blocked users in groups	Sembunyikan pengguna yang diblokir di grup
 Messages from people you've blocked are left out of groups and supergroups you open, and don't notify you. Nothing is deleted. Private chats and channel posts stay as they are.	Pesan dari orang yang Anda blokir dilewati di grup dan supergrup yang Anda buka, dan tidak memberi notifikasi. Tidak ada yang dihapus. Obrolan pribadi dan kiriman kanal tidak berubah.
 # context: a switch under Hide blocked users in groups (#127). With it on, a person's profile menu (the three dots on their profile) offers Ignore in groups, and the people ignored are left out of groups on this phone only
 Ignore list for groups	Daftar abaikan untuk grup
-# context: that switch's summary. Ignore in groups is the profile menu row it adds, translated the same as that row
-A person's profile menu gets Ignore in groups. What they write in groups and supergroups is left out, with their media, joins and quotes in replies, and it doesn't notify you. Nobody is blocked or told, and the list stays on this phone.	Menu profil seseorang mendapat Abaikan di grup. Yang ia tulis di grup dan supergrup dilewati, beserta medianya, saat ia bergabung, dan kutipannya di balasan, dan tidak memberi notifikasi. Tidak ada yang diblokir atau diberi tahu, dan daftarnya tetap di ponsel ini.
+# context: that switch's summary. Ignore in groups is the profile menu row it adds, translated the same as that row. The long press is on a person's picture beside their message in a group, which then offers Ignore in this group
+A person's profile menu gets Ignore in groups, and a long press on their picture in a group can ignore them there alone. What they write in groups and supergroups is left out, with their media, joins, quotes in replies, reactions and typing, and it doesn't notify you. Nobody is blocked or told, and the list stays on this phone.	Menu profil seseorang mendapat Abaikan di grup, dan menekan lama fotonya di grup bisa mengabaikannya di grup itu saja. Yang ia tulis di grup dan supergrup dilewati, beserta medianya, saat ia bergabung, kutipannya di balasan, reaksinya, dan status mengetiknya, dan tidak memberi notifikasi. Tidak ada yang diblokir atau diberi tahu, dan daftarnya tetap di ponsel ini.
 # context: the Ignored users row under Ignore list for groups, which lists the people ignored
 Ignored users	Pengguna yang diabaikan
 # context: title of the list the Ignored users row opens. A tap on a person takes them off the list at once
@@ -484,6 +484,24 @@ Stop ignoring in groups	Berhenti mengabaikan di grup
 Ignored in groups	Diabaikan di grup
 # context: short message after Stop ignoring in groups, or after a tap in the Ignored users list. Two short lines at most
 No longer ignored	Tidak diabaikan lagi
+# context: an item in a group's menu at the top (the three dots in the chat's top bar) with Ignore list for groups on. It opens the people ignored in that group, and a tap takes one off
+Ignored in this group	Diabaikan di grup ini
+# context: short message after Ignored in this group when nobody is ignored in that group. Two short lines at most
+Nobody is ignored in this group	Tidak ada yang diabaikan di grup ini
+# context: a line under a person in the Ignored users list when they're ignored in one group only; %1$s is that group's name
+Only in %1$s	Hanya di %1$s
+# context: the same line when this phone doesn't know the group's name
+Only in one group	Hanya di satu grup
+# context: a line under a person in a group's Ignored in this group list when they're ignored in every group, not that one alone
+In all groups	Di semua grup
+# context: a row in the menu a long press on a person's picture beside their message in a group opens. A tap ignores them in that group only
+Ignore in this group	Abaikan di grup ini
+# context: the next row in that menu. A tap puts them on the ignore list for every group, the same as Ignore in groups
+Ignore in all groups	Abaikan di semua grup
+# context: short message after Ignore in this group. Two short lines at most
+Now ignored in this group	Kini diabaikan di grup ini
+# context: a line in the settings import preview, how many people are ignored in one group only before and after the import
+Ignored in one group	Diabaikan di satu grup
 # context: Count of people on the ignore list in the settings import preview, one person
 %1$d person	%1$d orang
 # context: Count of people on the ignore list in the settings import preview, more than one

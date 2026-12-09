@@ -162,6 +162,8 @@ val hideBlockedInGroupsPatch = bytecodePatch(
         sites.forEach { (method, indices) -> insertTypeChecks(method, indices, BLOCKED_TYPE) }
         insertNotificationSkip(notify, answer)
         insertReplyCheck(reply.method, reply)
+        // The ignore list's own places, each one left out with a warning where this build doesn't fit it.
+        applyIgnoreListPlaces()
         enableStatus("hideBlockedInGroups")
     }
 }
