@@ -21,7 +21,7 @@ final class L10nTranslationsDe {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(3572);
+        Map<String, String> table = new HashMap<>(3576);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -3286,6 +3286,8 @@ final class L10nTranslationsDe {
                 "W\u00e4hrend eine Sprachnachricht l\u00e4uft, \u00f6ffnet ein Tipp auf die Leiste \u00fcber dem Chat den vollen Musikplayer, in dem du vor- und zur\u00fcckspringen kannst, statt zur Nachricht zu springen.");
         table.put("While your phone is locked, voice and round video messages don't start, resume or skip to the next one, whether from headphones, a car, the notification or the lock screen. One that's already playing finishes. Music and other videos play as usual.",
                 "Solange dein Handy gesperrt ist, starten Sprach- und runde Videonachrichten nicht, laufen nicht weiter und springen nicht zur n\u00e4chsten, ob \u00fcber Kopfh\u00f6rer, ein Auto, die Benachrichtigung oder den Sperrbildschirm. Eine, die schon l\u00e4uft, spielt zu Ende. Musik und andere Videos laufen wie gewohnt.");
+        table.put("With Keep deleted messages on, a message the other person deletes in a secret chat stays too, marked deleted.",
+                "Wenn Gel\u00f6schte Nachrichten behalten an ist, bleibt auch eine Nachricht, die die andere Person in einem geheimen Chat l\u00f6scht, als gel\u00f6scht markiert hier.");
         table.put("With Save downloaded files on, files from chats whose owner turned off saving get copied too. Only use it where the owner is fine with you keeping a copy, since it goes past their setting. Secret chats need Also save from secret chats too.",
                 "Ist Heruntergeladene Dateien speichern an, werden auch Dateien aus Chats kopiert, deren Inhaber das Speichern abgeschaltet hat. Nutze es nur, wo der Inhaber einverstanden ist, dass du eine Kopie beh\u00e4ltst, denn es \u00fcbergeht seine Einstellung. Geheime Chats brauchen zus\u00e4tzlich Auch aus geheimen Chats speichern.");
         table.put("With Save downloaded files on, view-once and self-destructing photos, videos, voice and video messages get copied to Download/Telegram when they download. The message menu's Save to Downloads shows up on them too. The sender meant them to disappear, so only use it where they're fine with you keeping a copy. Secret chats need Also save from secret chats too.",
@@ -3372,11 +3374,11 @@ final class L10nTranslationsDe {
                 "Deine Schalter entsprechen bereits dieser Datei, es \u00e4ndert sich also nichts.");
         table.put("Your switches are working.",
                 "Deine Schalter sind aktiv.");
-        table.put("Zero width joiner",
-                "Verbinder ohne Breite");
     }
 
     private static void fill27(Map<String, String> table) {
+        table.put("Zero width joiner",
+                "Verbinder ohne Breite");
         table.put("Zero width non-joiner",
                 "Nichtverbinder ohne Breite");
         table.put("Zero width space",
@@ -3495,11 +3497,11 @@ final class L10nTranslationsDe {
                 "Dateisymbole und Vorschaubilder in den geteilten Medien");
         table.put("file icons and thumbnails in chats",
                 "Dateisymbole und Vorschaubilder in Chats");
-        table.put("floating Search and Media buttons in chats",
-                "schwebende Such- und Medientasten in Chats");
     }
 
     private static void fill28(Map<String, String> table) {
+        table.put("floating Search and Media buttons in chats",
+                "schwebende Such- und Medientasten in Chats");
         table.put("forward dates",
                 "Daten weitergeleiteter Nachrichten");
         table.put("full screen video turning either way",
@@ -3606,6 +3608,8 @@ final class L10nTranslationsDe {
                 "Suchwerbung");
         table.put("search lookups",
                 "Suchanfragen");
+        table.put("secret chat messages the other person deletes",
+                "Nachrichten in geheimen Chats, die die andere Person l\u00f6scht");
         table.put("secret chat requests",
                 "Anfragen f\u00fcr geheime Chats");
         table.put("selecting every loaded message in a chat",
@@ -3616,13 +3620,13 @@ final class L10nTranslationsDe {
                 "das Ausw\u00e4hlen von allem in den geteilten Medien");
         table.put("self-destructing secret chat messages",
                 "selbstzerst\u00f6rende Nachrichten in geheimen Chats");
+    }
+
+    private static void fill29(Map<String, String> table) {
         table.put("sending a link preview's photo",
                 "das Senden des Fotos einer Linkvorschau");
         table.put("share button beside channel posts",
                 "Teilen-Taste neben Kanalbeitr\u00e4gen");
-    }
-
-    private static void fill29(Map<String, String> table) {
         table.put("share sheet comments",
                 "Kommentare im Teilen-Men\u00fc");
         table.put("shared link tracking",

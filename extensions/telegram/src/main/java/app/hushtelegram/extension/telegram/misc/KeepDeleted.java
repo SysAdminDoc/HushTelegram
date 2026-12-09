@@ -432,11 +432,14 @@ public final class KeepDeleted {
 
     /**
      * Someone else's plain message in a chat that allows saving, and with [own] set your own too.
-     * View-once or timed media counts as plain while Keep view-once and timed media holds it (#120).
-     * Anything else goes the stock way.
+     * View-once or timed media counts as plain while Keep view-once and timed media holds it (#120),
+     * and so does a secret chat's self-destructing message while Keep self-destructing secret chat
+     * messages holds those. Anything else goes the stock way.
      */
     static boolean keeps(Row row, long self, boolean own) {
-        return (own || !row.mine) && (!row.timed || row.timedMedia && KeepTimedMedia.on()) && !row.guarded && row.dialog != self;
+        return (own || !row.mine)
+                && (!row.timed || row.timedMedia && KeepTimedMedia.on() || KeepSecretTimed.timerHeld(row.dialog))
+                && !row.guarded && row.dialog != self;
     }
 
     /**

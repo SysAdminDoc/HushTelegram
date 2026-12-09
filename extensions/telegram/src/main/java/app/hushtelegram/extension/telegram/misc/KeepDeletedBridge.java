@@ -11,7 +11,9 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -19,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * in the builds the patch accepts, and the patch refuses a build where one of them has changed.
  * Any failure here ends in Telegram's own deletion, so a lookup that goes wrong costs nothing.
  */
-final class KeepDeletedBridge implements KeepDeleted.Source, KeepEdits.Source {
+final class KeepDeletedBridge implements KeepDeleted.Source, KeepEdits.Source, KeepSecretTimed.Deletes {
     private static final ConcurrentHashMap<String, Method> METHODS = new ConcurrentHashMap<>();
 
     private final Object controller;
@@ -35,6 +37,45 @@ final class KeepDeletedBridge implements KeepDeleted.Source, KeepEdits.Source {
         Object storage = call(controller, "getMessagesStorage");
         if (storage == null) throw new IllegalStateException("no message storage");
         return new KeepDeletedBridge(controller, storage);
+    }
+
+    /** The account a SecretChatHelper works for. */
+    static KeepDeletedBridge forHelper(Object helper) throws Exception {
+        if (helper == null) throw new IllegalArgumentException("no secret chat helper");
+        return of(call(helper, "getMessagesController"));
+    }
+
+    @Override public KeepDeleted.Source source() {
+        return this;
+    }
+
+    /** The same lookup Telegram's own deletion of a secret chat's messages starts with. */
+    @Override public Map<Long, ArrayList<Integer>> byRandom(List<Long> randoms) throws Exception {
+        StringBuilder list = new StringBuilder();
+        for (Long random : randoms) {
+            if (list.length() > 0) list.append(',');
+            list.append(random.longValue());
+        }
+        String sql = "SELECT mid, uid FROM randoms_v2 WHERE random_id IN(" + list + ")";
+        Object database = HostNames.getterOrField(storage, "getDatabase", "database");
+        Object cursor = method(database.getClass(), "queryFinalized", String.class, Object[].class).invoke(database, sql, new Object[0]);
+        LinkedHashMap<Long, ArrayList<Integer>> chats = new LinkedHashMap<>();
+        try {
+            Class<?> type = cursor.getClass();
+            Method next = method(type, "next");
+            Method longValue = method(type, "longValue", int.class);
+            Method intValue = method(type, "intValue", int.class);
+            while (Boolean.TRUE.equals(next.invoke(cursor))) {
+                int id = (Integer) intValue.invoke(cursor, 0);
+                Long dialog = (Long) longValue.invoke(cursor, 1);
+                ArrayList<Integer> ids = chats.get(dialog);
+                if (ids == null) chats.put(dialog, ids = new ArrayList<>());
+                ids.add(id);
+            }
+        } finally {
+            method(cursor.getClass(), "dispose").invoke(cursor);
+        }
+        return chats;
     }
 
     /** Each account slot Telegram has whose user is signed in, the way Telegram walks them itself. */

@@ -1289,10 +1289,16 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + " see them opened. Secret chats work as usual.")));
             }
             if (PatchFamily.Capability.SECRET_TIMED.installed()) {
+                String secretSummary = L10n.t("Messages, photos and videos in secret chats"
+                        + " stay on this phone when their self-destruct timer runs out. The other person's copy still"
+                        + " disappears on their own timer, and they aren't told.");
+                // The other person's deletes in a secret chat are held only where the patch found them (#120).
+                if (PatchFamily.Capability.SECRET_DELETES.installed()) {
+                    secretSummary += " " + L10n.t("With Keep deleted messages on, a message the other person deletes in a"
+                            + " secret chat stays too, marked deleted.");
+                }
                 on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(toggle(context, Settings.KEEP_SECRET_TIMED,
-                        L10n.t("Keep self-destructing secret chat messages"), L10n.t("Messages, photos and videos in secret chats"
-                                + " stay on this phone when their self-destruct timer runs out. The other person's copy still"
-                                + " disappears on their own timer, and they aren't told.")));
+                        L10n.t("Keep self-destructing secret chat messages"), secretSummary));
             }
             if (PatchFamily.Capability.REMOVED_CHATS.installed()) {
                 on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(toggle(context, Settings.KEEP_REMOVED_CHATS,

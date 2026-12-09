@@ -543,6 +543,10 @@ Keep self-destructing secret chat messages	Conserva i messaggi che si autodistru
 Messages, photos and videos in secret chats stay on this phone when their self-destruct timer runs out. The other person's copy still disappears on their own timer, and they aren't told.	I messaggi, le foto e i video nelle chat segrete restano su questo telefono quando scade il loro timer di autodistruzione. La copia dell'altra persona scompare comunque con il proprio timer e non viene avvisata.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep deleted messages that keeps self-destructing secret chat messages.
 self-destructing secret chat messages	i messaggi che si autodistruggono nelle chat segrete
+# context: added to the summary of Keep self-destructing secret chat messages when the patched app can also hold what the other person deletes in a secret chat (#120). "Marked deleted" means the deleted label next to the time, the same as Keep deleted messages shows.
+With Keep deleted messages on, a message the other person deletes in a secret chat stays too, marked deleted.	Con Conserva i messaggi eliminati attivo, anche un messaggio che l'altra persona elimina in una chat segreta resta qui, segnato come eliminato.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep deleted messages that keeps secret chat messages the other person deletes.
+secret chat messages the other person deletes	i messaggi delle chat segrete che l'altra persona elimina
 # context: a sixth switch under Keep deleted messages (#71). Turned on, a group or channel that removes you or bans you stays in the chat list with the messages this phone already saved, and opens read-only. Same removed and banned terms Telegram uses for a member an admin takes out.
 Keep chats you're removed from	Conserva le chat da cui vieni rimosso
 # context: that switch's summary. "Let it go" means deleting the kept chat from the chat list removes it for good, from the list and from this phone.
