@@ -4,7 +4,15 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+### Added
+
+* **Telegram:** New **Without sender name** and **Without caption** choices for each auto-forwarding rule, off by default. Tap a rule to change them, and forwards go out the way Telegram's own Forward options send them. (#115)
+* **Telegram:** New **ClearURLs rules file** row on the Links page lets you pick a ClearURLs data.min.json from your phone to clean links with. Patterns that could run slow are skipped and counted, and **Use the built-in list** goes back. Nothing is downloaded. (#142)
+
 ### Fixed
+
+* **Telegram:** Translate this chat, Translate into, My messages and the other HushTelegram items in a chat's menu work again on Telegram 13.4, and a tap that can't start now says so. (#162)
+* **Telegram:** Expand all quotes no longer crashes Telegram, and Show all spoilers no longer brings up the delete prompt. (#156)
 
 * **Telegram:** With **Always show Downloads button** on and nothing downloading, the button's arrow doesn't keep playing its download animation anymore. It sits still on Telegram's usual Downloads picture, and a real download still animates it the way Telegram always has. (#113)
 * **Tooling:** The whole-app walk reads the screen dump as UTF-8 and ignores the dot a settings section gets when something in it is new since you last looked. It used to read the dot as three stray characters, so a dotted section looked missing and the one above it looked stuck open. The first walk after 0.0.27 failed on settings that worked fine.
