@@ -210,11 +210,9 @@ Releases after v0.0.24 are signed. Morphe Manager shows the signer when you add 
 
 ## Building from source
 
-You need JDK 21, the Android SDK and a GitHub token with `read:packages`, since the Morphe patcher comes from GitHub Packages.
+You need JDK 21 and the Android SDK. The Morphe plugin comes from the Gradle Plugin Portal and the patcher from Maven Central, so no GitHub token is needed.
 
 ```bash
-export GITHUB_ACTOR=<your GitHub user>
-export GITHUB_TOKEN=<a token with read:packages>
 ./gradlew :patches:generatePatchesList
 ./gradlew :patches:buildAndroid
 ```
