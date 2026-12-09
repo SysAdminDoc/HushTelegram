@@ -16,6 +16,8 @@ Every HushTelegram release, newest first.
 * **Telegram:** With **Keep view-once and timed media** on, the message menu offers **Mark as opened** on a kept view-once or timed photo or video, so the sender sees it opened when you want them to. (#120)
 * **Telegram:** **Save to Downloads** shows up on view-once and timed photos and videos that **Keep view-once and timed media** holds, with no other switch needed. (#82)
 * **Telegram:** With **Keep deleted messages** and **Keep view-once and timed media** both on, a view-once or timed photo or video stays in the chat when its sender deletes it. (#120)
+* **Telegram:** With **Keep deleted messages** and **Keep self-destructing secret chat messages** both on, a secret chat message the other person deletes stays on your phone, marked deleted. Your own deletes still go through. (#120)
+* **Telegram:** New **Recent stickers to keep** choice under Change sticker size lifts the sticker panel's Recently Used section past 20, to 50, 100 or 200. Telegram's own server limit still applies to what syncs. (#141)
 
 ### Fixed
 
@@ -25,6 +27,7 @@ Every HushTelegram release, newest first.
 
 * **Telegram:** With **Always show Downloads button** on and nothing downloading, the button's arrow doesn't keep playing its download animation anymore. It sits still on Telegram's usual Downloads picture, and a real download still animates it the way Telegram always has. (#113)
 * **Tooling:** The whole-app walk reads the screen dump as UTF-8 and ignores the dot a settings section gets when something in it is new since you last looked. It used to read the dot as three stray characters, so a dotted section looked missing and the one above it looked stuck open. The first walk after 0.0.27 failed on settings that worked fine.
+* **Tooling:** The build moved to Gradle 9.9.3, the Morphe settings plugin 2.2.0 with AGP 9.5.3 and Kotlin 2.4.21, and newer annotation, gson and Bouncy Castle libraries. The advisory check now covers Gradle's advisories published since October.
 
 ## 0.0.28 (2026-12-06)
 
