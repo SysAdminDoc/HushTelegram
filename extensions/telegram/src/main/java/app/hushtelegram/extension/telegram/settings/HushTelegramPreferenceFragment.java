@@ -95,6 +95,7 @@ import app.hushtelegram.extension.telegram.misc.ChatListAvatar;
 import app.hushtelegram.extension.telegram.misc.ChatListBanner;
 import app.hushtelegram.extension.telegram.misc.AdminFolder;
 import app.hushtelegram.extension.telegram.misc.ChatTypeFolders;
+import app.hushtelegram.extension.telegram.misc.ClearUrls;
 import app.hushtelegram.extension.telegram.misc.CustomFont;
 import app.hushtelegram.extension.telegram.misc.DataSaverDownloads;
 import app.hushtelegram.extension.telegram.misc.DeleteAccount;
@@ -209,6 +210,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String FONT_FILE_ROW = "action_custom_font";
     /** The file picker for the font file. */
     static final int FONT_FILE_REQUEST = 7316;
+    /** The ClearURLs rules file row's key (#142). The file is kept by {@link ClearUrls}. */
+    static final String CLEARURLS_FILE_ROW = "action_clearurls_file";
+    /** The Use the built-in list row's key, which forgets the rules file. */
+    static final String CLEARURLS_BUILT_IN_ROW = "action_clearurls_built_in";
+    /** The file picker for the ClearURLs rules file. */
+    static final int CLEARURLS_FILE_REQUEST = 7317;
     static final String HIDDEN_ACCOUNTS_ROW = "action_hidden_accounts";
     /** The Delete account row's key. Nothing is saved: a tap asks, then sends the deletion. */
     static final String DELETE_ACCOUNT_ROW = "action_delete_account";
@@ -410,6 +417,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             if (font != null) fontChosen(font);
             return;
         }
+        if (requestCode == CLEARURLS_FILE_REQUEST) {
+            Uri rules = resultCode == Activity.RESULT_OK && data != null ? data.getData() : null;
+            if (rules != null) clearUrlsFileChosen(rules);
+            return;
+        }
         SettingsBackupPreference.onResult(this, requestCode, resultCode, data);
     }
 
@@ -465,6 +477,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (banner != null) banner.setSummary(chatListBannerSummary(getContext()));
         Preference font = findPreference(FONT_FILE_ROW);
         if (font != null) font.setSummary(fontFileSummary(getContext()));
+        refreshClearUrlsRows();
     }
 
     @Override
@@ -2130,6 +2143,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             links.addPreference(toggle(context, Settings.UNWRAP_REDIRECTS, L10n.t("Skip redirect links"),
                     L10n.t("Wherever links are cleaned, a link that only bounces you through a tracker, like Google's or "
                             + "YouTube's, becomes the address it leads to.")));
+            links.addPreference(clearUrlsFileRow(context));
+            links.addPreference(builtInListRow(context));
             if (PatchFamily.Capability.SKIP_AUTOLOGIN.installed()) {
                 links.addPreference(toggle(context, Settings.SKIP_AUTOLOGIN, L10n.t("No automatic sign-in on Telegram's sites"),
                         L10n.t("Telegram adds a sign-in token for your account to links to some of its own websites. With this on, "
@@ -4390,6 +4405,108 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (getPreferenceScreen() != null) refreshSwitches();
         Activity activity = getActivity();
         showRestartDialog(activity != null ? activity : context);
+    }
+
+    /** A ClearURLs rules file of your own (#142): the row says which list is in use, and a tap picks a file. */
+    private Preference clearUrlsFileRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(CLEARURLS_FILE_ROW);
+        row.setTitle(L10n.t("ClearURLs rules file"));
+        row.setPersistent(false);
+        row.setSummary(clearUrlsFileSummary(context));
+        row.setOnPreferenceClickListener(p -> {
+            if (!SettingsLock.refuses()) pickClearUrlsFile();
+            return true;
+        });
+        return row;
+    }
+
+    /** Which list the ClearURLs rules come from, and how much of a picked file is in use. */
+    static String clearUrlsFileSummary(@Nullable Context context) {
+        int[] counts = ClearUrls.pickedCounts(context);
+        if (counts == null) {
+            return L10n.t("Using the built-in list. Tap to pick a ClearURLs rules file, like data.min.json, from this phone.");
+        }
+        return counts[1] == 0 ? L10n.f("Using your file. Sites: %1$d. Tap to pick another.", counts[0])
+                : L10n.f("Using your file. Sites: %1$d, patterns skipped: %2$d. Tap to pick another.", counts[0], counts[1]);
+    }
+
+    /** Forgets the rules file at once; there's nothing to forget without one. */
+    private Preference builtInListRow(Context context) {
+        Row row = new Row(context);
+        row.actsAtOnce = true;
+        row.setKey(CLEARURLS_BUILT_IN_ROW);
+        row.setTitle(L10n.t("Use the built-in list"));
+        row.setPersistent(false);
+        row.setSummary(L10n.t("Forgets your rules file and goes back to the list built into this app."));
+        row.setEnabled(ClearUrls.pickedCounts(context) != null);
+        row.setOnPreferenceClickListener(p -> {
+            useBuiltInList(context);
+            return true;
+        });
+        return row;
+    }
+
+    private void refreshClearUrlsRows() {
+        Preference file = findPreference(CLEARURLS_FILE_ROW);
+        if (file != null) file.setSummary(clearUrlsFileSummary(getContext()));
+        Preference builtIn = findPreference(CLEARURLS_BUILT_IN_ROW);
+        if (builtIn != null) builtIn.setEnabled(ClearUrls.pickedCounts(getContext()) != null);
+    }
+
+    /**
+     * The phone's file picker, for JSON. Phones label a .json file as JSON, text or plain bytes, so
+     * all three are offered and the file's contents decide.
+     */
+    void pickClearUrlsFile() {
+        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE)
+                .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
+        try {
+            startActivityForResult(picker, CLEARURLS_FILE_REQUEST);
+        } catch (ActivityNotFoundException | IllegalStateException missing) {
+            Logger.printInfo(() -> "No file picker: " + missing.getClass().getSimpleName());
+            Utils.showToastLong(L10n.t("Couldn't open the file picker. Try again."));
+        }
+    }
+
+    /** Reads [rules], the picker's answer, off the main thread, then says how it went. */
+    void clearUrlsFileChosen(Uri rules) {
+        Activity activity = getActivity();
+        Context context = activity != null ? activity.getApplicationContext() : Utils.getContext();
+        if (context == null) return;
+        boolean queued = Utils.runOnBackgroundThread(() -> {
+            ClearUrls.Picked picked = null;
+            try {
+                picked = ClearUrls.pick(context, rules);
+            } finally {
+                ClearUrls.Picked result = picked;
+                Utils.runOnMainThread(() -> clearUrlsFileLoaded(result));
+            }
+        });
+        if (!queued) clearUrlsFileLoaded(null);
+    }
+
+    void clearUrlsFileLoaded(@Nullable ClearUrls.Picked picked) {
+        ClearUrls.Loaded result = picked == null ? ClearUrls.Loaded.FAILED : picked.result;
+        if (result == ClearUrls.Loaded.LOADED) {
+            Utils.showToastLong(picked.skipped == 0 ? L10n.f("Rules file loaded. Sites: %1$d", picked.sites)
+                    : L10n.f("Rules file loaded. Sites: %1$d, patterns skipped: %2$d", picked.sites, picked.skipped));
+        } else {
+            Utils.showToastLong(result == ClearUrls.Loaded.NOT_A_LIST ? L10n.t("That file isn't a ClearURLs rules list.")
+                    : result == ClearUrls.Loaded.TOO_LARGE ? L10n.t("That rules file is too large.")
+                    : L10n.t("Couldn't load the rules file. Try again."));
+        }
+        if (getPreferenceScreen() != null) refreshClearUrlsRows();
+    }
+
+    void useBuiltInList(Context context) {
+        if (SettingsLock.refuses()) return;
+        if (ClearUrls.useBuiltIn(context)) {
+            Utils.showToastLong(L10n.t("Back to the built-in list."));
+        } else {
+            Utils.showToastLong(L10n.t("Couldn't remove the rules file. Try again."));
+        }
+        refreshClearUrlsRows();
     }
 
     /** Deletes the font. Text that already has it keeps it until Telegram restarts. */

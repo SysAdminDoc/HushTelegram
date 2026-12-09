@@ -1412,6 +1412,20 @@ Wherever links are cleaned, the ClearURLs rule list picks which tags go. It know
 # context: Switch under Links (#142). A redirect link is a tracker's address that only forwards you to the real page, like Google's /url?q= links.
 Skip redirect links	Пропускать ссылки-переадресации
 Wherever links are cleaned, a link that only bounces you through a tracker, like Google's or YouTube's, becomes the address it leads to.	Везде, где ссылки очищаются, ссылка, которая лишь проводит вас через трекер вроде Google или YouTube, заменяется адресом, куда она ведёт.
+# context: Rows and messages under Links (#142) for a rules file picked from the phone. ClearURLs is the name of an open-source project and its list of tracking tags; keep the name. data.min.json is a file name; keep it. A site is a website the list has rules for; a pattern is one of its rules.
+ClearURLs rules file	Файл правил ClearURLs
+Using the built-in list. Tap to pick a ClearURLs rules file, like data.min.json, from this phone.	Используется встроенный список. Нажмите, чтобы выбрать на телефоне файл правил ClearURLs, например data.min.json.
+Using your file. Sites: %1$d. Tap to pick another.	Используется ваш файл. Сайтов: %1$d. Нажмите, чтобы выбрать другой.
+Using your file. Sites: %1$d, patterns skipped: %2$d. Tap to pick another.	Используется ваш файл. Сайтов: %1$d, пропущено шаблонов: %2$d. Нажмите, чтобы выбрать другой.
+Use the built-in list	Встроенный список
+Forgets your rules file and goes back to the list built into this app.	Забывает ваш файл правил и возвращает список, встроенный в приложение.
+Rules file loaded. Sites: %1$d	Файл правил загружен. Сайтов: %1$d
+Rules file loaded. Sites: %1$d, patterns skipped: %2$d	Файл загружен. Сайтов: %1$d, пропущено шаблонов: %2$d
+That file isn't a ClearURLs rules list.	Этот файл не является списком правил ClearURLs.
+That rules file is too large.	Этот файл правил слишком большой.
+Couldn't load the rules file. Try again.	Не удалось загрузить файл правил. Попробуйте ещё раз.
+Back to the built-in list.	Снова используется встроенный список.
+Couldn't remove the rules file. Try again.	Не удалось удалить файл правил. Попробуйте ещё раз.
 # context: Third switch under Faster downloads on the Playback page (#53). An upload is sending a file to Telegram; pieces are the chunks it is cut into.
 Faster uploads	Быстрая отправка файлов
 Uploads keep four times as many pieces on their way at once. Telegram's servers still decide how fast an account can send. The next upload picks this up.	При отправке файлов одновременно идёт вчетверо больше частей. Серверы Telegram по-прежнему решают, насколько быстро аккаунт может отправлять. Изменение подхватит следующая отправка.

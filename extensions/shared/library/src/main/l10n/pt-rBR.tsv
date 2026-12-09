@@ -1365,6 +1365,20 @@ Wherever links are cleaned, the ClearURLs rule list picks which tags go. It know
 # context: Switch under Links (#142). A redirect link is a tracker's address that only forwards you to the real page, like Google's /url?q= links.
 Skip redirect links	Pular links de redirecionamento
 Wherever links are cleaned, a link that only bounces you through a tracker, like Google's or YouTube's, becomes the address it leads to.	Onde quer que os links sejam limpos, um link que só faz você passar por um rastreador, como o do Google ou do YouTube, vira o endereço para onde ele leva.
+# context: Rows and messages under Links (#142) for a rules file picked from the phone. ClearURLs is the name of an open-source project and its list of tracking tags; keep the name. data.min.json is a file name; keep it. A site is a website the list has rules for; a pattern is one of its rules.
+ClearURLs rules file	Arquivo de regras do ClearURLs
+Using the built-in list. Tap to pick a ClearURLs rules file, like data.min.json, from this phone.	Usando a lista integrada. Toque para escolher um arquivo de regras do ClearURLs, como data.min.json, deste celular.
+Using your file. Sites: %1$d. Tap to pick another.	Usando seu arquivo. Sites: %1$d. Toque para escolher outro.
+Using your file. Sites: %1$d, patterns skipped: %2$d. Tap to pick another.	Usando seu arquivo. Sites: %1$d, padrões ignorados: %2$d. Toque para escolher outro.
+Use the built-in list	Usar a lista integrada
+Forgets your rules file and goes back to the list built into this app.	Esquece seu arquivo de regras e volta para a lista integrada a este app.
+Rules file loaded. Sites: %1$d	Arquivo de regras carregado. Sites: %1$d
+Rules file loaded. Sites: %1$d, patterns skipped: %2$d	Arquivo carregado. Sites: %1$d, padrões ignorados: %2$d
+That file isn't a ClearURLs rules list.	Esse arquivo não é uma lista de regras do ClearURLs.
+That rules file is too large.	Esse arquivo de regras é grande demais.
+Couldn't load the rules file. Try again.	Não foi possível carregar o arquivo de regras. Tente de novo.
+Back to the built-in list.	De volta à lista integrada.
+Couldn't remove the rules file. Try again.	Não foi possível remover o arquivo de regras. Tente de novo.
 # context: Third switch under Faster downloads on the Playback page (#53). An upload is sending a file to Telegram; pieces are the chunks it is cut into.
 Faster uploads	Envios mais rápidos
 Uploads keep four times as many pieces on their way at once. Telegram's servers still decide how fast an account can send. The next upload picks this up.	Os envios mantêm quatro vezes mais partes a caminho ao mesmo tempo. Os servidores do Telegram ainda decidem a velocidade de envio de uma conta. O próximo envio já usa isso.

@@ -599,13 +599,14 @@
     {
       "paths": [
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/ClearUrls.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/PatternGuard.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/links/SentLinksSupport.kt"
       ],
       "origin": "original",
       "upstream": "https://github.com/SysAdminDoc/HushTelegram",
       "via": [],
       "license": "GPL-3.0-only",
-      "changes": "Written for HushTelegram (#142): a reader that applies the ClearURLs rule list to one link, redirect unwrapping included, and the hook that cleans the links in a message as it is sent."
+      "changes": "Written for HushTelegram (#142): a reader that applies the ClearURLs rule list to one link, redirect unwrapping included, the hook that cleans the links in a message as it is sent, and the checks a rules file picked from the phone passes before its patterns run."
     }
   ]
 }

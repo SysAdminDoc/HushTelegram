@@ -1364,6 +1364,20 @@ Wherever links are cleaned, the ClearURLs rule list picks which tags go. It know
 # context: Switch under Links (#142). A redirect link is a tracker's address that only forwards you to the real page, like Google's /url?q= links.
 Skip redirect links	Пропускане на пренасочващите връзки
 Wherever links are cleaned, a link that only bounces you through a tracker, like Google's or YouTube's, becomes the address it leads to.	Навсякъде, където връзките се почистват, връзка, която само ви прекарва през проследяващ сайт, като този на Google или YouTube, се заменя с адреса, към който води.
+# context: Rows and messages under Links (#142) for a rules file picked from the phone. ClearURLs is the name of an open-source project and its list of tracking tags; keep the name. data.min.json is a file name; keep it. A site is a website the list has rules for; a pattern is one of its rules.
+ClearURLs rules file	Файл с правила на ClearURLs
+Using the built-in list. Tap to pick a ClearURLs rules file, like data.min.json, from this phone.	Използва се вграденият списък. Докоснете, за да изберете файл с правила на ClearURLs, например data.min.json, от този телефон.
+Using your file. Sites: %1$d. Tap to pick another.	Използва се вашият файл. Сайтове: %1$d. Докоснете, за да изберете друг.
+Using your file. Sites: %1$d, patterns skipped: %2$d. Tap to pick another.	Използва се вашият файл. Сайтове: %1$d, пропуснати шаблони: %2$d. Докоснете, за да изберете друг.
+Use the built-in list	Използване на вградения списък
+Forgets your rules file and goes back to the list built into this app.	Забравя вашия файл с правила и се връща към списъка, вграден в приложението.
+Rules file loaded. Sites: %1$d	Файлът с правила е зареден. Сайтове: %1$d
+Rules file loaded. Sites: %1$d, patterns skipped: %2$d	Файлът е зареден. Сайтове: %1$d, пропуснати шаблони: %2$d
+That file isn't a ClearURLs rules list.	Този файл не е списък с правила на ClearURLs.
+That rules file is too large.	Този файл с правила е твърде голям.
+Couldn't load the rules file. Try again.	Файлът с правила не можа да се зареди. Опитайте отново.
+Back to the built-in list.	Обратно към вградения списък.
+Couldn't remove the rules file. Try again.	Файлът с правила не можа да се премахне. Опитайте отново.
 # context: Third switch under Faster downloads on the Playback page (#53). An upload is sending a file to Telegram; pieces are the chunks it is cut into.
 Faster uploads	По-бързи качвания
 Uploads keep four times as many pieces on their way at once. Telegram's servers still decide how fast an account can send. The next upload picks this up.	Качването държи четири пъти повече части в движение едновременно. Сървърите на Telegram пак решават колко бързо може да изпраща един акаунт. Следващото качване ще го използва.

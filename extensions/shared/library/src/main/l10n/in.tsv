@@ -1368,6 +1368,20 @@ Wherever links are cleaned, the ClearURLs rule list picks which tags go. It know
 # context: Switch under Links (#142). A redirect link is a tracker's address that only forwards you to the real page, like Google's /url?q= links.
 Skip redirect links	Lewati tautan pengalihan
 Wherever links are cleaned, a link that only bounces you through a tracker, like Google's or YouTube's, becomes the address it leads to.	Di mana pun tautan dibersihkan, tautan yang hanya melewatkan Anda lewat pelacak, seperti milik Google atau YouTube, diganti dengan alamat tujuannya.
+# context: Rows and messages under Links (#142) for a rules file picked from the phone. ClearURLs is the name of an open-source project and its list of tracking tags; keep the name. data.min.json is a file name; keep it. A site is a website the list has rules for; a pattern is one of its rules.
+ClearURLs rules file	File aturan ClearURLs
+Using the built-in list. Tap to pick a ClearURLs rules file, like data.min.json, from this phone.	Memakai daftar bawaan. Ketuk untuk memilih file aturan ClearURLs, seperti data.min.json, dari ponsel ini.
+Using your file. Sites: %1$d. Tap to pick another.	Memakai file Anda. Situs: %1$d. Ketuk untuk memilih yang lain.
+Using your file. Sites: %1$d, patterns skipped: %2$d. Tap to pick another.	Memakai file Anda. Situs: %1$d, pola dilewati: %2$d. Ketuk untuk memilih yang lain.
+Use the built-in list	Pakai daftar bawaan
+Forgets your rules file and goes back to the list built into this app.	Melupakan file aturan Anda dan kembali ke daftar bawaan aplikasi ini.
+Rules file loaded. Sites: %1$d	File aturan dimuat. Situs: %1$d
+Rules file loaded. Sites: %1$d, patterns skipped: %2$d	File aturan dimuat. Situs: %1$d, pola dilewati: %2$d
+That file isn't a ClearURLs rules list.	File itu bukan daftar aturan ClearURLs.
+That rules file is too large.	File aturan itu terlalu besar.
+Couldn't load the rules file. Try again.	File aturan tidak dapat dimuat. Coba lagi.
+Back to the built-in list.	Kembali ke daftar bawaan.
+Couldn't remove the rules file. Try again.	File aturan tidak dapat dihapus. Coba lagi.
 # context: Third switch under Faster downloads on the Playback page (#53). An upload is sending a file to Telegram; pieces are the chunks it is cut into.
 Faster uploads	Unggahan lebih cepat
 Uploads keep four times as many pieces on their way at once. Telegram's servers still decide how fast an account can send. The next upload picks this up.	Unggahan menjaga empat kali lebih banyak bagian dalam perjalanan sekaligus. Server Telegram tetap menentukan seberapa cepat akun dapat mengirim. Unggahan berikutnya akan memakainya.

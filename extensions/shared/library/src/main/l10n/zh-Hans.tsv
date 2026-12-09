@@ -1336,6 +1336,20 @@ Wherever links are cleaned, the ClearURLs rule list picks which tags go. It know
 # context: Switch under Links (#142). A redirect link is a tracker's address that only forwards you to the real page, like Google's /url?q= links.
 Skip redirect links	跳过跳转链接
 Wherever links are cleaned, a link that only bounces you through a tracker, like Google's or YouTube's, becomes the address it leads to.	凡是会清理链接的地方，只是让你经过跟踪器（比如 Google 或 YouTube 的）再跳转的链接，会直接换成它指向的地址.
+# context: Rows and messages under Links (#142) for a rules file picked from the phone. ClearURLs is the name of an open-source project and its list of tracking tags; keep the name. data.min.json is a file name; keep it. A site is a website the list has rules for; a pattern is one of its rules.
+ClearURLs rules file	ClearURLs 规则文件
+Using the built-in list. Tap to pick a ClearURLs rules file, like data.min.json, from this phone.	正在使用内置列表。点按即可从此手机选择 ClearURLs 规则文件，例如 data.min.json。
+Using your file. Sites: %1$d. Tap to pick another.	正在使用你的文件。网站：%1$d。点按可选择其他文件。
+Using your file. Sites: %1$d, patterns skipped: %2$d. Tap to pick another.	正在使用你的文件。网站：%1$d，跳过的规则：%2$d。点按可选择其他文件。
+Use the built-in list	使用内置列表
+Forgets your rules file and goes back to the list built into this app.	忘记你的规则文件，改回此应用内置的列表。
+Rules file loaded. Sites: %1$d	规则文件已加载。网站：%1$d
+Rules file loaded. Sites: %1$d, patterns skipped: %2$d	规则文件已加载。网站：%1$d，跳过的规则：%2$d
+That file isn't a ClearURLs rules list.	该文件不是 ClearURLs 规则列表。
+That rules file is too large.	该规则文件太大。
+Couldn't load the rules file. Try again.	无法加载规则文件。请重试。
+Back to the built-in list.	已改回内置列表。
+Couldn't remove the rules file. Try again.	无法移除规则文件。请重试。
 # context: Third switch under Faster downloads on the Playback page (#53). An upload is sending a file to Telegram; pieces are the chunks it is cut into.
 Faster uploads	加速上传
 Uploads keep four times as many pieces on their way at once. Telegram's servers still decide how fast an account can send. The next upload picks this up.	上传时同时发送的分块数量变为原来的四倍。账号的发送速度仍由 Telegram 的服务器决定。下一次上传时生效.
