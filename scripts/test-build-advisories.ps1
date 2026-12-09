@@ -69,8 +69,8 @@ function Assert-ReviewedBuildGraph($Report) {
     $settingsVersions = @{
         'org.bitbucket.b_c:jose4j' = '0.9.7'; 'org.jdom:jdom2' = '2.0.6.1'
         'org.jetbrains.kotlin:kotlin-gradle-plugin' = '2.4.21'
-        'org.bouncycastle:bcprov-jdk18on' = '1.86'; 'org.bouncycastle:bcpkix-jdk18on' = '1.86'
-        'org.bouncycastle:bcutil-jdk18on' = '1.86'
+        'org.bouncycastle:bcprov-jdk18on' = '1.87'; 'org.bouncycastle:bcpkix-jdk18on' = '1.87'
+        'org.bouncycastle:bcutil-jdk18on' = '1.87'
     }
     foreach ($package in $settingsVersions.Keys) {
         $parts = $package.Split(':')
@@ -101,8 +101,8 @@ function New-ReviewedBuildReport {
     $modules = [ordered]@{
         'org.bitbucket.b_c:jose4j' = '0.9.7'
         'org.jdom:jdom2' = '2.0.6.1'; 'org.jetbrains.kotlin:kotlin-gradle-plugin' = '2.4.21'
-        'org.bouncycastle:bcprov-jdk18on' = '1.86'; 'org.bouncycastle:bcpkix-jdk18on' = '1.86'
-        'org.bouncycastle:bcutil-jdk18on' = '1.86'
+        'org.bouncycastle:bcprov-jdk18on' = '1.87'; 'org.bouncycastle:bcpkix-jdk18on' = '1.87'
+        'org.bouncycastle:bcutil-jdk18on' = '1.87'
         'com.google.guava:guava' = '33.8.0-jre'
     }
     # The Gradle this repo builds with, outside every recorded advisory, so these cases are about the libraries.

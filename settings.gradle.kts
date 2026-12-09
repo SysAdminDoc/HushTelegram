@@ -49,7 +49,7 @@ pluginManagement {
 // :patches and :extensions:telegram each force their own graphs to
 // the reviewed release, but neither reaches this one: a force on a project configuration cannot
 // touch the classpath the plugins themselves resolve on, and that classpath is where the
-// signing code actually runs. 1.86 is spelled out here rather than read from
+// signing code actually runs. 1.87 is spelled out here rather than read from
 // gradle/libs.versions.toml because the version catalog does not exist yet at this point in the
 // build; the catalog pins the same value and says why it is that one. Move both together.
 buildscript {
@@ -57,7 +57,7 @@ buildscript {
         val isSettingsClasspath = name == "classpath"
         resolutionStrategy.eachDependency {
             if (requested.group == "org.bouncycastle") {
-                useVersion("1.86")
+                useVersion("1.87")
             }
             // Guava up to 33.7.1 has CVE-2026-102554 and up to 33.7.2 CVE-2026-118042. The Morphe
             // plugin 2.2.0 asks for 33.8.0-jre itself and its patcher for 33.5.0;
