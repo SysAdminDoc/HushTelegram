@@ -1017,6 +1017,12 @@ public class HushTelegramPreferenceFragmentTest {
             assertEquals("Telegram's size. A bigger size shows fewer, bigger stickers in the sticker panel and its search. "
                     + "A chat picks this up the next time you open it.",
                     String.valueOf(page.findPreference(HushTelegramPreferenceFragment.STICKER_PANEL_ROW).getSummary()));
+            assertEquals("Recent stickers to keep", String.valueOf(page.findPreference(HushTelegramPreferenceFragment.RECENT_STICKERS_ROW).getTitle()));
+            // The Recently Used section keeps Telegram's 20 until a bigger number is picked (#141).
+            assertEquals("Telegram's 20. The sticker panel's Recently Used section shows up to this many stickers you've sent. "
+                    + "Telegram's servers keep their own limit, and any past it stay on this phone only, where a refresh "
+                    + "can drop them.",
+                    String.valueOf(page.findPreference(HushTelegramPreferenceFragment.RECENT_STICKERS_ROW).getSummary()));
             assertEquals("Ignore mentions in muted chats", String.valueOf(page.findPreference(Settings.IGNORE_MUTED_MENTIONS.key).getTitle()));
             assertEquals("Mentions and replies in groups or channels you've muted no longer notify you. Chats you "
                     + "haven't muted notify as before.",
@@ -1725,6 +1731,55 @@ public class HushTelegramPreferenceFragmentTest {
             assertEquals(Integer.valueOf(75), Settings.STICKER_SIZE.savedValue());
         } finally {
             Settings.STICKER_PANEL_SIZE.resetToDefault();
+        }
+    }
+
+    /**
+     * Change sticker size brings a Recent stickers to keep row right after Sticker panel size when
+     * the recent stickers' hooks went in (#141). A tap lists Telegram's 20, 50, 100 and 200 with the
+     * saved one checked, and a pick saves it at once and closes the list. A build whose recent
+     * stickers couldn't take the hooks has no row.
+     */
+    @Test
+    public void theRecentStickersRowListsTheCountsAndSavesThePick() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.CHANGE_STICKER_SIZE);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.KEEP_STICKER_CACHE,
+                PatchFamily.Capability.STICKER_PANEL_SIZE);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(HushTelegramPreferenceFragment.RECENT_STICKERS_ROW));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            int panel = indexOfKey(rows, HushTelegramPreferenceFragment.STICKER_PANEL_ROW);
+            Preference recent = rows.get(panel + 1);
+            assertEquals(HushTelegramPreferenceFragment.RECENT_STICKERS_ROW, recent.getKey());
+            assertEquals("Look and feel", String.valueOf(recent.getParent().getTitle()));
+            assertFalse("it stores nothing itself", recent.isPersistent());
+
+            assertTrue(recent.getOnPreferenceClickListener().onPreferenceClick(recent));
+            ShadowLooper.idleMainLooper();
+            AlertDialog list = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertTrue(list.isShowing());
+            assertEquals("Recent stickers to keep", String.valueOf(shadowOf(list).getTitle()));
+            ListView choices = list.getListView();
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < choices.getCount(); i++) labels.add(String.valueOf(choices.getAdapter().getItem(i)));
+            assertEquals(Arrays.asList("Telegram's 20", "50", "100", "200"), labels);
+            assertEquals("the saved count is checked", 0, choices.getCheckedItemPosition());
+
+            shadowOf(list).clickOnItem(2);
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals(100, (int) Settings.RECENT_STICKERS.savedValue());
+            assertEquals("100. The sticker panel's Recently Used section shows up to this many stickers you've sent. "
+                    + "Telegram's servers keep their own limit, and any past it stay on this phone only, where a refresh "
+                    + "can drop them.", String.valueOf(recent.getSummary()));
+            assertFalse("picking a count leaves the switch alone", Settings.CHANGE_STICKER_SIZE.savedValue());
+            assertEquals("the panel size stays Telegram's", Integer.valueOf(72), Settings.STICKER_PANEL_SIZE.savedValue());
+        } finally {
+            Settings.RECENT_STICKERS.resetToDefault();
         }
     }
 

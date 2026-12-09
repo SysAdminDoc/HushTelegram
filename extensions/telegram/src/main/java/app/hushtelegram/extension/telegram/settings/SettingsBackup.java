@@ -62,6 +62,7 @@ import app.hushtelegram.extension.telegram.misc.SaveDownloads;
 import app.hushtelegram.extension.telegram.misc.StorageFolder;
 import app.hushtelegram.extension.telegram.misc.MessageFilters;
 import app.hushtelegram.extension.telegram.misc.OutsideTranslate;
+import app.hushtelegram.extension.telegram.misc.RecentStickers;
 import app.hushtelegram.extension.telegram.misc.StickerPanel;
 import app.hushtelegram.extension.telegram.misc.StickerSize;
 import app.hushtelegram.extension.telegram.misc.TitleEmoji;
@@ -358,13 +359,13 @@ public final class SettingsBackup {
      * The numbers a file carries, each one of a few choices: the sticker size, how many days call
      * recordings stay, the chat list's avatar size, how much the picture behind the lists is
      * dimmed, how many days kept deleted messages stay, the sticker panel's size, the chat list
-     * banner's opacity and picture zoom and how far a double tap skips a video. A build from before
-     * them counts the name as unknown and
+     * banner's opacity and picture zoom, how far a double tap skips a video and how many recent
+     * stickers the panel shows. A build from before them counts the name as unknown and
      * leaves it out.
      */
     static final List<IntegerSetting> NUMBERS = Arrays.asList(Settings.STICKER_SIZE, Settings.RECORD_CALLS_KEEP_DAYS,
             Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE,
-            Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM, Settings.VIDEO_SEEK_SECONDS);
+            Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM, Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS);
 
     /**
      * The short texts a file carries as they're saved: the emoji beside the chat list's title, the
@@ -894,6 +895,7 @@ public final class SettingsBackup {
         if (setting == Settings.CHAT_LIST_AVATAR_SIZE) return ChatListAvatar.percent(value) == value;
         if (setting == Settings.LIST_BACKGROUND_DIM) return ListBackground.dimOffered(value);
         if (setting == Settings.STICKER_PANEL_SIZE) return StickerPanel.choice(value) == value;
+        if (setting == Settings.RECENT_STICKERS) return RecentStickers.choice(value) == value;
         if (setting == Settings.CHAT_LIST_BANNER_OPACITY) return ChatListBanner.opacityOffered(value);
         if (setting == Settings.CHAT_LIST_BANNER_ZOOM) return ChatListBanner.zoomOffered(value);
         if (setting == Settings.VIDEO_SEEK_SECONDS) return VideoSeek.CHOICES.contains(value);

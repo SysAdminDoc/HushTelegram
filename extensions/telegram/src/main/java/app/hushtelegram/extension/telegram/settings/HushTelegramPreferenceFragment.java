@@ -118,6 +118,7 @@ import app.hushtelegram.extension.telegram.misc.ListBackground;
 import app.hushtelegram.extension.telegram.misc.OutsideTranslate;
 import app.hushtelegram.extension.telegram.misc.PickedFilters;
 import app.hushtelegram.extension.telegram.misc.ProxyOrder;
+import app.hushtelegram.extension.telegram.misc.RecentStickers;
 import app.hushtelegram.extension.telegram.misc.RecordChats;
 import app.hushtelegram.extension.telegram.misc.VoiceChanger;
 import app.hushtelegram.extension.telegram.misc.SaveDownloads;
@@ -172,6 +173,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String STICKER_SIZE_ROW = "action_sticker_size";
     /** The Sticker panel size row's key. The size itself is saved under {@link Settings#STICKER_PANEL_SIZE}. */
     static final String STICKER_PANEL_ROW = "action_sticker_panel_size";
+    /** The Recent stickers to keep row's key. The number itself is saved under {@link Settings#RECENT_STICKERS}. */
+    static final String RECENT_STICKERS_ROW = "action_recent_stickers";
     /** The Avatar size row's key. The size itself is saved under {@link Settings#CHAT_LIST_AVATAR_SIZE}. */
     static final String AVATAR_SIZE_ROW = "action_chat_list_avatar_size";
     /** The Gallery folder row's key. The choice itself is saved under {@link Settings#GALLERY_FOLDER}. */
@@ -448,6 +451,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (avatarSize != null) avatarSize.setSummary(avatarSizeSummary());
         Preference panelSize = findPreference(STICKER_PANEL_ROW);
         if (panelSize != null) panelSize.setSummary(stickerPanelSummary());
+        Preference recentStickers = findPreference(RECENT_STICKERS_ROW);
+        if (recentStickers != null) recentStickers.setSummary(recentStickersSummary());
         Preference emoji = findPreference(TitleEmojiEditor.KEY);
         if (emoji != null) emoji.setSummary(TitleEmojiEditor.summary(Settings.TITLE_EMOJI.savedValue()));
         Preference ownTitle = findPreference(TitleEmojiEditor.TITLE_KEY);
@@ -1908,6 +1913,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "download again. Clearing the cache yourself still removes them.")));
             }
             if (PatchFamily.Capability.STICKER_PANEL_SIZE.installed()) page.addPreference(stickerPanelRow(context));
+            if (PatchFamily.Capability.RECENT_STICKERS.installed()) page.addPreference(recentStickersRow(context));
         }
         if (build.contains(PatchFamily.HIDE_CHANNEL_BUTTONS)) {
             on(pages, PatchFamily.HIDE_CHANNEL_BUTTONS).addPreference(toggle(context, Settings.HIDE_CHANNEL_BUTTONS, L10n.t("Hide channel bar buttons"),
@@ -3045,6 +3051,72 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (choice == StickerPanel.CHOICES[1]) return L10n.t("Large");
         if (choice == StickerPanel.CHOICES[2]) return L10n.t("Larger");
         return L10n.t("Telegram's size");
+    }
+
+    /**
+     * How many recent stickers the sticker panel shows (#141): the row says the number picked, and a
+     * tap lists the others.
+     */
+    private Preference recentStickersRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(RECENT_STICKERS_ROW);
+        row.setTitle(L10n.t("Recent stickers to keep"));
+        row.setPersistent(false);
+        row.setSummary(recentStickersSummary());
+        row.setOnPreferenceClickListener(p -> {
+            showRecentStickerCounts(context, p);
+            return true;
+        });
+        return row;
+    }
+
+    /** The recent sticker counts, picked the way {@link #showStickerPanelSizes} picks a panel size. */
+    void showRecentStickerCounts(Context context, Preference row) {
+        if (SettingsLock.refuses()) return;
+        CharSequence[] labels = new CharSequence[RecentStickers.CHOICES.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = recentStickersLabel(RecentStickers.CHOICES[i]);
+        show(new AlertDialog.Builder(context)
+                .setTitle(L10n.t("Recent stickers to keep"))
+                .setSingleChoiceItems(labels, savedRecentStickersChoice(), (dialog, which) -> {
+                    boolean started = save((AlertDialog) dialog,
+                            () -> Settings.RECENT_STICKERS.saveCommitted(RecentStickers.CHOICES[which]), landed -> {
+                                if (landed) {
+                                    row.setSummary(recentStickersSummary());
+                                    dialog.dismiss();
+                                } else {
+                                    checkSavedRecentStickers((AlertDialog) dialog);
+                                    Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+                                }
+                            });
+                    if (!started) checkSavedRecentStickers((AlertDialog) dialog);
+                })
+                .setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    /** Where the saved number sits among the choices. One that's none of them reads as Telegram's. */
+    static int savedRecentStickersChoice() {
+        int saved = RecentStickers.choice(Settings.RECENT_STICKERS.savedValue());
+        for (int i = 0; i < RecentStickers.CHOICES.length; i++) {
+            if (RecentStickers.CHOICES[i] == saved) return i;
+        }
+        return -1;
+    }
+
+    private static void checkSavedRecentStickers(AlertDialog dialog) {
+        dialog.getListView().setItemChecked(savedRecentStickersChoice(), true);
+    }
+
+    static String recentStickersSummary() {
+        return L10n.f("%1$s. The sticker panel's Recently Used section shows up to this many stickers you've sent. Telegram's "
+                + "servers keep their own limit, and any past it stay on this phone only, where a refresh can drop them.",
+                recentStickersLabel(Settings.RECENT_STICKERS.savedValue()));
+    }
+
+    /** A recent sticker count's name: Telegram's 20, or the number. One that isn't a choice reads as Telegram's. */
+    static String recentStickersLabel(int count) {
+        int choice = RecentStickers.choice(count);
+        if (choice == RecentStickers.TELEGRAM) return L10n.f("Telegram's %1$s", String.valueOf(RecentStickers.TELEGRAM));
+        return String.valueOf(choice);
     }
 
     /** The size chat list avatars show at: the row says the one picked, and a tap lists the others. */

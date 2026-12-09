@@ -145,6 +145,7 @@ public class PatchFamilyTest {
         Settings.KEEP_STICKER_CACHE.resetToDefault();
         Settings.STICKER_SIZE.resetToDefault();
         Settings.STICKER_PANEL_SIZE.resetToDefault();
+        Settings.RECENT_STICKERS.resetToDefault();
         Settings.IGNORE_MUTED_MENTIONS.resetToDefault();
         Settings.HIDE_BLOCKED_IN_GROUPS.resetToDefault();
         Settings.IGNORE_LIST.resetToDefault();
@@ -621,10 +622,17 @@ public class PatchFamilyTest {
         assertEquals(72, (int) Settings.STICKER_PANEL_SIZE.defaultValue);
         assertEquals(72, Settings.STICKER_PANEL_SIZE.minimum());
         assertEquals(120, Settings.STICKER_PANEL_SIZE.maximum());
-        assertEquals(EnumSet.of(PatchFamily.Capability.KEEP_STICKER_CACHE, PatchFamily.Capability.STICKER_PANEL_SIZE),
+        // Recent stickers to keep starts at Telegram's 20 (#141).
+        assertEquals(20, (int) Settings.RECENT_STICKERS.defaultValue);
+        assertEquals(20, Settings.RECENT_STICKERS.minimum());
+        assertEquals(200, Settings.RECENT_STICKERS.maximum());
+        assertEquals(EnumSet.of(PatchFamily.Capability.KEEP_STICKER_CACHE, PatchFamily.Capability.STICKER_PANEL_SIZE,
+                        PatchFamily.Capability.RECENT_STICKERS),
                 family.expectedCapabilities());
         assertEquals("stickerPanelSize", PatchFamily.Capability.STICKER_PANEL_SIZE.statusMethod);
         assertTrue(PatchFamily.Capability.STICKER_PANEL_SIZE.rowOnly);
+        assertEquals("recentStickers", PatchFamily.Capability.RECENT_STICKERS.statusMethod);
+        assertTrue(PatchFamily.Capability.RECENT_STICKERS.rowOnly);
         assertOnItsPage(family);
     }
 

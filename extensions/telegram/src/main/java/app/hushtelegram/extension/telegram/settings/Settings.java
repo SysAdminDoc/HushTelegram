@@ -705,6 +705,14 @@ public class Settings extends BaseSettings {
             new IntegerSetting("hushtelegram_sticker_panel_size", 72).withRange(72, 120);
 
     /**
+     * How many recent stickers the sticker panel shows, and the least the phone keeps: one of
+     * RecentStickers.CHOICES. Telegram's 20 leaves the panel as it ships
+     * ({@link app.hushtelegram.extension.telegram.misc.RecentStickers}).
+     */
+    public static final IntegerSetting RECENT_STICKERS =
+            new IntegerSetting("hushtelegram_recent_stickers", 20).withRange(20, 200);
+
+    /**
      * A mention or a reply to you in a muted group or channel stays as quiet as the rest of the chat.
      */
     public static final BooleanSetting IGNORE_MUTED_MENTIONS =

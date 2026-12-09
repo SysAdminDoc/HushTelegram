@@ -540,6 +540,10 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Sticker panel size"),
                         HushTelegramPreferenceFragment.stickerPanelLabel(Settings.STICKER_PANEL_SIZE.savedValue()),
                         HushTelegramPreferenceFragment.stickerPanelLabel((Integer) change.getValue())));
+            } else if (change.getKey() == Settings.RECENT_STICKERS) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Recent stickers to keep"),
+                        HushTelegramPreferenceFragment.recentStickersLabel(Settings.RECENT_STICKERS.savedValue()),
+                        HushTelegramPreferenceFragment.recentStickersLabel((Integer) change.getValue())));
             } else if (change.getKey() == Settings.LIST_BACKGROUND_DIM) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Background dim"),
                         HushTelegramPreferenceFragment.percent(Settings.LIST_BACKGROUND_DIM.savedValue()),
