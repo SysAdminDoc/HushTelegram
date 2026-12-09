@@ -2797,3 +2797,7 @@ Sticker pack %1$s	Пакет стикери %1$s
 GIF %1$s	GIF %1$s
 # context: Line in that dialog for a hidden photo, video or file. %1$s is its file name, or its ID
 Media %1$s	Медия %1$s
+# context: Item in a message's long-press menu (#120) on view-once or timed media that Keep view-once and timed media holds. It tells the sender this one photo or video was opened
+Mark as opened	Отбележи като отворено
+# context: Shown once that opened mark has gone out
+Marked as opened.	Отбелязано като отворено.

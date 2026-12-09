@@ -2801,3 +2801,7 @@ Sticker pack %1$s	贴纸包 %1$s
 GIF %1$s	GIF %1$s
 # context: Line in that dialog for a hidden photo, video or file. %1$s is its file name, or its ID
 Media %1$s	媒体 %1$s
+# context: Item in a message's long-press menu (#120) on view-once or timed media that Keep view-once and timed media holds. It tells the sender this one photo or video was opened
+Mark as opened	标记为已打开
+# context: Shown once that opened mark has gone out
+Marked as opened.	已标记为已打开.
