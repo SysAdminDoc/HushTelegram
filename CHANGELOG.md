@@ -22,6 +22,7 @@ Every HushTelegram release, newest first.
 ### Fixed
 
 * **Telegram:** HushTelegram now patches Telegram 13.4.6, telegram.org's build (`org.telegram.messenger.web`, version code 74219) and the Google Play build (`org.telegram.messenger`, version code 74211). Plus Messenger stays on 13.4.3.0 (version code 22790). 13.4.4 isn't offered anymore, so patch 13.4.6.
+* **Telegram:** **Keep voice messages quiet while locked** takes effect now. Patching left its locked phone guard out of every Telegram build without saying so, because Telegram resumes a full screen video when you turn the phone upright, and the patch took that for a way around the guard.
 * **Telegram:** Patching on a phone with a 32-bit Morphe Manager no longer depends on float math that its Java runtime can get wrong. Two patches compared a number from Telegram's code against a float, and they now compare its exact bits instead.
 * **Telegram:** Translate this chat, Translate into, My messages and the other HushTelegram items in a chat's menu work again on Telegram 13.4, and a tap that can't start now says so. (#162)
 * **Telegram:** Expand all quotes no longer crashes Telegram, and Show all spoilers no longer brings up the delete prompt. (#156)
