@@ -66,6 +66,7 @@ public class KeepDeletedTest {
         Settings.RED_DELETED_LABEL.resetToDefault();
         Settings.KEEP_OWN_DELETED.resetToDefault();
         Settings.KEEP_DELETED_DAYS.resetToDefault();
+        Settings.KEEP_TIMED_MEDIA.resetToDefault();
         KeepDeleted.measuring(null);
         KeepDeleted.persist = REAL_PERSIST;
         KeepDeleted.keys = REAL_KEYS;
@@ -134,6 +135,32 @@ public class KeepDeletedTest {
         telegram.posted.get(0).run();
         assertFalse(KeepDeleted.isKept(SELF, 10, 2));
         assertEquals(Arrays.asList("0:[2]:0"), telegram.stock);
+    }
+
+    @Test public void viewOnceMediaTheSenderDeletesStaysWhileKeepTimedMediaHoldsIt() {
+        // #120: a view-once or timed photo or video, with no chat auto-delete timer on the message.
+        Settings.KEEP_DELETED_MESSAGES.save(true);
+        Fake telegram = new Fake(
+                new KeepDeleted.Row(10, 1, false, true, false, null, true),
+                new KeepDeleted.Row(10, 2, false, true, false, null, false),
+                new KeepDeleted.Row(10, 3, true, true, false, null, true),
+                new KeepDeleted.Row(10, 4, false, true, true, null, true));
+        assertTrue(KeepDeleted.start(telegram, 0, ids(1, 2, 3, 4), 0));
+        telegram.posted.get(0).run();
+        assertFalse("without Keep view-once and timed media it goes the stock way", KeepDeleted.isKept(SELF, 10, 1));
+        assertEquals(Arrays.asList("0:[1, 2, 3, 4]:0"), telegram.stock);
+
+        Settings.KEEP_TIMED_MEDIA.save(true);
+        Fake kept = new Fake(
+                new KeepDeleted.Row(10, 1, false, true, false, null, true),
+                new KeepDeleted.Row(10, 2, false, true, false, null, false),
+                new KeepDeleted.Row(10, 3, true, true, false, null, true),
+                new KeepDeleted.Row(10, 4, false, true, true, null, true));
+        assertTrue(KeepDeleted.start(kept, 0, ids(1, 2, 3, 4), 0));
+        kept.posted.get(0).run();
+        assertTrue("their view-once photo stays", KeepDeleted.isKept(SELF, 10, 1));
+        assertEquals("a chat auto-delete timer, your own and a protected chat's still go the stock way",
+                Arrays.asList("0:[2, 3, 4]:0"), kept.stock);
     }
 
     @Test public void aFailedLookupLeavesEverythingToTelegramAndKeepsNothing() {

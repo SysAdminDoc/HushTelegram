@@ -155,7 +155,7 @@ final class KeepDeletedBridge implements KeepDeleted.Source, KeepEdits.Source {
                 boolean[] data = message == null ? null : flags(message);
                 // A message that can't be read is left to Telegram.
                 rows.add(new KeepDeleted.Row(dialog, id, mine || (data != null && data[0]), timed || data == null || data[1],
-                        data == null || data[2] || chatIsProtected(dialog), message));
+                        data == null || data[2] || chatIsProtected(dialog), message, data != null && data[3]));
             }
         } finally {
             method(cursor.getClass(), "dispose").invoke(cursor);
@@ -362,15 +362,18 @@ final class KeepDeletedBridge implements KeepDeleted.Source, KeepEdits.Source {
         }
     }
 
-    /** Whether [message] is sent by me, disappears on a timer, or can't be saved. */
+    /**
+     * Whether [message] is sent by me, disappears on a timer, or can't be saved, and whether its only
+     * timer is its photo's or video's own (view-once or self-destructing, no chat auto-delete timer).
+     */
     private static boolean[] flags(Object message) throws Exception {
         Class<?> type = message.getClass();
         boolean mine = HostNames.field(type, "out").getBoolean(message);
-        boolean timed = HostNames.field(type, "ttl_period").getInt(message) != 0;
+        boolean chatTimer = HostNames.field(type, "ttl_period").getInt(message) != 0;
         Object media = HostNames.field(type, "media").get(message);
-        if (media != null && HostNames.field(media.getClass(), "ttl_seconds").getInt(media) != 0) timed = true;
+        boolean mediaTimer = media != null && HostNames.field(media.getClass(), "ttl_seconds").getInt(media) != 0;
         boolean noForwards = HostNames.field(type, "noforwards").getBoolean(message);
-        return new boolean[] {mine, timed, noForwards};
+        return new boolean[] {mine, chatTimer || mediaTimer, noForwards, mediaTimer && !chatTimer};
     }
 
     /** A group or channel that doesn't allow saving or forwarding its content. */
