@@ -492,6 +492,7 @@ public enum PatchFamily {
         BEST_QUALITY_MEDIA(FASTER_DOWNLOADS, "bestQualityMedia", "photos and videos in their best quality", true),
         GALLERY_FOLDER(SAVE_DOWNLOADS, "galleryFolder", "gallery folder for saved photos and videos", true),
         STORAGE_FOLDER(SAVE_DOWNLOADS, "storageFolder", "Telegram's own files in internal storage", true),
+        STORAGE_KINDS(SAVE_DOWNLOADS, "storageKinds", "the choice of folders in shared storage", true),
         PLUS_STORAGE_ROWS(SAVE_DOWNLOADS, "plusStorageRows", "Plus Messenger's own storage folder settings", true, true),
         FILE_ICONS_CHAT(SAVE_DOWNLOADS, "fileIconsChat", "file icons and thumbnails in chats", true),
         FILE_ICONS_SHARED(SAVE_DOWNLOADS, "fileIconsShared", "file icons and thumbnails in Shared media", true),

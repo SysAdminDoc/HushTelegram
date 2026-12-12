@@ -1249,6 +1249,22 @@ Keep Telegram's files in internal storage	Simpan file Telegram di penyimpanan in
 New photos, videos and files Telegram downloads go to the folder below in Internal storage, where file managers and other apps can open them, instead of Android/data. Files downloaded before stay where they are, and Telegram still opens them from there. Needs All files access and a restart.	Foto, video, dan file baru yang diunduh Telegram masuk ke folder di bawah ini di Penyimpanan internal, tempat pengelola file dan aplikasi lain bisa membukanya, bukan ke Android/data. File yang diunduh sebelumnya tetap di tempatnya, dan Telegram tetap membukanya dari sana. Perlu Akses semua file dan mulai ulang.
 # context: Row under the switch that names the folder Telegram's files go in. A folder inside the phone's Internal storage.
 Folder in internal storage	Folder di penyimpanan internal
+# context: Playback page row title under Folder in internal storage, and the title of the list it opens. Each ticked Telegram folder (Telegram Images, Telegram Video and the rest) moves to internal storage with Keep Telegram's files in internal storage; an unticked one stays in Telegram's private folder.
+Folders to keep in shared storage	Folder di penyimpanan bersama
+# context: First sentence of the summary under Folders to keep in shared storage when every folder is ticked.
+Every folder moves to internal storage.	Semua folder pindah ke penyimpanan internal.
+# context: First sentence of the summary under Folders to keep in shared storage when some folders are unticked. %1$s is the ticked folder names, like Telegram Images and Telegram Video, which stay as they are. Android/data is a folder name on the phone, keep it as it is.
+Only %1$s move. The others stay in Android/data, where only Telegram can open them.	Hanya %1$s yang pindah. Sisanya tetap di Android/data, tempat hanya Telegram yang bisa membukanya.
+# context: Second sentence of the summary under Folders to keep in shared storage. Telegram's own Save to Gallery copies a photo or video to the phone's gallery whether or not its folder is ticked.
+Photos and videos you save to the gallery are copied there either way.	Foto dan video yang Anda simpan ke galeri tetap disalin ke sana.
+# context: Label in the settings import preview for Folders to keep in shared storage when every folder is ticked.
+Every folder	Semua folder
+# context: Toast when Save is tapped in the Folders to keep in shared storage list with nothing ticked.
+Tick at least one folder.	Centang minimal satu folder.
+# context: Toast when the Folders to keep in shared storage list couldn't save.
+Couldn't save the folders. Try again in a moment.	Folder tidak dapat disimpan. Coba lagi sebentar lagi.
+# context: Lowercase noun phrase in a status line. It names the part of Save downloaded files that keeps unticked Telegram folders out of internal storage.
+the choice of folders in shared storage	pilihan folder di penyimpanan bersama
 # context: The row's summary, a folder path. Translate Internal storage as Android's Files app does and keep %1$s, the folder's name.
 Internal storage/%1$s	Penyimpanan internal/%1$s
 # context: Hint in the box where the folder's name is typed.

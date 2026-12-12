@@ -882,11 +882,14 @@ public class PatchFamilyTest {
         // The gallery folder choice (#30) and the storage folder (#7) ride on this patch as its tracked targets,
         // and both start on Telegram's folders.
         // Plus Messenger's own storage rows (#125) ride on it too, only in a Plus build.
+        // Folders to keep in shared storage (#164) rides on the storage folder's own hook.
         assertEquals(EnumSet.of(PatchFamily.Capability.GALLERY_FOLDER, PatchFamily.Capability.STORAGE_FOLDER,
-                PatchFamily.Capability.PLUS_STORAGE_ROWS, PatchFamily.Capability.FILE_ICONS_CHAT,
+                PatchFamily.Capability.STORAGE_KINDS, PatchFamily.Capability.PLUS_STORAGE_ROWS, PatchFamily.Capability.FILE_ICONS_CHAT,
                 PatchFamily.Capability.FILE_ICONS_SHARED, PatchFamily.Capability.KNOWN_FILES),
                 family.expectedCapabilities());
         assertEquals("storageFolder", PatchFamily.Capability.STORAGE_FOLDER.statusMethod);
+        assertEquals("storageKinds", PatchFamily.Capability.STORAGE_KINDS.statusMethod);
+        assertTrue(PatchFamily.Capability.STORAGE_KINDS.rowOnly);
         assertEquals("plusStorageRows", PatchFamily.Capability.PLUS_STORAGE_ROWS.statusMethod);
         assertTrue(PatchFamily.Capability.PLUS_STORAGE_ROWS.rowOnly);
         assertEquals("knownFiles", PatchFamily.Capability.KNOWN_FILES.statusMethod);

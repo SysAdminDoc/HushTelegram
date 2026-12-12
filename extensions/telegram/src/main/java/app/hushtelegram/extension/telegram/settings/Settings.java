@@ -1172,6 +1172,16 @@ public class Settings extends BaseSettings {
             new StringSetting("hushtelegram_storage_folder_name", "", true);
 
     /**
+     * Folders to keep in shared storage (#164): with {@link #STORAGE_FOLDER} on, Telegram's folders
+     * that stay in Android/data, as comma-separated
+     * {@link app.hushtelegram.extension.telegram.misc.StorageFolder.Kind} names. Empty moves every
+     * folder, so a folder added later starts ticked, and a settings file from before has none. Read
+     * once with the folder, so it needs a restart too.
+     */
+    public static final StringSetting STORAGE_KINDS_LEFT_OUT =
+            new StringSetting("hushtelegram_storage_kinds_left_out", "", true);
+
+    /**
      * Which folders Telegram's Save to gallery puts photos and videos in, one of
      * {@link app.hushtelegram.extension.telegram.misc.GalleryFolder#CHOICES}. Empty keeps Telegram's
      * Pictures/Telegram and Movies/Telegram (#30).

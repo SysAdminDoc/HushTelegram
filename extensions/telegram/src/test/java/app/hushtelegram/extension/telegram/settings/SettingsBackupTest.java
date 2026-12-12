@@ -242,7 +242,7 @@ public class SettingsBackupTest {
                 Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS), SettingsBackup.NUMBERS);
         assertEquals(Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES), SettingsBackup.TEXTS);
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT), SettingsBackup.TEXTS);
         assertEquals(Arrays.asList(Settings.HIDE_ADS, Settings.HIDE_STORIES, Settings.STORIES_JOINED_ONLY, Settings.HIDE_RECOMMENDATIONS, Settings.HIDE_KEYBOARD_FEATURED, Settings.HIDE_COMMERCE, Settings.HIDE_EMOJI_STATUS, Settings.MOVING_EMOJI_STATUS,
                         Settings.HIDE_PROMOTIONAL_BANNERS, Settings.HIDE_SPONSORED_PROXY, Settings.HIDE_POPULAR_APPS, Settings.SEARCH_ONLY_MY_CHATS, Settings.SEARCH_STYLED_NAMES, Settings.BLOCK_NEW_CHATS, Settings.DISABLE_SECRET_CHATS, Settings.HIDE_CONTACTS_BLOCK,
                         Settings.HIDE_GREETING_STICKERS, Settings.DISABLE_CHAT_SWIPE, Settings.CHAT_PREVIEW_BUTTONS, Settings.DISABLE_CHANNEL_PULL, Settings.DISABLE_TOPIC_PULL, Settings.NORMAL_PASTE, Settings.MENTION_BY_ID, Settings.SHOW_LOCAL_IDS, Settings.PROFILE_DATA_CENTER, Settings.REGISTRATION_DATE, Settings.MEMBER_JOIN_DATES, Settings.FORWARD_DATES,
@@ -937,7 +937,7 @@ public class SettingsBackupTest {
         state.getBundle("texts").putString(Settings.TITLE_EMOJI.key, tooLong.toString());
         Set<StringSetting> others = new java.util.HashSet<>(Arrays.asList(Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.STORAGE_FOLDER_NAME, Settings.FOLDER_ICON_PACK,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES));
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT));
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
         state.getBundle("texts").putInt(Settings.TITLE_EMOJI.key, 1);
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
@@ -983,6 +983,33 @@ public class SettingsBackupTest {
             }
         } finally {
             Settings.SAVE_KINDS_LEFT_OUT.resetToDefault();
+        }
+    }
+
+    /**
+     * Folders to keep in shared storage goes out as the folders kept back and only comes back as a
+     * list the row could save (#164). A file from before it has no such line and still imports.
+     */
+    @Test
+    public void sharedStorageFoldersRoundTripOnlyAsAListTheRowWouldSave() throws Exception {
+        try {
+            Settings.STORAGE_KINDS_LEFT_OUT.save("VIDEO,STORIES");
+            JSONObject file = new JSONObject(SettingsBackup.create());
+            assertEquals("VIDEO,STORIES", file.getJSONObject("settings").get(Settings.STORAGE_KINDS_LEFT_OUT.key));
+
+            Settings.STORAGE_KINDS_LEFT_OUT.resetToDefault();
+            assertEquals("VIDEO,STORIES", SettingsBackup.parse(file.toString()).texts.get(Settings.STORAGE_KINDS_LEFT_OUT));
+
+            for (String bad : new String[] {"ALL", "STORIES,VIDEO", "IMAGES,VIDEO,AUDIO,DOCUMENTS,FILES,STORIES", "MUSIC", "VIDEO,"}) {
+                file.getJSONObject("settings").put(Settings.STORAGE_KINDS_LEFT_OUT.key, bad);
+                assertEquals(bad, SettingsBackup.Reason.VALUE, reasonFor(file.toString()));
+            }
+
+            file.getJSONObject("settings").remove(Settings.STORAGE_KINDS_LEFT_OUT.key);
+            assertFalse("a file from before still imports, keeping every folder moving",
+                    SettingsBackup.parse(file.toString()).texts.containsKey(Settings.STORAGE_KINDS_LEFT_OUT));
+        } finally {
+            Settings.STORAGE_KINDS_LEFT_OUT.resetToDefault();
         }
     }
 

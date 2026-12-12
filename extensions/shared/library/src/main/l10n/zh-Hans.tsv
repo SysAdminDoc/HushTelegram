@@ -1217,6 +1217,22 @@ Keep Telegram's files in internal storage	将 Telegram 的文件保存在内部�
 New photos, videos and files Telegram downloads go to the folder below in Internal storage, where file managers and other apps can open them, instead of Android/data. Files downloaded before stay where they are, and Telegram still opens them from there. Needs All files access and a restart.	Telegram 新下载的照片、视频和文件会存到下方“内部存储”中的文件夹，而不是 Android/data，文件管理器和其他应用都能打开。之前下载的文件留在原处，Telegram 仍会从那里打开。需要“所有文件访问权限”并重启.
 # context: Row under the switch that names the folder Telegram's files go in. A folder inside the phone's Internal storage.
 Folder in internal storage	内部存储中的文件夹
+# context: Playback page row title under Folder in internal storage, and the title of the list it opens. Each ticked Telegram folder (Telegram Images, Telegram Video and the rest) moves to internal storage with Keep Telegram's files in internal storage; an unticked one stays in Telegram's private folder.
+Folders to keep in shared storage	保留在共享存储中的文件夹
+# context: First sentence of the summary under Folders to keep in shared storage when every folder is ticked.
+Every folder moves to internal storage.	所有文件夹都移到内部存储.
+# context: First sentence of the summary under Folders to keep in shared storage when some folders are unticked. %1$s is the ticked folder names, like Telegram Images and Telegram Video, which stay as they are. Android/data is a folder name on the phone, keep it as it is.
+Only %1$s move. The others stay in Android/data, where only Telegram can open them.	只移动 %1$s。其余文件夹留在 Android/data 中，只有 Telegram 能打开.
+# context: Second sentence of the summary under Folders to keep in shared storage. Telegram's own Save to Gallery copies a photo or video to the phone's gallery whether or not its folder is ticked.
+Photos and videos you save to the gallery are copied there either way.	你保存到相册的照片和视频无论如何都会复制到相册.
+# context: Label in the settings import preview for Folders to keep in shared storage when every folder is ticked.
+Every folder	所有文件夹
+# context: Toast when Save is tapped in the Folders to keep in shared storage list with nothing ticked.
+Tick at least one folder.	请至少勾选一个文件夹.
+# context: Toast when the Folders to keep in shared storage list couldn't save.
+Couldn't save the folders. Try again in a moment.	无法保存文件夹。请稍后再试.
+# context: Lowercase noun phrase in a status line. It names the part of Save downloaded files that keeps unticked Telegram folders out of internal storage.
+the choice of folders in shared storage	共享存储中文件夹的选择
 # context: The row's summary, a folder path. Translate Internal storage as Android's Files app does and keep %1$s, the folder's name.
 Internal storage/%1$s	内部存储/%1$s
 # context: Hint in the box where the folder's name is typed.

@@ -181,6 +181,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String GALLERY_FOLDER_ROW = "action_gallery_folder";
     /** The What to copy row's key. The kinds left out are saved under {@link Settings#SAVE_KINDS_LEFT_OUT}. */
     static final String SAVE_KINDS_ROW = "action_save_kinds";
+    /** The Folders to keep in shared storage row's key. The kinds left in Android/data are saved under {@link Settings#STORAGE_KINDS_LEFT_OUT}. */
+    static final String STORAGE_KINDS_ROW = "action_storage_kinds";
     /** The Folder to open row's key. The picks are kept by {@link LaunchFolder}, one for each account. */
     static final String LAUNCH_FOLDER_ROW = "action_launch_folder";
     /** The Folder icons row's key. The choice itself is saved under {@link Settings#FOLDER_ICON_PACK}. */
@@ -477,6 +479,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (kinds != null) kinds.setSummary(saveKindsSummary());
         Preference storageName = findPreference(StorageFolderEditor.KEY);
         if (storageName != null) storageName.setSummary(StorageFolderEditor.summary(Settings.STORAGE_FOLDER_NAME.savedValue()));
+        Preference storageKinds = findPreference(STORAGE_KINDS_ROW);
+        if (storageKinds != null) storageKinds.setSummary(storageKindsSummary());
         Preference icons = findPreference(FOLDER_ICON_ROW);
         if (icons != null) icons.setSummary(folderIconSummary());
         Preference target = findPreference(TranslateTargetPicker.KEY);
@@ -1547,6 +1551,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 });
                 on(pages, PatchFamily.SAVE_DOWNLOADS).addPreference(storage);
                 on(pages, PatchFamily.SAVE_DOWNLOADS).addPreference(storageFolderNameRow(context));
+                if (PatchFamily.Capability.STORAGE_KINDS.installed()) {
+                    on(pages, PatchFamily.SAVE_DOWNLOADS).addPreference(storageKindsRow(context));
+                }
             }
             if (PatchFamily.Capability.FILE_ICONS_CHAT.installed() || PatchFamily.Capability.FILE_ICONS_SHARED.installed()) {
                 on(pages, PatchFamily.SAVE_DOWNLOADS).addPreference(toggle(context, Settings.FILE_ICONS,
@@ -3249,6 +3256,84 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     private void storageFolderNameSaved(Context context, String before) {
         if (noteRestartPending(Settings.STORAGE_FOLDER_NAME, before)) showRestartDialog(context);
         else Utils.showToastShort(L10n.t("Saved."));
+    }
+
+    /** The folders a Folders to keep in shared storage value still moves, by name, or every folder when it keeps none back. */
+    static String storageKindsLabel(String leftOut) {
+        Set<StorageFolder.Kind> out = StorageFolder.kindsLeftOut(leftOut);
+        if (out.isEmpty()) return L10n.t("Every folder");
+        List<String> ticked = new ArrayList<>();
+        for (StorageFolder.Kind kind : StorageFolder.Kind.values()) if (!out.contains(kind)) ticked.add(kind.folder);
+        return L10n.join(ticked);
+    }
+
+    /**
+     * What the Folders to keep in shared storage row says: every folder or the ticked ones by name,
+     * then that Save to Gallery copies photos and videos to the gallery whichever is ticked.
+     */
+    static String storageKindsSummary() {
+        String leftOut = Settings.STORAGE_KINDS_LEFT_OUT.savedValue();
+        String moving = StorageFolder.kindsLeftOut(leftOut).isEmpty() ? L10n.t("Every folder moves to internal storage.")
+                : L10n.f("Only %1$s move. The others stay in Android/data, where only Telegram can open them.", storageKindsLabel(leftOut));
+        return moving + " " + L10n.t("Photos and videos you save to the gallery are copied there either way.");
+    }
+
+    /** Which of Telegram's folders the storage switch moves (#164): the row names them, and a tap lists them to tick. */
+    private Preference storageKindsRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(STORAGE_KINDS_ROW);
+        row.setTitle(L10n.t("Folders to keep in shared storage"));
+        row.setPersistent(false);
+        row.setSummary(storageKindsSummary());
+        row.setOnPreferenceClickListener(p -> {
+            showStorageKinds(context, p);
+            return true;
+        });
+        return row;
+    }
+
+    /**
+     * Telegram's folders with the moving ones ticked. Save writes the ticks, leaving none ticked is
+     * refused, and since Telegram reads its folders once a change waits for a restart.
+     */
+    void showStorageKinds(Context context, Preference row) {
+        if (SettingsLock.refuses()) return;
+        StorageFolder.Kind[] kinds = StorageFolder.Kind.values();
+        String before = Settings.STORAGE_KINDS_LEFT_OUT.savedValue();
+        Set<StorageFolder.Kind> out = StorageFolder.kindsLeftOut(before);
+        CharSequence[] labels = new CharSequence[kinds.length];
+        boolean[] ticked = new boolean[kinds.length];
+        for (int i = 0; i < kinds.length; i++) {
+            labels[i] = kinds[i].folder;
+            ticked[i] = !out.contains(kinds[i]);
+        }
+        AlertDialog dialog = show(new AlertDialog.Builder(context)
+                .setTitle(L10n.t("Folders to keep in shared storage"))
+                .setMultiChoiceItems(labels, ticked, (d, which, checked) -> ticked[which] = checked)
+                .setPositiveButton(L10n.t("Save"), null)
+                .setNegativeButton(L10n.t("Cancel"), null));
+        if (dialog == null) return;
+        // Set here rather than on the builder, so a tap waits for the save instead of closing the list.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            boolean any = false;
+            for (boolean tick : ticked) any |= tick;
+            if (!any) {
+                Utils.showToastLong(L10n.t("Tick at least one folder."));
+                return;
+            }
+            Set<StorageFolder.Kind> leftOut = EnumSet.noneOf(StorageFolder.Kind.class);
+            for (int i = 0; i < kinds.length; i++) if (!ticked[i]) leftOut.add(kinds[i]);
+            String value = StorageFolder.kindsLeftOutValue(leftOut);
+            save(dialog, () -> Settings.STORAGE_KINDS_LEFT_OUT.saveCommitted(value), landed -> {
+                row.setSummary(storageKindsSummary());
+                if (!landed) {
+                    Utils.showToastLong(L10n.t("Couldn't save the folders. Try again in a moment."));
+                    return;
+                }
+                dialog.dismiss();
+                if (noteRestartPending(Settings.STORAGE_KINDS_LEFT_OUT, before)) showRestartDialog(context);
+            });
+        });
     }
 
     private static String saveKindLabel(SaveDownloads.Kind kind) {

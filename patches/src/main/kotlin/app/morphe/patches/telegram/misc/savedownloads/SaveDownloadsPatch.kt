@@ -127,6 +127,7 @@ val saveDownloadsPatch = bytecodePatch(
         val gallery = resolveGalleryFolder()
         requireStorageFolderRuntime()
         val storage = resolveStorageFolder()
+        val kinds = resolveStorageKinds(storage)
         requireStatusMethod("plusStorageRows")
         requirePlusStorageRuntime()
         val plusRows = resolvePlusStorageRows()
@@ -144,6 +145,7 @@ val saveDownloadsPatch = bytecodePatch(
         insertFoundFileHook(MutableMethod(ImmutableMethod.of(finishing)))
         if (gallery.missing == null) gallery.rehearse()
         if (storage.missing == null) storage.rehearse()
+        if (storage.missing == null && kinds.missing == null) kinds.rehearse()
         if (storage.missing == null && older.missing == null) older.rehearse()
         if (storage.missing == null && olderLoads.missing == null) olderLoads.rehearse()
         if (known.missing == null) known.rehearse()
@@ -151,6 +153,8 @@ val saveDownloadsPatch = bytecodePatch(
         insertSaveDownloadsHook(callback.method, callback)
         insertFoundFileHook(finishing)
         if (storage.missing == null) {
+            // First: its places all sit below the folder's own, whose index stays where it was.
+            if (kinds.missing == null) kinds.apply()
             storage.apply()
             if (older.missing == null) {
                 older.apply()
@@ -163,6 +167,11 @@ val saveDownloadsPatch = bytecodePatch(
                 patchLog.warning("Save downloaded files: ${olderLoads.missing}. Photos and videos from before the storage folder moved download again.")
             }
             enableCapability("storageFolder")
+            if (kinds.missing == null) {
+                enableCapability("storageKinds")
+            } else {
+                patchLog.warning("Save downloaded files: ${kinds.missing}. The patch goes on without Folders to keep in shared storage.")
+            }
         } else if (!storage.ownFolder) {
             patchLog.warning("Save downloaded files: ${storage.missing}. The patch goes on without the storage folder.")
         }

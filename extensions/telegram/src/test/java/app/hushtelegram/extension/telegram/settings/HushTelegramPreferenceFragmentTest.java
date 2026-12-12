@@ -2157,6 +2157,71 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Folders to keep in shared storage sits under the folder name row when its hook went in (#164).
+     * Every folder starts ticked, the summary says what Save to Gallery still does, unticking some
+     * saves the rest and owes a restart, and nothing ticked is refused with the list kept open.
+     */
+    @Test
+    public void theSharedStorageFoldersRowTicksTheFoldersAndOwesARestart() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SAVE_DOWNLOADS);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.STORAGE_FOLDER);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull("a build without the hook has no row", pageOf(controller).findPreference(HushTelegramPreferenceFragment.STORAGE_KINDS_ROW));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.STORAGE_FOLDER, PatchFamily.Capability.STORAGE_KINDS);
+        AbstractPreferenceFragment.restartPending.clear();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            Preference kinds = rows.get(indexOfKey(rows, StorageFolderEditor.KEY) + 1);
+            assertEquals(HushTelegramPreferenceFragment.STORAGE_KINDS_ROW, kinds.getKey());
+            assertEquals("Playback", String.valueOf(kinds.getParent().getTitle()));
+            assertFalse("it stores nothing itself", kinds.isPersistent());
+            assertEquals("Folders to keep in shared storage", String.valueOf(kinds.getTitle()));
+            assertEquals("Every folder moves to internal storage. Photos and videos you save to the gallery are copied there"
+                    + " either way.", String.valueOf(kinds.getSummary()));
+
+            AlertDialog list = dialogOf(kinds);
+            assertTrue(list.isShowing());
+            assertEquals("Folders to keep in shared storage", String.valueOf(shadowOf(list).getTitle()));
+            ListView choices = list.getListView();
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < choices.getCount(); i++) {
+                labels.add(String.valueOf(choices.getAdapter().getItem(i)));
+                assertTrue("every folder starts ticked", choices.isItemChecked(i));
+            }
+            assertEquals(Arrays.asList("Telegram Images", "Telegram Video", "Telegram Audio", "Telegram Documents",
+                    "Telegram Files", "Telegram Stories"), labels);
+
+            shadowOf(list).clickOnItem(1);
+            shadowOf(list).clickOnItem(5);
+            assertEquals("a tick alone saves nothing", "", Settings.STORAGE_KINDS_LEFT_OUT.savedValue());
+            list.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals("VIDEO,STORIES", Settings.STORAGE_KINDS_LEFT_OUT.savedValue());
+            assertTrue(String.valueOf(kinds.getSummary()), String.valueOf(kinds.getSummary()).startsWith("Only Telegram Images,"
+                    + " Telegram Audio, Telegram Documents, and Telegram Files move. The others stay in Android/data, where only"
+                    + " Telegram can open them."));
+            assertTrue("Telegram reads its folders once", AbstractPreferenceFragment.restartPending.contains(Settings.STORAGE_KINDS_LEFT_OUT.key));
+            assertFalse("ticking folders leaves the switch alone", Settings.STORAGE_FOLDER.savedValue());
+
+            list = dialogOf(kinds);
+            assertTrue("the saved folders come back ticked", list.getListView().isItemChecked(0));
+            assertFalse(list.getListView().isItemChecked(1));
+            for (int i = 0; i < 6; i++) if (i != 1 && i != 5) shadowOf(list).clickOnItem(i);
+            list.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("Tick at least one folder.", ShadowToast.getTextOfLatestToast());
+            assertTrue("nothing ticked keeps the list open", list.isShowing());
+            assertEquals("and saves nothing", "VIDEO,STORIES", Settings.STORAGE_KINDS_LEFT_OUT.savedValue());
+        } finally {
+            Settings.STORAGE_KINDS_LEFT_OUT.resetToDefault();
+            AbstractPreferenceFragment.restartPending.clear();
+        }
+    }
+
+    /**
      * A Plus build brings the switch for Plus's own storage folder rows (#125) after the storage
      * folder rows; Telegram builds, which have no such rows, never show it.
      */
