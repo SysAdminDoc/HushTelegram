@@ -989,6 +989,13 @@ public class HushTelegramPreferenceFragmentTest {
             // The camera opens on the last lens until the switch is turned on.
             assertFalse(Settings.REAR_CAMERA_FIRST.key,
                     ((SwitchPreference) page.findPreference(Settings.REAR_CAMERA_FIRST.key)).isChecked());
+            assertEquals("Mute the camera shutter", String.valueOf(page.findPreference(Settings.MUTE_CAMERA_SHUTTER.key).getTitle()));
+            assertEquals("Photos you take with Telegram's camera, in the attachment menu or for a story, make no shutter "
+                    + "sound. Phones sold where the law requires the sound still play it.",
+                    String.valueOf(page.findPreference(Settings.MUTE_CAMERA_SHUTTER.key).getSummary()));
+            // A photo plays Android's shutter sound until the switch is turned on (#165).
+            assertFalse(Settings.MUTE_CAMERA_SHUTTER.key,
+                    ((SwitchPreference) page.findPreference(Settings.MUTE_CAMERA_SHUTTER.key)).isChecked());
             assertEquals("Hide gallery camera tile", String.valueOf(page.findPreference(Settings.HIDE_GALLERY_CAMERA_TILE.key).getTitle()));
             assertEquals("The attachment menu's photo grid starts with your photos instead of a live camera tile. A "
                     + "chat picks this up the next time you open it.",

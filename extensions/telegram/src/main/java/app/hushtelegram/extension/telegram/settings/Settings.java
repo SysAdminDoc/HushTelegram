@@ -674,6 +674,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_rear_camera_first", FALSE);
 
     /**
+     * Photos taken with Telegram's camera skip Android's shutter sound where the phone lets an app
+     * turn it off (#165, {@link app.hushtelegram.extension.telegram.misc.CameraShutter}).
+     */
+    public static final BooleanSetting MUTE_CAMERA_SHUTTER =
+            new BooleanSetting("hushtelegram_mute_camera_shutter", FALSE);
+
+    /**
      * The attachment menu's photo grid starts with your photos, without the live camera tile.
      */
     public static final BooleanSetting HIDE_GALLERY_CAMERA_TILE =

@@ -507,6 +507,7 @@ public final class SelectionCheck {
         hook(calls, flags, "silenceNonContacts", "misc/NonContacts", "silenced");
         hook(calls, flags, "disableArchivePull", "misc/ArchivePull", "keepsOut", "leavesOut", "menu");
         hook(calls, flags, "rearCameraFirst", "misc/RearCamera", "front");
+        hook(calls, flags, "cameraShutter", "misc/CameraShutter", "takePicture");
         hook(calls, flags, "hideGalleryCameraTile", "misc/GalleryCameraTile", "tile");
         hook(calls, flags, "hideStickerTime", "misc/StickerTime", "hidden");
         hook(calls, flags, "stickerSize", "misc/StickerSize", "size");

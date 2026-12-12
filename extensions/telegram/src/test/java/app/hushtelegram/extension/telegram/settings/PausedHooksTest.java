@@ -385,9 +385,10 @@ public class PausedHooksTest {
         // A hidden archive stays out of the chat list.
         probes.put(PatchFamily.DISABLE_ARCHIVE_PULL, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.ArchivePullForTests.on()));
-        // The attachment camera starts on the rear lens.
-        probes.put(PatchFamily.REAR_CAMERA_FIRST, Collections.singletonList(
-                () -> !app.hushtelegram.extension.telegram.misc.RearCamera.front(true)));
+        // The attachment camera starts on the rear lens, and a photo skips the shutter sound.
+        probes.put(PatchFamily.REAR_CAMERA_FIRST, Arrays.asList(
+                () -> !app.hushtelegram.extension.telegram.misc.RearCamera.front(true),
+                () -> app.hushtelegram.extension.telegram.misc.CameraShutterForTests.quiets()));
         // The attachment gallery is built without its camera tile.
         probes.put(PatchFamily.HIDE_GALLERY_CAMERA_TILE, Collections.singletonList(
                 () -> !app.hushtelegram.extension.telegram.misc.GalleryCameraTile.tile(true)));

@@ -452,6 +452,12 @@ Disable pull to archive	Изключване на дърпането за арх
 Pulling down the chat list no longer opens the archive. Use Archived chats in the list's menu instead. Restart Telegram to see the change.	Дърпането надолу на списъка с чатове вече не отваря архива. Вместо това използвайте „Archived Chats“ в менюто на списъка. Рестартирайте Telegram, за да видите промяната.
 Start the camera on the rear lens	Камера със задния обектив
 The camera in the attachment menu always opens on the rear lens, not the lens you used last. You can still flip it.	Камерата в менюто за прикачване винаги се отваря със задния обектив, а не с последния използван. Пак можете да я обърнете.
+# context: Conversations page switch title under Start the camera on the rear lens. When on, photos taken with Telegram's own camera skip Android's shutter sound.
+Mute the camera shutter	Без звук на затвора на камерата
+# context: Summary under Mute the camera shutter. A story is Telegram's own story (key Story). Some countries' laws make phones play the shutter sound, and there Android refuses to turn it off.
+Photos you take with Telegram's camera, in the attachment menu or for a story, make no shutter sound. Phones sold where the law requires the sound still play it.	Снимките, които правите с камерата на Telegram в менюто за прикачване или за история, са без звук на затвора. Телефоните, продавани там, където законът изисква звука, пак го възпроизвеждат.
+# context: Lowercase noun phrase in a status line. It names the part of Start the camera on the rear lens that turns off the shutter sound of photos.
+the camera's shutter sound	звука на затвора на камерата
 Hide gallery camera tile	Скриване на плочката на камерата в галерията
 The attachment menu's photo grid starts with your photos instead of a live camera tile. A chat picks this up the next time you open it.	Решетката със снимки в менюто за прикачване започва с вашите снимки вместо с плочка на камерата на живо. Чатът го отчита при следващото отваряне.
 Hide time on stickers	Скриване на часа върху стикерите

@@ -140,6 +140,7 @@ public class PatchFamilyTest {
         Settings.SILENCE_NON_CONTACTS.resetToDefault();
         Settings.DISABLE_ARCHIVE_PULL.resetToDefault();
         Settings.REAR_CAMERA_FIRST.resetToDefault();
+        Settings.MUTE_CAMERA_SHUTTER.resetToDefault();
         Settings.HIDE_GALLERY_CAMERA_TILE.resetToDefault();
         Settings.HIDE_STICKER_TIME.resetToDefault();
         Settings.CHANGE_STICKER_SIZE.resetToDefault();
@@ -759,10 +760,16 @@ public class PatchFamilyTest {
     public void rearCameraFirstHasItsOwnOffByDefaultSwitchThatAppliesAtOnce() {
         PatchFamily family = PatchFamily.REAR_CAMERA_FIRST;
         assertEquals("Start the camera on the rear lens", family.patchName);
-        assertEquals(Collections.singletonList(Settings.REAR_CAMERA_FIRST), family.switches);
-        assertFalse(Settings.REAR_CAMERA_FIRST.defaultValue);
-        assertFalse(Settings.REAR_CAMERA_FIRST.rebootApp);
-        assertTrue(family.expectedCapabilities().isEmpty());
+        // Mute the camera shutter rides on the same patch, off by default too (#165).
+        assertEquals(Arrays.asList(Settings.REAR_CAMERA_FIRST, Settings.MUTE_CAMERA_SHUTTER), family.switches);
+        for (BooleanSetting setting : family.switches) {
+            assertFalse(setting.key, setting.defaultValue);
+            // Each photo asks again, so both apply at once.
+            assertFalse(setting.key, setting.rebootApp);
+        }
+        assertEquals(EnumSet.of(PatchFamily.Capability.CAMERA_SHUTTER), family.expectedCapabilities());
+        assertEquals("cameraShutter", PatchFamily.Capability.CAMERA_SHUTTER.statusMethod);
+        assertTrue(PatchFamily.Capability.CAMERA_SHUTTER.rowOnly);
         assertOnItsPage(family);
     }
 

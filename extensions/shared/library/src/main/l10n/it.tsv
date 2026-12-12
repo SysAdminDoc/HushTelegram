@@ -455,6 +455,12 @@ Disable pull to archive	Disattiva il trascinamento verso l'archivio
 Pulling down the chat list no longer opens the archive. Use Archived chats in the list's menu instead. Restart Telegram to see the change.	Trascinando verso il basso la lista chat non si apre più l'archivio. Usa invece Chat archiviate nel menu della lista. Riavvia Telegram per vedere la modifica.
 Start the camera on the rear lens	Avvia la fotocamera con l'obiettivo posteriore
 The camera in the attachment menu always opens on the rear lens, not the lens you used last. You can still flip it.	La fotocamera nel menu degli allegati si apre sempre con la lente posteriore, non con quella usata l'ultima volta. Puoi comunque cambiarla.
+# context: Conversations page switch title under Start the camera on the rear lens. When on, photos taken with Telegram's own camera skip Android's shutter sound.
+Mute the camera shutter	Silenzia l'otturatore della fotocamera
+# context: Summary under Mute the camera shutter. A story is Telegram's own story (key Story). Some countries' laws make phones play the shutter sound, and there Android refuses to turn it off.
+Photos you take with Telegram's camera, in the attachment menu or for a story, make no shutter sound. Phones sold where the law requires the sound still play it.	Le foto che scatti con la fotocamera di Telegram, nel menu degli allegati o per una storia, non fanno il suono dell'otturatore. I telefoni venduti dove la legge impone il suono lo riproducono comunque.
+# context: Lowercase noun phrase in a status line. It names the part of Start the camera on the rear lens that turns off the shutter sound of photos.
+the camera's shutter sound	il suono dell'otturatore della fotocamera
 Hide gallery camera tile	Nascondi il riquadro della fotocamera nella galleria
 The attachment menu's photo grid starts with your photos instead of a live camera tile. A chat picks this up the next time you open it.	La griglia di foto del menu degli allegati inizia con le tue foto invece di un riquadro della fotocamera in tempo reale. Una chat applica questa modifica la prossima volta che la apri.
 Hide time on stickers	Nascondi l'ora sugli sticker

@@ -159,6 +159,7 @@ public final class SettingsStatus {
     public static boolean silenceNonContacts() { return false; }
     public static boolean disableArchivePull() { return false; }
     public static boolean rearCameraFirst() { return false; }
+    public static boolean cameraShutter() { return false; }
     public static boolean hideGalleryCameraTile() { return false; }
     public static boolean hideStickerTime() { return false; }
     public static boolean ignoreMutedMentions() { return false; }

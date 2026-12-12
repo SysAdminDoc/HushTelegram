@@ -210,6 +210,7 @@ public final class SettingsBackup {
             Settings.REACTION_SOUND,
             Settings.DISABLE_ARCHIVE_PULL,
             Settings.REAR_CAMERA_FIRST,
+            Settings.MUTE_CAMERA_SHUTTER,
             Settings.HIDE_GALLERY_CAMERA_TILE,
             Settings.HIDE_STICKER_TIME,
             Settings.CHANGE_STICKER_SIZE,

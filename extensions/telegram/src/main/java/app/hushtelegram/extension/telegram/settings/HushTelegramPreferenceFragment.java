@@ -1093,6 +1093,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             on(pages, PatchFamily.REAR_CAMERA_FIRST).addPreference(toggle(context, Settings.REAR_CAMERA_FIRST, L10n.t("Start the camera on the rear lens"),
                     PatchFamily.REAR_CAMERA_FIRST.coverageSummary(L10n.t("The camera in the attachment menu always opens on the rear lens, not the lens "
                             + "you used last. You can still flip it."))));
+            if (PatchFamily.Capability.CAMERA_SHUTTER.installed()) {
+                on(pages, PatchFamily.REAR_CAMERA_FIRST).addPreference(toggle(context, Settings.MUTE_CAMERA_SHUTTER,
+                        L10n.t("Mute the camera shutter"), L10n.t("Photos you take with Telegram's camera, in the attachment "
+                                + "menu or for a story, make no shutter sound. Phones sold where the law requires the sound "
+                                + "still play it.")));
+            }
         }
         if (build.contains(PatchFamily.HIDE_GALLERY_CAMERA_TILE)) {
             on(pages, PatchFamily.HIDE_GALLERY_CAMERA_TILE).addPreference(toggle(context, Settings.HIDE_GALLERY_CAMERA_TILE, L10n.t("Hide gallery camera tile"),
