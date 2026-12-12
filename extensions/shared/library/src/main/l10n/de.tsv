@@ -158,32 +158,14 @@ Saved. Restart Telegram to apply this change.	Gespeichert. Starte Telegram neu, 
 Restart Telegram to apply this change	Starte Telegram neu, um diese Änderung zu übernehmen
 # context: the same row with several changes waiting; %1$d is how many
 Restart Telegram to apply %1$d changes	Starte Telegram neu, um %1$d Änderungen zu übernehmen
-# context: the restart row's summary; the settings screen comes back on the page it was on
-Telegram closes and reopens on this page.	Telegram schließt sich und öffnet sich wieder auf dieser Seite.
 # context: home page row just above Support; a tap opens a new bug report on GitHub in a browser
 Report a problem	Problem melden
 # context: that row's summary
 Opens a GitHub report with your versions and settings filled in. Add what happened.	Öffnet eine GitHub-Meldung, in der deine Versionen und Einstellungen schon stehen. Ergänze, was passiert ist.
-# context: row on the Settings backup page, and the title of the dialog it opens
-Quick setups	Schnelleinstellungen
-# context: that row's summary
-Turn on a set of switches in one tap, or put every switch back the way it started.	Schalte mehrere Schalter mit einem Tippen ein oder setze alle Schalter auf ihren Ausgangszustand zurück.
 # context: Row on the Look and feel page that switches how the HushTelegram settings pages are drawn: each group of rows on a rounded card with an outline, or plain rows with a thin line between them. Its line says which look is on and what a tap changes it to.
 Settings look	Aussehen der Einstellungen
 Cards. Tap for plain rows.	Karten. Tippe für schlichte Zeilen.
 Plain rows. Tap for cards.	Schlichte Zeilen. Tippe für Karten.
-# context: Quick setups choice that turns on the switches that hide ads, suggestions and nags
-Quiet	Ruhig
-# context: what Quiet does, under its name
-Hides ads, suggestions, stories, promotions and nags.	Blendet Werbung, Vorschläge, Stories, Angebote und Erinnerungen aus.
-# context: what the Privacy choice does, under its name; the phone number is the person's own, covered where Telegram shows it
-Stops usage reports, strips tracking from links and covers your own phone number on screen.	Stoppt Nutzungsberichte, entfernt Tracking aus Links und verdeckt deine eigene Telefonnummer auf dem Bildschirm.
-# context: Quick setups choice that puts every feature switch back to its starting value
-Back to defaults	Zurück zum Standard
-# context: what Back to defaults does, under its name
-Puts every feature switch back the way it started.	Setzt jeden Funktionsschalter auf seinen Ausgangszustand zurück.
-# context: toast after a Quick setups choice (Quiet, Privacy or Back to defaults) found every switch it sets already set that way, so nothing changed
-Already set that way.	Schon so eingestellt.
 Ads in channels and search	Werbung in Kanälen und in der Suche
 Ads in channels	Werbung in Kanälen
 Ads in search	Werbung in der Suche
@@ -1070,27 +1052,6 @@ A switch you turn on or off shows up here until you put it back.	Ein Schalter, d
 Every switch is the way it started.	Alle Schalter sind im Ausgangszustand.
 %1$d switch differs from how it started. Open to flip it back.	%1$d Schalter weicht vom Ausgangszustand ab. Öffne dies, um ihn zurückzustellen.
 %1$d switches differ from how they started. Open to flip any of them back.	%1$d Schalter weichen vom Ausgangszustand ab. Öffne dies, um sie zurückzustellen.
-# context: Quick setups dialog, the last card. It shows after a choice changed switches and puts those switches back the way they were
-Undo the last setup	Letzte Schnelleinstellung rückgängig machen
-# context: toast after a Quick setups choice changed switches, pointing at the undo card in the Quick setups dialog; %1$d is how many, first for exactly one and then for any other count
-Changed %1$d setting. Undo it from Quick setups.	%1$d Einstellung geändert. Rückgängig unter Schnelleinstellungen.
-Changed %1$d settings. Undo them from Quick setups.	%1$d Einstellungen geändert. Rückgängig unter Schnelleinstellungen.
-# context: toast after a Quick setups choice changed nothing because some switches couldn't take the change just then, for example while a settings import writes; %1$d is how many
-Nothing changed. %1$d switch couldn't change now.	Nichts geändert. %1$d Schalter ließ sich gerade nicht ändern.
-Nothing changed. %1$d switches couldn't change now.	Nichts geändert. %1$d Schalter ließen sich gerade nicht ändern.
-# context: toast after Undo the last setup; %1$d is how many switches went back the way they were
-Put back %1$d switch	%1$d Schalter zurückgestellt
-Put back %1$d switches	%1$d Schalter zurückgestellt
-# context: Undo the last setup card, under its name: what the last Quick setups choice did. %1$s is a list of switch titles joined the language's own way; %1$d counts switches. The last sentence says Undo turns switches back but can't bring back what a switch deleted as it changed
-Turned on: %1$s.	Eingeschaltet: %1$s.
-Turned off: %1$s.	Ausgeschaltet: %1$s.
-%1$d other switch was already set.	%1$d weiterer Schalter war schon so eingestellt.
-%1$d other switches were already set.	%1$d weitere Schalter waren schon so eingestellt.
-%1$d switch couldn't change.	%1$d Schalter ließ sich nicht ändern.
-%1$d switches couldn't change.	%1$d Schalter ließen sich nicht ändern.
-%1$d switch you changed since stays as you set it.	%1$d Schalter, den du seitdem geändert hast, bleibt, wie du ihn eingestellt hast.
-%1$d switches you changed since stay as you set them.	%1$d Schalter, die du seitdem geändert hast, bleiben, wie du sie eingestellt hast.
-Only switches go back. Anything a switch already cleared, like chats' translate choices, stays cleared.	Nur Schalter werden zurückgestellt. Was ein Schalter schon gelöscht hat, etwa die Übersetzungswahl von Chats, bleibt gelöscht.
 # context: Headings that split the Notification status on this phone dialog into three parts: what Android allows on this phone, the push service Telegram signs up with, and what Telegram's servers answered for each signed-in account
 On this phone	Auf diesem Handy
 Push service	Push-Dienst
@@ -2981,3 +2942,63 @@ View as topics	Als Themen anzeigen
 This bot has no topics yet.	Dieser Bot hat noch keine Themen.
 # context: Toast when Telegram didn't switch a bot between its chat and its list of topics
 Couldn't switch the view. Try again.	Ansicht nicht gewechselt. Versuch es noch mal.
+# context: Title of the notice card under the header on the settings main page, about what Telegram can see and account risk.
+About your account	Über dein Konto
+# context: Text of the "About your account" notice on the settings main page. The red ! is the red exclamation mark icon drawn on some switches; keep the ! as is.
+HushTelegram is a changed version of Telegram's app. So far we haven't seen any reports of Telegram accounts being banned for using these patches. Switches with a red ! change what the app tells Telegram, so Telegram can see when they're on. Leave those off if you'd rather keep that private.	HushTelegram ist eine veränderte Version der Telegram-App. Bisher haben wir keine Berichte über Telegram-Konten gesehen, die wegen dieser Patches gesperrt wurden. Schalter mit einem roten ! ändern, was die App Telegram mitteilt, daher kann Telegram sehen, wann sie an sind. Lass sie aus, wenn du das lieber für dich behältst.
+# context: Button on the "About your account" notice that hides the notice for good.
+Got it	Verstanden
+# context: Red line under the description of a switch marked with a red !, saying Telegram's servers can tell the switch is on.
+Telegram can see this.	Telegram kann das sehen.
+# context: Line under the HushTelegram name in the settings header. %1$s is the patches' version, %2$s the Telegram version they were made for.
+Version %1$s for Telegram %2$s	Version %1$s für Telegram %2$s
+# context: Group label on the settings main page, over Chat list, Conversations, Notifications and Links.
+Content	Inhalte
+# context: Group label on the settings main page, over Playback.
+Media and storage	Medien und Speicher
+# context: Group label on the settings main page, over Look and feel.
+Look	Aussehen
+# context: Group label on the settings main page, over the rows about HushTelegram itself: Updates, Ways in, Pause, Diagnostics, About.
+App	App
+# context: Button under the search on the settings main page while every setting shows as one long list; it goes back to the category rows.
+Show settings by category	Einstellungen nach Kategorie anzeigen
+# context: Row near the bottom of the settings main page that shows every setting on one long page.
+Show all settings as a list	Alle Einstellungen als Liste anzeigen
+# context: Row near the bottom of the settings main page that shows the categories as tiles.
+Show categories as a grid	Kategorien als Raster anzeigen
+# context: The same row while the categories show as tiles; it goes back to one category per row.
+Show categories as rows	Kategorien als Zeilen anzeigen
+# context: Row near the bottom of the settings main page; a tap shows the steps under it.
+If your account gets suspended	Wenn dein Konto gesperrt wird
+# context: Summary of "If your account gets suspended".
+What to do and how to appeal	Was du tun kannst und wie du Einspruch einlegst
+# context: Screen reader state of "If your account gets suspended" while its steps show.
+Expanded	Ausgeklappt
+# context: Screen reader state of "If your account gets suspended" while its steps are hidden.
+Collapsed	Eingeklappt
+# context: A step under "If your account gets suspended". @SpamBot is the name of Telegram's own bot; keep it as is.
+If you can't message people who aren't your contacts, open @SpamBot in Telegram. It says what's limited and lets you appeal.	Wenn du Leuten, die nicht in deinen Kontakten sind, nicht schreiben kannst, öffne @SpamBot in Telegram. Er sagt dir, was eingeschränkt ist, und lässt dich Einspruch einlegen.
+# context: A step under "If your account gets suspended".
+If you can't sign in, follow the steps on Telegram's sign-in screen and write to Telegram's support from there.	Wenn du dich nicht anmelden kannst, folge den Schritten auf dem Anmeldebildschirm von Telegram und schreib von dort dem Telegram-Support.
+# context: A step under "If your account gets suspended".
+Don't make a new account while you wait, and ignore anyone who offers to get your account back for money.	Leg in der Zwischenzeit kein neues Konto an und ignoriere alle, die anbieten, dein Konto gegen Geld zurückzuholen.
+# context: The last step under "If your account gets suspended". The red ! is the red exclamation mark icon drawn on some switches; keep the ! as is.
+When you're back in, you can turn off the switches marked with a red ! to play it safe.	Wenn du wieder drin bist, kannst du die Schalter mit einem roten ! ausschalten, um auf Nummer sicher zu gehen.
+# context: Row under the steps of "If your account gets suspended"; it opens Telegram's page about limited and banned accounts in the browser.
+Open Telegram's help page	Hilfeseite von Telegram öffnen
+# context: Green bar under the settings page while a change waits for Telegram to close and reopen.
+Tap to apply changes	Tippe, um die Änderungen zu übernehmen
+# context: Row at the bottom of a settings page that turns that page's switches back to how they started.
+Reset to defaults	Auf Standard zurücksetzen
+# context: Message on the bar with Undo after "Reset to defaults".
+This page is back to its defaults.	Diese Seite ist wieder auf Standard.
+# context: Toast when "Reset to defaults" finds nothing to change.
+This page is already at its defaults.	Diese Seite ist bereits auf Standard.
+# context: Toast after Undo puts a page's switches back the way they were before "Reset to defaults".
+Settings restored.	Einstellungen wiederhergestellt.
+# context: Screen reader action on a switch row that opens the sheet with its description.
+Show description	Beschreibung anzeigen
+# context: Label under the right-hand picture in a switch's help sheet, showing the screen with the switch on. Pairs with the existing "Off".
+On	An
+# context: What a screen reader says for the picture in a switch's help sheet. %1$s is the switch's title, %2$s is "Off" and %3$s is "On".
+Picture: %1$s, %2$s, then %3$s	Bild: %1$s, %2$s, dann %3$s

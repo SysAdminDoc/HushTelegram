@@ -79,13 +79,13 @@ import app.hushtelegram.extension.shared.settings.BaseSettings;
 import app.hushtelegram.extension.shared.settings.BooleanSetting;
 import app.hushtelegram.extension.shared.settings.HushTelegramPause;
 import app.hushtelegram.extension.shared.settings.IntegerSetting;
+import app.hushtelegram.extension.shared.settings.Setting;
 import app.hushtelegram.extension.shared.settings.StringSetting;
 import app.hushtelegram.extension.shared.settings.preference.AbstractPreferenceFragment;
 import app.hushtelegram.extension.shared.settings.preference.ClearLogBufferPreference;
 import app.hushtelegram.extension.shared.settings.preference.ExportDiagnosticReportPreference;
 import app.hushtelegram.extension.shared.settings.preference.ImmediateAction;
 import app.hushtelegram.extension.shared.settings.preference.LogBufferManager;
-import app.hushtelegram.extension.shared.settings.preference.QuickSetups;
 import app.hushtelegram.extension.telegram.misc.AppPasscode;
 import app.hushtelegram.extension.telegram.misc.AccountGuard;
 import app.hushtelegram.extension.telegram.misc.Accounts;
@@ -156,6 +156,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String SUPPORT_ADDRESS = SUPPORT_URL.substring(SUPPORT_URL.indexOf("://") + 3);
     /** The key of Support HushTelegram, the settings home page's last row. It stores nothing. */
     static final String SUPPORT = "action_support_hushtelegram";
+    /** Telegram's own page on limited and banned accounts, which If your account gets suspended links. */
+    static final String SUSPENDED_HELP_URL = "https://telegram.org/faq_spam";
+    static final String SUSPENDED_HELP_ADDRESS = SUSPENDED_HELP_URL.substring(SUSPENDED_HELP_URL.indexOf("://") + 3);
     /** The English of the row listing what Pause can't reach, and its key in {@link L10n}. */
     static final String STAYS_WHILE_PAUSED = "Stays in while paused";
     /** The Check now row's key. It stores nothing: no setting has this name. */
@@ -282,6 +285,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
 
     /** The page's other dialogs that may still be on screen: the sections and Licenses. */
     private final List<Dialog> shownDialogs = new ArrayList<>();
+    /** Export settings and Import settings, which the main page also shows at its bottom. */
+    private final List<Preference> backupRows = new ArrayList<>();
 
     /**
      * Where the list was before the last section jump, as its first visible position and that row's
@@ -2365,16 +2370,19 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     /** Settings backup: the switches to a file and back. */
     private void addBackupPage(Context context, PreferenceScreen screen, Set<PatchFamily> build) {
         PreferenceCategory backup = category(screen, L10n.t("Settings backup"));
+        backupRows.clear();
         // Morphe Manager can export the patch choices and the signing key, not these switches.
-        backup.addPreference(mark(new BackupRow(this, context, SettingsBackupPreference.EXPORT,
-                L10n.t("Export settings"), exportSummary(build)),
-                SettingsIcons.EXPORT));
+        Preference export = mark(new BackupRow(this, context, SettingsBackupPreference.EXPORT,
+                L10n.t("Export settings"), exportSummary(build)), SettingsIcons.EXPORT);
+        backup.addPreference(export);
+        backupRows.add(export);
         // The preview gives the count of the switches and each one by name.
-        backup.addPreference(mark(new BackupRow(this, context, SettingsBackupPreference.IMPORT,
+        Preference load = mark(new BackupRow(this, context, SettingsBackupPreference.IMPORT,
                 L10n.t("Import settings"),
                 L10n.t("Loads your switches, filter lists and sticker size from a saved file. You see what will "
-                        + "change before anything is applied. It applies to all accounts.")), SettingsIcons.DOWNLOADS));
-        backup.addPreference(mark(quickSetupsRow(context), SettingsIcons.TOOLS));
+                        + "change before anything is applied. It applies to all accounts.")), SettingsIcons.DOWNLOADS);
+        backup.addPreference(load);
+        backupRows.add(load);
         if (!PatchFamily.Page.LOOK.inBuild(build)) backup.addPreference(settingsLookRow(context));
     }
 
@@ -2408,17 +2416,6 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         return L10n.t("Saves your switches, filter lists, sticker size and chat list emoji to a file, for all the accounts "
                 + "in this Telegram app. Your chats, drafts and kept messages aren't in it.") + " "
                 + L10n.f("Left out of the file: %1$s.", L10n.join(leftOut));
-    }
-
-    /** Opens Quick setups: a set of switches in one tap, or every switch back the way it started. */
-    private Preference quickSetupsRow(Context context) {
-        Row row = new Row(context);
-        row.setKey(SettingsNavigation.QUICK_SETUPS);
-        row.setTitle(L10n.t("Quick setups"));
-        row.setSummary(L10n.t("Turn on a set of switches in one tap, or put every switch back the way it started."));
-        row.setPersistent(false);
-        row.setOnPreferenceClickListener(ignored -> { showQuickSetups(); return true; });
-        return row;
     }
 
     /**
@@ -2606,6 +2603,42 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             control.setEnabled(inReach);
             // A dialog's actions are painted one colour whatever their state, so a waiting one is dimmed.
             control.setAlpha(inReach ? 1f : 0.5f);
+        }
+    }
+
+    /** Export settings and Import settings, in that order, which the main page shows at its bottom. */
+    List<Preference> backupRows() {
+        return backupRows;
+    }
+
+    /**
+     * Whether Reset to defaults puts [row] back: a switch for a feature. Pause, Debug logging, the
+     * ways into these settings and the locks stay as they are.
+     */
+    static boolean resettable(Preference row) {
+        if (!(row instanceof TwoStatePreference) || !row.hasKey()) return false;
+        Setting<?> setting = Setting.getSettingFromPath(row.getKey());
+        if (!(setting instanceof BooleanSetting)) return false;
+        if (setting == BaseSettings.PAUSED || setting == BaseSettings.DEBUG) return false;
+        return !setting.key.endsWith("_lock") && setting != Settings.INSTANT_LOCK && setting != Settings.DURESS_WIPE;
+    }
+
+    /** The value [row]'s switch started with. */
+    static boolean defaultOf(TwoStatePreference row) {
+        Setting<?> setting = Setting.getSettingFromPath(row.getKey());
+        return setting instanceof BooleanSetting && ((BooleanSetting) setting).defaultValue;
+    }
+
+    /** Opens Telegram's help page on limited and banned accounts, or says no app here can. */
+    static void openSuspendedHelp(Context context) {
+        try {
+            context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SUSPENDED_HELP_URL))
+                    .addCategory(Intent.CATEGORY_BROWSABLE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (ActivityNotFoundException | SecurityException missing) {
+            // No browser, or none switched on. Uncaught, Android's exception closed Telegram.
+            Logger.printInfo(() -> "No app opened the help page");
+            Utils.showToastLong(L10n.f("Can't open the link. Go to %1$s.", L10n.isolate(SUSPENDED_HELP_ADDRESS)));
         }
     }
 
@@ -5551,112 +5584,6 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     }
 
     /**
-     * Quick setups: Quiet, Privacy or Back to defaults, each changing its switches at once
-     * ({@link QuickSetupKeys}), then a toast saying how many changed. A switch that needs a restart
-     * brings up the restart row the way a tap on it would. After a choice that changed something,
-     * a last card names those switches and puts them back ({@link QuickSetups#undo}).
-     */
-    void showQuickSetups() {
-        Context context = getContext();
-        if (context == null || SettingsLock.refuses()) return;
-        List<Map<BooleanSetting, Boolean>> choices = Arrays.asList(
-                QuickSetupKeys.quiet(), QuickSetupKeys.privacy(), QuickSetupKeys.defaults());
-        List<CharSequence> names = new ArrayList<>(Arrays.asList(
-                L10n.t("Quiet"), L10n.t("Privacy"), L10n.t("Back to defaults")));
-        List<CharSequence> details = new ArrayList<>(Arrays.asList(
-                L10n.t("Hides ads, suggestions, stories, promotions and nags."),
-                L10n.t("Stops usage reports, strips tracking from links and covers your own phone number on screen."),
-                L10n.t("Puts every feature switch back the way it started.")));
-        QuickSetups.Outcome last = QuickSetups.last();
-        PreferenceScreen screen = getPreferenceScreen();
-        if (last != null && screen != null) {
-            names.add(L10n.t("Undo the last setup"));
-            details.add(undoDetail(screen, last, QuickSetups.writtenSince()));
-        }
-        AlertDialog dialog = show(new AlertDialog.Builder(themed(context))
-                .setTitle(L10n.t("Quick setups"))
-                .setAdapter(new ChoiceCards(ScreenColors.DEFAULT, names.toArray(new CharSequence[0]),
-                                details.toArray(new CharSequence[0])),
-                        (shown, which) -> {
-                            if (which < choices.size()) applyQuickSetup(choices.get(which));
-                            else undoQuickSetup();
-                        })
-                .setNegativeButton(L10n.t("Cancel"), null));
-        ListView list = dialog == null ? null : dialog.getListView();
-        if (list != null) {
-            // The cards bring their own spacing and press ripple, as in the diagnostic report's choices.
-            list.setDivider(null);
-            list.setSelector(ChoiceCards.Card.focusRing(dialog.getContext(), ScreenColors.DEFAULT));
-            list.setDrawSelectorOnTop(true);
-        }
-    }
-
-    /**
-     * Applies one Quick setups choice to the switches on this page and says how many changed,
-     * pointing at the undo when something did, how many couldn't change when nothing did, or that
-     * they were already set that way.
-     */
-    int applyQuickSetup(Map<BooleanSetting, Boolean> values) {
-        PreferenceScreen screen = getPreferenceScreen();
-        if (screen == null || SettingsLock.refuses()) return 0;
-        QuickSetups.Outcome outcome = QuickSetups.apply(screen, values);
-        int changed = outcome.changed.size();
-        if (changed > 0) {
-            Utils.showToastLong(L10n.quantity(changed, "Changed %1$d setting. Undo it from Quick setups.",
-                    "Changed %1$d settings. Undo them from Quick setups.", changed));
-        } else if (outcome.refused > 0) {
-            Utils.showToastLong(L10n.quantity(outcome.refused, "Nothing changed. %1$d switch couldn't change now.",
-                    "Nothing changed. %1$d switches couldn't change now.", outcome.refused));
-        } else {
-            // "Changed 0 settings" read like something had failed.
-            Utils.showToastLong(L10n.t("Already set that way."));
-        }
-        return changed;
-    }
-
-    /** Puts back what the last Quick setups choice changed, through the rows, and says how many went back. */
-    int undoQuickSetup() {
-        PreferenceScreen screen = getPreferenceScreen();
-        if (screen == null || SettingsLock.refuses()) return 0;
-        int back = QuickSetups.undo(screen);
-        Utils.showToastLong(L10n.quantity(back, "Put back %1$d switch", "Put back %1$d switches", back));
-        return back;
-    }
-
-    /**
-     * The undo card's text: what the last choice turned on and off, by the rows' titles, how many it
-     * found set already or couldn't change, how many were changed again since, and that only switches
-     * go back.
-     */
-    static String undoDetail(PreferenceGroup screen, QuickSetups.Outcome last, int writtenSince) {
-        List<String> on = new ArrayList<>();
-        List<String> off = new ArrayList<>();
-        for (Map.Entry<BooleanSetting, Boolean> change : last.changed.entrySet()) {
-            Preference row = screen.findPreference(change.getKey().key);
-            if (row == null || row.getTitle() == null) continue;
-            (change.getValue() ? on : off).add(String.valueOf(row.getTitle()));
-        }
-        List<String> parts = new ArrayList<>();
-        if (!on.isEmpty()) parts.add(L10n.f("Turned on: %1$s.", L10n.join(on)));
-        if (!off.isEmpty()) parts.add(L10n.f("Turned off: %1$s.", L10n.join(off)));
-        if (last.already > 0) {
-            parts.add(L10n.quantity(last.already, "%1$d other switch was already set.",
-                    "%1$d other switches were already set.", last.already));
-        }
-        if (last.refused > 0) {
-            parts.add(L10n.quantity(last.refused, "%1$d switch couldn't change.",
-                    "%1$d switches couldn't change.", last.refused));
-        }
-        if (writtenSince > 0) {
-            parts.add(L10n.quantity(writtenSince, "%1$d switch you changed since stays as you set it.",
-                    "%1$d switches you changed since stay as you set them.", writtenSince));
-        }
-        parts.add(L10n.t("Only switches go back. Anything a switch already cleared, like chats' translate "
-                + "choices, stays cleared."));
-        return String.join(" ", parts);
-    }
-
-    /**
      * Why this start runs paused, what a pause does and doesn't reach, and that nothing the reader
      * saved has changed.
      */
@@ -5757,6 +5684,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         preference.setKey(setting.key);
         preference.setTitle(title);
         preference.setSummary(summary);
+        // A switch Telegram can see wears the red ! where an icon goes ({@link TelegramSees}).
+        if (TelegramSees.marked(preference)) {
+            preference.setIcon(new TelegramSees.Bang(ScreenColors.DEFAULT.danger,
+                    context.getResources().getDisplayMetrics().density));
+        }
         return preference;
     }
 
@@ -5898,7 +5830,38 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             }
             showAllText(view);
             ScreenColors.row(view, this);
-            view.setAccessibilityDelegate(new RowSemantics(this, Switch.class));
+            boolean behind = DescriptionInfo.behindInfo(this);
+            if (behind) DescriptionInfo.bind(view, this, ScreenColors.DEFAULT);
+            // With the description behind the ?, a marked switch keeps only its red line in sight.
+            TelegramSees.paint(view, this, ScreenColors.DEFAULT, behind && isEnabled()
+                    && !DescriptionInfo.descriptionsShown(view.getContext()));
+            view.setAccessibilityDelegate(behind ? new DescribedSemantics(this) : new RowSemantics(this, Switch.class));
+        }
+    }
+
+    /** A switch row's semantics with Show description, which opens the sheet the ? opens. */
+    static final class DescribedSemantics extends RowSemantics {
+        private final Preference row;
+
+        DescribedSemantics(Preference row) {
+            super(row, Switch.class);
+            this.row = row;
+        }
+
+        @Override
+        public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(host, info);
+            info.addAction(new AccessibilityNodeInfo.AccessibilityAction(DescriptionInfo.SHOW_ACTION,
+                    DescriptionInfo.actionLabel()));
+        }
+
+        @Override
+        public boolean performAccessibilityAction(View host, int action, Bundle arguments) {
+            if (action == DescriptionInfo.SHOW_ACTION) {
+                DescriptionInfo.open(host.getContext(), row);
+                return true;
+            }
+            return super.performAccessibilityAction(host, action, arguments);
         }
     }
 

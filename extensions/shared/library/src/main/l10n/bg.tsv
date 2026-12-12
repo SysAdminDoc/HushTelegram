@@ -156,32 +156,14 @@ Saved. Restart Telegram to apply this change.	Запазено. Рестарти
 Restart Telegram to apply this change	Рестартирайте Telegram, за да приложите промяната
 # context: the same row with several changes waiting; %1$d is how many
 Restart Telegram to apply %1$d changes	Рестартирайте Telegram, за да приложите %1$d промени
-# context: the restart row's summary; the settings screen comes back on the page it was on
-Telegram closes and reopens on this page.	Telegram се затваря и се отваря отново на тази страница.
 # context: home page row just above Support; a tap opens a new bug report on GitHub in a browser
 Report a problem	Съобщаване за проблем
 # context: that row's summary
 Opens a GitHub report with your versions and settings filled in. Add what happened.	Отваря сигнал в GitHub с вашите версии и настройки. Добавете какво се е случило.
-# context: row on the Settings backup page, and the title of the dialog it opens
-Quick setups	Готови настройки
-# context: that row's summary
-Turn on a set of switches in one tap, or put every switch back the way it started.	Включете набор от превключватели с едно докосване или върнете всеки превключвател както е бил в началото.
 # context: Row on the Look and feel page that switches how the HushTelegram settings pages are drawn: each group of rows on a rounded card with an outline, or plain rows with a thin line between them. Its line says which look is on and what a tap changes it to.
 Settings look	Вид на настройките
 Cards. Tap for plain rows.	Карти. Докоснете за обикновени редове.
 Plain rows. Tap for cards.	Обикновени редове. Докоснете за карти.
-# context: Quick setups choice that turns on the switches that hide ads, suggestions and nags
-Quiet	Тихо
-# context: what Quiet does, under its name
-Hides ads, suggestions, stories, promotions and nags.	Скрива реклами, предложения, истории, промоции и напомняния.
-# context: what the Privacy choice does, under its name; the phone number is the person's own, covered where Telegram shows it
-Stops usage reports, strips tracking from links and covers your own phone number on screen.	Спира отчетите за употреба, премахва проследяването от връзките и скрива вашия телефонен номер на екрана.
-# context: Quick setups choice that puts every feature switch back to its starting value
-Back to defaults	Стойности по подразбиране
-# context: what Back to defaults does, under its name
-Puts every feature switch back the way it started.	Връща всеки превключвател както е бил в началото.
-# context: toast after a Quick setups choice (Quiet, Privacy or Back to defaults) found every switch it sets already set that way, so nothing changed
-Already set that way.	Вече е настроено така.
 Ads in channels and search	Реклами в каналите и търсенето
 Ads in channels	Реклами в каналите
 Ads in search	Реклами в търсенето
@@ -1066,27 +1048,6 @@ A switch you turn on or off shows up here until you put it back.	Включен 
 Every switch is the way it started.	Всеки превключвател е такъв, какъвто беше в началото.
 %1$d switch differs from how it started. Open to flip it back.	%1$d превключвател се различава от началното си състояние. Отворете, за да го върнете.
 %1$d switches differ from how they started. Open to flip any of them back.	%1$d превключвателя се различават от началното си състояние. Отворете, за да върнете някой от тях.
-# context: Quick setups dialog, the last card. It shows after a choice changed switches and puts those switches back the way they were
-Undo the last setup	Отмяна на последната настройка
-# context: toast after a Quick setups choice changed switches, pointing at the undo card in the Quick setups dialog; %1$d is how many, first for exactly one and then for any other count
-Changed %1$d setting. Undo it from Quick setups.	Променена е %1$d настройка. Отменете я от Готови настройки.
-Changed %1$d settings. Undo them from Quick setups.	Променени са %1$d настройки. Отменете ги от Готови настройки.
-# context: toast after a Quick setups choice changed nothing because some switches couldn't take the change just then, for example while a settings import writes; %1$d is how many
-Nothing changed. %1$d switch couldn't change now.	Нищо не се промени. %1$d превключвател не можа да се промени сега.
-Nothing changed. %1$d switches couldn't change now.	Нищо не се промени. %1$d превключвателя не можаха да се променят сега.
-# context: toast after Undo the last setup; %1$d is how many switches went back the way they were
-Put back %1$d switch	Върнат е %1$d превключвател
-Put back %1$d switches	Върнати са %1$d превключвателя
-# context: Undo the last setup card, under its name: what the last Quick setups choice did. %1$s is a list of switch titles joined the language's own way; %1$d counts switches. The last sentence says Undo turns switches back but can't bring back what a switch deleted as it changed
-Turned on: %1$s.	Включени: %1$s.
-Turned off: %1$s.	Изключени: %1$s.
-%1$d other switch was already set.	Още %1$d превключвател вече беше настроен.
-%1$d other switches were already set.	Още %1$d превключвателя вече бяха настроени.
-%1$d switch couldn't change.	%1$d превключвател не можа да се промени.
-%1$d switches couldn't change.	%1$d превключвателя не можаха да се променят.
-%1$d switch you changed since stays as you set it.	%1$d превключвател, който сте променили оттогава, остава както сте го задали.
-%1$d switches you changed since stay as you set them.	%1$d превключвателя, които сте променили оттогава, остават както сте ги задали.
-Only switches go back. Anything a switch already cleared, like chats' translate choices, stays cleared.	Връщат се само превключвателите. Всичко, което превключвател вече е изчистил, например избора за превод на чатове, остава изчистено.
 # context: Headings that split the Notification status on this phone dialog into three parts: what Android allows on this phone, the push service Telegram signs up with, and what Telegram's servers answered for each signed-in account
 On this phone	На този телефон
 Push service	Услуга за известия
@@ -2977,3 +2938,63 @@ View as topics	Покажи като теми
 This bot has no topics yet.	Този бот още няма теми.
 # context: Toast when Telegram didn't switch a bot between its chat and its list of topics
 Couldn't switch the view. Try again.	Изгледът не се смени. Опитай пак.
+# context: Title of the notice card under the header on the settings main page, about what Telegram can see and account risk.
+About your account	За вашия акаунт
+# context: Text of the "About your account" notice on the settings main page. The red ! is the red exclamation mark icon drawn on some switches; keep the ! as is.
+HushTelegram is a changed version of Telegram's app. So far we haven't seen any reports of Telegram accounts being banned for using these patches. Switches with a red ! change what the app tells Telegram, so Telegram can see when they're on. Leave those off if you'd rather keep that private.	HushTelegram е променена версия на приложението на Telegram. Досега не сме виждали сигнали за блокирани акаунти в Telegram заради тези пачове. Превключвателите с червено ! променят това, което приложението казва на Telegram, така че Telegram вижда кога са включени. Оставете ги изключени, ако предпочитате това да остане лично.
+# context: Button on the "About your account" notice that hides the notice for good.
+Got it	Разбрах
+# context: Red line under the description of a switch marked with a red !, saying Telegram's servers can tell the switch is on.
+Telegram can see this.	Telegram може да види това.
+# context: Line under the HushTelegram name in the settings header. %1$s is the patches' version, %2$s the Telegram version they were made for.
+Version %1$s for Telegram %2$s	Версия %1$s за Telegram %2$s
+# context: Group label on the settings main page, over Chat list, Conversations, Notifications and Links.
+Content	Съдържание
+# context: Group label on the settings main page, over Playback.
+Media and storage	Медия и хранилище
+# context: Group label on the settings main page, over Look and feel.
+Look	Външен вид
+# context: Group label on the settings main page, over the rows about HushTelegram itself: Updates, Ways in, Pause, Diagnostics, About.
+App	Приложение
+# context: Button under the search on the settings main page while every setting shows as one long list; it goes back to the category rows.
+Show settings by category	Показване на настройките по категории
+# context: Row near the bottom of the settings main page that shows every setting on one long page.
+Show all settings as a list	Показване на всички настройки като списък
+# context: Row near the bottom of the settings main page that shows the categories as tiles.
+Show categories as a grid	Показване на категориите като мрежа
+# context: The same row while the categories show as tiles; it goes back to one category per row.
+Show categories as rows	Показване на категориите като редове
+# context: Row near the bottom of the settings main page; a tap shows the steps under it.
+If your account gets suspended	Ако акаунтът ви бъде спрян
+# context: Summary of "If your account gets suspended".
+What to do and how to appeal	Какво да направите и как да обжалвате
+# context: Screen reader state of "If your account gets suspended" while its steps show.
+Expanded	Разгънато
+# context: Screen reader state of "If your account gets suspended" while its steps are hidden.
+Collapsed	Свито
+# context: A step under "If your account gets suspended". @SpamBot is the name of Telegram's own bot; keep it as is.
+If you can't message people who aren't your contacts, open @SpamBot in Telegram. It says what's limited and lets you appeal.	Ако не можете да пишете на хора, които не са ваши контакти, отворете @SpamBot в Telegram. Той казва какво е ограничено и ви позволява да обжалвате.
+# context: A step under "If your account gets suspended".
+If you can't sign in, follow the steps on Telegram's sign-in screen and write to Telegram's support from there.	Ако не можете да влезете, следвайте стъпките на екрана за вход на Telegram и пишете на поддръжката на Telegram оттам.
+# context: A step under "If your account gets suspended".
+Don't make a new account while you wait, and ignore anyone who offers to get your account back for money.	Не създавайте нов акаунт, докато чакате, и не обръщайте внимание на никого, който предлага да върне акаунта ви срещу пари.
+# context: The last step under "If your account gets suspended". The red ! is the red exclamation mark icon drawn on some switches; keep the ! as is.
+When you're back in, you can turn off the switches marked with a red ! to play it safe.	Когато влезете отново, можете да изключите превключвателите с червено ! за по-сигурно.
+# context: Row under the steps of "If your account gets suspended"; it opens Telegram's page about limited and banned accounts in the browser.
+Open Telegram's help page	Отваряне на страницата за помощ на Telegram
+# context: Green bar under the settings page while a change waits for Telegram to close and reopen.
+Tap to apply changes	Докоснете, за да приложите промените
+# context: Row at the bottom of a settings page that turns that page's switches back to how they started.
+Reset to defaults	Връщане към стандартните
+# context: Message on the bar with Undo after "Reset to defaults".
+This page is back to its defaults.	Тази страница е върната към стандартните си настройки.
+# context: Toast when "Reset to defaults" finds nothing to change.
+This page is already at its defaults.	Тази страница вече е със стандартните си настройки.
+# context: Toast after Undo puts a page's switches back the way they were before "Reset to defaults".
+Settings restored.	Настройките са възстановени.
+# context: Screen reader action on a switch row that opens the sheet with its description.
+Show description	Показване на описанието
+# context: Label under the right-hand picture in a switch's help sheet, showing the screen with the switch on. Pairs with the existing "Off".
+On	Включено
+# context: What a screen reader says for the picture in a switch's help sheet. %1$s is the switch's title, %2$s is "Off" and %3$s is "On".
+Picture: %1$s, %2$s, then %3$s	Картина: %1$s, %2$s, след това %3$s

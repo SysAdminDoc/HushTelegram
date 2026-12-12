@@ -268,27 +268,28 @@ public class SettingsAccessibilityTest {
     }
 
     /**
-     * Not paused, no card is drawn, so the keyboard's first stop is the first section heading with
-     * its ring, Enter opens it in place, and the toolbar's Pause is a real focusable button.
+     * Not paused, no card is drawn, so the keyboard skips the first group's name and stops on its
+     * first section row with its ring, Enter opens that page, and the toolbar's Pause is a real
+     * focusable button.
      */
     @Test
-    public void aDpadStopsOnTheFirstHeadingWhereEnterOpensItAndPauseSitsInTheToolbar() throws Exception {
+    public void aDpadStopsOnTheFirstSectionWhereEnterOpensItAndPauseSitsInTheToolbar() throws Exception {
         SettingsDialog dialog = SettingsL10nTest.show(controller.get());
         ListView list = dialog.getView().findViewById(android.R.id.list);
         leaveTouchMode(list);
         list.requestFocus();
         ShadowLooper.idleMainLooper();
         View root = list.getRootView();
-        if (list.getSelectedItemPosition() != 0) press(root, android.view.KeyEvent.KEYCODE_DPAD_DOWN);
-        assertEquals(0, list.getSelectedItemPosition());
+        if (list.getSelectedItemPosition() < 1) press(root, android.view.KeyEvent.KEYCODE_DPAD_DOWN);
+        assertEquals("the keyboard stopped on the group's name", 1, list.getSelectedItemPosition());
         Preference first = (Preference) list.getSelectedItem();
         assertTrue(first.getKey(), first.getKey().startsWith("section_"));
-        assertTrue("the heading shows no ring", ringShows(list.getSelectedView().getBackground()));
+        assertTrue("the section row shows no ring", ringShows(list.getSelectedView().getBackground()));
         HushTelegramPreferenceFragment page = (HushTelegramPreferenceFragment) dialog.getChildFragmentManager().findFragmentById(SettingsDialog.CONTAINER_ID);
         String id = first.getKey().substring("section_".length());
-        assertFalse(page.navigation.isExpanded(id));
+        assertFalse(page.navigation.showing(id));
         press(root, android.view.KeyEvent.KEYCODE_ENTER);
-        assertTrue("Enter didn't open the heading", page.navigation.isExpanded(id));
+        assertTrue("Enter didn't open the page", page.navigation.showing(id));
         assertEquals("Enter moved the keyboard out of the list", list, root.findFocus());
         assertEquals(View.VISIBLE, dialog.pauseAction.getVisibility());
         assertTrue(dialog.pauseAction.isFocusable());

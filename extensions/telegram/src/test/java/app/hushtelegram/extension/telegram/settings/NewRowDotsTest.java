@@ -37,7 +37,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.shadows.ShadowLooper;
 
-/** The dot on a switch this build added, and on the closed section that holds it (#96). */
+/** The dot on a switch this build added, and on the main page's row for the section that holds it (#96). */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 30, qualifiers = "w390dp-h844dp-night-xhdpi")
 @SuppressWarnings("deprecation")
@@ -69,13 +69,13 @@ public class NewRowDotsTest {
         for (String key : seen) assertFalse(key, key.startsWith("section_"));
     }
 
-    @Test public void aNewSwitchDotsItsClosedSectionThenItselfUntilTheSectionCloses() {
+    @Test public void aNewSwitchDotsItsSectionRowThenItselfUntilBackLeavesItsPage() {
         String key = Settings.REVEAL_SPOILERS.key;
         reopenWithUnseen(key);
         PreferenceCategory holder = holder(key);
         String id = holder.getTitle().toString();
 
-        // Closed: the section's heading has the dot, read aloud after its name, and no other heading does.
+        // On the main page: the section's row has the dot, read aloud after its name, and no other row does.
         View head = heading(holder);
         assertTrue(dotted(head));
         TextView title = head.findViewById(android.R.id.title);
@@ -85,9 +85,10 @@ public class NewRowDotsTest {
             if (section != holder) assertFalse(section.getTitle() + " has a dot", dotted(heading(section)));
         }
 
-        // Open: the dot moves from the heading to the new switch, and only that switch.
+        // Its page: the dot sits on the new switch, and only that switch.
         assertTrue(page.navigation.open(page.findPreference(key)));
-        assertFalse(dotted(heading(holder)));
+        assertTrue(page.navigation.showing(id));
+        assertEquals(-1, position("section_" + id));
         assertTrue(dotted(row(key)));
         for (int i = 0; i < holder.getPreferenceCount(); i++) {
             String other = holder.getPreference(i).getKey();
@@ -104,8 +105,10 @@ public class NewRowDotsTest {
         assertFalse(seen().contains(key));
         assertTrue(dotted(row(key)));
 
-        // Closing the section counts it seen: no dot on the heading now, nor on the next visit.
-        tap("section_" + id);
+        // Back to the main page counts the page seen: no dot on its row now, nor on the next visit.
+        SettingsL10nTest.backOf(dialog).performClick();
+        ShadowLooper.idleMainLooper();
+        assertTrue(page.navigation.showing(""));
         assertTrue(seen().contains(key));
         assertFalse(dotted(heading(holder)));
         reopen();
@@ -201,13 +204,5 @@ public class NewRowDotsTest {
         assertEquals(text.length() - 1, ((Spanned) text).getSpanStart(dots[0]));
         assertNull(title.getCompoundDrawablesRelative()[2]);
         return true;
-    }
-
-    private void tap(String key) {
-        int at = position(key);
-        assertTrue("no visible row " + key, at >= 0);
-        View view = list().getAdapter().getView(at, null, list());
-        assertTrue(list().performItemClick(view, at, list().getAdapter().getItemId(at)));
-        ShadowLooper.idleMainLooper();
     }
 }

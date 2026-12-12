@@ -13,16 +13,18 @@ build and release checks come from there, and through them from Hushfeed,
 which is built on icysymmetra/tiktok-patches-for-morphe, which is built on
 Morphe, which hard forked ReVanced. Some of the files Hushfacebook carries are
 rewritten from Andrew Liang's patches, which credit FroggoMorphePatches for
-some of their ideas and implementations. The settings screen's restart row,
-Report a problem and Quick setups come from HushPinterest, its Pinterest
-sibling, and the animated settings title from HushGram, its Instagram
-sibling. Install as a separate app comes from HushMessenger, its Messenger
-sibling, whose manifest rename is adapted from rushiranpise/morphe-patches.
-The other Telegram patches are written here, from Telegram's own code. The notices below are
+some of their ideas and implementations. Report a problem comes from
+HushPinterest, its Pinterest sibling. The settings screen's look, with its
+header, category pages, tiles, help sheets and green Tap to apply changes bar,
+comes from HushGram, its Instagram sibling, by way of HushThreads, and so does
+the animated settings title. Install as a separate app comes from
+HushMessenger, its Messenger sibling, whose manifest rename is adapted from
+rushiranpise/morphe-patches. The other Telegram patches
+are written here, from Telegram's own code. The notices below are
 reproduced from those projects. Morphe requires its text to be carried in
 derivative works and shown to the person using the software, so it is also
 reachable in the app itself: long-press Telegram's launcher icon, open
-HushTelegram, then More settings, About and Licenses.
+HushTelegram, then About and Licenses.
 
   HushTelegram                https://github.com/SysAdminDoc/HushTelegram
   HushThreads                 https://github.com/SysAdminDoc/HushThreads

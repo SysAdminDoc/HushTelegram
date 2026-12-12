@@ -89,7 +89,6 @@ import app.hushtelegram.extension.shared.settings.Setting;
 import app.hushtelegram.extension.shared.settings.StringSetting;
 import app.hushtelegram.extension.shared.settings.preference.AbstractPreferenceFragment;
 import app.hushtelegram.extension.shared.settings.preference.LogBufferManager;
-import app.hushtelegram.extension.shared.settings.preference.QuickSetups;
 import app.hushtelegram.extension.shared.settings.preference.SharedPrefCategory;
 import app.hushtelegram.extension.telegram.misc.RecordChats;
 
@@ -1409,31 +1408,6 @@ public class SettingsBackupTest {
         }
     }
 
-    /**
-     * An import can write a switch to the value a Quick setups choice left there, which no write
-     * listener hears, so it ends that choice's undo rather than let Undo take back what was imported.
-     */
-    @Test
-    public void anImportEndsTheLastQuickSetupsUndo() throws Exception {
-        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
-            Activity activity = controller.get();
-            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
-            assertEquals(1, page.applyQuickSetup(Collections.singletonMap(Settings.REVEAL_SPOILERS, true)));
-            assertNotNull(QuickSetups.last());
-            // The file keeps spoilers revealed, as the choice left them, and turns Hide ads off.
-            deliver(activity, tap(activity, page, IMPORT_ROW),
-                    fileWith(Settings.REVEAL_SPOILERS, true, Settings.HIDE_ADS, false));
-            shownPreview().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-            settle();
-            assertFalse(Settings.HIDE_ADS.savedValue());
-            assertNull("Undo would take back the imported spoiler switch", QuickSetups.last());
-            assertEquals(0, page.undoQuickSetup());
-            assertTrue(Settings.REVEAL_SPOILERS.savedValue());
-        } finally {
-            QuickSetups.forget();
-        }
-    }
-
     @Test
     public void aFileThatChangesNothingSaysSoAndOffersNoImport() throws Exception {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -2446,7 +2420,6 @@ public class SettingsBackupTest {
         // The lock and the settings look keep their own state, which a file doesn't carry.
         assertTrue(partial, partial.contains("Lock HushTelegram settings"));
         assertTrue(partial, partial.contains("Settings look"));
-        assertFalse(partial, partial.contains("Quick setups"));
         for (String missing : new String[]{"UnifiedPush", "Folders by chat type", "translation service"}) {
             assertFalse("a build without it named " + missing, partial.contains(missing));
         }
@@ -2930,13 +2903,11 @@ public class SettingsBackupTest {
         return String.valueOf(page.getPreferenceScreen().getPreference(0).getSummary());
     }
 
-    /** The restart row's title on the page showing, or null when the row isn't there. */
+    /** What Tap to apply changes waits to apply, as the screen reads it, or null when the bar isn't up. */
     private static String restartRow(HushTelegramPreferenceFragment page) {
-        for (int position = 0; position < page.navigation.getCount(); position++) {
-            Preference row = page.navigation.getItem(position);
-            if (SettingsNavigation.RESTART.equals(row.getKey())) return String.valueOf(row.getTitle());
-        }
-        return null;
+        android.view.View screen = page.getParentFragment().getView();
+        if (screen.findViewWithTag(SettingsDialog.RESTART_BAR).getVisibility() != android.view.View.VISIBLE) return null;
+        return String.valueOf(((android.widget.TextView) screen.findViewWithTag(SettingsDialog.RESTART_STATUS)).getText());
     }
 
     private static AlertDialog shownPreview() {

@@ -158,32 +158,14 @@ Saved. Restart Telegram to apply this change.	已保存。重启 Telegram 以应
 Restart Telegram to apply this change	重启 Telegram 以应用此更改
 # context: the same row with several changes waiting; %1$d is how many
 Restart Telegram to apply %1$d changes	重启 Telegram 以应用 %1$d 项更改
-# context: the restart row's summary; the settings screen comes back on the page it was on
-Telegram closes and reopens on this page.	Telegram 将关闭并重新打开到此页面.
 # context: home page row just above Support; a tap opens a new bug report on GitHub in a browser
 Report a problem	报告问题
 # context: that row's summary
 Opens a GitHub report with your versions and settings filled in. Add what happened.	打开一份已填好版本和设置信息的 GitHub 报告。请补充发生了什么.
-# context: row on the Settings backup page, and the title of the dialog it opens
-Quick setups	一键设置
-# context: that row's summary
-Turn on a set of switches in one tap, or put every switch back the way it started.	一键开启一组开关，或将所有开关恢复为初始状态.
 # context: Row on the Look and feel page that switches how the HushTelegram settings pages are drawn: each group of rows on a rounded card with an outline, or plain rows with a thin line between them. Its line says which look is on and what a tap changes it to.
 Settings look	设置页外观
 Cards. Tap for plain rows.	卡片。点按切换为普通列表.
 Plain rows. Tap for cards.	普通列表。点按切换为卡片.
-# context: Quick setups choice that turns on the switches that hide ads, suggestions and nags
-Quiet	清净
-# context: what Quiet does, under its name
-Hides ads, suggestions, stories, promotions and nags.	隐藏广告、推荐、动态、推广和烦人的提示.
-# context: what the Privacy choice does, under its name; the phone number is the person's own, covered where Telegram shows it
-Stops usage reports, strips tracking from links and covers your own phone number on screen.	停止使用情况报告，去除链接中的跟踪参数，并在屏幕上遮住你自己的手机号码.
-# context: Quick setups choice that puts every feature switch back to its starting value
-Back to defaults	恢复默认
-# context: what Back to defaults does, under its name
-Puts every feature switch back the way it started.	将所有功能开关恢复为初始状态.
-# context: toast after a Quick setups choice (Quiet, Privacy or Back to defaults) found every switch it sets already set that way, so nothing changed
-Already set that way.	已经是这样设置的.
 Ads in channels and search	频道和搜索中的广告
 Ads in channels	频道中的广告
 Ads in search	搜索中的广告
@@ -1038,27 +1020,6 @@ A switch you turn on or off shows up here until you put it back.	你开启或关
 Every switch is the way it started.	所有开关都保持初始状态.
 %1$d switch differs from how it started. Open to flip it back.	有 %1$d 个开关与初始状态不同。打开即可改回.
 %1$d switches differ from how they started. Open to flip any of them back.	有 %1$d 个开关与初始状态不同。打开即可改回.
-# context: Quick setups dialog, the last card. It shows after a choice changed switches and puts those switches back the way they were
-Undo the last setup	撤销上次设置
-# context: toast after a Quick setups choice changed switches, pointing at the undo card in the Quick setups dialog; %1$d is how many, first for exactly one and then for any other count
-Changed %1$d setting. Undo it from Quick setups.	已更改 %1$d 项设置。可在“一键设置”中撤销.
-Changed %1$d settings. Undo them from Quick setups.	已更改 %1$d 项设置。可在“一键设置”中撤销.
-# context: toast after a Quick setups choice changed nothing because some switches couldn't take the change just then, for example while a settings import writes; %1$d is how many
-Nothing changed. %1$d switch couldn't change now.	没有做任何更改。有 %1$d 个开关暂时无法更改.
-Nothing changed. %1$d switches couldn't change now.	没有做任何更改。有 %1$d 个开关暂时无法更改.
-# context: toast after Undo the last setup; %1$d is how many switches went back the way they were
-Put back %1$d switch	已改回 %1$d 个开关
-Put back %1$d switches	已改回 %1$d 个开关
-# context: Undo the last setup card, under its name: what the last Quick setups choice did. %1$s is a list of switch titles joined the language's own way; %1$d counts switches. The last sentence says Undo turns switches back but can't bring back what a switch deleted as it changed
-Turned on: %1$s.	已开启：%1$s.
-Turned off: %1$s.	已关闭：%1$s.
-%1$d other switch was already set.	另有 %1$d 个开关原本就是这样设置的.
-%1$d other switches were already set.	另有 %1$d 个开关原本就是这样设置的.
-%1$d switch couldn't change.	有 %1$d 个开关无法更改.
-%1$d switches couldn't change.	有 %1$d 个开关无法更改.
-%1$d switch you changed since stays as you set it.	有 %1$d 个开关在那之后被你改过，会保持你的设置.
-%1$d switches you changed since stay as you set them.	有 %1$d 个开关在那之后被你改过，会保持你的设置.
-Only switches go back. Anything a switch already cleared, like chats' translate choices, stays cleared.	只有开关会改回。开关已经清除的内容，例如聊天的翻译选择，仍保持清除.
 # context: Headings that split the Notification status on this phone dialog into three parts: what Android allows on this phone, the push service Telegram signs up with, and what Telegram's servers answered for each signed-in account
 On this phone	这部手机
 Push service	推送服务
@@ -2981,3 +2942,63 @@ View as topics	以话题模式查看
 This bot has no topics yet.	此机器人还没有话题.
 # context: Toast when Telegram didn't switch a bot between its chat and its list of topics
 Couldn't switch the view. Try again.	无法切换视图，请重试.
+# context: Title of the notice card under the header on the settings main page, about what Telegram can see and account risk.
+About your account	关于你的账号
+# context: Text of the "About your account" notice on the settings main page. The red ! is the red exclamation mark icon drawn on some switches; keep the ! as is.
+HushTelegram is a changed version of Telegram's app. So far we haven't seen any reports of Telegram accounts being banned for using these patches. Switches with a red ! change what the app tells Telegram, so Telegram can see when they're on. Leave those off if you'd rather keep that private.	HushTelegram 是 Telegram 应用的修改版。到目前为止，我们还没有看到有人因使用这些补丁而被封禁 Telegram 账号的报告。带红色 ! 的开关会改变应用告诉 Telegram 的内容，因此 Telegram 能看到它们何时开启。如果你想保持私密，请让它们保持关闭.
+# context: Button on the "About your account" notice that hides the notice for good.
+Got it	知道了
+# context: Red line under the description of a switch marked with a red !, saying Telegram's servers can tell the switch is on.
+Telegram can see this.	Telegram 能看到这一点.
+# context: Line under the HushTelegram name in the settings header. %1$s is the patches' version, %2$s the Telegram version they were made for.
+Version %1$s for Telegram %2$s	适用于 Telegram %2$s 的版本 %1$s
+# context: Group label on the settings main page, over Chat list, Conversations, Notifications and Links.
+Content	内容
+# context: Group label on the settings main page, over Playback.
+Media and storage	媒体与存储
+# context: Group label on the settings main page, over Look and feel.
+Look	外观
+# context: Group label on the settings main page, over the rows about HushTelegram itself: Updates, Ways in, Pause, Diagnostics, About.
+App	应用
+# context: Button under the search on the settings main page while every setting shows as one long list; it goes back to the category rows.
+Show settings by category	按类别显示设置
+# context: Row near the bottom of the settings main page that shows every setting on one long page.
+Show all settings as a list	以列表显示所有设置
+# context: Row near the bottom of the settings main page that shows the categories as tiles.
+Show categories as a grid	以网格显示分类
+# context: The same row while the categories show as tiles; it goes back to one category per row.
+Show categories as rows	以行显示分类
+# context: Row near the bottom of the settings main page; a tap shows the steps under it.
+If your account gets suspended	如果你的账号被封禁
+# context: Summary of "If your account gets suspended".
+What to do and how to appeal	该怎么做以及如何申诉
+# context: Screen reader state of "If your account gets suspended" while its steps show.
+Expanded	已展开
+# context: Screen reader state of "If your account gets suspended" while its steps are hidden.
+Collapsed	已折叠
+# context: A step under "If your account gets suspended". @SpamBot is the name of Telegram's own bot; keep it as is.
+If you can't message people who aren't your contacts, open @SpamBot in Telegram. It says what's limited and lets you appeal.	如果你无法给不在联系人中的人发消息，请在 Telegram 中打开 @SpamBot。它会说明哪些功能受限，并让你提出申诉.
+# context: A step under "If your account gets suspended".
+If you can't sign in, follow the steps on Telegram's sign-in screen and write to Telegram's support from there.	如果你无法登录，请按照 Telegram 登录界面上的步骤操作，并从那里联系 Telegram 客服.
+# context: A step under "If your account gets suspended".
+Don't make a new account while you wait, and ignore anyone who offers to get your account back for money.	等待期间不要注册新账号，也不要理会任何提出收费帮你找回账号的人.
+# context: The last step under "If your account gets suspended". The red ! is the red exclamation mark icon drawn on some switches; keep the ! as is.
+When you're back in, you can turn off the switches marked with a red ! to play it safe.	重新进入后，为保险起见，你可以关闭标有红色 ! 的开关.
+# context: Row under the steps of "If your account gets suspended"; it opens Telegram's page about limited and banned accounts in the browser.
+Open Telegram's help page	打开 Telegram 帮助页面
+# context: Green bar under the settings page while a change waits for Telegram to close and reopen.
+Tap to apply changes	点按以应用更改
+# context: Row at the bottom of a settings page that turns that page's switches back to how they started.
+Reset to defaults	恢复默认设置
+# context: Message on the bar with Undo after "Reset to defaults".
+This page is back to its defaults.	此页面已恢复默认设置.
+# context: Toast when "Reset to defaults" finds nothing to change.
+This page is already at its defaults.	此页面已是默认设置.
+# context: Toast after Undo puts a page's switches back the way they were before "Reset to defaults".
+Settings restored.	已还原设置.
+# context: Screen reader action on a switch row that opens the sheet with its description.
+Show description	显示说明
+# context: Label under the right-hand picture in a switch's help sheet, showing the screen with the switch on. Pairs with the existing "Off".
+On	开启
+# context: What a screen reader says for the picture in a switch's help sheet. %1$s is the switch's title, %2$s is "Off" and %3$s is "On".
+Picture: %1$s, %2$s, then %3$s	图片：%1$s，%2$s，然后 %3$s

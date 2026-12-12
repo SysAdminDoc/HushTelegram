@@ -5101,7 +5101,7 @@ public class HushTelegramPreferenceFragmentTest {
      * A switch the file doesn't name stays the person's to change while an import writes. Tapped on
      * a second page with the import's commit still out, it's saved, running and shown on both pages
      * and on one built afterwards, whether the import lands or is put back. The switch the file
-     * names waits out of reach meanwhile, for a tap and for Quick setups, and is back when it ends.
+     * names waits out of reach meanwhile, and is back when it ends.
      *
      * <p>Every switch used to be shown from its Setting while an import ran, so the tap reached the
      * store and the row went back: the screen and the running value said off, and the next start
@@ -5133,8 +5133,6 @@ public class HushTelegramPreferenceFragmentTest {
                                 String.valueOf(page.findPreference("action_import_settings").getSummary()));
                     }
                     tap(second, Settings.HIDE_ADS.key);
-                    assertEquals(name + "Quick setups reached a switch the import writes", 0,
-                            second.applyQuickSetup(Collections.singletonMap(Settings.HIDE_ADS, false)));
                     assertFalse(name + "a tap reached a switch the import writes",
                             Setting.preferences.preferences.contains(Settings.HIDE_ADS.key));
 
