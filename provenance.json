@@ -135,10 +135,8 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/ReleaseTransport.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/ScreenColors.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/Settings.java",
-        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/SettingsDialog.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/SettingsEntry.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/SettingsIcons.java",
-        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/SettingsNavigation.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/SettingsStatus.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/SupportedLinks.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/extension/**",
@@ -155,6 +153,24 @@
       ],
       "license": "GPL-3.0-only",
       "changes": "Renamed for Telegram: packages app.hushtelegram.extension.telegram, app.hushtelegram.extension.shared and app.morphe.patches.telegram, so the payload can't collide with another Morphe source's classes. Telegram's application, launcher activity, target build and signer in place of Threads', Telegram's own feature families and wording, and the Threads-only features taken out. Earlier history: Renamed for Threads: packages app.morphe.patches.threads and app.morphe.extension.hushthreads, Threads' names, targets and signers in place of Facebook's, and Facebook-only features taken out."
+    },
+    {
+      "paths": [
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/SettingsDialog.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/SettingsNavigation.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "commit": "b141524dd5e8ce958b5d93de335c93a0fe1aa44c",
+      "via": [
+        "https://github.com/SysAdminDoc/HushGram",
+        "https://github.com/SysAdminDoc/Hushfacebook",
+        "https://github.com/SysAdminDoc/hushfeed",
+        "https://github.com/andrewliang25/morphe-patches",
+        "https://github.com/SapitoSucio/FroggoMorphePatches"
+      ],
+      "license": "GPL-3.0-only",
+      "changes": "Renamed for Telegram: packages app.hushtelegram.extension.telegram, app.hushtelegram.extension.shared and app.morphe.patches.telegram, so the payload can't collide with another Morphe source's classes. Telegram's application, launcher activity, target build and signer in place of Threads', Telegram's own feature families and wording, and the Threads-only features taken out. Earlier history: Renamed for Threads: packages app.morphe.patches.threads and app.morphe.extension.hushthreads, Threads' names, targets and signers in place of Facebook's, and Facebook-only features taken out. Since the shared settings look: the main page's header, risk notice, search and grouped categories, a page per category with its chips, Reset to defaults with Undo, and the green Tap to apply changes bar, from HushThreads at b23e5e62218c5a4745113bc2ee5a3cc38732dbac, which took them from HushGram's settings screen."
     },
     {
       "paths": [

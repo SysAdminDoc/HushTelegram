@@ -1497,6 +1497,7 @@ public class SettingsNavigationTest {
             // emoji and title text, the translation service and language, the push app, Open a chat by ID, the proxy
             // lists, the V2Ray links and server, the device in Active sessions and the link preview rules. The background
             // picture row takes Android 13, so HushTelegramPreferenceFragmentTest tries it locked there.
+            android.app.Dialog shown = org.robolectric.shadows.ShadowDialog.getLatestDialog();
             for (String key : Arrays.asList(HushTelegramPreferenceFragment.STICKER_SIZE_ROW, HushTelegramPreferenceFragment.STICKER_PANEL_ROW,
                     HushTelegramPreferenceFragment.RECENT_STICKERS_ROW, HushTelegramPreferenceFragment.CACHE_SIZE_ROW,
                     HushTelegramPreferenceFragment.AVATAR_SIZE_ROW,
