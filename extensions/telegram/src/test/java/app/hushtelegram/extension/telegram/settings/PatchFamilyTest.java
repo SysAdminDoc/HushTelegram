@@ -150,6 +150,7 @@ public class PatchFamilyTest {
         Settings.HIDE_BLOCKED_IN_GROUPS.resetToDefault();
         Settings.IGNORE_LIST.resetToDefault();
         Settings.IGNORED_USERS.resetToDefault();
+        Settings.IGNORED_IN_GROUPS.resetToDefault();
         Settings.HIDE_BY_KEYWORD.resetToDefault();
         Settings.HIDE_FEATURES_AND_INVITE.resetToDefault();
         Settings.MESSAGE_MENU_REPEAT.resetToDefault();

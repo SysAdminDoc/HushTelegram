@@ -257,7 +257,7 @@ class IgnoreListFixtureTest {
         private const val RECENT = "$REACTIONS->recent_reactions:Ljava/util/ArrayList;"
         private const val ROWS = "$REACTIONS_LIST->reactions:Ljava/util/ArrayList;"
         private const val CONTROLLER = "Lorg/telegram/messenger/MessagesController;"
-        private const val PRINTING_USER = "$CONTROLLER\$PrintingUser;"
+        private const val PRINTING_USER = "Lorg/telegram/messenger/MessagesController\$PrintingUser;"
         private const val PRINTING_STRING = "$CONTROLLER->getPrintingString(JJZ)Ljava/lang/CharSequence;"
         private const val ENTRY_VALUE = "Ljava/util/Map\$Entry;->getValue()Ljava/lang/Object;"
         private const val POPUP = "Lorg/telegram/ui/ActionBar/ActionBarPopupWindow\$ActionBarPopupWindowLayout;"
