@@ -77,6 +77,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_NEW_MESSAGE, Sketches::newMessageButton);
         put(sketches, Settings.HIDE_DOWNLOADS_BUTTON, Sketches::downloadsButton);
         put(sketches, Settings.ALWAYS_SHOW_DOWNLOADS_BUTTON, Sketches::alwaysDownloads);
+        put(sketches, Settings.CHAT_LIST_AVATAR, Sketches::avatarSize);
         put(sketches, Settings.KEEP_SEARCH_FIELD, Sketches::keepSearchField);
         // Conversations
         put(sketches, Settings.HIDE_GREETING_STICKERS, Sketches::greetingSticker);
@@ -112,6 +113,7 @@ final class Sketches {
         put(sketches, Settings.EXACT_NUMBERS, Sketches::exactNumbers);
         put(sketches, Settings.REACTION_EFFECTS_OFF, Sketches::reactionEffects);
         put(sketches, Settings.HIDE_STICKER_TIME, Sketches::stickerTime);
+        put(sketches, Settings.CHANGE_STICKER_SIZE, Sketches::stickerSize);
         put(sketches, Settings.SHOW_LOCAL_IDS, Sketches::localIds);
         put(sketches, Settings.HIDE_CHANNEL_BUTTONS, Sketches::channelButtons);
         put(sketches, Settings.HIDE_SEND_AS, Sketches::sendAs);
@@ -354,6 +356,29 @@ final class Sketches {
             p.box(0.72f, 0.54f, 0.2f, 0.035f, 0.04f, p.palette.changed);
         }
         composer(p);
+    }
+
+    /** A sticker in a chat at Telegram's size off, and at the size picked (75 percent to start) on. */
+    private static void stickerSize(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        bubble(p, 0.14f, 0.6f, 2, false, p.palette.quiet);
+        float r = on ? 0.15f : 0.2f;
+        p.dot(0.92f - r, 0.46f, r, p.palette.changed);
+        composer(p);
+    }
+
+    /** The chat list's pictures at Telegram's size off, and at the size picked (80 percent to start) on. */
+    private static void avatarSize(PicturePair.Pen p, boolean on) {
+        listTop(p);
+        int quiet = p.palette.quiet;
+        float r = on ? 0.06f : 0.075f;
+        for (int i = 0; i < 7; i++) {
+            float y = 0.11f + i * 0.11f;
+            p.dot(0.12f, y + 0.045f, r, p.palette.changed);
+            p.text(0.26f, y + 0.02f, 0.36f, quiet);
+            p.text(0.26f, y + 0.06f, 0.56f, quiet);
+            p.text(0.82f, y + 0.02f, 0.1f, quiet);
+        }
     }
 
     private static void localIds(PicturePair.Pen p, boolean on) {
