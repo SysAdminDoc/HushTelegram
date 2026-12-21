@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Tooling:** The build advisory list now records Gradle's December 10 advisories (`GHSA-586q-8676-p43g` and `GHSA-882j-w269-vr32`, both fixed in Gradle 9.9.4 and 8.14.9) and moves the script contract fixtures to Gradle 9.9.4.
 * **Telegram:** The bundle is built on Morphe patcher 2.9.0 now, the one that comes with Morphe Manager 2.11.0 and Morphe Desktop 2.7.0. Older Manager builds won't load it, so update Manager to 2.11.0 or newer first.
 * **Tooling:** The build runs on Gradle 9.9.4 and Morphe's 2.3.1 Gradle plugin, and device builds and release checks patch with Morphe Desktop 2.7.0. The plugin update only lets its tasks run under Gradle's configuration cache. The new downloads' checksums are recorded.
 * **Tooling:** Each unit test run empties its temporary folder first. The test JVMs left unpacked class files there on every run (9,135 had piled up here), and Morphe's settings plugin walks that folder before every build, so builds took longer to start the more piled up.
