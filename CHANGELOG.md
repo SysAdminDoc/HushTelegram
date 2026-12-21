@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** Fixed **Add View Thread to replies in every group** failing with *"This post has been removed from the discussion group"* on child replies in ordinary supergroups (it now resolves the thread root message ID and scrolls to the tapped reply), and fixed **Floating Search / Media button in chats** staying hidden in regular private chats and groups on Telegram 13.4 by attaching to the chat's fragment view and measuring composer coordinates across its bottom island wrapper. (#174)
 * **Telegram:** Fixed **Hide online status** under Ghost mode still showing the account online on launch or after sending a message: outgoing online status updates are now rewritten to `offline = true` instead of dropped, signed-in accounts are sent offline at startup when both switches are on, and message sends trigger a debounced offline update. (#175)
 * **Tooling:** The build advisory list now records Gradle's December 10 advisories (`GHSA-586q-8676-p43g` and `GHSA-882j-w269-vr32`, both fixed in Gradle 9.9.4 and 8.14.9) and moves the script contract fixtures to Gradle 9.9.4.
 * **Telegram:** The bundle is built on Morphe patcher 2.9.0 now, the one that comes with Morphe Manager 2.11.0 and Morphe Desktop 2.7.0. Older Manager builds won't load it, so update Manager to 2.11.0 or newer first.
