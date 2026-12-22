@@ -105,11 +105,17 @@ val amoledBlackPatch = bytecodePatch(
             patchLog.warning("AMOLED black: ${unfit.message}. The picture behind the lists shows with Telegram's bar fades.")
             null
         }
-        // So does leaving out wallpapers other people set.
+        // So does leaving out wallpapers other people set, or the colors on their replies.
         val chats = try {
             resolveChatWallpapers().also { it.rehearse() }
         } catch (unfit: Exception) {
             patchLog.warning("AMOLED black: ${unfit.message}. The patch goes on without Ignore wallpapers others set.")
+            null
+        }
+        val replies = try {
+            resolvePlainReplies().also { it.rehearse() }
+        } catch (unfit: Exception) {
+            patchLog.warning("AMOLED black: ${unfit.message}. The patch goes on without Plain replies and quotes.")
             null
         }
         // Assembled on a copy first, so a refusal leaves the app untouched.
@@ -130,6 +136,10 @@ val amoledBlackPatch = bytecodePatch(
         if (chats != null) {
             chats.apply()
             enableCapability("ignoreChatWallpapers")
+        }
+        if (replies != null) {
+            replies.apply()
+            enableCapability("plainReplies")
         }
         enableStatus("amoledBlack")
     }

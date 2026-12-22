@@ -3090,3 +3090,9 @@ Ignore wallpapers others set	Ignorar los fondos que ponen otros
 A wallpaper the other person picked for your chat, or one an admin set for a group or channel, doesn't show. Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.	El fondo que la otra persona eligió para el chat, o el que un administrador puso en un grupo o canal, no se muestra. En su lugar ves tu propio fondo, y para los demás no cambia nada. Se aplica a los chats que abras después de activarlo.
 # context: names a part of the patch in a list of what this build has or is missing
 ignoring wallpapers others set	ignorar los fondos que ponen otros
+# context: a switch on the Look and feel page, about the colored block above a reply
+Plain replies and quotes	Respuestas y citas sencillas
+# context: under Plain replies and quotes
+Replies, quotes and link previews use your theme's color instead of the one each person or channel picked for their name. The two-color stripes and the emoji behind them go away too.	Las respuestas, las citas y las vistas previas de enlaces usan el color de tu tema en lugar del que cada persona o canal eligió para su nombre. También desaparecen las franjas de dos colores y los emojis de fondo.
+# context: names a part of the patch in a list of what this build has or is missing
+plain replies and quotes	respuestas y citas sencillas

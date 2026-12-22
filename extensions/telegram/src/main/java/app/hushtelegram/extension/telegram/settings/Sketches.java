@@ -113,6 +113,7 @@ final class Sketches {
         put(sketches, Settings.DYNAMIC_COLORS, Sketches::dynamicColors);
         put(sketches, Settings.LIST_BACKGROUND, Sketches::listBackground);
         put(sketches, Settings.IGNORE_CHAT_WALLPAPERS, Sketches::chatWallpaper);
+        put(sketches, Settings.PLAIN_REPLIES, Sketches::plainReplies);
         put(sketches, Settings.HIDE_CHANNEL_MUTE, Sketches::channelMute);
         put(sketches, Settings.HIDE_CHANNEL_SHARE, Sketches::channelShare);
         put(sketches, Settings.USE_SYSTEM_FONT, Sketches::systemFont);
@@ -880,6 +881,29 @@ final class Sketches {
         bubble(p, 0.14f, 0.56f, 2, false, p.palette.quiet);
         bubble(p, 0.36f, 0.5f, 1, true, p.palette.quiet);
         bubble(p, 0.5f, 0.6f, 2, false, p.palette.quiet);
+        composer(p);
+    }
+
+    /** Messages that answer others, the part they answer striped and patterned in the sender's colors, or plain. */
+    private static void plainReplies(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        int quiet = p.palette.quiet;
+        for (int i = 0; i < 3; i++) {
+            float y = 0.14f + i * 0.245f;
+            float width = i == 1 ? 0.58f : 0.7f;
+            p.box(0.04f, y, width, 0.2f, 0.04f, p.palette.quieter);
+            p.box(0.08f, y + 0.02f, 0.02f, 0.08f, 0.01f, on ? quiet : p.palette.changed);
+            p.text(0.13f, y + 0.03f, width * 0.4f, on ? quiet : p.palette.changed);
+            p.text(0.13f, y + 0.065f, width * 0.55f, quiet);
+            if (!on) {
+                p.box(0.08f, y + 0.045f, 0.02f, 0.03f, 0, p.palette.mid);
+                for (int d = 0; d < 4; d++) {
+                    p.dot(width - 0.12f + (d % 2) * 0.07f, y + 0.035f + (d / 2) * 0.04f, 0.014f, p.palette.changed);
+                }
+            }
+            p.text(0.08f, y + 0.125f, width * 0.8f, quiet);
+            p.text(0.08f, y + 0.16f, width * 0.5f, quiet);
+        }
         composer(p);
     }
 

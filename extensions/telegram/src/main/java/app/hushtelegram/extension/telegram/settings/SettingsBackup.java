@@ -159,6 +159,7 @@ public final class SettingsBackup {
             Settings.AMOLED_BLACK,
             Settings.LIST_BACKGROUND,
             Settings.IGNORE_CHAT_WALLPAPERS,
+            Settings.PLAIN_REPLIES,
             Settings.DYNAMIC_COLORS,
             Settings.HIDE_TRANSLATE_BAR,
             Settings.HIDE_PINNED_BAR,

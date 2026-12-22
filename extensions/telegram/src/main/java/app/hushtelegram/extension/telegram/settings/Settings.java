@@ -334,6 +334,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting IGNORE_CHAT_WALLPAPERS =
             new BooleanSetting("hushtelegram_ignore_chat_wallpapers", FALSE);
 
+    /** Replies, quotes and link previews take the theme's color instead of the one a person or channel picked. */
+    public static final BooleanSetting PLAIN_REPLIES =
+            new BooleanSetting("hushtelegram_plain_replies", FALSE);
+
     /** No translate bar at the top of a chat in another language unless the chat is being translated. */
     public static final BooleanSetting HIDE_TRANSLATE_BAR =
             new BooleanSetting("hushtelegram_hide_translate_bar", FALSE);

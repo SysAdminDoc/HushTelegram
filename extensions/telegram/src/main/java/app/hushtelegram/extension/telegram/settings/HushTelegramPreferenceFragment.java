@@ -1973,6 +1973,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("A wallpaper the other person picked for your chat, or one an admin set for a group or channel, doesn't show. "
                                 + "Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.")));
             }
+            if (PatchFamily.Capability.PLAIN_REPLIES.installed()) {
+                on(pages, PatchFamily.AMOLED_BLACK).addPreference(toggle(context, Settings.PLAIN_REPLIES, L10n.t("Plain replies and quotes"),
+                        L10n.t("Replies, quotes and link previews use your theme's color instead of the one each person or channel picked for "
+                                + "their name. The two-color stripes and the emoji behind them go away too.")));
+            }
         }
         if (build.contains(PatchFamily.DYNAMIC_COLORS)) {
             SwitchPreference dynamic = toggle(context, Settings.DYNAMIC_COLORS, L10n.t("Dynamic colors"), DynamicColors.supported()

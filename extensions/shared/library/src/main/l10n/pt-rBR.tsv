@@ -3087,3 +3087,9 @@ Ignore wallpapers others set	Ignorar papéis de parede escolhidos por outros
 A wallpaper the other person picked for your chat, or one an admin set for a group or channel, doesn't show. Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.	O papel de parede que a outra pessoa escolheu para o chat, ou o que um administrador definiu para um grupo ou canal, não aparece. No lugar dele você vê o seu próprio, e nada muda para os outros. Vale para os chats que você abrir depois de ativar.
 # context: names a part of the patch in a list of what this build has or is missing
 ignoring wallpapers others set	ignorar papéis de parede escolhidos por outros
+# context: a switch on the Look and feel page, about the colored block above a reply
+Plain replies and quotes	Respostas e citações simples
+# context: under Plain replies and quotes
+Replies, quotes and link previews use your theme's color instead of the one each person or channel picked for their name. The two-color stripes and the emoji behind them go away too.	Respostas, citações e prévias de links usam a cor do seu tema em vez da que cada pessoa ou canal escolheu para o nome. As listras de duas cores e os emojis atrás delas também somem.
+# context: names a part of the patch in a list of what this build has or is missing
+plain replies and quotes	respostas e citações simples

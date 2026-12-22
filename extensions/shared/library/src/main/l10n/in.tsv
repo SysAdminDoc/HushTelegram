@@ -3090,3 +3090,9 @@ Ignore wallpapers others set	Abaikan wallpaper dari orang lain
 A wallpaper the other person picked for your chat, or one an admin set for a group or channel, doesn't show. Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.	Wallpaper yang dipilih orang lain untuk obrolan Anda, atau yang dipasang admin untuk grup atau kanal, tidak ditampilkan. Sebagai gantinya tampil wallpaper Anda sendiri, dan tidak ada yang berubah bagi mereka. Berlaku untuk obrolan yang Anda buka setelah mengaktifkannya.
 # context: names a part of the patch in a list of what this build has or is missing
 ignoring wallpapers others set	pengabaian wallpaper dari orang lain
+# context: a switch on the Look and feel page, about the colored block above a reply
+Plain replies and quotes	Balasan dan kutipan polos
+# context: under Plain replies and quotes
+Replies, quotes and link previews use your theme's color instead of the one each person or channel picked for their name. The two-color stripes and the emoji behind them go away too.	Balasan, kutipan, dan pratinjau tautan memakai warna tema Anda, bukan warna yang dipilih tiap orang atau kanal untuk namanya. Garis dua warna dan emoji di belakangnya juga hilang.
+# context: names a part of the patch in a list of what this build has or is missing
+plain replies and quotes	balasan dan kutipan polos

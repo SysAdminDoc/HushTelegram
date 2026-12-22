@@ -3090,3 +3090,9 @@ Ignore wallpapers others set	Başkalarının seçtiği duvar kağıtlarını yok
 A wallpaper the other person picked for your chat, or one an admin set for a group or channel, doesn't show. Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.	Karşı tarafın sohbetiniz için seçtiği veya bir yöneticinin grup ya da kanal için ayarladığı duvar kağıdı gösterilmez. Onun yerine kendi duvar kağıdınız görünür ve onlarda hiçbir şey değişmez. Açtıktan sonra girdiğiniz sohbetlerde geçerlidir.
 # context: names a part of the patch in a list of what this build has or is missing
 ignoring wallpapers others set	başkalarının seçtiği duvar kağıtlarını yok saymayı
+# context: a switch on the Look and feel page, about the colored block above a reply
+Plain replies and quotes	Sade yanıtlar ve alıntılar
+# context: under Plain replies and quotes
+Replies, quotes and link previews use your theme's color instead of the one each person or channel picked for their name. The two-color stripes and the emoji behind them go away too.	Yanıtlar, alıntılar ve bağlantı önizlemeleri, her kişinin ya da kanalın adı için seçtiği renk yerine temanızın rengini kullanır. İki renkli şeritler ve arkalarındaki emojiler de kaybolur.
+# context: names a part of the patch in a list of what this build has or is missing
+plain replies and quotes	sade yanıtlar ve alıntılar

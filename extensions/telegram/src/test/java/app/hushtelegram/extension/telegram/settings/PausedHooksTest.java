@@ -285,14 +285,15 @@ public class PausedHooksTest {
                         android.graphics.Typeface.DEFAULT) != android.graphics.Typeface.DEFAULT));
         // Night's window color, as Telegram reads it from the theme file, turns black, and with a
         // picture saved the list pages' color comes back marked for the picture to show through. A
-        // group's wallpaper is left out.
+        // group's wallpaper is left out, and a reply takes the theme's color.
         probes.put(PatchFamily.AMOLED_BLACK, Arrays.asList(() -> {
             app.hushtelegram.extension.telegram.misc.BlackThemeForTests.useStandInIds();
             android.util.SparseIntArray night = new android.util.SparseIntArray();
             night.put(1, 0xFF181819);
             app.hushtelegram.extension.telegram.misc.BlackTheme.loaded("night.attheme", night);
             return night.get(1) == 0xFF000000;
-        }, () -> app.hushtelegram.extension.telegram.misc.ChatWallpapers.group(new Object()) == null, () -> {
+        }, () -> app.hushtelegram.extension.telegram.misc.ChatWallpapers.group(new Object()) == null,
+                () -> app.hushtelegram.extension.telegram.misc.PlainReplies.plain(-1, 0), () -> {
             android.content.Context context = RuntimeEnvironment.getApplication();
             try {
                 app.hushtelegram.extension.telegram.misc.ListBackgroundForTests.keepPicture(context);

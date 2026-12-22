@@ -3090,3 +3090,9 @@ Ignore wallpapers others set	忽略他人设置的壁纸
 A wallpaper the other person picked for your chat, or one an admin set for a group or channel, doesn't show. Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.	对方为你们的聊天选择的壁纸，以及管理员为群组或频道设置的壁纸，都不会显示，而是显示你自己的壁纸。对方那边不会有任何变化。对开启后打开的聊天生效.
 # context: names a part of the patch in a list of what this build has or is missing
 ignoring wallpapers others set	忽略他人设置的壁纸
+# context: a switch on the Look and feel page, about the colored block above a reply
+Plain replies and quotes	简洁的回复和引用
+# context: under Plain replies and quotes
+Replies, quotes and link previews use your theme's color instead of the one each person or channel picked for their name. The two-color stripes and the emoji behind them go away too.	回复、引用和链接预览使用你主题的颜色，而不是每个人或频道为自己名字选择的颜色。双色条纹和背景中的表情也会消失.
+# context: names a part of the patch in a list of what this build has or is missing
+plain replies and quotes	简洁的回复和引用

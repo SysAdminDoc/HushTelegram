@@ -3086,3 +3086,9 @@ Ignore wallpapers others set	Без тапети, избрани от други
 A wallpaper the other person picked for your chat, or one an admin set for a group or channel, doesn't show. Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.	Тапетът, който другият човек е избрал за чата ви, или този, който администратор е задал за група или канал, не се показва. Вместо него се вижда вашият тапет, а при тях нищо не се променя. Важи за чатовете, които отворите след включването.
 # context: names a part of the patch in a list of what this build has or is missing
 ignoring wallpapers others set	скриването на тапети, избрани от други
+# context: a switch on the Look and feel page, about the colored block above a reply
+Plain replies and quotes	Обикновени отговори и цитати
+# context: under Plain replies and quotes
+Replies, quotes and link previews use your theme's color instead of the one each person or channel picked for their name. The two-color stripes and the emoji behind them go away too.	Отговорите, цитатите и визуализациите на връзки са в цвета на вашата тема, а не в този, който всеки човек или канал е избрал за името си. Двуцветните ивици и емоджитата зад тях също изчезват.
+# context: names a part of the patch in a list of what this build has or is missing
+plain replies and quotes	обикновени отговори и цитати

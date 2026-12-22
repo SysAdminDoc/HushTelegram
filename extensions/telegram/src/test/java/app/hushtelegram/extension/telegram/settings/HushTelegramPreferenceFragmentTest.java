@@ -670,6 +670,11 @@ public class HushTelegramPreferenceFragmentTest {
                     + "show. Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.",
                     String.valueOf(page.findPreference(Settings.IGNORE_CHAT_WALLPAPERS.key).getSummary()));
             assertFalse(((SwitchPreference) page.findPreference(Settings.IGNORE_CHAT_WALLPAPERS.key)).isChecked());
+            assertEquals("Plain replies and quotes", String.valueOf(page.findPreference(Settings.PLAIN_REPLIES.key).getTitle()));
+            assertEquals("Replies, quotes and link previews use your theme's color instead of the one each person or channel picked for "
+                    + "their name. The two-color stripes and the emoji behind them go away too.",
+                    String.valueOf(page.findPreference(Settings.PLAIN_REPLIES.key).getSummary()));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.PLAIN_REPLIES.key)).isChecked());
             assertEquals("Hide translate bar", String.valueOf(page.findPreference(Settings.HIDE_TRANSLATE_BAR.key).getTitle()));
             assertEquals("Chats in another language stop showing the translate bar at the top. Translate moves to the "
                     + "chat's menu, and a chat you're translating keeps its bar.",
@@ -5043,17 +5048,26 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     @Test
-    public void theWallpaperSwitchShowsOnlyWhenItsHookWasPatchedIn() {
+    public void theWallpaperAndReplySwitchesShowOnlyWhenTheirHooksWerePatchedIn() {
         PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.AMOLED_BLACK);
         PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushTelegramPreferenceFragment page = pageOf(controller);
             assertNotNull(page.findPreference(Settings.AMOLED_BLACK.key));
             assertNull(page.findPreference(Settings.IGNORE_CHAT_WALLPAPERS.key));
+            assertNull(page.findPreference(Settings.PLAIN_REPLIES.key));
         }
         PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CHAT_WALLPAPERS);
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
-            assertNotNull(pageOf(controller).findPreference(Settings.IGNORE_CHAT_WALLPAPERS.key));
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNotNull(page.findPreference(Settings.IGNORE_CHAT_WALLPAPERS.key));
+            assertNull(page.findPreference(Settings.PLAIN_REPLIES.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PLAIN_REPLIES);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.IGNORE_CHAT_WALLPAPERS.key));
+            assertNotNull(page.findPreference(Settings.PLAIN_REPLIES.key));
         }
     }
 
