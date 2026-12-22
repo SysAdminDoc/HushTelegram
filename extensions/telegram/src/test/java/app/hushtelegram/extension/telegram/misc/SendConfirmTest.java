@@ -23,7 +23,9 @@ import app.hushtelegram.extension.shared.settings.PauseForTests;
 import app.hushtelegram.extension.shared.settings.SettingReadsForTests;
 import app.hushtelegram.extension.telegram.settings.FamilyNames;
 import app.hushtelegram.extension.telegram.settings.Settings;
+import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -58,6 +60,7 @@ public class SendConfirmTest {
         // A question left up would read as one still showing to the next test's preview send.
         for (Dialog dialog : ShadowDialog.getShownDialogs()) dialog.dismiss();
         PauseForTests.resume();
+        SendConfirm.recorder = SendConfirm.TELEGRAM;
         for (BooleanSetting setting : switches()) {
             SettingReadsForTests.mend(setting);
             setting.resetToDefault();
@@ -495,6 +498,165 @@ public class SendConfirmTest {
         assertEquals(1, stopped.get());
         ShadowLooper.idleMainLooper();
         assertEquals(2, stopped.get());
+    }
+
+    /**
+     * Telegram's older voice recorder as its code has it: one queue, a pause in two steps that closes
+     * the microphone, and an end that forgets the clip when it finds no open microphone, unless the
+     * recorder's state says the clip is held for sending (3).
+     */
+    private static final class OlderRecorder implements SendConfirm.VoiceRecorder {
+        final Deque<Runnable> queue = new ArrayDeque<>();
+        boolean newer, broken, paused, clip = true, microphone = true;
+        int state, sent, forgotten, opened, drafts;
+
+        void pause() {
+            queue.add(() -> {
+                if (!clip) return;
+                paused = !paused;
+                if (!paused) {
+                    queue.add(() -> { microphone = true; opened++; });
+                } else if (microphone) {
+                    state = 4;
+                    microphone = false;
+                    queue.add(() -> drafts++);
+                }
+            });
+        }
+
+        @Override public boolean queue(Object media, Runnable work) {
+            if (broken) throw new IllegalStateException("no queue");
+            return queue.add(work);
+        }
+
+        @Override public boolean hold(Object media) {
+            if (newer || !paused || microphone || !clip) return false;
+            state = 3;
+            return true;
+        }
+
+        /** The hook in front, then the older recorder's queued end. The newer one sends a paused clip at once. */
+        @Override public void stop(Object media, int send, boolean notify, int scheduleDate, boolean once, long stars) {
+            if (!SendConfirm.voice(media, send, notify, scheduleDate, once, stars)) return;
+            if (newer) {
+                end(send);
+                return;
+            }
+            queue.add(() -> {
+                if (state == 3) {
+                    state = 0;
+                    end(send);
+                } else if (!microphone) {
+                    clip = false;
+                    forgotten++;
+                } else {
+                    state = send;
+                    microphone = false;
+                    end(send);
+                }
+            });
+        }
+
+        private void end(int send) {
+            if (send != 0 && clip) {
+                sent++;
+                drafts = 0;
+            }
+            clip = false;
+        }
+
+        /** Runs both threads until neither has anything left. */
+        void run() {
+            ShadowLooper.idleMainLooper();
+            while (!queue.isEmpty()) {
+                queue.remove().run();
+                ShadowLooper.idleMainLooper();
+            }
+        }
+
+        void waitOutThePreview() {
+            ShadowLooper.idleMainLooper((SendConfirm.PREVIEW_TRIES + 1) * SendConfirm.PREVIEW_STEP_MS, TimeUnit.MILLISECONDS);
+        }
+    }
+
+    /** Send on a held clip that no chat bar shows a preview of. */
+    private static OlderRecorder sendHeld(OlderRecorder recorder) {
+        Settings.ASK_BEFORE_VOICE_VIDEO.save(true);
+        SendConfirm.recorder = recorder;
+        SendConfirm.sendHeldVoice(recorder, window(), 1, true, 0, false, 0L);
+        return recorder;
+    }
+
+    @Test public void theOlderRecordersPausedClipGoesOutOnceWhenItHasNoPreview() {
+        OlderRecorder alone = new OlderRecorder();
+        alone.pause();
+        alone.run();
+        SendConfirm.answered(3, () -> alone.stop(alone, 1, true, 0, false, 0L));
+        alone.run();
+        assertEquals("ending it the plain way forgets the clip", Arrays.asList(0, 1), Arrays.asList(alone.sent, alone.forgotten));
+
+        OlderRecorder held = new OlderRecorder();
+        held.pause();
+        held.run();
+        assertEquals("the pause leaves a draft", 1, held.drafts);
+        sendHeld(held);
+        held.run();
+        assertEquals("it looks for the preview first", 0, held.sent);
+        held.waitOutThePreview();
+        held.run();
+        assertEquals("sent once, forgotten never", Arrays.asList(1, 0), Arrays.asList(held.sent, held.forgotten));
+        assertEquals("the microphone stays off", Arrays.asList(false, 0), Arrays.asList(held.microphone, held.opened));
+        assertEquals("and the draft is gone", 0, held.drafts);
+        held.waitOutThePreview();
+        held.run();
+        assertEquals(1, held.sent);
+        assertFalse("the pass is used up", SendConfirm.passed(3));
+    }
+
+    @Test public void aPauseStillWaitingOnTheOlderRecordersQueueGoesFirst() {
+        OlderRecorder slow = new OlderRecorder();
+        slow.pause();
+        sendHeld(slow);
+        slow.waitOutThePreview();
+        assertEquals("the pause hasn't run yet", Arrays.asList(true, 0), Arrays.asList(slow.microphone, slow.sent));
+        slow.run();
+        assertEquals("the pause, its draft, then the send, once", Arrays.asList(1, 0, 0), Arrays.asList(slow.sent, slow.forgotten, slow.drafts));
+        assertEquals(Arrays.asList(false, 0), Arrays.asList(slow.microphone, slow.opened));
+    }
+
+    @Test public void onlyTheOlderRecordersPausedClipIsMarkedAsHeld() {
+        // The newer recorder sends a paused clip by itself.
+        OlderRecorder newer = new OlderRecorder();
+        newer.newer = true;
+        newer.paused = true;
+        newer.microphone = false;
+        sendHeld(newer).waitOutThePreview();
+        newer.run();
+        assertEquals(Arrays.asList(1, 0), Arrays.asList(newer.sent, newer.state));
+
+        // A recording that never paused ends as Telegram ends one, with its microphone.
+        OlderRecorder live = new OlderRecorder();
+        sendHeld(live).waitOutThePreview();
+        live.run();
+        assertEquals(Arrays.asList(1, 1, false), Arrays.asList(live.sent, live.state, live.microphone));
+
+        // A clip deleted meanwhile stays deleted.
+        OlderRecorder gone = new OlderRecorder();
+        gone.pause();
+        gone.run();
+        sendHeld(gone);
+        gone.clip = false;
+        gone.waitOutThePreview();
+        gone.run();
+        assertEquals(Arrays.asList(0, false), Arrays.asList(gone.sent, gone.microphone));
+
+        // With no queue to reach, the recording still ends, once.
+        OlderRecorder broken = new OlderRecorder();
+        broken.broken = true;
+        sendHeld(broken).waitOutThePreview();
+        broken.run();
+        assertEquals(1, broken.sent);
+        assertTrue(String.join("\n", HookStatus.report()).contains("voice queue"));
     }
 
     @Test public void aRoundVideoAsksOnceItsPausedClipShowsAndNeverForOneTelegramDropped() {

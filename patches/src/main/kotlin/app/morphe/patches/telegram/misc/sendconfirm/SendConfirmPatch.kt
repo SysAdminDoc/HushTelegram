@@ -11,6 +11,7 @@ import app.morphe.util.names.inTelegramPackage
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.util.names.replaceInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -152,6 +153,13 @@ val sendConfirmPatch = bytecodePatch(
         val record = resolveRecordButton(site.videoTouch)
         val silent = resolveSilentSend()
         val command = resolveCommand()
+        // The older recorder's paused clip with no preview: without it the questions stay as they are.
+        val held = try {
+            resolveHeldVoice(site.voice)
+        } catch (unfit: PatchException) {
+            patchLog.warning("$NAME: ${unfit.message}. The patch goes on without the older recorder's last try at a paused clip.")
+            null
+        }
         // Assembled on copies first, so a refusal leaves the app untouched.
         site.insert { target, apply -> apply(MutableMethod(ImmutableMethod.of(target))) }
         record.hide?.rehearse()
@@ -162,6 +170,7 @@ val sendConfirmPatch = bytecodePatch(
         command.writeStubs(this, install = false)
         writeSendConfirmStubs(site)
         command.writeStubs(this, install = true)
+        held?.let { writeHeldVoiceStubs(it) }
         // The questions go in at the indices they were found at, before the record button's own hooks move anything.
         site.insert { target, apply -> apply(target) }
         record.voiceOnly?.apply()

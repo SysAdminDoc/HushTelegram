@@ -160,7 +160,7 @@ public final class SendConfirm {
         Activity window = current();
         if (window == null || !mainThread() || !holdVoice(media, once)) return true;
         return askHeld(VOICE, window, L10n.t(window, "Send voice message"), L10n.t(window, "Send this voice message to this chat?"),
-                () -> fromPreview(VOICE, window, () -> resumeVoice(media, send, notify, scheduleDate, once, stars), PREVIEW_TRIES));
+                () -> sendHeldVoice(media, window, send, notify, scheduleDate, once, stars));
     }
 
     /**
@@ -476,8 +476,9 @@ public final class SendConfirm {
      * sends the clip in its preview and closes the preview behind it. Ending the recording instead
      * sends the clip too, but a chat bar that saw it paused never hears about that, and its preview
      * stays up. The preview shows once the paused clip is written, a moment after the pause, so Send
-     * waits for it; with none by then, [stop] ends the recording, which sends the clip everywhere but
-     * on the older voice recorder. A window closed meanwhile gives way to the main window in front.
+     * waits for it; with none by then, [stop] ends the recording, which sends the clip too, on the older
+     * voice recorder with the help of {@link #endOlderVoice}. A window closed meanwhile gives way to the
+     * main window in front.
      */
     static void fromPreview(int kind, Activity window, Runnable stop, int tries) {
         if (!mainThread()) {
@@ -489,6 +490,74 @@ public final class SendConfirm {
         else if (tries > 0) new Handler(Looper.getMainLooper()).postDelayed(() -> fromPreview(kind, window, stop, tries - 1), PREVIEW_STEP_MS);
         else answered(kind, stop);
     }
+
+    /** Sends a paused voice clip from its preview, or by ending the recording when no preview shows in time. */
+    static void sendHeldVoice(Object media, Activity window, int send, boolean notify, int scheduleDate, boolean once, long stars) {
+        Runnable stop = () -> recorder.stop(media, send, notify, scheduleDate, once, stars);
+        fromPreview(VOICE, window, () -> endOlderVoice(media, window, stop), PREVIEW_TRIES);
+    }
+
+    /**
+     * Ends a recording whose paused clip never reached a preview, so that the clip goes out on the
+     * older of Telegram's two voice recorders too. That one closes its microphone to pause, and its end
+     * of a recording forgets a clip it finds no open microphone for, unless the clip is marked as
+     * stopped and held for sending, as Telegram marks one of its own. So the clip gets that mark on the
+     * recorder's own queue, right in front of the end, which then sends it once and opens nothing.
+     *
+     * <p>A pause may still be waiting on that queue, and it takes two steps there. Both go first, and
+     * the preview gets one more look after them. The newer recorder sends a paused clip by itself.
+     */
+    private static void endOlderVoice(Object media, Activity window, Runnable stop) {
+        Runnable end = () -> fromPreview(VOICE, window, () -> {
+            onQueue(media, () -> recorder.hold(media));
+            stop.run();
+        }, 0);
+        if (!afterQueued(media, 2, end)) stop.run();
+    }
+
+    /** Runs [then] on the main thread once what waits on the recorder's queue is over, [steps] times in a row. */
+    private static boolean afterQueued(Object media, int steps, Runnable then) {
+        return onQueue(media, () -> new Handler(Looper.getMainLooper()).post(() -> {
+            if (steps <= 1 || !afterQueued(media, steps - 1, then)) then.run();
+        }));
+    }
+
+    /** Puts [work] on the recorder's queue. False when it can't be, and then nothing runs. */
+    private static boolean onQueue(Object media, Runnable work) {
+        try {
+            return recorder.queue(media, () -> {
+                try {
+                    work.run();
+                } catch (Throwable failure) {
+                    HookStatus.threw(FamilyNames.ASK_BEFORE_STICKER, "voice hold", failure);
+                }
+            });
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.ASK_BEFORE_STICKER, "voice queue", failure);
+            return false;
+        }
+    }
+
+    /** What the last resort needs of Telegram's voice recorder. */
+    interface VoiceRecorder {
+        /** Puts work on the older recorder's queue, or answers false. */
+        boolean queue(Object media, Runnable work);
+        /** Marks the older recorder's paused clip as held for sending, and answers whether there was one. */
+        boolean hold(Object media);
+        /** Telegram's own end of a recording. */
+        void stop(Object media, int send, boolean notify, int scheduleDate, boolean once, long stars);
+    }
+
+    static final VoiceRecorder TELEGRAM = new VoiceRecorder() {
+        @Override public boolean queue(Object media, Runnable work) { return onVoiceQueue(media, work); }
+        @Override public boolean hold(Object media) { return holdPausedVoice(media); }
+        @Override public void stop(Object media, int send, boolean notify, int scheduleDate, boolean once, long stars) {
+            resumeVoice(media, send, notify, scheduleDate, once, stars);
+        }
+    };
+
+    /** The recorder, which a test stands in for. */
+    static volatile VoiceRecorder recorder = TELEGRAM;
 
     /** The chat bar on screen in [window] that holds a paused clip of this kind, or null. */
     static Object previewBar(Activity window, int kind) {
@@ -704,6 +773,16 @@ public final class SendConfirm {
 
     /** Telegram's own end of a recording, again. Replaced when patching. */
     public static void resumeVoice(Object media, int send, boolean notify, int scheduleDate, boolean once, long stars) {}
+
+    /** Puts work on the older voice recorder's queue, behind what waits there. Replaced when patching, except where that recorder changed. */
+    public static boolean onVoiceQueue(Object media, Runnable work) { return false; }
+
+    /**
+     * Marks the older voice recorder's paused clip as stopped and held for sending, so ending the
+     * recording sends it. Only on that recorder's queue. False, with nothing changed, for a clip of
+     * the newer recorder, a recording still going on and no clip at all. Replaced when patching.
+     */
+    public static boolean holdPausedVoice(Object media) { return false; }
 
     /** Whether Telegram's voice recording is paused. Replaced when patching. */
     public static boolean voicePaused(Object media) { return false; }
