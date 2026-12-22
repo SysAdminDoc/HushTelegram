@@ -19,6 +19,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
@@ -51,6 +52,10 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  * <p>Telegram's server can also have calls use the phone's native audio (OpenSL ES), where no
  * audio passes through Java and there'd be nothing to record or change. While either is wanted,
  * {@link #audioDevice} keeps the call on Android's own audio, Telegram's other way of doing it.
+ *
+ * <p>With Record video too on, {@link CallVideo} gives each recording a {@link Film}, which is told
+ * how far the sound is as it's written and joins it into one .mp4 after the call (#131). Whatever
+ * goes wrong with the film, the sound is saved as it would have been.
  */
 public final class CallRecorder {
     private CallRecorder() {}
@@ -105,6 +110,27 @@ public final class CallRecorder {
         Output open(File file, CallRecordings.Format format) throws IOException;
     }
 
+    /** The video of a call being recorded: {@link CallFilm} on a phone. The recorder's thread calls it, but for {@link #finish}. */
+    interface Film {
+        /** At [at], on {@link #clock}, the call's file held [written] samples of sound. */
+        void heard(long at, long written);
+
+        /** What's on now isn't recorded. */
+        void paused();
+
+        /** Ends the film and answers a new file with it and [sound] in it, or null when there was no video to record. */
+        @Nullable
+        File finish(File sound) throws IOException;
+
+        void abandon();
+    }
+
+    interface Films {
+        /** A film for the call whose sound is written to [sound], or null when only that's recorded. */
+        @Nullable
+        Film open(File sound);
+    }
+
     interface Saver {
         /** Puts the finished file in shared storage and answers where it went. */
         CallRecordings.Saved save(Context context, File file, String name) throws IOException;
@@ -133,6 +159,9 @@ public final class CallRecorder {
     static LongSupplier clock = SystemClock::elapsedRealtime;
     static LongSupplier wall = System::currentTimeMillis;
     static Outputs outputs = CallAac::new;
+    static Films films = CallVideo::open;
+    /** Where a filmed call is put together, so the next call's recording never waits for it. */
+    static Executor finisher = work -> new Thread(work, "HushTelegram call video finish").start();
     static Saver saver = CallRecordings::save;
     static Cleaner cleaner = CallRecordings::clean;
     static BooleanSupplier opusEncoder = CallRecorder::canEncodeOpus;
@@ -165,6 +194,11 @@ public final class CallRecorder {
         return CallRecordings.folder();
     }
 
+    /** The usual folder for a call recorded with its video. */
+    public static String videoFolder() {
+        return CallRecordings.folder(CallRecordings.Format.VIDEO);
+    }
+
     /** The folder picked under Recordings folder, or null for the usual one. */
     @Nullable
     public static Uri chosenFolder() {
@@ -190,7 +224,7 @@ public final class CallRecorder {
 
     /** Whether anything here has to see the call's audio. */
     private static boolean needsAudio() {
-        return Settings.RECORD_CALLS.get() || Settings.RECORD_CALL_BUTTON.get() || Settings.CALL_VOICE_CHANGER.get();
+        return Settings.RECORD_CALLS.get() || CallRecordButton.on() || Settings.CALL_VOICE_CHANGER.get();
     }
 
     /** The newer engine's microphone block, before WebRTC takes it. [bytes] were read from the start of [buffer]. */
@@ -279,7 +313,7 @@ public final class CallRecorder {
 
     private static boolean recording(long now) {
         Choice chosen = choice(now);
-        if (chosen != null && Settings.RECORD_CALL_BUTTON.get()) return chosen.record;
+        if (chosen != null && CallRecordButton.on()) return chosen.record;
         if (!Settings.RECORD_CALLS.get()) return false;
         String scope = RecordChats.scope();
         // Every call needs no look at who it's with, which spares the audio threads the read.
@@ -419,6 +453,7 @@ public final class CallRecorder {
         @Nullable private File file;
         @Nullable private Output output;
         @Nullable private CallMixer mixer;
+        @Nullable private Film film;
 
         boolean active() {
             return active;
@@ -436,7 +471,10 @@ public final class CallRecorder {
             if (failed || !follows(block)) return;
             if (with == null) with = CallPeer.at(block.at).name;
             // Paused, the block still keeps the call open. It just isn't mixed in.
-            if (paused) return;
+            if (paused) {
+                if (film != null) film.paused();
+                return;
+            }
             try {
                 if (block.mic()) {
                     mixer.mic(block.pcm, block.pcm.length, block.rate, block.channels);
@@ -444,6 +482,7 @@ public final class CallRecorder {
                     mixer.speaker(block.pcm, block.pcm.length, block.rate, block.channels);
                 }
                 recorded = mixer.written();
+                if (film != null) film.heard(block.at, recorded);
             } catch (Throwable failure) {
                 fail("call recording encode", failure);
             }
@@ -477,7 +516,9 @@ public final class CallRecorder {
                 Context context = Utils.getContext();
                 if (context == null) throw new IOException("No context to record the call in");
                 file = CallRecordings.scratch(context, began);
-                format = format();
+                film = films.open(file);
+                // A film's sound has to be AAC to go in the same .mp4.
+                format = film != null ? CallRecordings.Format.AAC : format();
                 Output opened = outputs.open(file, format);
                 output = opened;
                 mixer = new CallMixer(opened);
@@ -498,6 +539,9 @@ public final class CallRecorder {
             output = null;
             mixer = null;
             if (open != null) open.abandon();
+            Film shown = film;
+            film = null;
+            if (shown != null) shown.abandon();
             if (file != null && !file.delete() && file.exists()) file.deleteOnExit();
             file = null;
         }
@@ -508,11 +552,10 @@ public final class CallRecorder {
             recorded = 0;
             if (failed || output == null || mixer == null) {
                 drop();
-                HookStatus.counted(FAMILY, FAILED);
-                Utils.showToastShort(L10n.t("Couldn't save the call recording."));
+                notSaved();
                 return;
             }
-            File finished = null;
+            Finished call;
             try {
                 mixer.flush();
                 if (mixer.written() < SHORTEST) {
@@ -523,44 +566,20 @@ public final class CallRecorder {
                 Output open = output;
                 output = null;
                 mixer = null;
-                finished = open.finish();
-                Context context = Utils.getContext();
-                if (context == null) throw new IOException("No context to save the call in");
-                String name = CallRecordings.name(began, with, format);
-                CallRecordings.Saved saved = saver.save(context, finished, name);
-                HookStatus.counted(FAMILY, SAVED);
-                Utils.showToastShort(L10n.f("Call saved to %1$s", L10n.isolate(saved.folder)));
-                notice(context, saved, name);
-                clean(context);
+                call = new Finished(open.finish(), began, with, format, film);
+                film = null;
+                file = null;
             } catch (Throwable failure) {
                 HookStatus.threw(FAMILY, "call recording save", failure);
                 drop();
-                HookStatus.counted(FAMILY, FAILED);
-                Utils.showToastShort(L10n.t("Couldn't save the call recording."));
-            } finally {
-                if (finished != null && !finished.delete() && finished.exists()) finished.deleteOnExit();
-                file = null;
+                notSaved();
+                return;
             }
-        }
-
-        /** The notification for a saved recording. The recording stays saved whatever happens here. */
-        private void notice(Context context, CallRecordings.Saved saved, String name) {
-            try {
-                CallSavedNotice.show(context, saved.uri, name, saved.mime);
-            } catch (Throwable failure) {
-                HookStatus.threw(FAMILY, "call saved notification", failure);
-            }
-        }
-
-        /** Once a recording is saved, the ones older than Keep recordings allows go. */
-        private void clean(Context context) {
-            try {
-                int days = Settings.RECORD_CALLS_KEEP_DAYS.get();
-                if (days <= 0) return;
-                int deleted = cleaner.clean(context, wall.getAsLong() - days * DAY_MS);
-                for (int i = 0; i < deleted; i++) HookStatus.counted(FAMILY, CLEANED);
-            } catch (Throwable failure) {
-                HookStatus.threw(FAMILY, "old call recordings cleanup", failure);
+            if (call.film == null) {
+                call.run();
+            } else {
+                CallRecordings.hold(call.began);
+                finisher.execute(call);
             }
         }
 
@@ -570,6 +589,107 @@ public final class CallRecorder {
             active = false;
             failed = false;
             with = null;
+        }
+    }
+
+    private static void notSaved() {
+        HookStatus.counted(FAMILY, FAILED);
+        Utils.showToastShort(L10n.t("Couldn't save the call recording."));
+    }
+
+    /** A call's finished sound, and its film if it has one, on the way to the phone's shared storage. */
+    private static final class Finished implements Runnable {
+        final File sound;
+        final long began;
+        @Nullable final String with;
+        final CallRecordings.Format format;
+        @Nullable final Film film;
+
+        Finished(File sound, long began, @Nullable String with, CallRecordings.Format format, @Nullable Film film) {
+            this.sound = sound;
+            this.began = began;
+            this.with = with;
+            this.format = format;
+            this.film = film;
+        }
+
+        @Override public void run() {
+            File filmed = null;
+            try {
+                Context context = Utils.getContext();
+                if (context == null) throw new IOException("No context to save the call in");
+                filmed = filmed();
+                if (filmed == null || !savedFilm(context, filmed)) save(context, sound, format);
+                clean(context);
+            } catch (Throwable failure) {
+                HookStatus.threw(FAMILY, "call recording save", failure);
+                notSaved();
+            } finally {
+                delete(sound);
+                if (filmed != null) delete(filmed);
+                CallRecordings.letGo(began);
+            }
+        }
+
+        /** The sound and picture in one file, or null with no picture to add. */
+        @Nullable
+        private File filmed() {
+            if (film == null) return null;
+            try {
+                return film.finish(sound);
+            } catch (Throwable failure) {
+                withoutPicture("call video finish", failure);
+                return null;
+            }
+        }
+
+        private boolean savedFilm(Context context, File filmed) {
+            try {
+                save(context, filmed, CallRecordings.Format.VIDEO);
+                HookStatus.counted(FAMILY, CallVideo.FILMED);
+                return true;
+            } catch (IOException | RuntimeException failure) {
+                withoutPicture("call video save", failure);
+                return false;
+            }
+        }
+
+        private static void withoutPicture(String step, Throwable failure) {
+            HookStatus.threw(FAMILY, step, failure);
+            Utils.showToastShort(L10n.t("Couldn't record the video. The sound is still saved."));
+        }
+
+        private void save(Context context, File file, CallRecordings.Format as) throws IOException {
+            String name = CallRecordings.name(began, with, as);
+            CallRecordings.Saved saved = saver.save(context, file, name);
+            HookStatus.counted(FAMILY, SAVED);
+            Utils.showToastShort(L10n.f("Call saved to %1$s", L10n.isolate(saved.folder)));
+            notice(context, saved, name);
+        }
+
+        private static void delete(File file) {
+            if (!file.delete() && file.exists()) file.deleteOnExit();
+        }
+
+        /** The notification for a saved recording. The recording stays saved whatever happens here. */
+        private static void notice(Context context, CallRecordings.Saved saved, String name) {
+            try {
+                CallSavedNotice.show(context, saved.uri, name, saved.mime);
+            } catch (Throwable failure) {
+                HookStatus.threw(FAMILY, "call saved notification", failure);
+            }
+        }
+
+        /** Once a recording is saved, the ones older than Keep recordings allows go. */
+        private static void clean(Context context) {
+            try {
+                int days = Settings.RECORD_CALLS_KEEP_DAYS.get();
+                if (days <= 0) return;
+                int deleted = cleaner.clean(context, wall.getAsLong() - days * DAY_MS);
+                for (int i = 0; i < deleted; i++) HookStatus.counted(FAMILY, CLEANED);
+            } catch (Throwable failure) {
+                HookStatus.threw(FAMILY, "old call recordings cleanup", failure);
+            }
         }
     }
 

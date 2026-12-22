@@ -2235,6 +2235,24 @@ Internal storage	Interner Speicher
 Save recordings as Opus	Aufnahmen als Opus speichern
 Files about half the size, ending in .ogg. Some older players can't open them.	Dateien etwa halb so groß, mit der Endung .ogg. Manche ältere Player können sie nicht öffnen.
 Notify when a call is saved	Benachrichtigen, wenn ein Anruf gespeichert ist
+# context: A switch among the call settings, below Record calls and Record button on calls. With it on, the picture of video chats, live streams and video calls is recorded along with the sound
+Record video too	Auch das Video aufnehmen
+# context: Description of the switch Record video too. On stage means the video shown large on Telegram's video chat screen. %1$s is a folder path such as Movies/Telegram calls. Record button is the round button from Record button on calls
+Saves the camera or shared screen that's on stage with the call's sound in one .mp4. With several on and none on stage, you pick one. The record button shows on every call, and Opus isn't used. Files go to %1$s, or the folder you picked.	Speichert die groß angezeigte Kamera oder den geteilten Bildschirm mit dem Ton des Anrufs in einer .mp4. Sind mehrere an und keiner groß, wählst du einen aus. Die Aufnahmetaste erscheint bei jedem Anruf, und Opus wird nicht verwendet. Dateien landen in %1$s oder in deinem gewählten Ordner.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names recording the picture of calls
+call video recording	die Videoaufnahme von Anrufen
+# context: Title of a list on the video chat screen after tapping the record button while several people have a camera or a shared screen on. Each row is one of them
+Video to record	Aufzunehmendes Video
+# context: The last row of the list Video to record: record what's said without any picture
+Sound only	Nur Ton
+# context: A row in the list Video to record. %1$s is the name of the person, group or channel whose camera it is
+%1$s, camera	%1$s, Kamera
+# context: A row in the list Video to record. %1$s is the name of the person, group or channel who is sharing their screen
+%1$s, shared screen	%1$s, geteilter Bildschirm
+# context: A short message when the picture of a call can't be recorded. The recording of its sound carries on or was saved
+Couldn't record the video. The sound is still saved.	Video nicht aufgenommen. Der Ton wird trotzdem gespeichert.
+# context: A short message during a call that's recorded with its picture, when the phone's storage is nearly full. The picture recorded so far is kept
+The phone is almost full. Only the sound is still recorded.	Das Handy ist fast voll. Nur der Ton wird weiter aufgenommen.
 # context: A switch among the call settings. While it's on, what you say in calls, voice chats and live streams goes out in another voice, picked in the row below
 Change my voice in calls	Meine Stimme bei Anrufen verändern
 # context: Description of the switch Change my voice in calls. The voice below is the row Voice in calls. The voice chat menu is Telegram's three-dot menu on the voice chat screen

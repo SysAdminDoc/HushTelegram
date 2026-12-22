@@ -2278,6 +2278,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     privacy.addPreference(toggle(context, Settings.RECORD_CALL_BUTTON, L10n.t("Record button on calls"),
                             L10n.t("A button on the call and voice chat screens records just that call, or stops recording it when Record calls is on.")));
                 }
+                if (PatchFamily.Capability.CALL_VIDEO_RECORDING.installed()) {
+                    privacy.addPreference(toggle(context, Settings.RECORD_CALLS_VIDEO, L10n.t("Record video too"),
+                            L10n.f("Saves the camera or shared screen that's on stage with the call's sound in one .mp4. With several on "
+                                    + "and none on stage, you pick one. The record button shows on every call, and Opus isn't used. "
+                                    + "Files go to %1$s, or the folder you picked.", L10n.isolate(CallRecorder.videoFolder()))));
+                }
                 if (PatchFamily.Capability.CALL_RECORDING.installed() || PatchFamily.Capability.CALL_RECORD_BUTTON.installed()) {
                     privacy.addPreference(recordFolderRow(context));
                     // Android 9 can't write an .ogg, so it has nothing to choose.

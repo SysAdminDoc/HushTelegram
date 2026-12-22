@@ -4480,6 +4480,7 @@ public class HushTelegramPreferenceFragmentTest {
             HushTelegramPreferenceFragment page = pageOf(controller);
             assertNotNull(page.findPreference(Settings.RECORD_CALLS.key));
             assertNull(page.findPreference(Settings.CALL_VOICE_CHANGER.key));
+            assertNull(page.findPreference(Settings.RECORD_CALLS_VIDEO.key));
             assertNull(page.findPreference(HushTelegramPreferenceFragment.CALL_VOICE_ROW));
             assertNull(page.findPreference(HushTelegramPreferenceFragment.CALL_PITCH_ROW));
         }
@@ -4508,13 +4509,18 @@ public class HushTelegramPreferenceFragmentTest {
             assertEquals(HushTelegramPreferenceFragment.RECORD_KEEP_ROW, keep.getKey());
             assertEquals("Keep recordings", String.valueOf(keep.getTitle()));
             assertEquals("Recordings stay until you delete them.", String.valueOf(keep.getSummary()));
-            // The folder, the format and the notification cover the record button's recordings too, so they come after that switch.
-            Preference folder = rows.get(indexOfKey(rows, Settings.RECORD_CALL_BUTTON.key) + 1);
+            // The video, the folder, the format and the notification cover the record button's recordings too, so they come after that switch.
+            SwitchPreference video = (SwitchPreference) rows.get(indexOfKey(rows, Settings.RECORD_CALL_BUTTON.key) + 1);
+            assertEquals(Settings.RECORD_CALLS_VIDEO.key, video.getKey());
+            assertEquals("Record video too", String.valueOf(video.getTitle()));
+            assertTrue(String.valueOf(video.getSummary()), String.valueOf(video.getSummary()).endsWith("Files go to " + app.hushtelegram.extension.shared.L10n.isolate("Movies/Telegram calls") + ", or the folder you picked."));
+            assertFalse(video.isChecked());
+            Preference folder = rows.get(indexOfKey(rows, Settings.RECORD_CALL_BUTTON.key) + 2);
             assertEquals(HushTelegramPreferenceFragment.RECORD_FOLDER_ROW, folder.getKey());
-            Preference opus = rows.get(indexOfKey(rows, Settings.RECORD_CALL_BUTTON.key) + 2);
+            Preference opus = rows.get(indexOfKey(rows, Settings.RECORD_CALL_BUTTON.key) + 3);
             assertEquals(Settings.RECORD_CALLS_OPUS.key, opus.getKey());
             assertEquals("Save recordings as Opus", String.valueOf(opus.getTitle()));
-            Preference notify = rows.get(indexOfKey(rows, Settings.RECORD_CALL_BUTTON.key) + 3);
+            Preference notify = rows.get(indexOfKey(rows, Settings.RECORD_CALL_BUTTON.key) + 4);
             assertEquals(Settings.RECORD_CALLS_NOTIFY.key, notify.getKey());
             assertEquals("Notify when a call is saved", String.valueOf(notify.getTitle()));
 

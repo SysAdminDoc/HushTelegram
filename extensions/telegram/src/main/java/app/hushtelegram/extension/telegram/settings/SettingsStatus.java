@@ -252,6 +252,7 @@ public final class SettingsStatus {
     public static boolean callRecording() { return false; }
     public static boolean callRecordButton() { return false; }
     public static boolean callVoiceChanger() { return false; }
+    public static boolean callVideoRecording() { return false; }
 
     public static boolean disableDraftPreviews() { return false; }
     public static boolean chatDraftPreviews() { return false; }

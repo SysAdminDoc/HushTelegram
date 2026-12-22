@@ -1733,6 +1733,15 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_record_calls_opus", FALSE);
 
     /**
+     * The video of a call that's recorded goes in its file too (#131): the one on stage, or the one
+     * picked, in an .mp4 with AAC sound. The record button shows on every call while this is on, so
+     * a filmed call always says so. Read as each recording starts and every second of it. Off by
+     * default.
+     */
+    public static final BooleanSetting RECORD_CALLS_VIDEO =
+            new BooleanSetting("hushtelegram_record_calls_video", FALSE);
+
+    /**
      * The folder picked for call recordings (#72), as the address Android's folder picker gave, or
      * empty for the usual one. Telegram's lasting permission for it belongs to this phone, so it
      * stays out of settings files.

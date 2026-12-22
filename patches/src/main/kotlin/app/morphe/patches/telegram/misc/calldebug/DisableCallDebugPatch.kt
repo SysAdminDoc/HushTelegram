@@ -72,6 +72,7 @@ val disableCallDebugPatch = bytecodePatch(
         requireStatusMethod("callRecording")
         requireStatusMethod("callRecordButton")
         requireStatusMethod("callVoiceChanger")
+        requireStatusMethod("callVideoRecording")
         for (engine in CallAudioEngine.entries) {
             controlHook(CALL_RECORDER, engine.recorded, CALL_RECORDER_RECORDED, "V")
             controlHook(CALL_RECORDER, engine.played, CALL_RECORDER_PLAYED, "V")
@@ -81,6 +82,7 @@ val disableCallDebugPatch = bytecodePatch(
         controlHook(CALL_RECORD_BUTTON, "attachRow", listOf(VIEW), "V")
         controlHook(CALL_VOICE_ROW, "menu", listOf("Ljava/lang/Object;", "I"), "V")
         controlHook(CALL_VOICE_ROW, "tapped", listOf("I"), "V")
+        controlHook(CALL_VIDEO, "stage", listOf("Ljava/lang/Object;", "I", "I"), "V")
         // Every gate, original return and borrowed register is checked before the first edit.
         val hooks = resolveCallDebugHooks()
         // Call recording is an extra: an engine that can't be tapped is left out with a warning.
@@ -89,6 +91,7 @@ val disableCallDebugPatch = bytecodePatch(
         val button = resolveCallRecordButton()
         val voiceChat = resolveVoiceChatRecordButton()
         val voiceMenu = resolveCallVoiceMenu()
+        val video = resolveCallVideo()
         for ((target, hook) in hooks) {
             hook.method.addInstructionsAtControlFlowLabel(hook.index, hook.code,
                 ExternalLabel("hush_done", hook.method.getInstruction(hook.finish)))
@@ -119,6 +122,14 @@ val disableCallDebugPatch = bytecodePatch(
             }
             voiceChat.missing?.let { why ->
                 patchLog.warning("$PATCH: $why. The patch goes on without the record button on voice chats and live streams.")
+            }
+            // A call is filmed only where the record button can show that it is, on both kinds of call.
+            if (video.hook != null && onCalls && onVoiceChats) {
+                applyCallVideo(video.hook)
+                enableCapability("callVideoRecording")
+            }
+            video.missing?.let { why ->
+                patchLog.warning("$PATCH: $why. The patch goes on without video in call recordings.")
             }
             applyCallVoiceMenu(voiceMenu)
             voiceMenu.missing?.let { why ->

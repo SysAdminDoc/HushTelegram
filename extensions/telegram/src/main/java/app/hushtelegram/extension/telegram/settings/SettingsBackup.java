@@ -348,6 +348,7 @@ public final class SettingsBackup {
             Settings.RECORD_CALLS_NOTIFY,
             Settings.CALL_VOICE_CHANGER,
             Settings.RECORD_CALLS_OPUS,
+            Settings.RECORD_CALLS_VIDEO,
             Settings.DISABLE_DRAFT_PREVIEWS,
             Settings.LOCAL_DRAFTS,
             Settings.LOCAL_SEARCH,

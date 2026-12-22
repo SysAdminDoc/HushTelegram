@@ -519,4 +519,12 @@ public final class TLRPC {
             this.text = text;
         }
     }
+
+    /** Somebody in a voice chat, with Telegram's names for their camera and shared screen. */
+    public static class GroupCallParticipant {
+        public Peer peer;
+        public boolean self;
+        public String videoEndpoint;
+        public String presentationEndpoint;
+    }
 }

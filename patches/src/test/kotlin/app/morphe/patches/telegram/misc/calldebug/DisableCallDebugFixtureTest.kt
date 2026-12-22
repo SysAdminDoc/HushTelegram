@@ -11,6 +11,7 @@ import app.morphe.PatchContexts
 import app.morphe.util.names.origRef
 import app.morphe.util.names.replaceInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patches.telegram.misc.extension.PatchLogCapture
 import app.morphe.patches.telegram.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.telegram.misc.extension.parameterRegisterNumber
@@ -118,7 +119,7 @@ class DisableCallDebugFixtureTest {
             }
             assertEquals("${build.name}: every automatic call diagnostic RPC is covered", 2, rpcs.size)
             assertTrue("${build.name}: no other call diagnostic RPC owner", rpcs.all { it.origDefiningClass == VOIP_DEBUG })
-            for (flag in listOf("disableCallDebug", "callRecording", "callRecordButton", "callVoiceChanger") + CallDebugTarget.entries.map { it.capability }) {
+            for (flag in listOf("disableCallDebug", "callRecording", "callRecordButton", "callVoiceChanger", "callVideoRecording") + CallDebugTarget.entries.map { it.capability }) {
                 val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == flag }.instructions()
                 assertEquals("${build.name}: $flag build fact", 1, (status[0] as NarrowLiteralInstruction).narrowLiteral)
                 assertEquals(Opcode.RETURN, status[1].opcode)
@@ -182,7 +183,7 @@ class DisableCallDebugFixtureTest {
                 }
                 for ((target, hook) in hooks) assertEquals("${build.name}: $changed doesn't partly mutate $target",
                     before.getValue(target), hook.method.instructions().map(::operation))
-                for (flag in listOf("disableCallDebug", "callRecording", "callRecordButton", "callVoiceChanger") + CallDebugTarget.entries.map { it.capability }) {
+                for (flag in listOf("disableCallDebug", "callRecording", "callRecordButton", "callVoiceChanger", "callVideoRecording") + CallDebugTarget.entries.map { it.capability }) {
                     val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == flag }.instructions()
                     assertEquals("${build.name}: rejected geometry leaves $flag false", 0, (status[0] as NarrowLiteralInstruction).narrowLiteral)
                 }
@@ -314,10 +315,10 @@ class DisableCallDebugFixtureTest {
                         candidate.instructions().any { it.reference() == "$CALL_RECORDER->${other.played}(Landroid/media/AudioTrack;Ljava/nio/ByteBuffer;I)V" }
                     })
                 }
-                for (flag in listOf("disableCallDebug", "callRecording", "callRecordButton", "callVoiceChanger") + CallDebugTarget.entries.map { it.capability }) {
+                for (flag in listOf("disableCallDebug", "callRecording", "callRecordButton", "callVoiceChanger", "callVideoRecording") + CallDebugTarget.entries.map { it.capability }) {
                     val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == flag }.instructions()
                     // With no other engine there's nothing to record, but the uploads are still blocked.
-                    val expected = if (others.isEmpty() && flag in setOf("callRecording", "callRecordButton", "callVoiceChanger")) 0 else 1
+                    val expected = if (others.isEmpty() && flag in setOf("callRecording", "callRecordButton", "callVoiceChanger", "callVideoRecording")) 0 else 1
                     assertEquals("${build.name}: $flag with ${others.size} other engines tapped", expected, (status[0] as NarrowLiteralInstruction).narrowLiteral)
                 }
             }
@@ -328,9 +329,9 @@ class DisableCallDebugFixtureTest {
             val warnings = PatchLogCapture.warnings { disableCallDebugPatch.execute(context) }
             assertEquals(CallAudioEngine.entries.map { "Disable call debug upload: the ${it.label} engine's recorder is gone. " +
                 "The patch goes on without call recording on the ${it.label} engine." }, warnings)
-            for (flag in listOf("disableCallDebug", "callRecording", "callRecordButton", "callVoiceChanger") + CallDebugTarget.entries.map { it.capability }) {
+            for (flag in listOf("disableCallDebug", "callRecording", "callRecordButton", "callVoiceChanger", "callVideoRecording") + CallDebugTarget.entries.map { it.capability }) {
                 val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == flag }.instructions()
-                assertEquals("${build.name}: $flag with no engine", if (flag in setOf("callRecording", "callRecordButton", "callVoiceChanger")) 0 else 1,
+                assertEquals("${build.name}: $flag with no engine", if (flag in setOf("callRecording", "callRecordButton", "callVoiceChanger", "callVideoRecording")) 0 else 1,
                     (status[0] as NarrowLiteralInstruction).narrowLiteral)
             }
         }
@@ -387,7 +388,7 @@ class DisableCallDebugFixtureTest {
                 "The patch goes on without the voice changer's row in the voice chat menu."),
                 PatchLogCapture.warnings { disableCallDebugPatch.execute(bare) })
             // The voice changer sits on the recorder's taps, so it's there without its row.
-            for ((flag, fact) in listOf("callRecording" to 1, "callRecordButton" to 0, "callVoiceChanger" to 1)) {
+            for ((flag, fact) in listOf("callRecording" to 1, "callRecordButton" to 0, "callVoiceChanger" to 1, "callVideoRecording" to 0)) {
                 val bareStatus = bare.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == flag }.instructions()
                 assertEquals("${build.name}: $flag without the call screen", fact, (bareStatus[0] as NarrowLiteralInstruction).narrowLiteral)
             }
@@ -490,6 +491,48 @@ class DisableCallDebugFixtureTest {
         }
     }
 
+    @Test
+    fun `whose video is on stage is heard before Telegram asks for it in every declared build`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val owner = FixtureDex.classes(build, setOf(VOIP_DEBUG)).getValue(VOIP_DEBUG)
+            val types = FixtureDex.classes(build, AUDIO_TYPES)
+            val calls = callScreens(build)
+            val voiceChats = voiceChatScreens(build)
+            fun patched(classes: List<ClassDef>) = PatchContexts.of(ExtensionDex.classes() + owner + classes)
+            fun BytecodePatchContext.asks() = tgMutableClassDefBy(VOIP_SERVICE).methods.single { it.origName == "requestFullScreen" }
+            fun BytecodePatchContext.films() = (tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "callVideoRecording" }
+                .instructions()[0] as NarrowLiteralInstruction).narrowLiteral
+
+            val context = patched(types.values + calls + voiceChats)
+            assertEquals("${build.name}: every member the recording reaches is there", null, context.resolveCallVideo().missing)
+            val original = ImmutableMethod.of(context.asks())
+            assertTrue("${build.name}: looking edits nothing", original.instructions().none { it.reference()?.startsWith(CALL_VIDEO) == true })
+            assertEquals(emptyList<String>(), PatchLogCapture.warnings { disableCallDebugPatch.execute(context) })
+            val asks = context.asks()
+            val body = asks.instructions()
+            assertEquals(Opcode.INVOKE_STATIC_RANGE, body[0].opcode)
+            assertEquals("$CALL_VIDEO->stage(Ljava/lang/Object;II)V", body[0].reference())
+            assertEquals("${build.name}: the participant, in full or not, and screen or camera",
+                (0..2).map { asks.parameterRegisterNumber(it) }, body[0].namedRegisters())
+            assertEquals("${build.name}: Telegram still asks as it did", original.instructions().map(::operation), body.drop(1).map(::operation))
+            assertEquals("${build.name}: callVideoRecording build fact", 1, context.films())
+            val stage = ExtensionDex.classDef(CALL_VIDEO).methods.single { it.origName == "stage" }
+            assertTrue("stage is public static", AccessFlags.PUBLIC.isSet(stage.accessFlags) && AccessFlags.STATIC.isSet(stage.accessFlags))
+
+            // Without WebRTC's drawing there's no video, and calls keep the rest.
+            val undrawn = patched((types - "Lorg/webrtc/GlRectDrawer;").values + calls + voiceChats)
+            assertEquals(listOf("Disable call debug upload: GlRectDrawer.<init> is gone. The patch goes on without video in call recordings."),
+                PatchLogCapture.warnings { disableCallDebugPatch.execute(undrawn) })
+            // A call is filmed only where the record button can say so, on the call screen and in voice chats.
+            val silent = listOf("no drawing" to undrawn) + listOf("no call screen" to voiceChats, "no voice chat screen" to calls)
+                .map { (without, screens) -> without to patched(types.values + screens).also { disableCallDebugPatch.execute(it) } }
+            for ((without, left) in silent) {
+                assertEquals("${build.name}: $without, no video", 0, left.films())
+                assertEquals("${build.name}: $without, nothing is heard", original.instructions().map(::operation), left.asks().instructions().map(::operation))
+            }
+        }
+    }
+
     /** Every class that logs the call screen's string: VoIPFragment, whatever R8 named it, and any other. */
     private fun callScreens(build: File) = FixtureDex.classesWhere(build, SCREEN_CENSUS, { true }) { method ->
         method.instructions().any { it.reference() == CALL_SCREEN_STRING }
@@ -549,7 +592,8 @@ class DisableCallDebugFixtureTest {
     private fun Method.sameSignature(other: Method) = name == other.name && returnType == other.returnType &&
         parameterTypes.map { it.toString() } == other.parameterTypes.map { it.toString() }
     private companion object {
-        val AUDIO_TYPES = CallAudioEngine.entries.flatMap { listOf(it.record, it.recordThread, it.playout) }.toSet() + CALL_AUDIO_DEVICE
+        val AUDIO_TYPES = CallAudioEngine.entries.flatMap { listOf(it.record, it.recordThread, it.playout) }.toSet() + CALL_AUDIO_DEVICE +
+            CALL_VIDEO_MEMBERS.map { it.substringBefore("->") } + "Lorg/webrtc/GlGenericDrawer;"
         val SCREEN_CENSUS = FixtureDex.ClassCensus()
         val VOICE_CHAT_CENSUS = FixtureDex.ClassCensus()
         const val ROW_ADDED = "$CALL_VOICE_ROW->menu(Ljava/lang/Object;I)V"
