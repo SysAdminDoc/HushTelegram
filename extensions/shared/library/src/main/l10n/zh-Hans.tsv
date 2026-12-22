@@ -2517,6 +2517,28 @@ APK and EXE files get their own icon in chats and in Shared media. Once download
 file icons and thumbnails in chats	聊天中的文件图标和缩略图
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Save downloaded files that draws file icons in a chat's Shared media page
 file icons and thumbnails in Shared media	分享的媒体中的文件图标和缩略图
+# context: names a part of the patch in a list of what this build has or is missing
+file types and search in Shared media	分享的媒体中的文件类型和搜索
+# context: a switch on the Playback page. With it on, a row of type buttons and a search box sit over the Files tab of a chat's shared media.
+Sort files by type	按类型整理文件
+# context: that switch's summary. Files is Telegram's own label for the tab (key SharedFilesTab2).
+The Files tab in a chat's shared media gets a search box and buttons for documents, ebooks, archives, APKs, playlists and other files. Picking a type loads older files until there are enough to fill the screen.	聊天的分享媒体中的“文件”标签页会多出一个搜索框，以及文档、电子书、压缩包、APK、播放列表和其他文件的按钮。选择一种类型后，会继续加载更早的文件，直到填满屏幕.
+# context: a button over the Files tab of a chat's shared media: files of every type. Documents, Ebooks, Archives, APKs, Playlists and Other are the buttons next to it.
+All	全部
+# context: a button over the Files tab: epub, mobi, azw3, fb2 and djvu files
+Ebooks	电子书
+# context: a button over the Files tab: zip, rar, 7z, tar and gz files
+Archives	压缩包
+# context: a button over the Files tab: Android app files
+APKs	APK
+# context: a button over the Files tab: m3u, m3u8 and pls files
+Playlists	播放列表
+# context: a button over the Files tab: every file that isn't one of the types next to it
+Other	其他
+# context: the hint in the search box over the Files tab
+Search files	搜索文件
+# context: shown in place of the list when the Files tab has nothing of the picked type or nothing the search found
+No files found	未找到文件
 # context: Playback page switch under Save downloaded files, off by default (#79). With it on, a file Telegram already has on the phone shows as downloaded instead of with a download button.
 Recognize files you already have	识别你已有的文件
 # context: Line under the Recognize files you already have switch. Keep Telegram's files in internal storage is the name of another switch on the same page, so use its translation.

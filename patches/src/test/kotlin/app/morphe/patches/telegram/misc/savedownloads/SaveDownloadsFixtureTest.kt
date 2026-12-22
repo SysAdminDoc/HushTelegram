@@ -49,7 +49,7 @@ private val downloadExtras = HashMap<String, Set<String>>()
  * operation callback, where the build inlines the delegate's call; the delegate, an anonymous class
  * ImageLoader names where it hands FileLoader its delegate; and the classes MediaController creates,
  * where the build moves Save to Gallery's lambdas; the list of saved files; and the file cells whose
- * icons the patch hooks.
+ * icons the patch hooks; and Shared media with its lists, for the types on the Files tab.
  */
 internal fun downloadHosts(build: File): Set<String> = synchronized(downloadExtras) {
     downloadExtras.getOrPut(build.path) {
@@ -57,7 +57,7 @@ internal fun downloadHosts(build: File): Set<String> = synchronized(downloadExtr
         FixtureDex.namedBy(build) {
             setOf(FILE_LOADER_OPERATIONS) + SAME_NAME_TYPES + named.getValue(IMAGE_LOADER).delegateCandidates { FixtureDex.classes(build, setOf(it))[it] } +
                 named.getValue(GALLERY_MEDIA_CONTROLLER).createdTypes()
-        } + fileIconHosts(build)
+        } + fileIconHosts(build) + fileTypeHosts(build)
     }
 }
 

@@ -293,6 +293,7 @@ public final class SettingsBackup {
             Settings.STORAGE_FOLDER,
             Settings.PLUS_STORAGE_ROWS,
             Settings.FILE_ICONS,
+            Settings.FILE_TYPES,
             Settings.KNOWN_FILES,
             Settings.SAME_NAME_FILES,
             Settings.ASK_BEFORE_GIF,

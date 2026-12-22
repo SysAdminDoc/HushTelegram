@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** **Sort files by type** adds a search box and a row of types to the Files tab in a chat's shared media: documents, ebooks, archives, APKs, playlists and everything else. Pick a type and older files keep loading until the screen is full, or search inside the type you picked. It's off by default, under Save downloaded files. (#103)
 * **Telegram:** Messages kept after someone deleted them can be faded, so they stand apart from the ones still in the chat. Turn on **Fade deleted messages** under Keep deleted messages.
 * **Telegram:** Pick your own words for the deleted and edited marks. Type a word or a symbol under Keep deleted messages, and clear the box to get the usual one back. Your word for edited works even while Keep deleted messages is off.
 * **Telegram:** Keep deleted messages can leave bots out. With **Leave out messages from bots** on, what a bot deletes goes as usual.

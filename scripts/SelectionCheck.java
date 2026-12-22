@@ -575,6 +575,7 @@ public final class SelectionCheck {
         hook(calls, flags, "sameNameFiles", "misc/SameNameFiles", "exists");
         hook(calls, flags, "fileIconsChat", "misc/FileIcons", "bubble");
         hook(calls, flags, "fileIconsShared", "misc/FileIcons", "sharedIcon");
+        hook(calls, flags, "fileTypes", "misc/FileTypes", "shown");
         hook(calls, flags, "unifiedPush", "misc/UnifiedPush", "token", "type");
         hook(calls, flags, "reactionAlerts", "misc/ReactionAlerts", "changed");
         hook(calls, flags, "reactionSound", "misc/ReactionAlerts", "quiet");

@@ -1333,6 +1333,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_file_icons", FALSE);
 
     /**
+     * File types and search (#103): shared media's Files tab gets a search box and a chip for each
+     * kind of file. Starts off, which leaves the tab as Telegram draws it, and is read when a chat's
+     * shared media opens.
+     */
+    public static final BooleanSetting FILE_TYPES =
+            new BooleanSetting("hushtelegram_file_types", FALSE);
+
+    /**
      * Files you already have (#79): a named file, or a photo or video from a chat that allows
      * saving, shows as downloaded when Telegram's folders already hold one with the same name and
      * size, even though this account has no record of downloading it. That covers another

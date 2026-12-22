@@ -2753,8 +2753,38 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
-     * Save downloaded files brings Recognize files you already have right after File icons and
-     * thumbnails when its hook went in (#79), and it starts off.
+     * Save downloaded files brings Sort files by type right after File icons and thumbnails when its
+     * hooks went in (#103), and it starts off.
+     */
+    @Test
+    public void theFileTypesSwitchShowsWhenItsHooksWentInAndStartsOff() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SAVE_DOWNLOADS);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.FILE_ICONS_SHARED);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNotNull(page.findPreference(Settings.FILE_ICONS.key));
+            assertNull("a build without the hooks has no row", page.findPreference(Settings.FILE_TYPES.key));
+        }
+        PatchFamily.capabilitiesForTests = null;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference types = (SwitchPreference) pageOf(controller).findPreference(Settings.FILE_TYPES.key);
+            assertNotNull(types);
+            assertEquals("Playback", String.valueOf(types.getParent().getTitle()));
+            assertEquals("Sort files by type", String.valueOf(types.getTitle()));
+            assertEquals("The Files tab in a chat's shared media gets a search box and buttons for documents, ebooks, archives,"
+                    + " APKs, playlists and other files. Picking a type loads older files until there are enough to fill the"
+                    + " screen.", String.valueOf(types.getSummary()));
+            assertFalse("Telegram's Files tab stays until someone turns it on", types.isChecked());
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            assertEquals("it comes after the file icons row", indexOfKey(rows, Settings.FILE_ICONS.key) + 1,
+                    indexOfKey(rows, Settings.FILE_TYPES.key));
+        }
+    }
+
+    /**
+     * Save downloaded files brings Recognize files you already have right after Sort files by type
+     * when its hook went in (#79), and it starts off.
      */
     @Test
     public void theKnownFilesSwitchShowsWhenItsHookWentInAndStartsOff() throws Exception {
@@ -2777,7 +2807,7 @@ public class HushTelegramPreferenceFragmentTest {
             assertFalse("Telegram's download buttons stay until someone turns it on", known.isChecked());
             List<Preference> rows = new ArrayList<>();
             collect(pageOf(controller).getPreferenceScreen(), rows);
-            assertEquals("it comes after the file icons row", indexOfKey(rows, Settings.FILE_ICONS.key) + 1,
+            assertEquals("it comes after the file types row", indexOfKey(rows, Settings.FILE_TYPES.key) + 1,
                     indexOfKey(rows, Settings.KNOWN_FILES.key));
         }
     }

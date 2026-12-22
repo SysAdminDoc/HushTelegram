@@ -386,12 +386,14 @@ public class PausedHooksTest {
                 () -> app.hushtelegram.extension.telegram.misc.StoryQuality.photoWidth(640) > 640,
                 () -> app.hushtelegram.extension.telegram.misc.UltraLiteForTests.on()));
         // A finished file from a message is queued for a copy in Download/Telegram, and so are one from
-        // a chat that doesn't allow saving and a view-once photo. An APK in Shared media gets its own icon.
+        // a chat that doesn't allow saving and a view-once photo. An APK in Shared media gets its own icon,
+        // and the Files tab makes room for its row of types.
         probes.put(PatchFamily.SAVE_DOWNLOADS, Arrays.asList(
                 () -> app.hushtelegram.extension.telegram.misc.SaveDownloadsForTests.queuesACopy(),
                 () -> app.hushtelegram.extension.telegram.misc.SaveDownloadsForTests.queuesARestrictedCopy(),
                 () -> app.hushtelegram.extension.telegram.misc.SaveDownloadsForTests.queuesATimedCopy(),
-                () -> app.hushtelegram.extension.telegram.misc.FileIconsForTests.on()));
+                () -> app.hushtelegram.extension.telegram.misc.FileIconsForTests.on(),
+                PausedHooksTest::filesTabHasTypes));
         // Flipping the switch on asks Telegram for the folders.
         probes.put(PatchFamily.CHAT_TYPE_FOLDERS, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.ChatTypeFoldersForTests.asksForFolders()));
@@ -625,6 +627,16 @@ public class PausedHooksTest {
         ShadowPackageManager manager = shadowOf(RuntimeEnvironment.getApplication().getPackageManager());
         for (String scheme : new String[]{"http", "https"}) manager.addResolveInfoForIntent(
                 new Intent(Intent.ACTION_VIEW, Uri.parse(scheme + "://")).addCategory(Intent.CATEGORY_BROWSABLE), info);
+    }
+
+    /** A build with the file types in it makes room for their row over the Files tab's list. */
+    private static boolean filesTabHasTypes() {
+        PatchFamilyForTests.installed(PatchFamily.Capability.FILE_TYPES);
+        try {
+            return app.hushtelegram.extension.telegram.misc.FileTypes.height(new android.view.View(RuntimeEnvironment.getApplication()), 1) > 0;
+        } finally {
+            PatchFamilyForTests.resetCapabilities();
+        }
     }
 
     /** A JPEG with nothing but a comment to take out of it. */

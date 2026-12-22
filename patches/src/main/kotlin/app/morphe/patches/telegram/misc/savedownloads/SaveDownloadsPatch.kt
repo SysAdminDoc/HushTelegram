@@ -142,6 +142,9 @@ val saveDownloadsPatch = bytecodePatch(
         requireFileIconsRuntime()
         val chatIcons = resolveChatFileIcons()
         val sharedIcons = resolveSharedFileIcons()
+        requireStatusMethod("fileTypes")
+        requireFileTypesRuntime()
+        val types = resolveFileTypes()
         // Assembled on copies first, so a refusal leaves the app untouched.
         insertSaveDownloadsHook(MutableMethod(ImmutableMethod.of(callback.method)), callback)
         insertFoundFileHook(MutableMethod(ImmutableMethod.of(finishing)))
@@ -224,6 +227,12 @@ val saveDownloadsPatch = bytecodePatch(
             enableCapability("fileIconsShared")
         } else {
             patchLog.warning("Save downloaded files: $sharedIconsLeft. The patch goes on without file icons in Shared media.")
+        }
+        if (types.missing == null) {
+            types.apply(this)
+            enableCapability("fileTypes")
+        } else {
+            patchLog.warning("Save downloaded files: ${types.missing}. The patch goes on without file types in Shared media.")
         }
         enableStatus("saveDownloads")
     }

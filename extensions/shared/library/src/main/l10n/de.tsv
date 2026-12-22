@@ -2517,6 +2517,28 @@ APK and EXE files get their own icon in chats and in Shared media. Once download
 file icons and thumbnails in chats	Dateisymbole und Vorschaubilder in Chats
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Save downloaded files that draws file icons in a chat's Shared media page
 file icons and thumbnails in Shared media	Dateisymbole und Vorschaubilder in den geteilten Medien
+# context: names a part of the patch in a list of what this build has or is missing
+file types and search in Shared media	Dateitypen und Suche in den geteilten Medien
+# context: a switch on the Playback page. With it on, a row of type buttons and a search box sit over the Files tab of a chat's shared media.
+Sort files by type	Dateien nach Typ sortieren
+# context: that switch's summary. Files is Telegram's own label for the tab (key SharedFilesTab2).
+The Files tab in a chat's shared media gets a search box and buttons for documents, ebooks, archives, APKs, playlists and other files. Picking a type loads older files until there are enough to fill the screen.	Der Tab „Dateien“ in den geteilten Medien eines Chats bekommt ein Suchfeld und Schaltflächen für Dokumente, E-Books, Archive, APKs, Wiedergabelisten und andere Dateien. Wählst du einen Typ, werden ältere Dateien geladen, bis der Bildschirm voll ist.
+# context: a button over the Files tab of a chat's shared media: files of every type. Documents, Ebooks, Archives, APKs, Playlists and Other are the buttons next to it.
+All	Alle
+# context: a button over the Files tab: epub, mobi, azw3, fb2 and djvu files
+Ebooks	E-Books
+# context: a button over the Files tab: zip, rar, 7z, tar and gz files
+Archives	Archive
+# context: a button over the Files tab: Android app files
+APKs	APKs
+# context: a button over the Files tab: m3u, m3u8 and pls files
+Playlists	Wiedergabelisten
+# context: a button over the Files tab: every file that isn't one of the types next to it
+Other	Andere
+# context: the hint in the search box over the Files tab
+Search files	Dateien suchen
+# context: shown in place of the list when the Files tab has nothing of the picked type or nothing the search found
+No files found	Keine Dateien gefunden
 # context: Playback page switch under Save downloaded files, off by default (#79). With it on, a file Telegram already has on the phone shows as downloaded instead of with a download button.
 Recognize files you already have	Vorhandene Dateien erkennen
 # context: Line under the Recognize files you already have switch. Keep Telegram's files in internal storage is the name of another switch on the same page, so use its translation.

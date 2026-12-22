@@ -110,6 +110,7 @@ final class Sketches {
         put(sketches, Settings.VIDEO_FILES, Sketches::videoFiles);
         put(sketches, Settings.SONG_DATES, Sketches::songDates);
         put(sketches, Settings.FILE_ICONS, Sketches::fileIcons);
+        put(sketches, Settings.FILE_TYPES, Sketches::fileTypes);
         // Look and feel
         put(sketches, Settings.HIDE_RECOMMENDATIONS, Sketches::recommendations);
         put(sketches, Settings.MEMBER_JOIN_DATES, Sketches::memberJoinDates);
@@ -1263,6 +1264,28 @@ final class Sketches {
             p.text(0.26f, y + 0.065f, 0.2f, p.palette.quiet);
         }
         composer(p);
+    }
+
+    /** Shared media's Files tab under its row of tabs: every file, or a search box and the picked type's files. */
+    private static void fileTypes(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        for (int i = 0; i < 4; i++) p.text(0.06f + i * 0.24f, 0.14f, 0.14f, i == 1 ? p.palette.mid : p.palette.quieter);
+        float top = 0.2f;
+        if (on) {
+            p.box(0.04f, 0.2f, 0.92f, 0.07f, 0.035f, p.palette.quieter);
+            p.ring(0.1f, 0.235f, 0.018f, p.palette.changed);
+            p.text(0.16f, 0.225f, 0.3f, p.palette.changed);
+            for (int i = 0; i < 4; i++) p.box(0.04f + i * 0.235f, 0.29f, 0.215f, 0.05f, 0.025f, i == 1 ? p.palette.changed : p.palette.quieter);
+            top = 0.38f;
+        }
+        // The shapes stand for the kinds of file; with one picked, only its own are left.
+        for (int i = 0; i < 4; i++) {
+            float y = top + i * 0.13f;
+            if (on || i % 2 == 0) p.box(0.06f, y, 0.12f, 0.08f, 0.02f, p.palette.quiet);
+            else p.dot(0.12f, y + 0.04f, 0.05f, p.palette.quiet);
+            p.text(0.24f, y + 0.015f, 0.4f, p.palette.quiet);
+            p.text(0.24f, y + 0.055f, 0.24f, p.palette.quieter);
+        }
     }
 
     /** Two posts in a channel. */

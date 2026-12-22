@@ -1756,6 +1756,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + " shows its first page and a video a frame from it. Files with a thumbnail from Telegram"
                                 + " keep it.")));
             }
+            if (PatchFamily.Capability.FILE_TYPES.installed()) {
+                on(pages, PatchFamily.SAVE_DOWNLOADS).addPreference(toggle(context, Settings.FILE_TYPES,
+                        L10n.t("Sort files by type"),
+                        L10n.t("The Files tab in a chat's shared media gets a search box and buttons for documents, ebooks,"
+                                + " archives, APKs, playlists and other files. Picking a type loads older files until"
+                                + " there are enough to fill the screen.")));
+            }
             if (PatchFamily.Capability.KNOWN_FILES.installed()) {
                 on(pages, PatchFamily.SAVE_DOWNLOADS).addPreference(toggle(context, Settings.KNOWN_FILES,
                         L10n.t("Recognize files you already have"),

@@ -235,6 +235,7 @@ public final class SettingsStatus {
     public static boolean plusStorageRows() { return false; }
     public static boolean fileIconsChat() { return false; }
     public static boolean fileIconsShared() { return false; }
+    public static boolean fileTypes() { return false; }
     public static boolean knownFiles() { return false; }
     public static boolean sameNameFiles() { return false; }
     public static boolean chatTypeFolders() { return false; }
