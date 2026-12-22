@@ -1156,7 +1156,7 @@
     },
     {
       "name": "Disable draft link previews",
-      "description": "Keeps Telegram from looking up a link's preview before you send the message. Sent messages still get a preview. The same page has Keep drafts on this phone, so unsent drafts stop syncing to your other devices, and Keep searches on this phone, so what you type in the main search isn't sent to Telegram. Each starts off. Turn them on in HushTelegram settings > Privacy. Telegram can see all three.",
+      "description": "Keeps Telegram from looking up a link's preview before you send the message. Sent messages still get a preview. The same page has Keep drafts on this phone, so unsent drafts stop syncing to your other devices, and Keep searches on this phone, so what you type in the main search isn't sent to Telegram. Search operators and regex adds from:, type:, dates and patterns to message search. Each starts off. Turn them on in HushTelegram settings > Privacy. Telegram can see the first three.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -1603,7 +1603,7 @@
     },
     {
       "name": "Faster downloads",
-      "description": "Downloads files in 512 KB pieces, 8 at a time, the way Telegram already does for accounts its servers pick, instead of 128 KB pieces 4 at a time. If a big piece fails, Telegram still drops back to small ones. A second switch, Hold automatic downloads on Data Saver, keeps Telegram from downloading media on its own while Android's Data Saver is on and the network is metered. A third, Faster uploads, keeps four times as many upload pieces in flight. A fourth, Download manager, runs downloads one at a time in the order you asked and adds a Downloads row to the side menu. A fifth, Send photos and videos in the best quality, sends photos in HD and videos at their own size unless you lower one first. A sixth, Watch stories in the best quality, keeps Telegram from dropping to a smaller copy of a story on a slow or roaming connection. A seventh, Post stories in the best quality, sends your stories at the highest settings Telegram already uses. All seven start off. Turn them on in HushTelegram settings > Playback.",
+      "description": "Downloads files in 512 KB pieces, 8 at a time, the way Telegram already does for accounts its servers pick, instead of 128 KB pieces 4 at a time. If a big piece fails, Telegram still drops back to small ones. A second switch, Hold automatic downloads on Data Saver, keeps Telegram from downloading media on its own while Android's Data Saver is on and the network is metered. A third, Faster uploads, keeps four times as many upload pieces in flight. A fourth, Download manager, runs downloads one at a time in the order you asked and adds a Downloads row to the side menu. A fifth, Send photos and videos in the best quality, sends photos in HD and videos at their own size unless you lower one first. A sixth, Watch stories in the best quality, keeps Telegram from dropping to a smaller copy of a story on a slow or roaming connection. A seventh, Post stories in the best quality, sends your stories at the highest settings Telegram already uses. An eighth, Ultra lite mode, keeps pictures and automatic downloads waiting for a tap, with channel updates and notifications only from the chats you pick as essential. All eight start off. Turn them on in HushTelegram settings > Playback.",
       "category": "Playback",
       "use": true,
       "dependencies": [
