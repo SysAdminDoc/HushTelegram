@@ -426,6 +426,18 @@ Message times with seconds	Часове на съобщенията със се�
 Each message's time includes seconds, like 9:41:27 PM, so messages sent close together are easy to tell apart.	Часът на всяко съобщение включва секунди, например 21:41:27, така че съобщения, изпратени близо едно до друго, се различават лесно.
 Allow chat blur on slower phones	Размазване в чата и на по-бавни телефони
 Telegram only blurs chat headers and panels on fast phones. This lets any phone do it, once Blur in chat is on under Power saving.	Telegram размазва заглавните части и панелите на чата само на бързи телефони. Това позволява на всеки телефон да го прави, когато „Blur in chat“ е включено в „Power Saving“.
+# context: Switch title on the Look and feel page, under Allow chat blur on slower phones. Makes Telegram rate the phone as a slow one.
+Treat this phone as a slower one	Третиране на телефона като по-бавен
+# context: Summary under Treat this phone as a slower one. Power saving is Telegram's own page (key PowerUsage); Allow chat blur on slower phones is the HushTelegram switch just above.
+Telegram does less, as on a slow phone. Animated stickers and emoji play at 30 frames a second, the camera uses a lower resolution, and Power saving starts from its low preset until you change it. Allow chat blur on slower phones still keeps the blur. Restart Telegram to see the change.	Telegram прави по-малко, както на бавен телефон. Анимираните стикери и емоджита се показват с 30 кадъра в секунда, камерата използва по-ниска резолюция, а „Power Saving“ започва от ниската си настройка, докато не я промените. „Размазване в чата и на по-бавни телефони“ все пак запазва размазването. Рестартирайте Telegram, за да видите промяната.
+# context: Switch title on the Look and feel page, under Treat this phone as a slower one. Caps the screen's refresh rate while Telegram is open.
+Limit the screen to 60 Hz	Ограничаване на екрана до 60 Hz
+# context: Summary under Limit the screen to 60 Hz.
+Telegram asks the screen for 60 Hz instead of its top rate. It uses less battery, and scrolling looks less smooth. Restart Telegram to see the change.	Telegram иска от екрана 60 Hz вместо най-високата му честота. Така се харчи по-малко батерия, но превъртането изглежда по-малко плавно. Рестартирайте Telegram, за да видите промяната.
+# context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that makes Telegram rate the phone as a slow one (the Treat this phone as a slower one switch).
+the phone's speed rating	оценката за скоростта на телефона
+# context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that caps the screen at 60 Hz (the Limit the screen to 60 Hz switch).
+the 60 Hz limit	ограничението до 60 Hz
 Play voice messages one at a time	Гласови съобщения едно по едно
 When a voice or video message ends, the next one doesn't start by itself.	Когато гласово съобщение или видеосъобщение свърши, следващото не започва само.
 # context: Playback page switch title, under Play voice messages one at a time and independent of it. When on, voice and round video messages can't be started while the phone's lock screen shows.

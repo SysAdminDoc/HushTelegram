@@ -426,6 +426,18 @@ Message times with seconds	Horário das mensagens com segundos
 Each message's time includes seconds, like 9:41:27 PM, so messages sent close together are easy to tell apart.	O horário de cada mensagem inclui segundos, como 21:41:27, para facilitar a distinção entre mensagens enviadas quase juntas.
 Allow chat blur on slower phones	Permitir desfoque do chat em celulares mais lentos
 Telegram only blurs chat headers and panels on fast phones. This lets any phone do it, once Blur in chat is on under Power saving.	O Telegram só desfoca o cabeçalho e os painéis da conversa em celulares rápidos. Isso permite que qualquer celular faça isso, quando Desfoque no chat estiver ligado em Economia de energia.
+# context: Switch title on the Look and feel page, under Allow chat blur on slower phones. Makes Telegram rate the phone as a slow one.
+Treat this phone as a slower one	Tratar este celular como mais lento
+# context: Summary under Treat this phone as a slower one. Power saving is Telegram's own page (key PowerUsage); Allow chat blur on slower phones is the HushTelegram switch just above.
+Telegram does less, as on a slow phone. Animated stickers and emoji play at 30 frames a second, the camera uses a lower resolution, and Power saving starts from its low preset until you change it. Allow chat blur on slower phones still keeps the blur. Restart Telegram to see the change.	O Telegram faz menos, como em um celular lento. Figurinhas e emojis animados rodam a 30 quadros por segundo, a câmera usa uma resolução menor e Economia de energia começa no perfil baixo até você mudar. Permitir desfoque do chat em celulares mais lentos ainda mantém o desfoque. Reinicie o Telegram para ver a mudança.
+# context: Switch title on the Look and feel page, under Treat this phone as a slower one. Caps the screen's refresh rate while Telegram is open.
+Limit the screen to 60 Hz	Limitar a tela a 60 Hz
+# context: Summary under Limit the screen to 60 Hz.
+Telegram asks the screen for 60 Hz instead of its top rate. It uses less battery, and scrolling looks less smooth. Restart Telegram to see the change.	O Telegram pede à tela 60 Hz em vez da taxa máxima. Gasta menos bateria, e a rolagem fica menos suave. Reinicie o Telegram para ver a mudança.
+# context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that makes Telegram rate the phone as a slow one (the Treat this phone as a slower one switch).
+the phone's speed rating	a classificação de velocidade do celular
+# context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that caps the screen at 60 Hz (the Limit the screen to 60 Hz switch).
+the 60 Hz limit	o limite de 60 Hz
 Play voice messages one at a time	Tocar mensagens de voz uma de cada vez
 When a voice or video message ends, the next one doesn't start by itself.	Quando uma mensagem de voz ou de vídeo termina, a próxima não começa sozinha.
 # context: Playback page switch title, under Play voice messages one at a time and independent of it. When on, voice and round video messages can't be started while the phone's lock screen shows.

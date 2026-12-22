@@ -334,9 +334,11 @@ public class PausedHooksTest {
         // Message times get their seconds.
         probes.put(PatchFamily.MESSAGE_SECONDS, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.MessageTimeForTests.addsSeconds()));
-        // Any phone may blur chats.
-        probes.put(PatchFamily.ALLOW_CHAT_BLUR, Collections.singletonList(
-                () -> app.hushtelegram.extension.telegram.misc.ChatBlur.allowed()));
+        // Any phone may blur chats, the phone rates as slow, and windows ask for 60 Hz.
+        probes.put(PatchFamily.ALLOW_CHAT_BLUR, Arrays.asList(
+                () -> app.hushtelegram.extension.telegram.misc.ChatBlur.allowed(),
+                () -> app.hushtelegram.extension.telegram.misc.SlowerPhone.performanceClass() == 0,
+                () -> app.hushtelegram.extension.telegram.misc.RefreshRate.rate(120f) == 60f));
         // The next voice message doesn't start on its own.
         probes.put(PatchFamily.VOICE_ONE_AT_A_TIME, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.VoicePlaylist.queue(new java.util.ArrayList<>(Collections.singletonList("next"))) == null));

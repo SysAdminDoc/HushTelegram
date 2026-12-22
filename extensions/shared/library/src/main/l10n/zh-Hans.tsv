@@ -397,6 +397,18 @@ Message times with seconds	消息时间显示秒数
 Each message's time includes seconds, like 9:41:27 PM, so messages sent close together are easy to tell apart.	每条消息的时间都带上秒数，例如 21:41:27，方便区分时间相近的消息.
 Allow chat blur on slower phones	在较慢的手机上也允许聊天模糊
 Telegram only blurs chat headers and panels on fast phones. This lets any phone do it, once Blur in chat is on under Power saving.	Telegram 只在性能好的手机上模糊聊天顶栏和面板。开启后，只要在“省电”中开启了“在聊天中模糊”，任何手机都能使用.
+# context: Switch title on the Look and feel page, under Allow chat blur on slower phones. Makes Telegram rate the phone as a slow one.
+Treat this phone as a slower one	将此手机视为较慢的手机
+# context: Summary under Treat this phone as a slower one. Power saving is Telegram's own page (key PowerUsage); Allow chat blur on slower phones is the HushTelegram switch just above.
+Telegram does less, as on a slow phone. Animated stickers and emoji play at 30 frames a second, the camera uses a lower resolution, and Power saving starts from its low preset until you change it. Allow chat blur on slower phones still keeps the blur. Restart Telegram to see the change.	Telegram 会像在慢手机上一样少做一些事：动态贴纸和表情以每秒 30 帧播放，相机使用较低分辨率，“省电”在你修改之前从低档预设开始。“在较慢的手机上也允许聊天模糊”仍会保留模糊。重启 Telegram 后生效.
+# context: Switch title on the Look and feel page, under Treat this phone as a slower one. Caps the screen's refresh rate while Telegram is open.
+Limit the screen to 60 Hz	将屏幕限制为 60 Hz
+# context: Summary under Limit the screen to 60 Hz.
+Telegram asks the screen for 60 Hz instead of its top rate. It uses less battery, and scrolling looks less smooth. Restart Telegram to see the change.	Telegram 会向屏幕请求 60 Hz，而不是最高刷新率。这样更省电，但滚动看起来不那么流畅。重启 Telegram 后生效.
+# context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that makes Telegram rate the phone as a slow one (the Treat this phone as a slower one switch).
+the phone's speed rating	手机性能评级
+# context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that caps the screen at 60 Hz (the Limit the screen to 60 Hz switch).
+the 60 Hz limit	60 Hz 上限
 Play voice messages one at a time	逐条播放语音消息
 When a voice or video message ends, the next one doesn't start by itself.	语音或视频消息播放结束后，下一条不会自动开始播放.
 # context: Playback page switch title, under Play voice messages one at a time and independent of it. When on, voice and round video messages can't be started while the phone's lock screen shows.

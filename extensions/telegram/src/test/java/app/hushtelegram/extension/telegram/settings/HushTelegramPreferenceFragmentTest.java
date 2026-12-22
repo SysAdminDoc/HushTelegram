@@ -800,6 +800,19 @@ public class HushTelegramPreferenceFragmentTest {
             // Telegram rates the phone until the switch is turned on.
             assertFalse(Settings.ALLOW_CHAT_BLUR.key,
                     ((SwitchPreference) page.findPreference(Settings.ALLOW_CHAT_BLUR.key)).isChecked());
+            assertEquals("Treat this phone as a slower one", String.valueOf(page.findPreference(Settings.SLOWER_PHONE.key).getTitle()));
+            assertEquals("Telegram does less, as on a slow phone. Animated stickers and emoji play at 30 frames a second, "
+                    + "the camera uses a lower resolution, and Power saving starts from its low preset until you change it. "
+                    + "Allow chat blur on slower phones still keeps the blur. Restart Telegram to see the change.",
+                    String.valueOf(page.findPreference(Settings.SLOWER_PHONE.key).getSummary()));
+            assertEquals("Limit the screen to 60 Hz", String.valueOf(page.findPreference(Settings.LIMIT_60_HZ.key).getTitle()));
+            assertEquals("Telegram asks the screen for 60 Hz instead of its top rate. It uses less battery, and scrolling "
+                    + "looks less smooth. Restart Telegram to see the change.",
+                    String.valueOf(page.findPreference(Settings.LIMIT_60_HZ.key).getSummary()));
+            // Telegram keeps its own speed rating and refresh rate until the switches are turned on (#166).
+            for (BooleanSetting setting : Arrays.asList(Settings.SLOWER_PHONE, Settings.LIMIT_60_HZ)) {
+                assertFalse(setting.key, ((SwitchPreference) page.findPreference(setting.key)).isChecked());
+            }
             assertEquals("Play voice messages one at a time", String.valueOf(page.findPreference(Settings.VOICE_ONE_AT_A_TIME.key).getTitle()));
             assertEquals("When a voice or video message ends, the next one doesn't start by itself.",
                     String.valueOf(page.findPreference(Settings.VOICE_ONE_AT_A_TIME.key).getSummary()));

@@ -429,6 +429,18 @@ Message times with seconds	Waktu pesan dengan detik
 Each message's time includes seconds, like 9:41:27 PM, so messages sent close together are easy to tell apart.	Waktu setiap pesan menyertakan detik, misalnya 21.41.27, sehingga pesan yang dikirim berdekatan mudah dibedakan.
 Allow chat blur on slower phones	Izinkan blur obrolan di ponsel yang lebih lambat
 Telegram only blurs chat headers and panels on fast phones. This lets any phone do it, once Blur in chat is on under Power saving.	Telegram hanya mengaburkan header dan panel obrolan di ponsel yang cepat. Ini memungkinkan ponsel apa pun melakukannya, setelah Blur di obrolan aktif di bawah Penghemat daya.
+# context: Switch title on the Look and feel page, under Allow chat blur on slower phones. Makes Telegram rate the phone as a slow one.
+Treat this phone as a slower one	Anggap ponsel ini lebih lambat
+# context: Summary under Treat this phone as a slower one. Power saving is Telegram's own page (key PowerUsage); Allow chat blur on slower phones is the HushTelegram switch just above.
+Telegram does less, as on a slow phone. Animated stickers and emoji play at 30 frames a second, the camera uses a lower resolution, and Power saving starts from its low preset until you change it. Allow chat blur on slower phones still keeps the blur. Restart Telegram to see the change.	Telegram bekerja lebih ringan, seperti di ponsel lambat. Stiker dan emoji animasi diputar 30 bingkai per detik, kamera memakai resolusi lebih rendah, dan Penghemat daya mulai dari preset rendahnya sampai Anda mengubahnya. Izinkan blur obrolan di ponsel yang lebih lambat tetap mempertahankan blur. Mulai ulang Telegram untuk melihat perubahannya.
+# context: Switch title on the Look and feel page, under Treat this phone as a slower one. Caps the screen's refresh rate while Telegram is open.
+Limit the screen to 60 Hz	Batasi layar ke 60 Hz
+# context: Summary under Limit the screen to 60 Hz.
+Telegram asks the screen for 60 Hz instead of its top rate. It uses less battery, and scrolling looks less smooth. Restart Telegram to see the change.	Telegram meminta layar berjalan di 60 Hz, bukan laju tertingginya. Baterai lebih hemat, dan gulir terlihat kurang mulus. Mulai ulang Telegram untuk melihat perubahannya.
+# context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that makes Telegram rate the phone as a slow one (the Treat this phone as a slower one switch).
+the phone's speed rating	peringkat kecepatan ponsel
+# context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that caps the screen at 60 Hz (the Limit the screen to 60 Hz switch).
+the 60 Hz limit	batas 60 Hz
 Play voice messages one at a time	Putar pesan suara satu per satu
 When a voice or video message ends, the next one doesn't start by itself.	Saat pesan suara atau video selesai, pesan berikutnya tidak mulai sendiri.
 # context: Playback page switch title, under Play voice messages one at a time and independent of it. When on, voice and round video messages can't be started while the phone's lock screen shows.

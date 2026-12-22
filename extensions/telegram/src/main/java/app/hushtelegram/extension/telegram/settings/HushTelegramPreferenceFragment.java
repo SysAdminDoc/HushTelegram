@@ -1911,6 +1911,19 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             on(pages, PatchFamily.ALLOW_CHAT_BLUR).addPreference(toggle(context, Settings.ALLOW_CHAT_BLUR, L10n.t("Allow chat blur on slower phones"),
                     PatchFamily.ALLOW_CHAT_BLUR.coverageSummary(L10n.t("Telegram only blurs chat headers and panels on fast phones. This lets any phone "
                             + "do it, once Blur in chat is on under Power saving."))));
+            if (PatchFamily.Capability.SLOWER_PHONE.installed()) {
+                on(pages, PatchFamily.ALLOW_CHAT_BLUR).addPreference(toggle(context, Settings.SLOWER_PHONE,
+                        L10n.t("Treat this phone as a slower one"), L10n.t("Telegram does less, as on a slow phone. Animated "
+                                + "stickers and emoji play at 30 frames a second, the camera uses a lower resolution, and Power "
+                                + "saving starts from its low preset until you change it. Allow chat blur on slower phones "
+                                + "still keeps the blur. Restart Telegram to see the change.")));
+            }
+            if (PatchFamily.Capability.LIMIT_60_HZ.installed()) {
+                on(pages, PatchFamily.ALLOW_CHAT_BLUR).addPreference(toggle(context, Settings.LIMIT_60_HZ,
+                        L10n.t("Limit the screen to 60 Hz"), L10n.t("Telegram asks the screen for 60 Hz instead of its top "
+                                + "rate. It uses less battery, and scrolling looks less smooth. Restart Telegram to see the "
+                                + "change.")));
+            }
         }
         if (build.contains(PatchFamily.NO_HAPTICS)) {
             on(pages, PatchFamily.NO_HAPTICS).addPreference(toggle(context, Settings.NO_HAPTICS, L10n.t("Stop vibrations on taps"),

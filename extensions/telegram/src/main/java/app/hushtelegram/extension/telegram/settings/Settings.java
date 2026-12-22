@@ -457,6 +457,21 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_allow_chat_blur", FALSE);
 
     /**
+     * Treat this phone as a slower one (#166): Telegram's rating of the phone's speed answers low,
+     * so Telegram takes the lighter choices it makes for slow phones wherever it asks. Telegram reads
+     * it as it starts, so it needs a restart. {@link #ALLOW_CHAT_BLUR} still decides the chat blur.
+     */
+    public static final BooleanSetting SLOWER_PHONE =
+            new BooleanSetting("hushtelegram_slower_phone", FALSE, true);
+
+    /**
+     * Limit the screen to 60 Hz (#166): Telegram's windows ask Android for a 60 Hz mode of the
+     * screen instead of its highest rate. A window keeps the rate it opened with, so it needs a restart.
+     */
+    public static final BooleanSetting LIMIT_60_HZ =
+            new BooleanSetting("hushtelegram_limit_60_hz", FALSE, true);
+
+    /**
      * A voice or video message stops when it ends instead of playing the next one.
      */
     public static final BooleanSetting VOICE_ONE_AT_A_TIME =

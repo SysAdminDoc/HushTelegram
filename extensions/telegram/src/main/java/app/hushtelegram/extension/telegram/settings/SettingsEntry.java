@@ -55,6 +55,7 @@ import app.hushtelegram.extension.telegram.misc.GhostButton;
 import app.hushtelegram.extension.telegram.misc.GhostMode;
 import app.hushtelegram.extension.telegram.misc.KeepAlive;
 import app.hushtelegram.extension.telegram.misc.ReadsButton;
+import app.hushtelegram.extension.telegram.misc.RefreshRate;
 import app.hushtelegram.extension.telegram.misc.UnifiedPush;
 import app.hushtelegram.extension.telegram.misc.V2RayProxies;
 import app.hushtelegram.extension.telegram.misc.VpnProxy;
@@ -395,6 +396,7 @@ public final class SettingsEntry {
             Logger.printException(() -> "Settings entry: onActivityCreate failure", ex);
         }
         BlackTheme.launchScreen(activity);
+        RefreshRate.limit(activity);
     }
 
     /** Injected at the start of every Telegram activity's {@code onNewIntent}. */

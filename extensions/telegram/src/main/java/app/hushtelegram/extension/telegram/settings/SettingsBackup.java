@@ -176,6 +176,8 @@ public final class SettingsBackup {
             Settings.SHARE_NUMBER_UNTICKED,
             Settings.MESSAGE_SECONDS,
             Settings.ALLOW_CHAT_BLUR,
+            Settings.SLOWER_PHONE,
+            Settings.LIMIT_60_HZ,
             Settings.VOICE_ONE_AT_A_TIME,
             Settings.LOCKED_VOICE_GUARD,
             Settings.NO_HAPTICS,

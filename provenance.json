@@ -199,6 +199,8 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/HidePhone.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/MessageTime.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/ChatBlur.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/SlowerPhone.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/RefreshRate.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VoicePlaylist.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/LockedVoice.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VoiceChanger.java",
