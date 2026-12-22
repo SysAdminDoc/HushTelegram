@@ -353,7 +353,7 @@ final class AssistantEditor {
         return field.getText().toString();
     }
 
-    private static TextView textButton(Context context, String tag, String label) {
+    static TextView textButton(Context context, String tag, String label) {
         TextView button = new TextView(context);
         button.setTag(tag);
         button.setText(label);

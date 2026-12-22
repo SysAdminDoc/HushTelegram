@@ -3844,3 +3844,15 @@ Translate what I type into	Язык перевода того, что я пиш�
 Not picked yet	Ещё не выбран
 # context: names a part of the patch in a list of what this build has or is missing
 translating typed text	перевод набранного текста
+# context: The name of a translation service somebody can pick, next to Google: the Translator app installed on the phone. It fills in for a name such as Google in "Translate with %1$s"
+Translator app	приложение Translator
+The Translator app on this phone. Tap to change it.	Приложение Translator на этом телефоне. Нажмите, чтобы изменить.
+Or let Translator do it, a free app by David Ventura you install yourself from its GitHub page (0.8.8 or newer). It translates on the phone, in the languages you download in it. Bold and other formatting may not come through. It's still another developer's app, so it can read the text you translate, keep it in its own log and use the internet.	Или доверьте это Translator, бесплатному приложению Дэвида Вентуры, которое вы сами устанавливаете с его страницы на GitHub (0.8.8 или новее). Оно переводит на телефоне, на языках, которые вы в нём загрузите. Жирный шрифт и другое форматирование могут не сохраниться. Но это приложение другого разработчика: оно может читать переводимый текст, хранить его в своём журнале и выходить в интернет.
+Use the Translator app	Использовать приложение Translator
+The Translator app does it from now on.	Теперь переводит приложение Translator.
+The Translator app isn't installed	Приложение Translator не установлено
+This isn't the Translator app HushTelegram expects	Это не то приложение Translator
+Update the Translator app to 0.8.8 or newer	Обновите приложение Translator до 0.8.8 или новее
+The Translator app doesn't have that language	В приложении Translator нет этого языка
+Get both languages in the Translator app first	Сначала загрузите оба языка в Translator
+The Translator app didn't answer. Try again.	Приложение Translator не ответило. Попробуйте ещё раз.

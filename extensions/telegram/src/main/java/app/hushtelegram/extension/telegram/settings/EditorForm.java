@@ -44,13 +44,7 @@ final class EditorForm extends ScrollView {
         fields.setOrientation(LinearLayout.VERTICAL);
         fields.setPaddingRelative(dp(20), dp(8), dp(20), dp(12));
         addView(fields, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
-        TextView note = new TextView(context);
-        note.setText(instructions);
-        note.setTextColor(ScreenColors.DEFAULT.summary);
-        note.setTextSize(14);
-        note.setLineSpacing(dp(2), 1);
-        note.setPadding(0, 0, 0, dp(16));
-        fields.addView(note);
+        fields.addView(note(instructions, 0, 16));
         error = new TextView(context);
         error.setTag(ERROR);
         error.setTextColor(ScreenColors.DEFAULT.error);
@@ -95,6 +89,21 @@ final class EditorForm extends ScrollView {
             }
             @Override public void afterTextChanged(Editable s) { }
         });
+    }
+
+    /** Puts a few words of explanation under the fields added so far. */
+    void add(String words) {
+        fields.addView(note(words, 20, 4), fields.getChildCount() - 1);
+    }
+
+    private TextView note(String words, int above, int below) {
+        TextView note = new TextView(getContext());
+        note.setText(words);
+        note.setTextColor(ScreenColors.DEFAULT.summary);
+        note.setTextSize(14);
+        note.setLineSpacing(dp(2), 1);
+        note.setPadding(0, dp(above), 0, dp(below));
+        return note;
     }
 
     /** Puts a control under the fields added so far. */

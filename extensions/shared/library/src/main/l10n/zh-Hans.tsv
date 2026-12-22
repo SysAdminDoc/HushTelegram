@@ -3781,3 +3781,15 @@ Translate what I type into	我输入的内容翻译为
 Not picked yet	尚未选择
 # context: names a part of the patch in a list of what this build has or is missing
 translating typed text	翻译输入的文字
+# context: The name of a translation service somebody can pick, next to Google: the Translator app installed on the phone. It fills in for a name such as Google in "Translate with %1$s"
+Translator app	Translator 应用
+The Translator app on this phone. Tap to change it.	这部手机上的 Translator 应用。点按可更改.
+Or let Translator do it, a free app by David Ventura you install yourself from its GitHub page (0.8.8 or newer). It translates on the phone, in the languages you download in it. Bold and other formatting may not come through. It's still another developer's app, so it can read the text you translate, keep it in its own log and use the internet.	也可以交给 Translator，这是 David Ventura 开发的免费应用，由你自己从它的 GitHub 页面安装（0.8.8 或更新版本）。它在手机上翻译，语言由你在应用里下载。粗体等格式可能无法保留。它毕竟是其他开发者的应用，因此能读取你翻译的文字、把文字留在自己的日志里，也能联网.
+Use the Translator app	使用 Translator 应用
+The Translator app does it from now on.	从现在起由 Translator 应用翻译.
+The Translator app isn't installed	未安装 Translator 应用
+This isn't the Translator app HushTelegram expects	这不是预期的 Translator 应用
+Update the Translator app to 0.8.8 or newer	请将 Translator 应用更新到 0.8.8 或更新版本
+The Translator app doesn't have that language	Translator 应用没有该语言
+Get both languages in the Translator app first	请先在 Translator 应用中下载这两种语言
+The Translator app didn't answer. Try again.	Translator 应用没有响应。请重试.

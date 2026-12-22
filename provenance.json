@@ -404,6 +404,7 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/MessageBox.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/TextReplacements.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/TextReplacementsEditor.java",
+        "patches/src/main/kotlin/app/morphe/patches/telegram/misc/translate/InstalledTranslatorSupport.kt",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/translate/TranslateTypedSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/TranslateTypedSheet.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/TranslateTyped.java",
@@ -769,6 +770,17 @@
       ],
       "license": "GPL-3.0-only",
       "changes": "The shared Hush settings look HushThreads took from HushGram: package app.hushtelegram.extension.telegram.settings, HushTelegram's header, logo and versions, Telegram's thirteen categories in five groups with their tiles and colors, the red ! for the switches that change what the app tells Telegram (TelegramSees in place of MetaSees, with \"Telegram can see this.\"), and Off and On pictures drawn for Telegram's chat list, chats and look switches in place of Threads' feed."
+    },
+    {
+      "paths": [
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/InstalledTranslator.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/DavidVentura/offline-translator",
+      "commit": "fe751ae426035629aab64de5f5065535b9357dd4",
+      "via": [],
+      "license": "MIT",
+      "changes": "Written for HushTelegram. The interface names, call numbers, argument order and error numbers follow ITranslationService.aidl, ITranslationCallback.aidl and TranslationError.aidl of v0.8.8, which their author also offers under the MIT license. None of the app's own code is used."
     },
     {
       "paths": [

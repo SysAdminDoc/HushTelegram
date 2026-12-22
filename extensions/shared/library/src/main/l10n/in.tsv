@@ -3781,3 +3781,15 @@ Translate what I type into	Terjemahkan yang saya ketik ke
 Not picked yet	Belum dipilih
 # context: names a part of the patch in a list of what this build has or is missing
 translating typed text	menerjemahkan teks yang diketik
+# context: The name of a translation service somebody can pick, next to Google: the Translator app installed on the phone. It fills in for a name such as Google in "Translate with %1$s"
+Translator app	aplikasi Translator
+The Translator app on this phone. Tap to change it.	Aplikasi Translator di ponsel ini. Ketuk untuk menggantinya.
+Or let Translator do it, a free app by David Ventura you install yourself from its GitHub page (0.8.8 or newer). It translates on the phone, in the languages you download in it. Bold and other formatting may not come through. It's still another developer's app, so it can read the text you translate, keep it in its own log and use the internet.	Atau serahkan ke Translator, aplikasi gratis buatan David Ventura yang Anda pasang sendiri dari halaman GitHub-nya (0.8.8 atau lebih baru). Aplikasi ini menerjemahkan di ponsel, dengan bahasa yang Anda unduh di dalamnya. Huruf tebal dan format lain mungkin tidak ikut. Tetap saja ini aplikasi pengembang lain, jadi bisa membaca teks yang Anda terjemahkan, menyimpannya di log sendiri, dan memakai internet.
+Use the Translator app	Pakai aplikasi Translator
+The Translator app does it from now on.	Mulai sekarang aplikasi Translator yang menerjemahkan.
+The Translator app isn't installed	Aplikasi Translator belum terpasang
+This isn't the Translator app HushTelegram expects	Ini bukan aplikasi Translator yang diharapkan
+Update the Translator app to 0.8.8 or newer	Perbarui aplikasi Translator ke 0.8.8 atau lebih baru
+The Translator app doesn't have that language	Aplikasi Translator tidak punya bahasa itu
+Get both languages in the Translator app first	Unduh dulu kedua bahasa di aplikasi Translator
+The Translator app didn't answer. Try again.	Aplikasi Translator tidak menjawab. Coba lagi.

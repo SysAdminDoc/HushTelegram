@@ -13,7 +13,6 @@ import android.widget.EditText;
 
 import androidx.annotation.Nullable;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -239,7 +238,9 @@ public final class TranslateTyped {
             Throwable failure = null;
             try {
                 // Asked once more here, right before the text leaves.
-                if (wanted(run)) answer = OutsideTranslate.fetcher.fetch(service, target, marked.text);
+                if (wanted(run)) answer = OutsideTranslate.fetcher.fetch(service, target, marked.text, () -> wanted(run));
+            } catch (InstalledTranslator.NotWanted dropped) {
+                // Its turn came after the sheet was gone, or another chat or account was up.
             } catch (Throwable failed) {
                 failure = failed;
             }
@@ -257,11 +258,8 @@ public final class TranslateTyped {
                     return;
                 }
                 if (failure != null) {
-                    boolean keyRefused = failure instanceof AiTranslate.KeyRefused;
-                    // A service that's out of reach or says no isn't a broken hook.
-                    if (failure instanceof IOException) HookStatus.counted(FamilyNames.OUTSIDE_TRANSLATE, keyRefused ? "translate key refused" : "typed text request failed");
-                    else threw("typed text request", failure);
-                    reader.failed(keyRefused ? L10n.t("Your AI service didn't accept the key") : L10n.t("Translation isn't available right now"));
+                    OutsideTranslate.note(failure, "typed text request");
+                    reader.failed(OutsideTranslate.said(failure));
                     return;
                 }
                 if (result.text.trim().equals(marked.text.trim())) {

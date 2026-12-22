@@ -3781,3 +3781,15 @@ Translate what I type into	Übersetzen, was ich schreibe, in
 Not picked yet	Noch nicht gewählt
 # context: names a part of the patch in a list of what this build has or is missing
 translating typed text	Übersetzen von getipptem Text
+# context: The name of a translation service somebody can pick, next to Google: the Translator app installed on the phone. It fills in for a name such as Google in "Translate with %1$s"
+Translator app	Translator-App
+The Translator app on this phone. Tap to change it.	Die Translator-App auf diesem Telefon. Zum Ändern tippen.
+Or let Translator do it, a free app by David Ventura you install yourself from its GitHub page (0.8.8 or newer). It translates on the phone, in the languages you download in it. Bold and other formatting may not come through. It's still another developer's app, so it can read the text you translate, keep it in its own log and use the internet.	Oder überlass es Translator, einer kostenlosen App von David Ventura, die du selbst von ihrer GitHub-Seite installierst (0.8.8 oder neuer). Sie übersetzt auf dem Telefon, in den Sprachen, die du in ihr herunterlädst. Fettschrift und andere Formatierung können dabei verloren gehen. Sie ist trotzdem die App eines anderen Entwicklers, kann den Text also lesen, in ihrem eigenen Protokoll behalten und das Internet nutzen.
+Use the Translator app	Translator-App nutzen
+The Translator app does it from now on.	Ab jetzt übersetzt die Translator-App.
+The Translator app isn't installed	Die Translator-App ist nicht installiert
+This isn't the Translator app HushTelegram expects	Das ist nicht die erwartete Translator-App
+Update the Translator app to 0.8.8 or newer	Aktualisiere die Translator-App auf 0.8.8 oder neuer
+The Translator app doesn't have that language	Die Translator-App kennt diese Sprache nicht
+Get both languages in the Translator app first	Lade zuerst beide Sprachen in der Translator-App
+The Translator app didn't answer. Try again.	Die Translator-App hat nicht geantwortet. Versuch es noch einmal.

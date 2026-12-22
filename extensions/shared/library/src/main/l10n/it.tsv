@@ -3780,3 +3780,15 @@ Translate what I type into	Traduci quello che scrivo in
 Not picked yet	Non ancora scelta
 # context: names a part of the patch in a list of what this build has or is missing
 translating typed text	traduzione del testo digitato
+# context: The name of a translation service somebody can pick, next to Google: the Translator app installed on the phone. It fills in for a name such as Google in "Translate with %1$s"
+Translator app	l'app Translator
+The Translator app on this phone. Tap to change it.	L'app Translator su questo telefono. Tocca per cambiarla.
+Or let Translator do it, a free app by David Ventura you install yourself from its GitHub page (0.8.8 or newer). It translates on the phone, in the languages you download in it. Bold and other formatting may not come through. It's still another developer's app, so it can read the text you translate, keep it in its own log and use the internet.	Oppure affidati a Translator, un'app gratuita di David Ventura che installi tu dalla sua pagina GitHub (0.8.8 o successiva). Traduce sul telefono, nelle lingue che scarichi al suo interno. Il grassetto e altra formattazione potrebbero andare persi. Resta comunque l'app di un altro sviluppatore, quindi può leggere il testo che traduci, conservarlo nel proprio registro e usare internet.
+Use the Translator app	Usa l'app Translator
+The Translator app does it from now on.	D'ora in poi traduce l'app Translator.
+The Translator app isn't installed	L'app Translator non è installata
+This isn't the Translator app HushTelegram expects	Questa non è l'app Translator prevista
+Update the Translator app to 0.8.8 or newer	Aggiorna l'app Translator alla 0.8.8 o successiva
+The Translator app doesn't have that language	L'app Translator non ha quella lingua
+Get both languages in the Translator app first	Prima scarica entrambe le lingue nell'app Translator
+The Translator app didn't answer. Try again.	L'app Translator non ha risposto. Riprova.

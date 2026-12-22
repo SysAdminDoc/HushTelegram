@@ -3777,3 +3777,15 @@ Translate what I type into	Превеждане на това, което пиш
 Not picked yet	Още не е избран
 # context: names a part of the patch in a list of what this build has or is missing
 translating typed text	превод на въведен текст
+# context: The name of a translation service somebody can pick, next to Google: the Translator app installed on the phone. It fills in for a name such as Google in "Translate with %1$s"
+Translator app	приложението Translator
+The Translator app on this phone. Tap to change it.	Приложението Translator на този телефон. Докоснете, за да го смените.
+Or let Translator do it, a free app by David Ventura you install yourself from its GitHub page (0.8.8 or newer). It translates on the phone, in the languages you download in it. Bold and other formatting may not come through. It's still another developer's app, so it can read the text you translate, keep it in its own log and use the internet.	Или оставете превода на Translator, безплатно приложение от David Ventura, което инсталирате сами от страницата му в GitHub (0.8.8 или по-ново). То превежда на телефона с езиците, които изтеглите в него. Получерният текст и друго форматиране може да не се запазят. Все пак е приложение на друг разработчик и може да чете текста за превод, да го пази в собствения си дневник и да използва интернет.
+Use the Translator app	Използване на приложението Translator
+The Translator app does it from now on.	Отсега нататък превежда приложението Translator.
+The Translator app isn't installed	Приложението Translator не е инсталирано
+This isn't the Translator app HushTelegram expects	Това не е очакваното приложение Translator
+Update the Translator app to 0.8.8 or newer	Обновете приложението Translator до 0.8.8 или по-ново
+The Translator app doesn't have that language	Приложението Translator няма този език
+Get both languages in the Translator app first	Първо изтеглете двата езика в приложението Translator
+The Translator app didn't answer. Try again.	Приложението Translator не отговори. Опитайте отново.

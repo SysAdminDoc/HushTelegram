@@ -3781,3 +3781,15 @@ Translate what I type into	Yazdıklarımın çeviri dili
 Not picked yet	Henüz seçilmedi
 # context: names a part of the patch in a list of what this build has or is missing
 translating typed text	yazılan metni çevirme
+# context: The name of a translation service somebody can pick, next to Google: the Translator app installed on the phone. It fills in for a name such as Google in "Translate with %1$s"
+Translator app	Translator uygulaması
+The Translator app on this phone. Tap to change it.	Bu telefondaki Translator uygulaması. Değiştirmek için dokun.
+Or let Translator do it, a free app by David Ventura you install yourself from its GitHub page (0.8.8 or newer). It translates on the phone, in the languages you download in it. Bold and other formatting may not come through. It's still another developer's app, so it can read the text you translate, keep it in its own log and use the internet.	Ya da bunu Translator'a bırak: David Ventura'nın, GitHub sayfasından kendin kurduğun ücretsiz uygulaması (0.8.8 veya daha yeni). İçine indirdiğin dillerde, telefonda çevirir. Kalın yazı ve diğer biçimlendirmeler kaybolabilir. Yine de başka bir geliştiricinin uygulaması, yani çevirdiğin metni okuyabilir, kendi günlüğünde tutabilir ve interneti kullanabilir.
+Use the Translator app	Translator uygulamasını kullan
+The Translator app does it from now on.	Artık Translator uygulaması çeviriyor.
+The Translator app isn't installed	Translator uygulaması yüklü değil
+This isn't the Translator app HushTelegram expects	Bu, beklenen Translator uygulaması değil
+Update the Translator app to 0.8.8 or newer	Translator uygulamasını 0.8.8 veya üstüne güncelle
+The Translator app doesn't have that language	Translator uygulamasında bu dil yok
+Get both languages in the Translator app first	Önce iki dili de Translator uygulamasında indir
+The Translator app didn't answer. Try again.	Translator uygulaması yanıt vermedi. Tekrar dene.

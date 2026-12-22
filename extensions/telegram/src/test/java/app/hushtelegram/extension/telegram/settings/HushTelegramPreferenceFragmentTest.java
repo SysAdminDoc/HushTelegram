@@ -1900,7 +1900,31 @@ public class HushTelegramPreferenceFragmentTest {
             assertEquals("Back to Google's web translate.", ShadowToast.getTextOfLatestToast());
             assertEquals("Google's web translate. Tap to use an AI service with your own key.", String.valueOf(row.getSummary()));
             assertFalse("Use Google forgets the key", file.contains("ai_key"));
+
+            // The Translator app: what it can do with the text is said above the button, and it has to be there.
+            assertTrue(row.getOnPreferenceClickListener().onPreferenceClick(row));
+            ShadowLooper.idleMainLooper();
+            editor = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            View picks = editor.getWindow().getDecorView().findViewWithTag(TranslateServiceEditor.APP);
+            assertEquals("Use the Translator app", ((TextView) picks).getText().toString());
+            for (String said : new String[]{"formatting may not come through", "another developer's app", "keep it in its own log", "use the internet"}) {
+                java.util.ArrayList<View> notes = new java.util.ArrayList<>();
+                editor.getWindow().getDecorView().findViewsWithText(notes, said, View.FIND_VIEWS_WITH_TEXT);
+                assertEquals(said, 1, notes.size());
+            }
+            picks.performClick();
+            settle();
+            assertTrue(editor.isShowing());
+            assertEquals("The Translator app isn't installed", ShadowToast.getTextOfLatestToast());
+            assertFalse(app.hushtelegram.extension.telegram.misc.OutsideTranslate.service().app);
+            app.hushtelegram.extension.telegram.misc.InstalledTranslatorForTests.install();
+            picks.performClick();
+            settle();
+            assertFalse(editor.isShowing());
+            assertEquals("The Translator app does it from now on.", ShadowToast.getTextOfLatestToast());
+            assertEquals("The Translator app on this phone. Tap to change it.", String.valueOf(row.getSummary()));
         } finally {
+            app.hushtelegram.extension.telegram.misc.InstalledTranslatorForTests.forget();
             file.edit().clear().commit();
             app.hushtelegram.extension.telegram.misc.OutsideTranslateForTests.reset();
         }
