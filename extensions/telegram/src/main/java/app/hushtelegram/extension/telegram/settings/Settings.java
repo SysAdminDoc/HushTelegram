@@ -1357,6 +1357,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MESSAGE_MENU_FORWARD_COPY =
             new BooleanSetting("hushtelegram_message_menu_forward_copy", FALSE);
 
+    /** HushTelegram's message menu items share one More row that opens them as a second page ({@link app.hushtelegram.extension.telegram.misc.MessageMenuGroup}, #171). */
+    public static final BooleanSetting MESSAGE_MENU_GROUP =
+            new BooleanSetting("hushtelegram_message_menu_group", FALSE);
+
     /** Fast forward in the message menu (#53): forward with the sender's name or the captions left off, then pick a chat. */
     public static final BooleanSetting MESSAGE_MENU_FAST_FORWARD =
             new BooleanSetting("hushtelegram_message_menu_fast_forward", FALSE);

@@ -2960,6 +2960,14 @@ Search this chat	Поиск в этом чате
 This chat's media	Медиа этого чата
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that adds the floating Search and Media buttons in chats
 floating Search and Media buttons in chats	плавающие кнопки поиска и медиа в чатах
+# context: One More row in a message's long-press menu (#171). A switch on the Conversations page under Add Repeat to the message menu, with its summary. HushTelegram's own items leave the menu for a second page of the same popup, which a row named More opens (use the translation of More two rows down). HushTelegram and Telegram stay as they are.
+Group HushTelegram's items under More	Собрать пункты HushTelegram в «Ещё»
+# context: The summary of that switch.
+Keeps a message's menu short. The items HushTelegram adds go on a second page that one More row opens. Telegram's own items stay where they are, and a single added item stays in the menu.	Меню сообщения остаётся коротким. Пункты, которые добавляет HushTelegram, уходят на вторую страницу, её открывает строка «Ещё». Пункты самого Telegram остаются на своих местах, а если добавленный пункт только один, он остаётся в меню.
+# context: The row in a message's long-press menu that opens HushTelegram's items on a second page (#171). One short word, as a menu row reads.
+More	Ещё
+# context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Add Repeat to the message menu that puts HushTelegram's menu items under one More row.
+grouping message menu items under More	группировку пунктов меню сообщения в «Ещё»
 # context: Switch under Free proxies on the Chat list page (#163), with its summary. While Android says Telegram's network is a VPN, HushTelegram turns Telegram's own Use proxy off, then back on with the same proxy once the VPN is gone. "Proxy" is the server Telegram connects through, as on Telegram's proxy screen
 Turn off the proxy while a VPN is on	Выключать прокси, пока включён VPN
 While Telegram's connection goes through a VPN, the proxy in use is turned off, and the same proxy comes back on once the VPN is gone. If you change the proxy yourself in between, it stays the way you left it.	Пока соединение Telegram идёт через VPN, используемый прокси выключается, а как только VPN пропадает, тот же прокси включается снова. Если вы сами измените прокси в это время, он останется таким, как вы его оставили.

@@ -2047,6 +2047,25 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** The switch that groups the message menu's added items is off at first and only on builds whose menu took the hooks (#171). */
+    @Test
+    public void theMenuGroupRowIsOffAndOnlyOnBuildsWhoseMenuTookTheHooks() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.MENU_GROUP);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference row = (SwitchPreference) pageOf(controller).findPreference(Settings.MESSAGE_MENU_GROUP.key);
+            assertNotNull(row);
+            assertEquals("Group HushTelegram's items under More", String.valueOf(row.getTitle()));
+            assertEquals("Keeps a message's menu short. The items HushTelegram adds go on a second page that one More row opens. "
+                    + "Telegram's own items stay where they are, and a single added item stays in the menu.", String.valueOf(row.getSummary()));
+            assertFalse(row.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(Settings.MESSAGE_MENU_GROUP.key));
+        }
+    }
+
     /** The floating Search and Media buttons in a chat each have a switch, both off at first, on builds whose chat screen took the hook (#161). */
     @Test
     public void theChatButtonRowsAreOffAndOnlyOnBuildsWhoseChatTookTheHook() throws Exception {

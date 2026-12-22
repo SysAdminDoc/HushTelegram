@@ -1271,6 +1271,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("In a group with no linked channel, Telegram only opens a reply thread from its first message. This puts "
                                 + "Telegram's own View Thread in the menu of every reply as well, opening that same thread.")));
             }
+            if (PatchFamily.Capability.MENU_GROUP.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_GROUP,
+                        L10n.t("Group HushTelegram's items under More"),
+                        L10n.t("Keeps a message's menu short. The items HushTelegram adds go on a second page that one More row opens. "
+                                + "Telegram's own items stay where they are, and a single added item stays in the menu.")));
+            }
             if (PatchFamily.Capability.CHAT_BUTTONS.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.CHAT_SEARCH_BUTTON,
                         L10n.t("Floating Search button in chats"),

@@ -499,6 +499,7 @@ public final class SelectionCheck {
         hook(calls, flags, "timedScreenshots", "misc/Screenshots", "timedViewer");
         hook(calls, flags, "viewThread", "misc/ViewThread", "linked");
         hook(calls, flags, "chatButtons", "misc/ChatButtons", "attached");
+        hook(calls, flags, "messageMenuGroup", "misc/MessageMenuGroup", "group", "flags", "row");
         hook(calls, flags, "hideFolderCounters", "misc/FolderTabs", "countersHidden");
         hook(calls, flags, "launchFolder", "misc/LaunchFolder", "firstTabs");
         hook(calls, flags, "hideAllChats", "misc/LaunchFolder", "allChatsTab", "tabsAdded", "editing", "skipsDone");
