@@ -75,12 +75,14 @@ val disableCallDebugPatch = bytecodePatch(
             controlHook(CALL_RECORDER, engine.recorded, CALL_RECORDER_RECORDED, "V")
             controlHook(CALL_RECORDER, engine.played, CALL_RECORDER_PLAYED, "V")
         }
+        controlHook(CALL_RECORDER, "audioDevice", listOf("I"), "I")
         controlHook(CALL_RECORD_BUTTON, "attach", listOf(VIEW), "V")
         controlHook(CALL_RECORD_BUTTON, "attachRow", listOf(VIEW), "V")
         // Every gate, original return and borrowed register is checked before the first edit.
         val hooks = resolveCallDebugHooks()
         // Call recording is an extra: an engine that can't be tapped is left out with a warning.
         val audio = resolveCallAudio()
+        val device = resolveCallAudioDevice()
         val button = resolveCallRecordButton()
         val voiceChat = resolveVoiceChatRecordButton()
         for ((target, hook) in hooks) {
@@ -98,6 +100,10 @@ val disableCallDebugPatch = bytecodePatch(
         }
         if (audio.taps.isNotEmpty()) {
             enableCapability("callRecording")
+            applyCallAudioDevice(device)
+            device.missing?.let { why ->
+                patchLog.warning("$PATCH: $why. The patch goes on without call recording on phones Telegram gives native call audio.")
+            }
             // The record buttons only make sense with audio to record. One switch covers both screens.
             val onCalls = applyCallRecordButton(button)
             val onVoiceChats = applyVoiceChatRecordButton(voiceChat)

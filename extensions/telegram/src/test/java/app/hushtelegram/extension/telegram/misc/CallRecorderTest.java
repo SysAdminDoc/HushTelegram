@@ -49,6 +49,7 @@ import java.util.function.Supplier;
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.SettingsContextRule;
 import app.hushtelegram.extension.shared.diagnostics.HookStatus;
+import app.hushtelegram.extension.shared.settings.BooleanSetting;
 import app.hushtelegram.extension.shared.settings.HushTelegramPause;
 import app.hushtelegram.extension.shared.settings.PauseForTests;
 import app.hushtelegram.extension.telegram.settings.Settings;
@@ -521,6 +522,23 @@ public class CallRecorderTest {
         play(track, 10, 1000);
         assertEquals(10, CallRecorder.QUEUE.size());
         assertFalse(CallRecorder.recordingThisCall());
+    }
+
+    @Test public void aCallThatCouldBeRecordedStaysOnAudioTheRecorderCanHear() {
+        // Nothing asks for the call's audio: Telegram's choice stands, whichever it is.
+        assertEquals(CallRecorder.NATIVE_DEVICE, CallRecorder.audioDevice(CallRecorder.NATIVE_DEVICE));
+        assertEquals(CallRecorder.JAVA_DEVICE, CallRecorder.audioDevice(CallRecorder.JAVA_DEVICE));
+        for (BooleanSetting wants : Arrays.asList(Settings.RECORD_CALLS, Settings.RECORD_CALL_BUTTON)) {
+            wants.save(true);
+            assertEquals(wants.key, CallRecorder.JAVA_DEVICE, CallRecorder.audioDevice(CallRecorder.NATIVE_DEVICE));
+            assertEquals(wants.key, CallRecorder.JAVA_DEVICE, CallRecorder.audioDevice(CallRecorder.JAVA_DEVICE));
+            // An answer this build doesn't know isn't touched.
+            for (int other : new int[] {0, 3, -1}) assertEquals(wants.key, other, CallRecorder.audioDevice(other));
+            PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+            assertEquals(wants.key, CallRecorder.NATIVE_DEVICE, CallRecorder.audioDevice(CallRecorder.NATIVE_DEVICE));
+            PauseForTests.resume();
+            wants.resetToDefault();
+        }
     }
 
     @Test public void theFileIsNamedAfterWhoTheCallIsWith() {

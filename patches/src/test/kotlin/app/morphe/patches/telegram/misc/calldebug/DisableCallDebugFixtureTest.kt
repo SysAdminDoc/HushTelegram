@@ -23,6 +23,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.value.IntEncodedValue
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -246,6 +247,42 @@ class DisableCallDebugFixtureTest {
     }
 
     @Test
+    fun `the choice of call audio goes through the recorder on every way to it in every declared build`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val owner = FixtureDex.classes(build, setOf(VOIP_DEBUG)).getValue(VOIP_DEBUG)
+            val audio = FixtureDex.classes(build, AUDIO_TYPES)
+            val original = audio.getValue(CALL_AUDIO_DEVICE).methods.single { it.origName == "getMode" }
+            // The two answers this rests on, as Telegram declares them.
+            for ((name, value) in listOf("MODE_JAVA" to 1, "MODE_OPENSLES" to 2)) {
+                val field = audio.getValue(CALL_AUDIO_DEVICE).fields.single { it.name == name }
+                assertEquals("${build.name}: $name", value, (field.initialValue as IntEncodedValue).value)
+            }
+            val screens = callScreens(build) + voiceChatScreens(build)
+            val context = PatchContexts.of(ExtensionDex.classes() + owner + audio.values + screens)
+            assertEquals(emptyList<String>(), PatchLogCapture.warnings { disableCallDebugPatch.execute(context) })
+            val patched = context.tgMutableClassDefBy(CALL_AUDIO_DEVICE).methods.single { it.origName == "getMode" }
+            val body = patched.instructions()
+            val hook = body.indices.single { body[it].reference() == "$CALL_RECORDER->audioDevice(I)I" }
+            assertEquals(Opcode.INVOKE_STATIC, body[hook].opcode)
+            assertEquals(Opcode.MOVE_RESULT, body[hook + 1].opcode)
+            assertEquals("${build.name}: the choice goes in and comes back", body[hook].namedRegisters(), body[hook + 1].namedRegisters())
+            assertEquals("${build.name}: what comes back is what Telegram gets ready", body[hook].namedRegisters(), body[hook + 2].namedRegisters())
+            assertEquals("prepare", body[hook + 2].call()?.origName)
+            assertEquals("${build.name}: every original operation is kept", original.instructions().map(::operation),
+                (body.take(hook) + body.drop(hook + 2)).map(::operation))
+            assertFalse("${build.name}: no way around the recorder", hook + 2 in reachable(ControlFlow.of(patched), 0, hook))
+
+            // Without it, calls are still recorded wherever Telegram picks Android's own audio.
+            val bare = PatchContexts.of(ExtensionDex.classes() + owner + (audio - CALL_AUDIO_DEVICE).values + screens)
+            assertEquals(listOf("Disable call debug upload: Telegram's choice of call audio is gone. " +
+                "The patch goes on without call recording on phones Telegram gives native call audio."),
+                PatchLogCapture.warnings { disableCallDebugPatch.execute(bare) })
+            val status = bare.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "callRecording" }.instructions()
+            assertEquals("${build.name}: callRecording without the choice", 1, (status[0] as NarrowLiteralInstruction).narrowLiteral)
+        }
+    }
+
+    @Test
     fun `an engine that can't be tapped is left out with one warning and any other still records`() {
         for (build in Fixtures.declaredBuilds()) {
             for (changed in CallAudioEngine.entries) {
@@ -436,7 +473,7 @@ class DisableCallDebugFixtureTest {
     private fun Method.sameSignature(other: Method) = name == other.name && returnType == other.returnType &&
         parameterTypes.map { it.toString() } == other.parameterTypes.map { it.toString() }
     private companion object {
-        val AUDIO_TYPES = CallAudioEngine.entries.flatMap { listOf(it.record, it.recordThread, it.playout) }.toSet()
+        val AUDIO_TYPES = CallAudioEngine.entries.flatMap { listOf(it.record, it.recordThread, it.playout) }.toSet() + CALL_AUDIO_DEVICE
         val SCREEN_CENSUS = FixtureDex.ClassCensus()
         val VOICE_CHAT_CENSUS = FixtureDex.ClassCensus()
         /** Recorder, bytes, then the speaker's track, buffer and size, as every declared build has them. */

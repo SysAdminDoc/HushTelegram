@@ -27,6 +27,7 @@ import java.util.function.LongSupplier;
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.diagnostics.HookStatus;
+import app.hushtelegram.extension.shared.settings.HushTelegramPause;
 import app.hushtelegram.extension.telegram.settings.FamilyNames;
 import app.hushtelegram.extension.telegram.settings.Settings;
 
@@ -46,6 +47,10 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  * <p>Record calls can be kept to private calls, to voice chats and streams, or to chosen chats
  * ({@link RecordChats}), and the file is named after the person or group ({@link CallPeer}). The
  * record button's pause keeps the file open but leaves out what's said until it's resumed (#72).
+ *
+ * <p>Telegram's server can also have calls use the phone's native audio (OpenSL ES), where no
+ * audio passes through Java and there'd be nothing to record. While recording is wanted,
+ * {@link #audioDevice} keeps the call on Android's own audio, Telegram's other way of doing it.
  */
 public final class CallRecorder {
     private CallRecorder() {}
@@ -69,6 +74,10 @@ public final class CallRecorder {
     static final String FAILED = "call recordings not saved";
     static final String TOO_SHORT = "call recordings under a second";
     static final String CLEANED = "old call recordings deleted";
+    static final String ON_JAVA = "calls kept on Android's audio";
+    /** CallAudioDevice's answers for Android's own audio and for the native kind. */
+    static final int JAVA_DEVICE = 1;
+    static final int NATIVE_DEVICE = 2;
 
     /** About two and a half seconds of both sides at WebRTC's ten-millisecond blocks. */
     static final int QUEUE_SIZE = 512;
@@ -160,6 +169,28 @@ public final class CallRecorder {
     @Nullable
     public static Uri chosenFolder() {
         return CallRecordings.chosen();
+    }
+
+    /**
+     * Telegram's choice of audio for the call it's about to start, {@link #JAVA_DEVICE} or
+     * {@link #NATIVE_DEVICE}: the native one becomes Android's own while a call could be recorded,
+     * and any other answer goes back as it came.
+     */
+    public static int audioDevice(int mode) {
+        HookStatus.invoked(FAMILY);
+        try {
+            if (mode != NATIVE_DEVICE || !Utils.settingsReady() || HushTelegramPause.isPaused() || !needsAudio()) return mode;
+            HookStatus.counted(FAMILY, ON_JAVA);
+            return JAVA_DEVICE;
+        } catch (Throwable failure) {
+            HookStatus.threw(FAMILY, "call audio path", failure);
+            return mode;
+        }
+    }
+
+    /** Whether anything here has to see the call's audio. */
+    private static boolean needsAudio() {
+        return Settings.RECORD_CALLS.get() || Settings.RECORD_CALL_BUTTON.get();
     }
 
     /** The newer engine's microphone block, before WebRTC takes it. [bytes] were read from the start of [buffer]. */
