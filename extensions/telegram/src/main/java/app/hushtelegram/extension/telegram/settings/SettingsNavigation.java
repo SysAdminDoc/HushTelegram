@@ -315,9 +315,13 @@ final class SettingsNavigation extends BaseAdapter {
         empty.setSummary(L10n.t("Try a different word or clear the search."));
         empty.setSelectable(false);
         empty.setPersistent(false);
-        pageStatus = new HushTelegramPreferenceFragment.Row(context);
-        pageStatus.setSelectable(false);
-        pageStatus.setPersistent(false);
+        // A screen reader's double tap on the line presses the button it shows, as Enter does, and
+        // the line acts at once, so it goes without a chevron.
+        HushTelegramPreferenceFragment.Row line = new HushTelegramPreferenceFragment.Row(context);
+        line.setPersistent(false);
+        line.actsAtOnce = true;
+        line.setOnPreferenceClickListener(ignored -> { pressPageAction(); return true; });
+        pageStatus = line;
         Bundle state = saved == null ? null : saved.getBundle(STATE);
         if (state == null) state = restartState(host.startPage());
         if (state != null) {
@@ -1433,6 +1437,13 @@ final class SettingsNavigation extends BaseAdapter {
             refocus = card;
             showAt(visible.indexOf(card), 0);
         }
+    }
+
+    /** Presses the Pause, Resume or Undo the page's line shows. */
+    private void pressPageAction() {
+        View row = list.findViewWithTag(pageStatus);
+        View action = row == null ? null : row.findViewWithTag(STATUS_ACTION);
+        if (action != null) action.performClick();
     }
 
     private boolean markerLeft() {
