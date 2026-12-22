@@ -1390,7 +1390,7 @@
     },
     {
       "name": "Disable update checks",
-      "description": "Stops Telegram from offering its own updates from telegram.org, which can't install over a patched app. Patch each new version in Morphe Manager instead. On by default. Turn it off in HushTelegram settings > More settings > Updates.",
+      "description": "Stops Telegram from offering its own updates from telegram.org, which can't install over a patched app. Patch each new version in Morphe Manager instead. On by default. Turn it off in HushTelegram settings > Updates.",
       "category": "Updates",
       "use": true,
       "dependencies": [
@@ -4412,7 +4412,7 @@
     },
     {
       "name": "Open links externally",
-      "description": "Opens ordinary web links in your browser instead of inside Telegram. Telegram links, sign-in and payment pages work as before. On by default. Turn it off in HushTelegram settings > More settings > Links. A second switch there, Keep your location from Mini Apps, starts off. With it on, Mini Apps and web pages opened in Telegram are told your location isn't available.",
+      "description": "Opens ordinary web links in your browser instead of inside Telegram. Telegram links, sign-in and payment pages work as before. On by default. Turn it off in HushTelegram settings > Links. A second switch there, Keep your location from Mini Apps, starts off. With it on, Mini Apps and web pages opened in Telegram are told your location isn't available.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -5194,7 +5194,7 @@
     },
     {
       "name": "Strip link tracking",
-      "description": "Removes tracking tags like utm_source, gclid and fbclid from links you open or share. Links with any other extra part stay unchanged. A second switch, Clean links when you copy or paste, does the same for a link you copy or paste into the message box. A third, No automatic sign-in on Telegram's sites, opens links to Telegram's own websites without the sign-in token Telegram adds for your account. All start off. Turn them on in HushTelegram settings > More settings > Links.",
+      "description": "Removes tracking tags like utm_source, gclid and fbclid from links you open or share. Links with any other extra part stay unchanged. A second switch, Clean links when you copy or paste, does the same for a link you copy or paste into the message box. A third, No automatic sign-in on Telegram's sites, opens links to Telegram's own websites without the sign-in token Telegram adds for your account. All start off. Turn them on in HushTelegram settings > Links.",
       "category": "Privacy",
       "use": true,
       "dependencies": [

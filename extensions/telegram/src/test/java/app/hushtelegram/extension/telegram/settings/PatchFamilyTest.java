@@ -1676,8 +1676,8 @@ public class PatchFamilyTest {
                     || family == PatchFamily.STRIP_LINK_TRACKING ? "Links" : family == PatchFamily.DISABLE_UPDATE_CHECKS
                     ? "Updates" : null;
             if (!expected.equals(actual)) wrong.add(family + " is on " + actual + ", not " + expected);
-            // Links and Updates are under More settings; the switch pages are on the home page.
-            String path = "HushTelegram settings > " + (page == null ? "More settings > " : "") + expected;
+            // Every page, Links and Updates too, opens from the list on the home page.
+            String path = "HushTelegram settings > " + expected;
             String description = descriptions.get(family.patchName);
             if (description.contains("HushTelegram settings >") && !description.contains(path + ".")
                     && !description.contains(path + ",")) {
