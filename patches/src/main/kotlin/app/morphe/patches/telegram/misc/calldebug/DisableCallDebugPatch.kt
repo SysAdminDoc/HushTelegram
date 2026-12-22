@@ -57,7 +57,8 @@ private const val CONNECTIONS = "Lorg/telegram/tgnet/ConnectionsManager;"
 val disableCallDebugPatch = bytecodePatch(
     name = PATCH,
     description = "Stops your phone from sending call problem reports and log files to Telegram when its server asks " +
-        "for them. On by default. Turn it off in HushTelegram settings > Privacy. Telegram can see this one.",
+        "for them. On by default. Turn it off in HushTelegram settings > Privacy. Telegram can see this one. Record " +
+        "calls and Change my voice in calls come with this patch too, and both start off.",
     default = true,
 ) {
     category("Privacy")

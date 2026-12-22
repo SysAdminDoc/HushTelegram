@@ -86,7 +86,7 @@
     },
     {
       "name": "Add Repeat to the message menu",
-      "description": "Adds Repeat, Copy photo, Message details and Quick forward to a message's press-and-hold menu, for resending, copying and forwarding faster. Ask assistant runs your own prompts on a message with an AI service you set up. All five start off. Turn them on in HushTelegram settings > Conversations.",
+      "description": "Adds Repeat, Copy photo, Message details and Quick forward to a message's press-and-hold menu, for resending, copying and forwarding faster. Read as text writes a voice message out on your phone, and Ask assistant runs your own prompts on a message with an AI service you set up. All six start off. Turn them on in HushTelegram settings > Conversations.",
       "category": "Conversations",
       "use": true,
       "dependencies": [
@@ -922,7 +922,7 @@
     },
     {
       "name": "Disable call debug upload",
-      "description": "Stops your phone from sending call problem reports and log files to Telegram when its server asks for them. On by default. Turn it off in HushTelegram settings > Privacy. Telegram can see this one.",
+      "description": "Stops your phone from sending call problem reports and log files to Telegram when its server asks for them. On by default. Turn it off in HushTelegram settings > Privacy. Telegram can see this one. Record calls and Change my voice in calls come with this patch too, and both start off.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
