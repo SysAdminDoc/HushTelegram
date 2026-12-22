@@ -532,7 +532,7 @@
     },
     {
       "name": "Bypass channel restrictions",
-      "description": "Lets you forward, copy and save from channels and chats that turn those off. A second switch, Open restricted channels, opens channels, groups and messages Telegram marks unavailable for copyright or local law, as long as Telegram still sends them, and offers a channel that banned you on the web. Both start off. Turn them on in HushTelegram settings > Privacy.",
+      "description": "Lets you forward, copy and save from channels and chats that turn those off. A second switch, Open restricted channels, opens channels, groups and messages Telegram marks unavailable for copyright or local law, as long as Telegram still sends them, and offers a channel that banned you on the web. Both start off. Turn them on in HushTelegram settings > Privacy. Telegram can see both.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -610,7 +610,7 @@
     },
     {
       "name": "Bypass integrity check",
-      "description": "Makes Telegram's two emulator checks always say your phone isn't an emulator. Starts off. Turn it on in HushTelegram settings > Privacy.",
+      "description": "Makes Telegram's two emulator checks always say your phone isn't an emulator. Starts off. Turn it on in HushTelegram settings > Privacy. Telegram can see this one.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -844,7 +844,7 @@
     },
     {
       "name": "Disable analytics",
-      "description": "Stops Telegram from reporting how you use the app, like how long you read channel posts and what you tap on Premium screens, and keeps the camera from reporting your phone's maker and model. Messages, calls and notifications work as before. On by default. Turn it off in HushTelegram settings > Privacy, where Receive only mode, Power off accounts, Instant lock, Don't notify contacts and Duress passcode also live, all off by default.",
+      "description": "Stops Telegram from reporting how you use the app, like how long you read channel posts and what you tap on Premium screens, and keeps the camera from reporting your phone's maker and model. Messages, calls and notifications work as before. On by default. Turn it off in HushTelegram settings > Privacy, where Receive only mode, Power off accounts, Instant lock, Don't notify contacts and Duress passcode also live, all off by default. Telegram can see most of these, and those have a red ! in settings.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -922,7 +922,7 @@
     },
     {
       "name": "Disable call debug upload",
-      "description": "Stops your phone from sending call problem reports and log files to Telegram when its server asks for them. On by default. Turn it off in HushTelegram settings > Privacy.",
+      "description": "Stops your phone from sending call problem reports and log files to Telegram when its server asks for them. On by default. Turn it off in HushTelegram settings > Privacy. Telegram can see this one.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -1156,7 +1156,7 @@
     },
     {
       "name": "Disable draft link previews",
-      "description": "Keeps Telegram from looking up a link's preview before you send the message. Sent messages still get a preview. The same page has Keep drafts on this phone, so unsent drafts stop syncing to your other devices, and Keep searches on this phone, so what you type in the main search isn't sent to Telegram. Each starts off. Turn them on in HushTelegram settings > Privacy.",
+      "description": "Keeps Telegram from looking up a link's preview before you send the message. Sent messages still get a preview. The same page has Keep drafts on this phone, so unsent drafts stop syncing to your other devices, and Keep searches on this phone, so what you type in the main search isn't sent to Telegram. Each starts off. Turn them on in HushTelegram settings > Privacy. Telegram can see all three.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -1603,7 +1603,7 @@
     },
     {
       "name": "Faster downloads",
-      "description": "Downloads files in 512 KB pieces, 8 at a time, the way Telegram already does for accounts its servers pick, instead of 128 KB pieces 4 at a time. If a big piece fails, Telegram still drops back to small ones. A second switch, Hold automatic downloads on Data Saver, keeps Telegram from downloading media on its own while Android's Data Saver is on and the network is metered. A third, Faster uploads, keeps four times as many upload pieces in flight. A fourth, Download manager, runs downloads one at a time in the order you asked and adds a Downloads row to the side menu. A fifth, Send photos and videos in the best quality, sends photos in HD and videos at their own size unless you lower one first. All five start off. Turn them on in HushTelegram settings > Playback.",
+      "description": "Downloads files in 512 KB pieces, 8 at a time, the way Telegram already does for accounts its servers pick, instead of 128 KB pieces 4 at a time. If a big piece fails, Telegram still drops back to small ones. A second switch, Hold automatic downloads on Data Saver, keeps Telegram from downloading media on its own while Android's Data Saver is on and the network is metered. A third, Faster uploads, keeps four times as many upload pieces in flight. A fourth, Download manager, runs downloads one at a time in the order you asked and adds a Downloads row to the side menu. A fifth, Send photos and videos in the best quality, sends photos in HD and videos at their own size unless you lower one first. A sixth, Watch stories in the best quality, keeps Telegram from dropping to a smaller copy of a story on a slow or roaming connection. A seventh, Post stories in the best quality, sends your stories at the highest settings Telegram already uses. All seven start off. Turn them on in HushTelegram settings > Playback.",
       "category": "Playback",
       "use": true,
       "dependencies": [
@@ -3667,7 +3667,7 @@
     },
     {
       "name": "HushTelegram icon and name",
-      "description": "Gives your patched Telegram HushTelegram's own home screen icon, with a themed version on Android 13 and up, and can change the name under it. Pick Telegram's own icon as the icon style to keep Telegram's icon and change only the name. An alternate icon picked in Telegram's settings keeps its own look. It isn't selected by default. Turn on Expert mode in Morphe Manager to pick it and name the app. Only patching again without it puts Telegram's icon back.",
+      "description": "Gives your patched Telegram HushTelegram's own home screen icon, with a themed version on Android 13 and up, and can change the name under it. Pick Telegram's own icon as the icon style to have Telegram's icon instead. On Plus Messenger that brings Telegram's home screen and notification icons in place of Plus's. An alternate icon picked in the app's settings keeps its own look. It isn't selected by default. Turn on Expert mode in Morphe Manager to pick it and name the app. Only patching again without it puts the app's first icon back.",
       "category": "Interface",
       "use": false,
       "dependencies": [],
@@ -3751,7 +3751,7 @@
         {
           "key": "iconStyle",
           "title": "Icon style",
-          "description": "HushTelegram colors is the blue badge. The plain styles draw just the H and plane, white on black or black on white, on Android 8 and up. Every style keeps the themed icon on Android 13. Telegram's own icon leaves Telegram's icon as it is, so only the app name changes.",
+          "description": "HushTelegram colors is the blue badge. The plain styles draw just the H and plane, white on black or black on white, on Android 8 and up. Every style keeps the themed icon on Android 13. Telegram's own icon is Telegram's blue plane, on Plus Messenger in the notifications too. The icon the app came with changes nothing but the app name.",
           "required": true,
           "type": "java.lang.String (Kotlin reflection is not available)",
           "default": "hushtelegram",
@@ -3759,7 +3759,8 @@
             "HushTelegram colors": "hushtelegram",
             "White on black": "white-on-black",
             "Black on white": "black-on-white",
-            "Telegram's own icon": "telegram"
+            "Telegram's own icon": "telegram",
+            "The icon the app came with": "keep"
           }
         }
       ]
@@ -4096,7 +4097,7 @@
     },
     {
       "name": "Keep deleted messages",
-      "description": "Keeps a message on your phone when someone else deletes it, and marks it deleted next to the time. Your own deletes still work normally. Starts off. Turn it on in HushTelegram settings > Conversations.",
+      "description": "Keeps a message on your phone when someone else deletes it, and marks it deleted next to the time. Your own deletes still work normally. Starts off. Turn it on in HushTelegram settings > Conversations. The same page has Keep view-once and timed media, which Telegram can see.",
       "category": "Conversations",
       "use": true,
       "dependencies": [
@@ -5503,7 +5504,7 @@
     },
     {
       "name": "Suppress screenshot notification",
-      "description": "Stops Telegram from telling the other person you took a screenshot, in regular and secret chats. Starts off. Turn it on in HushTelegram settings > Privacy.",
+      "description": "Stops Telegram from telling the other person you took a screenshot, in regular and secret chats. Starts off. Turn it on in HushTelegram settings > Privacy. Telegram can see this one.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -6049,7 +6050,7 @@
     },
     {
       "name": "UnifiedPush notifications",
-      "description": "Lets Telegram get its notifications through a UnifiedPush app like ntfy, for phones where Firebase notifications don't arrive. Telegram's servers wake it through the app, and the messages still come from Telegram. It also turns on Telegram's own Keep-Alive Service and Background Connection, unless you've set either one yourself, so messages keep coming while Telegram is closed. Starts off. Turn it on in HushTelegram settings > Notifications.",
+      "description": "Lets Telegram get its notifications through a UnifiedPush app like ntfy, for phones where Firebase notifications don't arrive. Telegram's servers wake it through the app, and the messages still come from Telegram. It also turns on Telegram's own Keep-Alive Service and Background Connection, unless you've set either one yourself, so messages keep coming while Telegram is closed. Starts off. Turn it on in HushTelegram settings > Notifications. Telegram can see this one.",
       "category": "Notifications",
       "use": true,
       "dependencies": [
