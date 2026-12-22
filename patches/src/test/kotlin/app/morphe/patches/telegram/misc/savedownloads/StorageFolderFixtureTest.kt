@@ -187,7 +187,7 @@ class StorageFolderFixtureTest {
             // Each of Telegram's six folders goes past the extension right after new File(telegramPath, name) (#164).
             val kinds = edits.indices.filter { edits[it].controlRef() == STORAGE_KIND_FOLDER }
             assertEquals(name, 6, kinds.size)
-            val named = kinds.map { k ->
+            val folderNames = kinds.map { k ->
                 val made = edits[k - 1]
                 val (kept, parent, folderName) = made.namedRegisters()
                 assertEquals(name, GALLERY_FILE_IN, made.controlRef())
@@ -202,7 +202,7 @@ class StorageFolderFixtureTest {
                 (k - 2 downTo 0).first { edits[it].opcode == Opcode.CONST_STRING && edits[it].namedRegisters().single() == folderName }
                     .let { edits[it].controlString() }
             }
-            assertEquals(name, STORAGE_KIND_NAMES.sorted(), named.map { it.toString() }.sorted())
+            assertEquals(name, STORAGE_KIND_NAMES.sorted(), folderNames.map { it.toString() }.sorted())
             // The public Pictures and Movies copies make Telegram Images and Video from another folder, and stay.
             assertTrue(name, stock.count { it[0] == Opcode.INVOKE_DIRECT && it[2] == GALLERY_FILE_IN } > 8)
             val hooked = setOf(j, j + 1) + kinds.flatMap { listOf(it, it + 1) }

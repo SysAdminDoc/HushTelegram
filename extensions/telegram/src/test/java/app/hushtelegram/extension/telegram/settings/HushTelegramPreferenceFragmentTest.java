@@ -2277,7 +2277,7 @@ public class HushTelegramPreferenceFragmentTest {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             List<Preference> rows = new ArrayList<>();
             collect(pageOf(controller).getPreferenceScreen(), rows);
-            assertEquals("it comes after the folder rows", indexOfKey(rows, StorageFolderEditor.KEY) + 1,
+            assertEquals("it comes after the folder rows", indexOfKey(rows, HushTelegramPreferenceFragment.STORAGE_KINDS_ROW) + 1,
                     indexOfKey(rows, Settings.FILE_ICONS.key));
         }
     }
