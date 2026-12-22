@@ -109,11 +109,11 @@ internal fun checkedIconStyle(raw: String?): IconStyle {
             IconStyle.entries.joinToString { it.key } + ". Nothing was changed.")
 }
 
-/** The name as it goes in the manifest, or null to keep Telegram's. */
-internal fun checkedAppName(raw: String?): String? {
+/** The name as it goes in the manifest, or null when none was typed. A refusal names [patch] and [option]. */
+internal fun checkedAppName(raw: String?, patch: String = PATCH, option: String = "appName"): String? {
     val name = raw?.trim().orEmpty()
     if (name.isEmpty()) return null
-    fun refuse(why: String): Nothing = throw PatchException("$PATCH: appName $why Nothing was changed.")
+    fun refuse(why: String): Nothing = throw PatchException("$patch: $option $why Nothing was changed.")
     if (name.length > MAX_APP_NAME) refuse("is longer than $MAX_APP_NAME characters.")
     // A leading @ or ? would be read as a resource reference, and aapt2 reads quotes and
     // backslashes in a manifest value as escapes.

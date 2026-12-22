@@ -1463,6 +1463,15 @@ public class PatchFamilyTest {
                         ? new TreeSet<>(Arrays.asList("apiId", "apiHash"))
                         : Collections.singleton("Use registered Maps API key".equals(name) ? "apiKey" : "appName");
                 assertEquals(expected, keys);
+            } else if ("Install as a separate app".equals(name)) {
+                // A second app beside the first, which only patching can make and no switch can undo.
+                assertFalse("a copy must be asked for", patch.getBoolean("use"));
+                JSONArray options = patch.getJSONArray("options");
+                assertEquals(2, options.length());
+                assertEquals("packageName", options.getJSONObject(0).getString("key"));
+                assertEquals("Default", options.getJSONObject(0).getString("default"));
+                assertEquals("cloneAppName", options.getJSONObject(1).getString("key"));
+                assertTrue(options.getJSONObject(1).isNull("default"));
             } else if ("Black and white launch logo".equals(name)) {
                 // A resource the launch screen shows behind AMOLED black's switch, with no switch of its own.
                 assertFalse("a patch that rebuilds resources must be optional", patch.getBoolean("use"));

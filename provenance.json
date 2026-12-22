@@ -605,6 +605,19 @@
     },
     {
       "paths": [
+        "patches/src/main/kotlin/app/morphe/patches/telegram/misc/clone/CloneInstallPatch.kt"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/SysAdminDoc/HushMessenger",
+      "commit": "5ec0837a2fdef9025d5591fba071b14b29cfcc36",
+      "via": [
+        "https://github.com/rushiranpise/morphe-patches"
+      ],
+      "license": "GPL-3.0-only",
+      "changes": "The separate-app patch copied from the Messenger sibling, whose manifest rename is adapted from rushiranpise/morphe-patches' ChangePackageNamePatch.kt at e3bb3af54e13ecfac60eb8bf9bdf287330f0529f: package app.morphe.patches.telegram.misc.clone, Telegram's own providers, contacts account and task names in place of Messenger's, a default ID built from the app's own, and refusals before the first change."
+    },
+    {
+      "paths": [
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/ClearUrlsData.java"
       ],
       "origin": "ported",

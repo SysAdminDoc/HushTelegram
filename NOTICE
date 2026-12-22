@@ -16,8 +16,9 @@ rewritten from Andrew Liang's patches, which credit FroggoMorphePatches for
 some of their ideas and implementations. The settings screen's restart row,
 Report a problem and Quick setups come from HushPinterest, its Pinterest
 sibling, and the animated settings title from HushGram, its Instagram
-sibling. The Telegram patches
-themselves are written here, from Telegram's own code. The notices below are
+sibling. Install as a separate app comes from HushMessenger, its Messenger
+sibling, whose manifest rename is adapted from rushiranpise/morphe-patches.
+The other Telegram patches are written here, from Telegram's own code. The notices below are
 reproduced from those projects. Morphe requires its text to be carried in
 derivative works and shown to the person using the software, so it is also
 reachable in the app itself: long-press Telegram's launcher icon, open
@@ -27,17 +28,19 @@ HushTelegram, then More settings, About and Licenses.
   HushThreads                 https://github.com/SysAdminDoc/HushThreads
   HushPinterest               https://github.com/SysAdminDoc/HushPinterest
   HushGram                    https://github.com/SysAdminDoc/HushGram
+  HushMessenger               https://github.com/SysAdminDoc/HushMessenger
   Hushfacebook               https://github.com/SysAdminDoc/Hushfacebook
   Hushfeed                    https://github.com/SysAdminDoc/hushfeed
   morphe-patches (Andrew's)   https://github.com/andrewliang25/morphe-patches
   FroggoMorphePatches         https://github.com/SapitoSucio/FroggoMorphePatches
+  morphe-patches (Doom's)     https://github.com/rushiranpise/morphe-patches
   tiktok-patches-for-morphe   https://github.com/icysymmetra/tiktok-patches-for-morphe
   morphe-patches              https://github.com/MorpheApp/morphe-patches
   morphe-patches-library      https://github.com/MorpheApp/morphe-patches-library
   ReVanced                    https://gitlab.com/ReVanced/revanced-patches
 
-HushThreads, HushPinterest, HushGram, Hushfacebook, Andrew Liang's patches and
-FroggoMorphePatches are licensed under the GNU General Public License v3.0. Files that came from
+HushThreads, HushPinterest, HushGram, HushMessenger, Hushfacebook, Andrew
+Liang's patches, Doom's patches and FroggoMorphePatches are licensed under the GNU General Public License v3.0. Files that came from
 another project keep a "Forked from" line naming it and the commit they came
 from, and provenance.json records every rule.
 

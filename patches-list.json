@@ -3864,6 +3864,102 @@
       "options": []
     },
     {
+      "name": "Install as a separate app",
+      "description": "Installs your patched Telegram or Plus Messenger next to the one you already have, as an app of its own with its own name, sign-in and files. The original stays as it is, so there's nothing to uninstall. Google's push service may not reach the copy. If messages come late, turn on Telegram's Keep-Alive Service or use UnifiedPush notifications. It isn't selected by default. Turn on Expert mode in Morphe Manager to pick it and name the copy.",
+      "category": "Settings",
+      "use": false,
+      "dependencies": [
+        "ResourcePatch"
+      ],
+      "compatiblePackages": {
+        "org.telegram.messenger": [
+          "13.4.6"
+        ],
+        "org.telegram.messenger.web": [
+          "13.4.6"
+        ],
+        "org.telegram.plus": [
+          "13.4.3.0"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "Telegram",
+          "packageName": "org.telegram.messenger",
+          "description": null,
+          "appIconColor": 2796526,
+          "signatures": [
+            "49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1"
+          ],
+          "targets": [
+            {
+              "version": "13.4.6",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 74211
+              }
+            }
+          ]
+        },
+        {
+          "name": "Telegram (telegram.org)",
+          "packageName": "org.telegram.messenger.web",
+          "description": null,
+          "appIconColor": 2796526,
+          "signatures": [
+            "49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1"
+          ],
+          "targets": [
+            {
+              "version": "13.4.6",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 74219
+              }
+            }
+          ]
+        },
+        {
+          "name": "Plus Messenger",
+          "packageName": "org.telegram.plus",
+          "description": null,
+          "appIconColor": 38536,
+          "signatures": [
+            "6ebb622268aad319dbe8a1f414837d2843a9b35856aefb7dee2971a3d493f276"
+          ],
+          "targets": [
+            {
+              "version": "13.4.3.0",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 22790
+              }
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "packageName",
+          "title": "App ID",
+          "description": "What Android knows the copy by. Default adds .hush to the app's own ID, such as org.telegram.plus.hush. For more copies, give each one its own ID: words joined by dots, each starting with a letter.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "Default",
+          "values": null
+        },
+        {
+          "key": "cloneAppName",
+          "title": "App name",
+          "description": "The name under the copy's icon, up to 30 characters. Leave it empty for Telegram Clone or Plus Clone.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": null,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Keep captions with their photos",
       "description": "When you remove or reorder photos that each have a caption in the attach menu, every caption stays with its own photo instead of moving to the new first photo. On by default. Turn it off in HushTelegram settings > Conversations.",
       "category": "Fixes",

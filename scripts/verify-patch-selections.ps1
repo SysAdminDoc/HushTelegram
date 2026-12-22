@@ -62,10 +62,12 @@ function Get-PatchSelectionCases {
     $maps = 'Use registered Maps API key'
     $icon = 'HushTelegram icon and name'
     $logo = 'Black and white launch logo'
-    $all = @($Catalog.patches.name)
+    # A copy has another app ID, so it can't share a case with the checks that hold the original's.
+    $clone = 'Install as a separate app'
+    $all = @($Catalog.patches.name | Where-Object { $_ -cne $clone })
     $defaults = @($Catalog.patches | Where-Object { $_.use -is [bool] -and $_.use } | ForEach-Object { $_.name })
     $required = @($StatusModel.Families.Name) + @('HushTelegram settings', $api, $maps, $icon, $logo)
-    if ($all.Count -ne 81 -or $defaults.Count -ne 77 -or $defaults -ccontains $api -or $defaults -ccontains $maps -or $defaults -ccontains $icon -or $defaults -ccontains $logo -or
+    if (@($Catalog.patches.name).Count -ne 82 -or $all.Count -ne 81 -or $defaults -ccontains $clone -or $defaults.Count -ne 77 -or $defaults -ccontains $api -or $defaults -ccontains $maps -or $defaults -ccontains $icon -or $defaults -ccontains $logo -or
         @($Catalog.patches | Where-Object { $_.use -isnot [bool] }).Count -or
         (Compare-Object ($all | Sort-Object) ($required | Sort-Object) -CaseSensitive)) { throw 'CATALOG_INVALID' }
     $syntheticApiId = '19077001'

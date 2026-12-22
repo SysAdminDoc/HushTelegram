@@ -29,6 +29,8 @@ class DefaultSelectionPolicyTest {
             "with the defaults never needs.",
         "Black and white launch logo" to "It adds a logo and a launch theme to Telegram's resources, so Morphe has to " +
             "rebuild them, which a patch with the defaults never needs. AMOLED black's switch still decides whether it shows.",
+        "Install as a separate app" to "It gives the app another ID, so Android installs it as a second app instead of " +
+            "updating the patched one, and everyone with the defaults would end up signed out in a new copy.",
     )
 
     private fun shippedPatches() = run {
