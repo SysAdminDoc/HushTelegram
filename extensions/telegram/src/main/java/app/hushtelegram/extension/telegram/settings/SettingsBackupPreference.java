@@ -52,6 +52,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.Logger;
 import app.hushtelegram.extension.shared.Utils;
+import app.hushtelegram.extension.shared.settings.IntegerSetting;
 import app.hushtelegram.extension.shared.settings.BooleanSetting;
 import app.hushtelegram.extension.shared.settings.Setting;
 import app.hushtelegram.extension.shared.settings.StringSetting;
@@ -71,6 +72,7 @@ import app.hushtelegram.extension.telegram.misc.MessageFilters;
 import app.hushtelegram.extension.telegram.misc.RecordChats;
 import app.hushtelegram.extension.telegram.misc.VoiceChanger;
 import app.hushtelegram.extension.telegram.misc.VoiceText;
+import app.hushtelegram.extension.telegram.misc.SpeedLimit;
 import app.hushtelegram.extension.telegram.misc.StickerSize;
 
 /**
@@ -600,6 +602,10 @@ public class SettingsBackupPreference extends Preference {
             } else if (change.getKey() == Settings.CACHE_SIZE_LIMIT) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Cache size limit"),
                         CacheLimit.label(Settings.CACHE_SIZE_LIMIT.savedValue()), CacheLimit.label((Integer) change.getValue())));
+            } else if (change.getKey() == Settings.DOWNLOAD_LIMIT_WIFI || change.getKey() == Settings.DOWNLOAD_LIMIT_MOBILE) {
+                IntegerSetting limit = (IntegerSetting) change.getKey();
+                lines.add(L10n.f("%1$s: %2$s to %3$s", HushTelegramPreferenceFragment.speedLimitTitle(limit),
+                        SpeedLimit.label(limit.savedValue()), SpeedLimit.label((Integer) change.getValue())));
             } else if (change.getKey() == Settings.LIST_BACKGROUND_DIM) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Background dim"),
                         HushTelegramPreferenceFragment.percent(Settings.LIST_BACKGROUND_DIM.savedValue()),

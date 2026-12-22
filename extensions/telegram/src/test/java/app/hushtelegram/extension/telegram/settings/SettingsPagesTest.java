@@ -365,6 +365,8 @@ public class SettingsPagesTest {
         picks.put(Settings.RECENT_STICKERS, () -> Settings.RECENT_STICKERS.save(50));
         picks.put(Settings.CACHE_SIZE_LIMIT, () -> Settings.CACHE_SIZE_LIMIT.save(
                 app.hushtelegram.extension.telegram.misc.CacheLimit.CHOICES[1]));
+        picks.put(Settings.DOWNLOAD_LIMIT_WIFI, () -> Settings.DOWNLOAD_LIMIT_WIFI.save(2048));
+        picks.put(Settings.DOWNLOAD_LIMIT_MOBILE, () -> Settings.DOWNLOAD_LIMIT_MOBILE.save(256));
         picks.put(Settings.STORAGE_KINDS_LEFT_OUT, () -> Settings.STORAGE_KINDS_LEFT_OUT.save(
                 app.hushtelegram.extension.telegram.misc.StorageFolder.kindsLeftOutValue(EnumSet.of(
                         app.hushtelegram.extension.telegram.misc.StorageFolder.Kind.values()[0]))));

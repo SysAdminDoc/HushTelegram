@@ -70,6 +70,7 @@ import app.hushtelegram.extension.telegram.misc.MessageFilters;
 import app.hushtelegram.extension.telegram.misc.OutsideTranslate;
 import app.hushtelegram.extension.telegram.misc.RecentStickers;
 import app.hushtelegram.extension.telegram.misc.CacheLimit;
+import app.hushtelegram.extension.telegram.misc.SpeedLimit;
 import app.hushtelegram.extension.telegram.misc.StickerPanel;
 import app.hushtelegram.extension.telegram.misc.StickerSize;
 import app.hushtelegram.extension.telegram.misc.TitleEmoji;
@@ -411,14 +412,14 @@ public final class SettingsBackup {
      * recordings stay, the chat list's avatar size, how much the picture behind the lists is
      * dimmed, how many days kept deleted messages stay, the sticker panel's size, the chat list
      * banner's opacity and picture zoom, how far a double tap skips a video, how many recent
-     * stickers the panel shows, the cache size limit and the pitch in calls. A build from before
+     * stickers the panel shows, the cache size limit, both download speed limits and the pitch in calls. A build from before
      * them counts the name as unknown and leaves it out.
      */
     static final List<IntegerSetting> NUMBERS = Arrays.asList(Settings.STICKER_SIZE, Settings.RECORD_CALLS_KEEP_DAYS,
             Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE,
             Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM, Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS,
             Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH, Settings.KEEP_EDIT_FILES_MB,
-            Settings.KEEP_EDIT_HOURS);
+            Settings.KEEP_EDIT_HOURS, Settings.DOWNLOAD_LIMIT_WIFI, Settings.DOWNLOAD_LIMIT_MOBILE);
 
     /**
      * The short texts a file carries as they're saved: the emoji beside the chat list's title, the
@@ -961,6 +962,7 @@ public final class SettingsBackup {
         if (setting == Settings.STICKER_PANEL_SIZE) return StickerPanel.choice(value) == value;
         if (setting == Settings.RECENT_STICKERS) return RecentStickers.choice(value) == value;
         if (setting == Settings.CACHE_SIZE_LIMIT) return CacheLimit.choice(value) == value;
+        if (setting == Settings.DOWNLOAD_LIMIT_WIFI || setting == Settings.DOWNLOAD_LIMIT_MOBILE) return SpeedLimit.choice(value) == value;
         if (setting == Settings.CHAT_LIST_BANNER_OPACITY) return ChatListBanner.opacityOffered(value);
         if (setting == Settings.CHAT_LIST_BANNER_ZOOM) return ChatListBanner.zoomOffered(value);
         if (setting == Settings.VIDEO_SEEK_SECONDS) return VideoSeek.CHOICES.contains(value);

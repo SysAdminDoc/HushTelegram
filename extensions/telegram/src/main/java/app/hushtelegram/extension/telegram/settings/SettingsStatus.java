@@ -226,6 +226,7 @@ public final class SettingsStatus {
     public static boolean fasterDownloads() { return false; }
     public static boolean dataSaverDownloads() { return false; }
     public static boolean ultraLite() { return false; }
+    public static boolean speedLimit() { return false; }
     public static boolean fasterUploads() { return false; }
     public static boolean downloadManager() { return false; }
     public static boolean bestQualityMedia() { return false; }

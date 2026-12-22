@@ -3517,3 +3517,13 @@ Screenshots are blocked, and screen recordings, casts, shared screens and the re
 hiding Telegram from screenshots	menyembunyikan Telegram dari tangkapan layar
 # context: Hide messages by keyword, in the list editor's help text. @username is a Telegram account name written alone on a filter line
 A line that's only an @username also hides messages with a link or button that opens it.	Baris yang hanya berisi @username juga menyembunyikan pesan dengan tautan atau tombol yang membukanya.
+# context: Playback page row and the title of its list. How fast files may download while the phone is on Wi-Fi
+Download speed limit on Wi-Fi	Batas kecepatan unduh di Wi-Fi
+# context: Playback page row and the title of its list. How fast files may download while the phone is on mobile data
+Download speed limit on mobile data	Batas kecepatan unduh di data seluler
+# context: the line under Download speed limit on Wi-Fi. %1$s is the picked speed, like 512 KB/s, or No limit
+%1$s. All downloads together stay under this speed. A video or song you're playing and small pictures like profile photos aren't held back.	%1$s. Semua unduhan bersama-sama tetap di bawah kecepatan ini. Video atau lagu yang sedang diputar dan gambar kecil seperti foto profil tidak ditahan.
+# context: the line under Download speed limit on mobile data, right below the Wi-Fi row. %1$s is the picked speed, or No limit
+%1$s. Works the same way while you're on mobile data.	%1$s. Bekerja dengan cara yang sama saat kamu memakai data seluler.
+# context: names a part of the patch in a list of what this build has or is missing
+the download speed limit	batas kecepatan unduh

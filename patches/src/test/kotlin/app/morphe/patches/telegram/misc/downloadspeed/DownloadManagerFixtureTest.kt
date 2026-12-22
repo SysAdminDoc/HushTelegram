@@ -61,7 +61,8 @@ class DownloadManagerFixtureTest {
         val host = found.values.map(ImmutableClassDef::of)
         assertEquals("${build.name}: the download classes", 5, host.size)
         return PatchContexts.of((ExtensionDex.classes() + host + queueRunnables(build, found.getValue(queue)) + dataSaverClasses(build) +
-            qualityClasses(build) + storyClasses(build) + ultraLiteHosts(build)).distinctBy { it.type })
+            qualityClasses(build) + storyClasses(build) + ultraLiteHosts(build) +
+            speedLimitClasses(build, found.getValue(LOAD_OPERATION))).distinctBy { it.type })
     }
 
     private fun Instruction.shape() = listOf(opcode, namedRegisters(), origRef())

@@ -2121,6 +2121,69 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Faster downloads brings a speed limit row for Wi-Fi and one for mobile data, right after the
+     * Data Saver switch, when the limit's hook went in. A tap lists no limit and 64 KB/s to 10 MB/s
+     * with the saved one checked, and a pick saves that network's speed at once and closes the list.
+     */
+    @Test
+    public void theSpeedLimitRowsListTheSpeedsAndEachSavesItsOwn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.FASTER_DOWNLOADS);
+        PatchFamily.capabilitiesForTests = EnumSet.complementOf(EnumSet.of(PatchFamily.Capability.SPEED_LIMIT));
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(HushTelegramPreferenceFragment.WIFI_LIMIT_ROW));
+            assertNull(pageOf(controller).findPreference(HushTelegramPreferenceFragment.MOBILE_LIMIT_ROW));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            int saver = indexOfKey(rows, Settings.DATA_SAVER_DOWNLOADS.key);
+            Preference wifi = rows.get(saver + 1);
+            Preference mobile = rows.get(saver + 2);
+            assertEquals(HushTelegramPreferenceFragment.WIFI_LIMIT_ROW, wifi.getKey());
+            assertEquals(HushTelegramPreferenceFragment.MOBILE_LIMIT_ROW, mobile.getKey());
+            assertEquals("Playback", String.valueOf(wifi.getParent().getTitle()));
+            assertEquals("Download speed limit on Wi-Fi", String.valueOf(wifi.getTitle()));
+            assertEquals("Download speed limit on mobile data", String.valueOf(mobile.getTitle()));
+            assertEquals("No limit. All downloads together stay under this speed. A video or song you're playing and small"
+                    + " pictures like profile photos aren't held back.", String.valueOf(wifi.getSummary()));
+            assertEquals("No limit. Works the same way while you're on mobile data.", String.valueOf(mobile.getSummary()));
+            assertFalse("it stores nothing itself", wifi.isPersistent());
+
+            assertTrue(mobile.getOnPreferenceClickListener().onPreferenceClick(mobile));
+            ShadowLooper.idleMainLooper();
+            AlertDialog list = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertEquals("Download speed limit on mobile data", String.valueOf(shadowOf(list).getTitle()));
+            ListView choices = list.getListView();
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < choices.getCount(); i++) labels.add(String.valueOf(choices.getAdapter().getItem(i)));
+            assertEquals(Arrays.asList("No limit", "64 KB/s", "128 KB/s", "256 KB/s", "512 KB/s", "1 MB/s", "2 MB/s", "5 MB/s",
+                    "10 MB/s"), labels);
+            assertEquals("the saved speed is checked", 0, choices.getCheckedItemPosition());
+            shadowOf(list).clickOnItem(3);
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals(256, (int) Settings.DOWNLOAD_LIMIT_MOBILE.savedValue());
+            assertEquals("Wi-Fi keeps its own", 0, (int) Settings.DOWNLOAD_LIMIT_WIFI.savedValue());
+            assertEquals("256 KB/s. Works the same way while you're on mobile data.", String.valueOf(mobile.getSummary()));
+
+            assertTrue(wifi.getOnPreferenceClickListener().onPreferenceClick(wifi));
+            ShadowLooper.idleMainLooper();
+            list = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertEquals("Download speed limit on Wi-Fi", String.valueOf(shadowOf(list).getTitle()));
+            shadowOf(list).clickOnItem(7);
+            settle();
+            assertEquals(5120, (int) Settings.DOWNLOAD_LIMIT_WIFI.savedValue());
+            assertEquals(256, (int) Settings.DOWNLOAD_LIMIT_MOBILE.savedValue());
+            assertTrue(String.valueOf(wifi.getSummary()), String.valueOf(wifi.getSummary()).startsWith("5 MB/s. "));
+            assertFalse("picking a speed leaves the switch alone", Settings.FASTER_DOWNLOADS.savedValue());
+        } finally {
+            Settings.DOWNLOAD_LIMIT_WIFI.resetToDefault();
+            Settings.DOWNLOAD_LIMIT_MOBILE.resetToDefault();
+        }
+    }
+
+    /**
      * Save downloaded files brings the gallery folder row under its two switches when its target
      * went in (#30). A tap lists the three choices with the saved one checked, and a pick saves it
      * at once and closes the list.

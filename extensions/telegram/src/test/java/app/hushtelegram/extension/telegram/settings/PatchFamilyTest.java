@@ -46,6 +46,7 @@ import java.util.TreeSet;
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.SettingsContextRule;
 import app.hushtelegram.extension.shared.diagnostics.HookStatus;
+import app.hushtelegram.extension.shared.settings.IntegerSetting;
 import app.hushtelegram.extension.shared.settings.BooleanSetting;
 import app.hushtelegram.extension.shared.settings.HushTelegramPause;
 import app.hushtelegram.extension.shared.settings.PauseForTests;
@@ -163,6 +164,8 @@ public class PatchFamilyTest {
         Settings.STICKER_PANEL_SIZE.resetToDefault();
         Settings.RECENT_STICKERS.resetToDefault();
         Settings.CACHE_SIZE_LIMIT.resetToDefault();
+        Settings.DOWNLOAD_LIMIT_WIFI.resetToDefault();
+        Settings.DOWNLOAD_LIMIT_MOBILE.resetToDefault();
         Settings.IGNORE_MUTED_MENTIONS.resetToDefault();
         Settings.HIDE_BLOCKED_IN_GROUPS.resetToDefault();
         Settings.IGNORE_LIST.resetToDefault();
@@ -926,7 +929,17 @@ public class PatchFamilyTest {
         }
         assertEquals(EnumSet.of(PatchFamily.Capability.DATA_SAVER_DOWNLOADS, PatchFamily.Capability.FASTER_UPLOADS, PatchFamily.Capability.DOWNLOAD_MANAGER,
                 PatchFamily.Capability.BEST_QUALITY_MEDIA, PatchFamily.Capability.BEST_QUALITY_STORIES,
-                PatchFamily.Capability.BEST_QUALITY_STORY_POSTS, PatchFamily.Capability.ULTRA_LITE), family.expectedCapabilities());
+                PatchFamily.Capability.BEST_QUALITY_STORY_POSTS, PatchFamily.Capability.ULTRA_LITE, PatchFamily.Capability.SPEED_LIMIT),
+                family.expectedCapabilities());
+        assertEquals("speedLimit", PatchFamily.Capability.SPEED_LIMIT.statusMethod);
+        assertTrue(PatchFamily.Capability.SPEED_LIMIT.rowOnly);
+        // Downloads go as fast as they can until a speed is picked, on both kinds of network.
+        for (IntegerSetting limit : Arrays.asList(Settings.DOWNLOAD_LIMIT_WIFI, Settings.DOWNLOAD_LIMIT_MOBILE)) {
+            assertEquals(limit.key, 0, (int) limit.defaultValue);
+            assertEquals(limit.key, 0, limit.minimum());
+            assertEquals(limit.key, 10240, limit.maximum());
+            assertFalse(limit.key, limit.rebootApp);
+        }
         assertOnItsPage(family);
         assertEquals(PatchFamily.Page.PLAYBACK, PatchFamily.Page.of(family));
     }
@@ -1733,7 +1746,7 @@ public class PatchFamilyTest {
                         + "file icons and thumbnails in Shared media, file types and search in Shared media, how files you already have show up, files that share a name"));
         assertTrue(report.toString(), report.contains(
                 "Faster downloads coverage: switch only; missing: automatic downloads on Data Saver, uploads, download manager, "
-                        + "photos and videos in their best quality, stories in their best quality, posting stories in the best quality, ultra lite mode"));
+                        + "photos and videos in their best quality, stories in their best quality, posting stories in the best quality, ultra lite mode, the download speed limit"));
         assertTrue(report.toString(), report.contains("Hide ads coverage: none; missing: channel ads, video ads, search ads"));
 
         // Plus Messenger's own storage rows (#125) are only in a Plus build: named when there, never missing.
@@ -1751,7 +1764,7 @@ public class PatchFamilyTest {
                 + "missing: Telegram's own files in internal storage, the choice of folders in shared storage, file icons and thumbnails in chats, "
                 + "file icons and thumbnails in Shared media, file types and search in Shared media, how files you already have show up, files that share a name"));
         assertTrue(report.toString(), report.contains("Faster downloads coverage: automatic downloads on Data Saver; missing: uploads, download manager, "
-                + "photos and videos in their best quality, stories in their best quality, posting stories in the best quality, ultra lite mode"));
+                + "photos and videos in their best quality, stories in their best quality, posting stories in the best quality, ultra lite mode, the download speed limit"));
     }
 
     /**

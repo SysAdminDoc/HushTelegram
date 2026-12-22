@@ -3517,3 +3517,13 @@ Screenshots are blocked, and screen recordings, casts, shared screens and the re
 hiding Telegram from screenshots	在截屏中隐藏 Telegram
 # context: Hide messages by keyword, in the list editor's help text. @username is a Telegram account name written alone on a filter line
 A line that's only an @username also hides messages with a link or button that opens it.	只写一个 @用户名 的行，也会隐藏带有打开该用户名的链接或按钮的消息.
+# context: Playback page row and the title of its list. How fast files may download while the phone is on Wi-Fi
+Download speed limit on Wi-Fi	Wi-Fi 下载限速
+# context: Playback page row and the title of its list. How fast files may download while the phone is on mobile data
+Download speed limit on mobile data	移动数据下载限速
+# context: the line under Download speed limit on Wi-Fi. %1$s is the picked speed, like 512 KB/s, or No limit
+%1$s. All downloads together stay under this speed. A video or song you're playing and small pictures like profile photos aren't held back.	%1$s。所有下载加起来不超过此速度。正在播放的视频或歌曲以及头像等小图片不受限制.
+# context: the line under Download speed limit on mobile data, right below the Wi-Fi row. %1$s is the picked speed, or No limit
+%1$s. Works the same way while you're on mobile data.	%1$s。使用移动数据时按同样方式限速.
+# context: names a part of the patch in a list of what this build has or is missing
+the download speed limit	下载限速功能

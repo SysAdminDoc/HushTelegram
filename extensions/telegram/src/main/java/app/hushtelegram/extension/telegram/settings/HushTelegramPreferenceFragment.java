@@ -135,6 +135,7 @@ import app.hushtelegram.extension.telegram.misc.ReactionChats;
 import app.hushtelegram.extension.telegram.misc.SaveDownloads;
 import app.hushtelegram.extension.telegram.misc.SavedPicture;
 import app.hushtelegram.extension.telegram.misc.SpecialContacts;
+import app.hushtelegram.extension.telegram.misc.SpeedLimit;
 import app.hushtelegram.extension.telegram.misc.StickerPanel;
 import app.hushtelegram.extension.telegram.misc.StickerSize;
 import app.hushtelegram.extension.telegram.misc.StorageFolder;
@@ -205,6 +206,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String RECENT_STICKERS_ROW = "action_recent_stickers";
     /** The Cache size limit row's key. The size itself is saved under {@link Settings#CACHE_SIZE_LIMIT}. */
     static final String CACHE_SIZE_ROW = "action_cache_size_limit";
+    /** The Wi-Fi speed limit row's key. The speed itself is saved under {@link Settings#DOWNLOAD_LIMIT_WIFI}. */
+    static final String WIFI_LIMIT_ROW = "action_download_limit_wifi";
+    /** The mobile data speed limit row's key. The speed itself is saved under {@link Settings#DOWNLOAD_LIMIT_MOBILE}. */
+    static final String MOBILE_LIMIT_ROW = "action_download_limit_mobile";
     /** The Avatar size row's key. The size itself is saved under {@link Settings#CHAT_LIST_AVATAR_SIZE}. */
     static final String AVATAR_SIZE_ROW = "action_chat_list_avatar_size";
     /** The Gallery folder row's key. The choice itself is saved under {@link Settings#GALLERY_FOLDER}. */
@@ -501,6 +506,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (recentStickers != null) recentStickers.setSummary(recentStickersSummary());
         Preference cacheSize = findPreference(CACHE_SIZE_ROW);
         if (cacheSize != null) cacheSize.setSummary(cacheSizeSummary());
+        Preference wifiLimit = findPreference(WIFI_LIMIT_ROW);
+        if (wifiLimit != null) wifiLimit.setSummary(speedLimitSummary(Settings.DOWNLOAD_LIMIT_WIFI));
+        Preference mobileLimit = findPreference(MOBILE_LIMIT_ROW);
+        if (mobileLimit != null) mobileLimit.setSummary(speedLimitSummary(Settings.DOWNLOAD_LIMIT_MOBILE));
         Preference emoji = findPreference(TitleEmojiEditor.KEY);
         if (emoji != null) emoji.setSummary(TitleEmojiEditor.summary(Settings.TITLE_EMOJI.savedValue()));
         Preference ownTitle = findPreference(TitleEmojiEditor.TITLE_KEY);
@@ -1665,6 +1674,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     return true;
                 });
                 on(pages, PatchFamily.FASTER_DOWNLOADS).addPreference(dataSaver);
+            }
+            if (PatchFamily.Capability.SPEED_LIMIT.installed()) {
+                on(pages, PatchFamily.FASTER_DOWNLOADS).addPreference(speedLimitRow(context, WIFI_LIMIT_ROW, Settings.DOWNLOAD_LIMIT_WIFI));
+                on(pages, PatchFamily.FASTER_DOWNLOADS).addPreference(speedLimitRow(context, MOBILE_LIMIT_ROW, Settings.DOWNLOAD_LIMIT_MOBILE));
             }
             if (PatchFamily.Capability.ULTRA_LITE.installed()) {
                 SwitchPreference lite = toggle(context, Settings.ULTRA_LITE, L10n.t("Ultra lite mode"),
@@ -2933,6 +2946,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         choices.put(STICKER_PANEL_ROW, Settings.STICKER_PANEL_SIZE);
         choices.put(RECENT_STICKERS_ROW, Settings.RECENT_STICKERS);
         choices.put(CACHE_SIZE_ROW, Settings.CACHE_SIZE_LIMIT);
+        choices.put(WIFI_LIMIT_ROW, Settings.DOWNLOAD_LIMIT_WIFI);
+        choices.put(MOBILE_LIMIT_ROW, Settings.DOWNLOAD_LIMIT_MOBILE);
         choices.put(AVATAR_SIZE_ROW, Settings.CHAT_LIST_AVATAR_SIZE);
         choices.put(REACTION_CHATS_ROW, Settings.REACTION_CHATS_LEFT_OUT);
         choices.put(SAVE_KINDS_ROW, Settings.SAVE_KINDS_LEFT_OUT);
@@ -3851,6 +3866,56 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         return L10n.f("%1$s. Once Telegram's cache of downloaded media grows past this size, its automatic cleanup deletes the "
                 + "files used longest ago. While a size is picked here, Telegram's own cache size slider offers these sizes and "
                 + "shows the pick.", CacheLimit.label(Settings.CACHE_SIZE_LIMIT.savedValue()));
+    }
+
+    /** How fast downloads may go on one kind of network: the row says the speed picked, and a tap lists the others. */
+    private Preference speedLimitRow(Context context, String key, IntegerSetting limit) {
+        return choiceRow(context, key, speedLimitTitle(limit), speedLimitSummary(limit),
+                (within, row) -> showSpeedLimits(within, row, limit));
+    }
+
+    /** The speeds for the network [limit] is for, picked the way {@link #showCacheSizes} picks a size. */
+    void showSpeedLimits(Context context, Preference row, IntegerSetting limit) {
+        if (SettingsLock.refuses()) return;
+        CharSequence[] labels = new CharSequence[SpeedLimit.CHOICES.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = SpeedLimit.label(SpeedLimit.CHOICES.get(i));
+        show(new AlertDialog.Builder(context)
+                .setTitle(speedLimitTitle(limit))
+                .setSingleChoiceItems(labels, savedSpeedLimit(limit), (dialog, which) -> {
+                    boolean started = save((AlertDialog) dialog, () -> limit.saveCommitted(SpeedLimit.CHOICES.get(which)), landed -> {
+                        if (landed) {
+                            row.setSummary(speedLimitSummary(limit));
+                            dialog.dismiss();
+                        } else {
+                            checkSavedSpeedLimit((AlertDialog) dialog, limit);
+                            Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+                        }
+                    });
+                    if (!started) checkSavedSpeedLimit((AlertDialog) dialog, limit);
+                })
+                .setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    /** Where the saved speed sits among the choices. One that's none of them reads as no limit. */
+    static int savedSpeedLimit(IntegerSetting limit) {
+        return SpeedLimit.CHOICES.indexOf(SpeedLimit.choice(limit.savedValue()));
+    }
+
+    private static void checkSavedSpeedLimit(AlertDialog dialog, IntegerSetting limit) {
+        dialog.getListView().setItemChecked(savedSpeedLimit(limit), true);
+    }
+
+    static String speedLimitTitle(IntegerSetting limit) {
+        return limit == Settings.DOWNLOAD_LIMIT_WIFI ? L10n.t("Download speed limit on Wi-Fi")
+                : L10n.t("Download speed limit on mobile data");
+    }
+
+    static String speedLimitSummary(IntegerSetting limit) {
+        String speed = SpeedLimit.label(limit.savedValue());
+        return limit == Settings.DOWNLOAD_LIMIT_WIFI
+                ? L10n.f("%1$s. All downloads together stay under this speed. A video or song you're playing and small pictures"
+                        + " like profile photos aren't held back.", speed)
+                : L10n.f("%1$s. Works the same way while you're on mobile data.", speed);
     }
 
     /** The size chat list avatars show at: the row says the one picked, and a tap lists the others. */

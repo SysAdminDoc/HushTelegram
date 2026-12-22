@@ -3514,3 +3514,13 @@ Screenshots are blocked, and screen recordings, casts, shared screens and the re
 hiding Telegram from screenshots	ocultar o Telegram das capturas de tela
 # context: Hide messages by keyword, in the list editor's help text. @username is a Telegram account name written alone on a filter line
 A line that's only an @username also hides messages with a link or button that opens it.	Uma linha só com um @usuário também oculta mensagens com um link ou botão que o abre.
+# context: Playback page row and the title of its list. How fast files may download while the phone is on Wi-Fi
+Download speed limit on Wi-Fi	Limite de velocidade de download no Wi-Fi
+# context: Playback page row and the title of its list. How fast files may download while the phone is on mobile data
+Download speed limit on mobile data	Limite de velocidade de download nos dados móveis
+# context: the line under Download speed limit on Wi-Fi. %1$s is the picked speed, like 512 KB/s, or No limit
+%1$s. All downloads together stay under this speed. A video or song you're playing and small pictures like profile photos aren't held back.	%1$s. Todos os downloads juntos ficam abaixo dessa velocidade. O vídeo ou a música que você está reproduzindo e imagens pequenas, como fotos de perfil, não são segurados.
+# context: the line under Download speed limit on mobile data, right below the Wi-Fi row. %1$s is the picked speed, or No limit
+%1$s. Works the same way while you're on mobile data.	%1$s. Funciona do mesmo jeito quando você usa dados móveis.
+# context: names a part of the patch in a list of what this build has or is missing
+the download speed limit	o limite de velocidade de download

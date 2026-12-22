@@ -1581,13 +1581,14 @@ public class SettingsNavigationTest {
             assertEquals(android.content.Intent.ACTION_CREATE_DOCUMENT, export.intent.getAction());
             while (page.navigation.back()) { }
 
-            // Every chooser: sticker and avatar size, recent stickers, the cache size, the chat list banner with its opacity and zoom, the font file, both filter lists, the title
+            // Every chooser: sticker and avatar size, recent stickers, the cache size, both download speed limits, the chat list banner with its opacity and zoom, the font file, both filter lists, the title
             // emoji and title text, the translation service and language, the push app, Open a chat by ID, the proxy
             // lists, the V2Ray links and server, the device in Active sessions and the link preview rules. The background
             // picture row takes Android 13, so HushTelegramPreferenceFragmentTest tries it locked there.
             android.app.Dialog shown = org.robolectric.shadows.ShadowDialog.getLatestDialog();
             for (String key : Arrays.asList(HushTelegramPreferenceFragment.STICKER_SIZE_ROW, HushTelegramPreferenceFragment.STICKER_PANEL_ROW,
                     HushTelegramPreferenceFragment.RECENT_STICKERS_ROW, HushTelegramPreferenceFragment.CACHE_SIZE_ROW,
+                    HushTelegramPreferenceFragment.WIFI_LIMIT_ROW, HushTelegramPreferenceFragment.MOBILE_LIMIT_ROW,
                     HushTelegramPreferenceFragment.AVATAR_SIZE_ROW,
                     HushTelegramPreferenceFragment.CHAT_LIST_BANNER_ROW, HushTelegramPreferenceFragment.BANNER_OPACITY_ROW,
                     HushTelegramPreferenceFragment.BANNER_ZOOM_ROW,
@@ -1612,6 +1613,8 @@ public class SettingsNavigationTest {
             assertSame("recent sticker counts opened while locked", shown, org.robolectric.shadows.ShadowDialog.getLatestDialog());
             page.showCacheSizes(controller.get(), page.findPreference(HushTelegramPreferenceFragment.CACHE_SIZE_ROW));
             assertSame("cache sizes opened while locked", shown, org.robolectric.shadows.ShadowDialog.getLatestDialog());
+            page.showSpeedLimits(controller.get(), page.findPreference(HushTelegramPreferenceFragment.WIFI_LIMIT_ROW), Settings.DOWNLOAD_LIMIT_WIFI);
+            assertSame("speed limits opened while locked", shown, org.robolectric.shadows.ShadowDialog.getLatestDialog());
             page.showAvatarSizes(controller.get(), page.findPreference(HushTelegramPreferenceFragment.AVATAR_SIZE_ROW));
             assertSame("avatar sizes opened while locked", shown, org.robolectric.shadows.ShadowDialog.getLatestDialog());
             // Every setting that was loaded when the lock went on holds what it held then.

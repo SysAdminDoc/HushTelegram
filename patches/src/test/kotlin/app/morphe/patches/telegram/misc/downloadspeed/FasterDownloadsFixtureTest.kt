@@ -73,7 +73,8 @@ class FasterDownloadsFixtureTest {
         val host = found.values.map(ImmutableClassDef::of)
         assertEquals("${build.name}: FileLoadOperation, DownloadController, FileUploadOperation and the download queues", 5, host.size)
         return PatchContexts.of((ExtensionDex.classes() + host + queueRunnables(build, found.getValue(queue)) + dataSaverClasses(build) +
-            qualityClasses(build) + storyClasses(build) + ultraLiteHosts(build)).distinctBy { it.type })
+            qualityClasses(build) + storyClasses(build) + ultraLiteHosts(build) +
+            speedLimitClasses(build, found.getValue(LOAD_OPERATION))).distinctBy { it.type })
     }
 
     private fun ClassDef.status(name: String) = methods.single { it.origName == name }.controlBody()
@@ -174,6 +175,24 @@ class FasterDownloadsFixtureTest {
                 assertEquals("$name: stock $i", before[i].shape(), after[j].shape())
             }
             assertEquals(1L, context.flag("fasterDownloads"))
+            assertEquals(1L, context.flag("speedLimit"))
+            assertEquals("$name: the speed limit's question", 1, context.tgMutableClassDefBy(LOAD_OPERATION).methods
+                .filter { it.implementation != null }.sumOf { method -> method.controlBody().count { it.controlRef() == SPEED_LIMIT_PIECES } })
+        }
+    }
+
+    @Test fun `changed piece requests leave the speed limit out and faster downloads goes on`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val context = context(build)
+            val requests = context.resolveSpeedLimit().method
+            val body = requests.controlBody()
+            requests.replaceInstruction(body.indexOfFirst { it.controlRef() == PACED_REQUEST } + 1, "nop")
+            val before = requests.controlBody().map { it.shape() }
+            assertEquals(listOf("Faster downloads: Local controls: a new round of pieces no longer drops the download's timer first (before editing)." +
+                " Downloads get no speed limit."), PatchLogCapture.warnings { fasterDownloadsPatch.execute(context) })
+            assertEquals(build.name, before, requests.controlBody().map { it.shape() })
+            assertEquals(build.name, 0L, context.flag("speedLimit"))
+            assertEquals(build.name, 1L, context.flag("fasterDownloads"))
         }
     }
 

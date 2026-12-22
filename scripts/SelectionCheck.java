@@ -569,6 +569,7 @@ public final class SelectionCheck {
         hook(calls, flags, "fasterDownloads", "misc/DownloadSpeed", "fast");
         hook(calls, flags, "dataSaverDownloads", "misc/DataSaverDownloads", "hold", "holdMask");
         hook(calls, flags, "ultraLite", "misc/UltraLite", "skipPicture", "holdDifference", "notices");
+        hook(calls, flags, "speedLimit", "misc/SpeedLimit", "pieces");
         hook(calls, flags, "fasterUploads", "misc/UploadSpeed", "requests");
         hook(calls, flags, "saveDownloads", "misc/SaveDownloads", "fileLoaded");
         hook(calls, flags, "storageFolder", "misc/StorageFolder", "telegramFolder", "olderFile");

@@ -245,7 +245,7 @@ public class SettingsBackupTest {
         assertEquals(Arrays.asList(Settings.STICKER_SIZE, Settings.RECORD_CALLS_KEEP_DAYS, Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM,
                 Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE, Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM,
                 Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS, Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH, Settings.KEEP_EDIT_FILES_MB,
-                Settings.KEEP_EDIT_HOURS), SettingsBackup.NUMBERS);
+                Settings.KEEP_EDIT_HOURS, Settings.DOWNLOAD_LIMIT_WIFI, Settings.DOWNLOAD_LIMIT_MOBILE), SettingsBackup.NUMBERS);
         assertEquals(Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
                 Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT,
@@ -783,7 +783,8 @@ public class SettingsBackupTest {
         Set<Object> others = new HashSet<>(Arrays.asList(Settings.RECORD_CALLS_KEEP_DAYS, Settings.CHAT_LIST_AVATAR_SIZE,
                 Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE,
                 Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM, Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS,
-                Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH, Settings.KEEP_EDIT_FILES_MB, Settings.KEEP_EDIT_HOURS));
+                Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH, Settings.KEEP_EDIT_FILES_MB, Settings.KEEP_EDIT_HOURS,
+                Settings.DOWNLOAD_LIMIT_WIFI, Settings.DOWNLOAD_LIMIT_MOBILE));
         Bundle state = snapshot.toBundle();
         state.getBundle("numbers").putInt(Settings.STICKER_SIZE.key, 100);
         assertEquals(others, new HashSet<Object>(SettingsBackup.Snapshot.fromBundle(state).numbers.keySet()));
@@ -1846,6 +1847,47 @@ public class SettingsBackupTest {
             assertEquals(3000, (int) Settings.CACHE_SIZE_LIMIT.savedValue());
         } finally {
             Settings.CACHE_SIZE_LIMIT.resetToDefault();
+        }
+    }
+
+    /**
+     * Both download speed limits go out with the switches, come back only as a speed their rows
+     * offer, and each shows in the preview under its own name.
+     */
+    @Test
+    public void theDownloadSpeedLimitsRoundTripAsTheirChoicesAndShowInThePreview() throws Exception {
+        Settings.DOWNLOAD_LIMIT_WIFI.save(5120);
+        Settings.DOWNLOAD_LIMIT_MOBILE.save(256);
+        String file = SettingsBackup.create();
+        JSONObject saved = new JSONObject(file).getJSONObject("settings");
+        assertEquals(5120, saved.get(Settings.DOWNLOAD_LIMIT_WIFI.key));
+        assertEquals(256, saved.get(Settings.DOWNLOAD_LIMIT_MOBILE.key));
+        for (String key : new String[]{Settings.DOWNLOAD_LIMIT_WIFI.key, Settings.DOWNLOAD_LIMIT_MOBILE.key}) {
+            for (Object bad : new Object[]{1, 63, 100, 1000, 10241, -64, Integer.MAX_VALUE, 256.5, "256", true, JSONObject.NULL}) {
+                JSONObject wrong = new JSONObject(file);
+                wrong.getJSONObject("settings").put(key, bad);
+                assertEquals(key + " " + bad, SettingsBackup.Reason.VALUE, reasonFor(wrong.toString()));
+            }
+        }
+
+        Settings.DOWNLOAD_LIMIT_WIFI.resetToDefault();
+        Settings.DOWNLOAD_LIMIT_MOBILE.resetToDefault();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            deliver(activity, tap(activity, page, IMPORT_ROW), file);
+            AlertDialog preview = shownPreview();
+            String shown = String.valueOf(shadowOf(preview).getMessage());
+            assertTrue(shown, shown.contains("Download speed limit on Wi-Fi: No limit to 5 MB/s"));
+            assertTrue(shown, shown.contains("Download speed limit on mobile data: No limit to 256 KB/s"));
+            preview.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("Settings imported.", ShadowToast.getTextOfLatestToast());
+            assertEquals(5120, (int) Settings.DOWNLOAD_LIMIT_WIFI.savedValue());
+            assertEquals(256, (int) Settings.DOWNLOAD_LIMIT_MOBILE.savedValue());
+        } finally {
+            Settings.DOWNLOAD_LIMIT_WIFI.resetToDefault();
+            Settings.DOWNLOAD_LIMIT_MOBILE.resetToDefault();
         }
     }
 

@@ -1240,6 +1240,17 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting FASTER_DOWNLOADS =
             new BooleanSetting("hushtelegram_faster_downloads", FALSE);
 
+    /**
+     * How fast downloads may go on Wi-Fi, all of them together, in KB a second: one of SpeedLimit.CHOICES.
+     * 0 is no limit ({@link app.hushtelegram.extension.telegram.misc.SpeedLimit}).
+     */
+    public static final IntegerSetting DOWNLOAD_LIMIT_WIFI =
+            new IntegerSetting("hushtelegram_download_limit_wifi", 0).withRange(0, 10240);
+
+    /** The same limit for mobile data. */
+    public static final IntegerSetting DOWNLOAD_LIMIT_MOBILE =
+            new IntegerSetting("hushtelegram_download_limit_mobile", 0).withRange(0, 10240);
+
     /** An upload keeps four times as many pieces in flight. */
     public static final BooleanSetting FASTER_UPLOADS =
             new BooleanSetting("hushtelegram_faster_uploads", FALSE);

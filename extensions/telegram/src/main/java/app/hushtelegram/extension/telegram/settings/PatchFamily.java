@@ -521,6 +521,7 @@ public enum PatchFamily {
         BEST_QUALITY_STORIES(FASTER_DOWNLOADS, "bestQualityStories", "stories in their best quality", true),
         BEST_QUALITY_STORY_POSTS(FASTER_DOWNLOADS, "bestQualityStoryPosts", "posting stories in the best quality", true),
         ULTRA_LITE(FASTER_DOWNLOADS, "ultraLite", "ultra lite mode", true),
+        SPEED_LIMIT(FASTER_DOWNLOADS, "speedLimit", "the download speed limit", true),
         GALLERY_FOLDER(SAVE_DOWNLOADS, "galleryFolder", "gallery folder for saved photos and videos", true),
         STORAGE_FOLDER(SAVE_DOWNLOADS, "storageFolder", "Telegram's own files in internal storage", true),
         STORAGE_KINDS(SAVE_DOWNLOADS, "storageKinds", "the choice of folders in shared storage", true),
