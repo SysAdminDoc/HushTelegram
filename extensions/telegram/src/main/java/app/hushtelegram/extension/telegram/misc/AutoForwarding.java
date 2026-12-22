@@ -150,19 +150,23 @@ public final class AutoForwarding {
         public final long user;
         public final List<Chat> chats;
         public final List<Rule> rules;
+        /** What to call the chats in {@link #rules} that aren't in {@link #chats}: ones you hid or left. */
+        private final Map<Long, String> unlisted;
 
-        public Shown(long user, List<Chat> chats, List<Rule> rules) {
+        Shown(long user, List<Chat> chats, List<Rule> rules, Map<Long, String> unlisted) {
             this.user = user;
             this.chats = chats;
             this.rules = rules;
+            this.unlisted = unlisted;
         }
 
-        /** The chat's name, or its id when it isn't on the list any more. */
+        /** The chat's name, or its id when Telegram has no name for it. */
         public String name(long id) {
             for (Chat chat : chats) {
                 if (chat.id == id) return chat.name;
             }
-            return String.valueOf(id);
+            String name = unlisted.get(id);
+            return name == null ? String.valueOf(id) : name;
         }
 
         /** The chats a rule can watch. Not Saved Messages: Telegram never hands over what's posted there. */
@@ -299,11 +303,27 @@ public final class AutoForwarding {
                 chats.add(new Chat(id, name == null || name.trim().isEmpty() ? String.valueOf(id) : name,
                         telegram.canPost(account, id)));
             }
-            return new Shown(user, Collections.unmodifiableList(chats), Collections.unmodifiableList(mine));
+            return new Shown(user, Collections.unmodifiableList(chats), Collections.unmodifiableList(mine),
+                    unlisted(account, user, ids, mine));
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.AUTO_FORWARDING, "chat list for rules", failure);
             return null;
         }
+    }
+
+    /** Names for the chats in [rules] that [listed] doesn't have, and none for one behind the hidden chats' passcode. */
+    private static Map<Long, String> unlisted(int account, long user, Set<Long> listed, List<Rule> rules) {
+        Set<Long> locked = Settings.HIDDEN_CHATS_PASSCODE.savedValue() && AppPasscode.isSet()
+                ? HiddenChats.hidden(user) : Collections.emptySet();
+        Map<Long, String> names = new HashMap<>();
+        for (Rule rule : rules) {
+            for (long id : new long[]{rule.source, rule.destination}) {
+                if (listed.contains(id)) continue;
+                String name = locked.contains(id) ? L10n.t("A hidden chat") : telegram.peerName(account, id);
+                if (name != null && !name.trim().isEmpty()) names.put(id, name);
+            }
+        }
+        return names;
     }
 
     /**

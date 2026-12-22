@@ -3535,3 +3535,5 @@ No matching languages	没有匹配的语言
 the chats and accounts you picked	你选定的聊天和账号
 # context: an item in Export settings' list of what the file leaves out, after 'Left out of the file:'
 the pictures you picked	你选定的图片
+# context: stands in for a chat's name in Forwarding rules, like 'A hidden chat to Bob', while the hidden chats ask for a passcode
+A hidden chat	隐藏的聊天

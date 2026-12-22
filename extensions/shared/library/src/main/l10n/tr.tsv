@@ -3535,3 +3535,5 @@ No matching languages	Eşleşen dil yok
 the chats and accounts you picked	seçtiğiniz sohbetler ve hesaplar
 # context: an item in Export settings' list of what the file leaves out, after 'Left out of the file:'
 the pictures you picked	seçtiğiniz resimler
+# context: stands in for a chat's name in Forwarding rules, like 'A hidden chat to Bob', while the hidden chats ask for a passcode
+A hidden chat	Gizli bir sohbet

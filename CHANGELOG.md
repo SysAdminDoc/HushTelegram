@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** Forwarding rules name a chat you later hid or left. It used to show as a bare number. With the hidden chats behind your passcode, a rule says "A hidden chat" instead of naming it.
 * **Telegram:** Picking or removing a background picture, chat list banner or font tells you when it couldn't be saved. It used to say it worked either way.
 * **Telegram:** The **Folders to keep in shared storage** row reads right when you tick a single folder.
 * **Telegram:** Export settings now names everything the file leaves out. Your forwarding rules, tracked people, picked chats, pictures, font file, recordings folder and assistant setup stay on this phone, and the row only used to mention some of that.

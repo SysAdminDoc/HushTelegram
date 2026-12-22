@@ -3535,3 +3535,5 @@ No matching languages	Tidak ada bahasa yang cocok
 the chats and accounts you picked	obrolan dan akun yang Anda pilih
 # context: an item in Export settings' list of what the file leaves out, after 'Left out of the file:'
 the pictures you picked	gambar yang Anda pilih
+# context: stands in for a chat's name in Forwarding rules, like 'A hidden chat to Bob', while the hidden chats ask for a passcode
+A hidden chat	Chat tersembunyi

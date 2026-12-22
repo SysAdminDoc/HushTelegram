@@ -3534,3 +3534,5 @@ No matching languages	Nessuna lingua corrispondente
 the chats and accounts you picked	le chat e gli account che hai scelto
 # context: an item in Export settings' list of what the file leaves out, after 'Left out of the file:'
 the pictures you picked	le immagini che hai scelto
+# context: stands in for a chat's name in Forwarding rules, like 'A hidden chat to Bob', while the hidden chats ask for a passcode
+A hidden chat	Una chat nascosta

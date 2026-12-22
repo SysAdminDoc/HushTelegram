@@ -709,6 +709,38 @@ public class AutoForwardingTest {
         assertEquals(Arrays.asList("1000 Saved Messages", "13 13"), ids(shown.destinations(A)));
     }
 
+    /**
+     * A rule outlives its chat's place on the list. A chat you hid or left keeps its name there, and
+     * a hidden one behind the hidden chats' passcode isn't named or numbered.
+     */
+    @Test public void aRuleNamesAChatThatIsNoLongerListed() {
+        assertTrue(AutoForwarding.add(new AutoForwarding.Rule(1000, A, B, false)));
+        assertTrue(AutoForwarding.add(new AutoForwarding.Rule(1000, B, C, false)));
+        telegram.chats(0, 0, B);
+        telegram.names.put(A, "Alice");
+        telegram.names.put(B, "Bob");
+        android.content.SharedPreferences hidden = app.hushtelegram.extension.shared.Utils.getContext().getSharedPreferences(HiddenChats.PREFS, 0);
+        try {
+            assertTrue(hidden.edit().putStringSet("1000", Collections.singleton(String.valueOf(A))).commit());
+            AutoForwarding.Shown shown = AutoForwarding.shown();
+            assertEquals("Alice", shown.name(A));
+            assertEquals("Telegram has no name for this one", "13", shown.name(C));
+            assertEquals("a chat off the list still can't be picked", Collections.singletonList("12 Bob"), ids(shown.chats));
+
+            assertTrue(Settings.HIDDEN_CHATS_PASSCODE.save(true));
+            assertEquals("no passcode is set, so nothing is locked", "Alice", AutoForwarding.shown().name(A));
+            AppPasscodeForTests.use("2468");
+            shown = AutoForwarding.shown();
+            assertEquals("A hidden chat", shown.name(A));
+            assertEquals("Bob", shown.name(B));
+            assertEquals("13", shown.name(C));
+        } finally {
+            AppPasscodeForTests.restore();
+            Settings.HIDDEN_CHATS_PASSCODE.resetToDefault();
+            hidden.edit().clear().commit();
+        }
+    }
+
     private static List<String> ids(List<AutoForwarding.Chat> chats) {
         List<String> names = new ArrayList<>();
         for (AutoForwarding.Chat chat : chats) names.add(chat.id + " " + chat.name);
