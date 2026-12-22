@@ -7,14 +7,18 @@ package app.hushtelegram.extension.telegram.misc;
 import android.Manifest;
 import android.annotation.TargetApi;
 import android.app.Activity;
+import android.app.Application;
 import android.app.Dialog;
+import android.app.LocaleManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.icu.util.ULocale;
 import android.media.AudioFormat;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.LocaleList;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
@@ -222,7 +226,7 @@ public final class VoiceText {
                     : L10n.t(context, "This phone has no offline speech recognition."));
             return;
         }
-        if (!allowed(context)) return;
+        if (!allowed(context, () -> read(context, key, file, secret))) return;
         HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "read as text started");
         line(new Job(context.getApplicationContext(), key, file, secret));
     }
@@ -264,13 +268,61 @@ public final class VoiceText {
         next();
     }
 
-    /** Android only lets an app that may use the microphone ask for speech, even speech from a file. */
-    private static boolean allowed(Context context) {
-        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return true;
+    /**
+     * Android only lets an app that may use the microphone ask for speech, even speech from a file.
+     *
+     * @param then what goes on by itself once the person has said yes
+     */
+    private static boolean allowed(Context context, Runnable then) {
+        if (granted(context)) return true;
         Activity activity = context instanceof Activity ? (Activity) context : Utils.getActivity();
-        if (activity != null) activity.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PERMISSION_REQUEST);
+        if (activity != null) {
+            if (asked != null) asked.done();
+            asked = new Asked(activity, then);
+            activity.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PERMISSION_REQUEST);
+        }
         MessageMenu.feedback(context, L10n.t(context, "Android asks for the microphone first. It stays off here."));
         return false;
+    }
+
+    private static boolean granted(Context context) {
+        return context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** The microphone question that's open right now, if any. */
+    @Nullable private static Asked asked;
+
+    /** Android's question covers Telegram's screen. Once that screen is back in front, a yes goes on with the message. */
+    private static final class Asked implements Application.ActivityLifecycleCallbacks {
+        private final Activity screen;
+        private final Runnable then;
+
+        Asked(Activity screen, Runnable then) {
+            this.screen = screen;
+            this.then = then;
+            screen.getApplication().registerActivityLifecycleCallbacks(this);
+        }
+
+        void done() {
+            screen.getApplication().unregisterActivityLifecycleCallbacks(this);
+            if (asked == this) asked = null;
+        }
+
+        @Override public void onActivityResumed(Activity shown) {
+            if (shown != screen) return;
+            done();
+            if (granted(shown) && on()) then.run();
+        }
+
+        @Override public void onActivityDestroyed(Activity gone) {
+            if (gone == screen) done();
+        }
+
+        @Override public void onActivityCreated(Activity activity, Bundle state) {}
+        @Override public void onActivityStarted(Activity activity) {}
+        @Override public void onActivityPaused(Activity activity) {}
+        @Override public void onActivityStopped(Activity activity) {}
+        @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) {}
     }
 
     /** Takes the message out of line, whether it's being read or still waiting. */
@@ -357,10 +409,50 @@ public final class VoiceText {
 
     // ---- The language -----------------------------------------------------------------------------
 
-    /** The language the recognizer is asked for: the one picked, else the phone's. */
-    static String language() {
+    /**
+     * The language the recognizer is asked for: the one picked, else the phone's own. That comes from
+     * Android's settings, since Telegram makes its own language the default locale, a plain "en" with no
+     * region, and the recognizer only takes a name off its list, like "en-US".
+     */
+    @TargetApi(FIRST_SDK)
+    static String language(Context context) {
+        if (picked()) return Settings.READ_AS_TEXT_LANGUAGE.get();
+        LocaleManager locales = context.getSystemService(LocaleManager.class);
+        LocaleList phone = locales == null ? LocaleList.getDefault() : locales.getSystemLocales();
+        Locale first = phone.isEmpty() ? Locale.getDefault() : phone.get(0);
+        // Android can put a first weekday or a temperature unit in the name, which no recognizer lists.
+        return first.stripExtensions().toLanguageTag();
+    }
+
+    private static boolean picked() {
         String picked = Settings.READ_AS_TEXT_LANGUAGE.get();
-        return picked == null || picked.isEmpty() ? Locale.getDefault().toLanguageTag() : picked;
+        return picked != null && !picked.isEmpty();
+    }
+
+    /**
+     * The nearest thing to {@code wanted} on the recognizer's list: the same writing first, then the
+     * same region, then one that's already on the phone. Null when it has none of that language.
+     */
+    @Nullable static String nearest(String wanted, List<String> installed, List<String> all) {
+        ULocale want = full(wanted);
+        String best = null;
+        int most = 0;
+        for (String tag : all) {
+            ULocale has = full(tag);
+            if (!has.getLanguage().equals(want.getLanguage())) continue;
+            int fits = 1 + (has.getScript().equals(want.getScript()) ? 8 : 0)
+                    + (has.getCountry().equals(want.getCountry()) ? 4 : 0)
+                    + (installed.contains(tag) ? 2 : 0);
+            if (fits <= most) continue;
+            most = fits;
+            best = tag;
+        }
+        return best;
+    }
+
+    /** A tag with the writing and region it goes without saying. Speech lists call Mandarin "cmn", and a phone calls it "zh". */
+    private static ULocale full(String tag) {
+        return ULocale.addLikelySubtags(ULocale.forLanguageTag(tag.startsWith("cmn-") ? "zh" + tag.substring(3) : tag));
     }
 
     /** The saved language as the options and the settings file preview name it. */
@@ -410,7 +502,7 @@ public final class VoiceText {
             return;
         }
         SpeechRecognizer asker = SpeechRecognizer.createOnDeviceSpeechRecognizer(context.getApplicationContext());
-        asker.checkRecognitionSupport(session(language(), null), context.getMainExecutor(), new RecognitionSupportCallback() {
+        asker.checkRecognitionSupport(session(language(context), null), context.getMainExecutor(), new RecognitionSupportCallback() {
             @Override public void onSupportResult(RecognitionSupport support) {
                 asker.destroy();
                 offerLanguages(context, languages(support), support.getInstalledOnDeviceLanguages(), again);
@@ -656,13 +748,21 @@ public final class VoiceText {
         private final Runnable check = this::check;
         private volatile long moved;
         private SpeechRecognizer recognizer;
+        /** What the recognizer is asked for: the nearest language it has, once it turned the phone's own down. */
+        @Nullable private final String nearest;
+        private String language;
         /** Ours until the recognizer has its own copy. Closed sooner, it never gets the sound. */
         private ParcelFileDescriptor reading;
 
         Job(Context context, VoiceTextStore.Key key, File file, boolean secret) {
+            this(context, key, file, secret, null);
+        }
+
+        private Job(Context context, VoiceTextStore.Key key, File file, boolean secret, @Nullable String nearest) {
             super(key, secret, null);
             this.context = context;
             this.file = file;
+            this.nearest = nearest;
         }
 
         @Override void start() {
@@ -679,7 +779,8 @@ public final class VoiceText {
             try {
                 recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context);
                 recognizer.setRecognitionListener(this);
-                recognizer.startListening(session(language(), pipe.reading));
+                language = nearest != null ? nearest : language(context);
+                recognizer.startListening(session(language, pipe.reading));
                 main.postDelayed(check, STILL_MILLIS);
                 work.execute(() -> feed(pipe.writing));
             } catch (Throwable failure) {
@@ -805,10 +906,46 @@ public final class VoiceText {
                 finish();
                 return;
             }
+            if (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED && nearest == null && !picked()) {
+                tryNearest();
+                return;
+            }
             if (error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) {
-                download(context, SpeechRecognizer.createOnDeviceSpeechRecognizer(context), language());
+                download(context, SpeechRecognizer.createOnDeviceSpeechRecognizer(context), language);
             }
             end(null, errorText(error));
+        }
+
+        /** The phone's language isn't on the recognizer's list by that name, so the nearest one there reads the message. */
+        private void tryNearest() {
+            String unknown = errorText(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED);
+            try {
+                recognizer.destroy();
+                recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context);
+                recognizer.checkRecognitionSupport(session(language, null), context.getMainExecutor(), new RecognitionSupportCallback() {
+                    @Override public void onSupportResult(RecognitionSupport support) {
+                        if (over.get()) return;
+                        String near = VoiceText.nearest(language, support.getInstalledOnDeviceLanguages(), languages(support));
+                        if (near == null || near.equals(language)) {
+                            end(null, unknown);
+                            return;
+                        }
+                        HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "read as text in the nearest language");
+                        letGo();
+                        // Its place in line goes to a new reading, since this one's sound has gone out already.
+                        if (jobs.get(key) != Job.this) return;
+                        jobs.put(key, new Job(context, key, file, secret, near));
+                        next();
+                    }
+
+                    @Override public void onError(int error) {
+                        end(null, unknown);
+                    }
+                });
+            } catch (Throwable failure) {
+                HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "speech languages", failure);
+                end(null, unknown);
+            }
         }
 
         @Override public void onBeginningOfSpeech() {}
@@ -822,6 +959,7 @@ public final class VoiceText {
         for (Reading job : new ArrayList<>(jobs.values())) job.stop();
         jobs.clear();
         failures.clear();
+        if (asked != null) asked.done();
         pipes = PIPES;
     }
 

@@ -7,6 +7,7 @@ package app.hushtelegram.extension.telegram.misc;
 import static org.junit.Assert.*;
 
 import android.Manifest;
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
@@ -52,9 +53,11 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
@@ -381,6 +384,39 @@ public class VoiceTextTest {
         assertNull(under(message()));
     }
 
+    /** On the S22 nothing happened after Allow, and the item had to be picked a second time (2026-12-22). */
+    @Test public void onceTheMicrophoneIsAllowedTheMessageIsReadByItself() throws Exception {
+        voiceFile(4800);
+        for (boolean allowed : new boolean[] {false, true}) {
+            Shadows.shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.RECORD_AUDIO);
+            try (ActivityController<Activity> screen = Robolectric.buildActivity(Activity.class).setup()) {
+                Message message = message();
+                VoiceTextStore.Key key = VoiceText.key(message);
+                // Picked twice before the answer, as an impatient thumb does.
+                VoiceText.read(screen.get(), key, voice, false);
+                VoiceText.read(screen.get(), key, voice, false);
+                assertEquals(VoiceText.PERMISSION_REQUEST, Shadows.shadowOf(screen.get()).getLastRequestedPermission().requestCode);
+                screen.pause();
+                if (allowed) Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO);
+                screen.resume();
+                settle();
+                if (!allowed) {
+                    assertNull("no means no", ShadowSpeechRecognizer.getLatestSpeechRecognizer());
+                    continue;
+                }
+                assertNotNull(recognizer().getLastRecognizerIntent());
+                assertEquals("read once", 1, sinks.size());
+                recognizer().triggerOnSegmentResults(heard("hallo"));
+                recognizer().triggerOnEndOfSegmentedSession();
+                settle();
+                assertEquals("hallo", under(message).body);
+                screen.pause().resume();
+                settle();
+                assertEquals("coming back later starts nothing", 1, sinks.size());
+            }
+        }
+    }
+
     // ---- The recognizer -----------------------------------------------------------------------
 
     @Test public void theRecognizerIsAskedToReadThePipeAndNotTheMicrophone() throws Exception {
@@ -465,6 +501,7 @@ public class VoiceTextTest {
                 {String.valueOf(SpeechRecognizer.ERROR_SERVER_DISCONNECTED), "Couldn't read this message. Try again."},
         };
         voiceFile(4800);
+        Settings.READ_AS_TEXT_LANGUAGE.save("de-DE");
         for (String[] each : cases) {
             Message message = message();
             message.id = 100 + Integer.parseInt(each[0]);
@@ -667,16 +704,109 @@ public class VoiceTextTest {
         assertEquals("guten Tag", under(message).body);
     }
 
-    @Test public void theLanguageFollowsThePhoneUntilOneIsPicked() {
+    /** Telegram makes its own language the default locale. The S22's recognizer turned that plain "en" down (2026-12-22). */
+    @Test @Config(qualifiers = "fr-rCA")
+    public void theLanguageFollowsThePhoneAndNotTelegramUntilOneIsPicked() {
+        Context context = RuntimeEnvironment.getApplication();
         Locale before = Locale.getDefault();
         try {
-            Locale.setDefault(Locale.forLanguageTag("pt-BR"));
-            assertEquals("pt-BR", VoiceText.language());
+            Locale.setDefault(new Locale("en"));
+            assertEquals("fr-CA", VoiceText.language(context));
             Settings.READ_AS_TEXT_LANGUAGE.save("de-DE");
-            assertEquals("de-DE", VoiceText.language());
+            assertEquals("de-DE", VoiceText.language(context));
             assertEquals("Same as the phone", VoiceText.languageLabel(""));
         } finally {
             Locale.setDefault(before);
+        }
+    }
+
+    @Test @Config(qualifiers = "fr-rCA")
+    public void aPhoneLanguageTheRecognizerDoesntListIsReadInTheNearestOne() throws Exception {
+        voiceFile(4800);
+        Message message = message();
+        tap(message);
+        ShadowSpeechRecognizer first = recognizer();
+        assertEquals("fr-CA", first.getLastRecognizerIntent().getStringExtra(RecognizerIntent.EXTRA_LANGUAGE));
+        first.triggerOnError(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED);
+        settle();
+        assertTrue(first.isDestroyed());
+        ShadowSpeechRecognizer asker = recognizer();
+        assertNull("still being read", VoiceTextStore.text(VoiceText.key(message)));
+        asker.triggerSupportResult(new RecognitionSupport.Builder()
+                .setInstalledOnDeviceLanguages(Arrays.asList("en-US", "fr-FR"))
+                .setSupportedOnDeviceLanguages(Arrays.asList("en-US", "fr-BE", "fr-FR")).build());
+        settle();
+        assertTrue(asker.isDestroyed());
+        ShadowSpeechRecognizer second = recognizer();
+        assertNotSame(asker, second);
+        assertEquals("fr-FR", second.getLastRecognizerIntent().getStringExtra(RecognizerIntent.EXTRA_LANGUAGE));
+        assertEquals("the sound goes out again from its start", sinks.get(0).bytes.size(), sinks.get(1).bytes.size());
+        second.triggerOnSegmentResults(heard("bonjour"));
+        second.triggerOnEndOfSegmentedSession();
+        settle();
+        assertEquals("bonjour", under(message).body);
+        assertEquals("the pick stays the phone's", "", Settings.READ_AS_TEXT_LANGUAGE.savedValue());
+    }
+
+    @Test @Config(qualifiers = "fr-rCA")
+    public void withNothingNearTheMessageSaysSoAndIsntTriedAgain() throws Exception {
+        String said = "This phone can't read that language offline. Pick another one in Text options.";
+        voiceFile(4800);
+        for (int round = 0; round < 3; round++) {
+            Message message = message();
+            message.id = 80 + round;
+            tap(message);
+            recognizer().triggerOnError(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED);
+            ShadowSpeechRecognizer asker = recognizer();
+            if (round == 0) {
+                asker.triggerSupportError(SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT);
+            } else {
+                asker.triggerSupportResult(new RecognitionSupport.Builder()
+                        .setInstalledOnDeviceLanguages(Collections.singletonList(round == 1 ? "en-US" : "fr-FR")).build());
+            }
+            settle();
+            if (round == 2) {
+                // Even the nearest one can be turned down, and that's the end of it.
+                assertNotSame(asker, recognizer());
+                recognizer().triggerOnError(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED);
+                settle();
+            } else {
+                assertSame(asker, recognizer());
+            }
+            assertEquals(new VoiceText.Shown(null, said), under(message));
+        }
+    }
+
+    @Test @Config(qualifiers = "fr-rCA")
+    public void stoppingWhileItLooksForANearLanguageReadsNothing() throws Exception {
+        voiceFile(4800);
+        Message message = message();
+        tap(message);
+        recognizer().triggerOnError(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED);
+        ShadowSpeechRecognizer asker = recognizer();
+        assertTrue(VoiceText.stop(VoiceText.key(message)));
+        asker.triggerSupportResult(new RecognitionSupport.Builder()
+                .setInstalledOnDeviceLanguages(Collections.singletonList("fr-FR")).build());
+        settle();
+        assertSame(asker, recognizer());
+        assertNull(under(message));
+    }
+
+    @Test public void theNearestLanguageKeepsTheWritingThenTheRegionThenWhatsOnThePhone() {
+        String[][] cases = {
+                // wanted, on the phone, listed, nearest
+                {"en", "", "de-DE,en-GB,en-US", "en-US"},
+                {"en", "en-GB", "en-GB,en-US", "en-US"},
+                {"es-VE", "es-US", "es-ES,es-US", "es-US"},
+                {"es-VE", "", "es-ES,es-US", "es-ES"},
+                {"zh-TW", "cmn-Hans-CN", "cmn-Hans-CN,cmn-Hant-TW", "cmn-Hant-TW"},
+                {"zh-Hans-SG", "", "cmn-Hant-TW,cmn-Hans-CN", "cmn-Hans-CN"},
+                {"pt-PT", "pt-BR", "pt-BR", "pt-BR"},
+                {"tlh", "en-US", "en-US", null},
+        };
+        for (String[] each : cases) {
+            List<String> installed = each[1].isEmpty() ? Collections.emptyList() : Arrays.asList(each[1].split(","));
+            assertEquals(each[0], each[3], VoiceText.nearest(each[0], installed, Arrays.asList(each[2].split(","))));
         }
     }
 
