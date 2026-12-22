@@ -31,7 +31,9 @@ import java.util.TreeMap;
 
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.SettingsContextRule;
+import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.settings.BaseSettings;
+import app.hushtelegram.extension.shared.settings.BooleanSetting;
 import app.hushtelegram.extension.shared.settings.PauseForTests;
 import app.hushtelegram.extension.shared.settings.Setting;
 import app.hushtelegram.extension.shared.settings.preference.AbstractPreferenceFragment;
@@ -311,6 +313,215 @@ public class SettingsPagesTest {
             page.navigation.navigate(tools);
             assertFalse(tools + " has Reset to defaults", contains(SettingsNavigation.RESET));
         }
+    }
+
+    /**
+     * A page's choices go back with its switches: the row says so at once, and Undo brings the
+     * choice back. A page where only a choice was changed isn't at its defaults.
+     */
+    @Test public void resetToDefaultsTakesThePagesChoicesWithIt() throws Exception {
+        Settings.VIDEO_SEEK_SECONDS.save(5);
+        try {
+            recreate();
+            openPageWith(HushTelegramPreferenceFragment.VIDEO_SEEK_ROW);
+            Preference seek = page.findPreference(HushTelegramPreferenceFragment.VIDEO_SEEK_ROW);
+            assertEquals(HushTelegramPreferenceFragment.videoSeekSummary(5), String.valueOf(seek.getSummary()));
+            ShadowToast.reset();
+            tap(SettingsNavigation.RESET);
+            settle();
+            assertEquals("Reset left Double tap skips at 5 seconds", 10, (int) Settings.VIDEO_SEEK_SECONDS.savedValue());
+            assertEquals(HushTelegramPreferenceFragment.videoSeekSummary(10), String.valueOf(seek.getSummary()));
+            assertNull(ShadowToast.getTextOfLatestToast());
+            assertTrue(dialog.undoShown());
+            assertTrue(dialog.getView().findViewWithTag(SettingsDialog.UNDO_ACTION).performClick());
+            settle();
+            assertEquals("Undo didn't bring 5 seconds back", 5, (int) Settings.VIDEO_SEEK_SECONDS.savedValue());
+            assertEquals(HushTelegramPreferenceFragment.videoSeekSummary(5), String.valueOf(seek.getSummary()));
+            assertEquals("Settings restored.", ShadowToast.getTextOfLatestToast());
+
+            tap(SettingsNavigation.RESET);
+            settle();
+            ShadowToast.reset();
+            tap(SettingsNavigation.RESET);
+            assertEquals("This page is already at its defaults.", ShadowToast.getTextOfLatestToast());
+        } finally {
+            Settings.VIDEO_SEEK_SECONDS.resetToDefault();
+        }
+    }
+
+    /**
+     * Every choice Reset reaches is a row on a page that offers it, and goes back to its default
+     * with that page. What was typed, a picture picked for the banner and what the duress passcode
+     * does stay as they were.
+     */
+    @Test public void resetToDefaultsReachesEveryChoiceAndLeavesTheRest() throws Exception {
+        Map<Setting<?>, Runnable> picks = new java.util.LinkedHashMap<>();
+        picks.put(Settings.KEEP_DELETED_DAYS, () -> Settings.KEEP_DELETED_DAYS.save(7));
+        picks.put(Settings.STICKER_SIZE, () -> Settings.STICKER_SIZE.save(125));
+        picks.put(Settings.STICKER_PANEL_SIZE, () -> Settings.STICKER_PANEL_SIZE.save(96));
+        picks.put(Settings.RECENT_STICKERS, () -> Settings.RECENT_STICKERS.save(50));
+        picks.put(Settings.CHAT_LIST_AVATAR_SIZE, () -> Settings.CHAT_LIST_AVATAR_SIZE.save(110));
+        picks.put(Settings.SAVE_KINDS_LEFT_OUT, () -> Settings.SAVE_KINDS_LEFT_OUT.save(
+                app.hushtelegram.extension.telegram.misc.SaveDownloads.leftOutValue(EnumSet.of(
+                        app.hushtelegram.extension.telegram.misc.SaveDownloads.Kind.values()[0]))));
+        picks.put(Settings.GALLERY_FOLDER, () -> Settings.GALLERY_FOLDER.save(
+                app.hushtelegram.extension.telegram.misc.GalleryFolder.CHOICES.get(1)));
+        picks.put(Settings.FOLDER_ICON_PACK, () -> Settings.FOLDER_ICON_PACK.save(
+                app.hushtelegram.extension.telegram.misc.FolderIcons.CHOICES.get(1)));
+        picks.put(Settings.RECORD_CALLS_WHICH, () -> Settings.RECORD_CALLS_WHICH.save(
+                HushTelegramPreferenceFragment.recordScopes().get(1)));
+        picks.put(Settings.RECORD_CALLS_KEEP_DAYS, () -> Settings.RECORD_CALLS_KEEP_DAYS.save(30));
+        picks.put(Settings.VOICE_CHANGER, () -> Settings.VOICE_CHANGER.save(
+                app.hushtelegram.extension.telegram.misc.VoiceChanger.PRESETS.get(1)));
+        picks.put(Settings.VIDEO_SEEK_SECONDS, () -> Settings.VIDEO_SEEK_SECONDS.save(30));
+        picks.put(Settings.TRANSLATE_TARGET, () -> Settings.TRANSLATE_TARGET.save("de"));
+        picks.put(Settings.LIST_BACKGROUND_DIM, () -> Settings.LIST_BACKGROUND_DIM.save(60));
+        picks.put(Settings.CHAT_LIST_BANNER, () -> Settings.CHAT_LIST_BANNER.save("ocean"));
+        picks.put(Settings.CHAT_LIST_BANNER_OPACITY, () -> Settings.CHAT_LIST_BANNER_OPACITY.save(60));
+        picks.put(Settings.CHAT_LIST_BANNER_ZOOM, () -> Settings.CHAT_LIST_BANNER_ZOOM.save(150));
+        Map<String, Setting<?>> choices = HushTelegramPreferenceFragment.resettableChoices();
+        assertEquals("a choice has no pick to try", new java.util.HashSet<>(choices.values()), picks.keySet());
+        try {
+            for (Map.Entry<Setting<?>, Runnable> pick : picks.entrySet()) {
+                pick.getValue().run();
+                assertNotEquals(pick.getKey().key + " kept its default", pick.getKey().defaultValue, pick.getKey().savedValue());
+            }
+            Settings.STORAGE_FOLDER_NAME.save("Mine");
+            Settings.DURESS_ACTION.save("wipe");
+            recreate();
+            for (Map.Entry<String, Setting<?>> choice : choices.entrySet()) {
+                // The picture behind the lists takes Android 13, so this phone has no row for it.
+                if (HushTelegramPreferenceFragment.LIST_BACKGROUND_ROW.equals(choice.getKey())
+                        && !app.hushtelegram.extension.telegram.misc.ListBackground.supported()) continue;
+                openPageWith(choice.getKey());
+                assertTrue(choice.getKey() + " is on a page with no Reset", contains(SettingsNavigation.RESET));
+                tap(SettingsNavigation.RESET);
+                settle();
+                assertEquals(choice.getKey() + " stayed", choice.getValue().defaultValue, choice.getValue().savedValue());
+            }
+            assertEquals("Reset took a typed name", "Mine", Settings.STORAGE_FOLDER_NAME.savedValue());
+            assertEquals("Reset changed what the duress passcode does", "wipe", Settings.DURESS_ACTION.savedValue());
+
+            Settings.CHAT_LIST_BANNER.save(app.hushtelegram.extension.telegram.misc.ChatListBanner.PICTURE);
+            Settings.CHAT_LIST_BANNER_OPACITY.save(60);
+            openPageWith(HushTelegramPreferenceFragment.CHAT_LIST_BANNER_ROW);
+            tap(SettingsNavigation.RESET);
+            settle();
+            assertEquals("Reset took a picked picture", app.hushtelegram.extension.telegram.misc.ChatListBanner.PICTURE,
+                    Settings.CHAT_LIST_BANNER.savedValue());
+            assertEquals(100, (int) Settings.CHAT_LIST_BANNER_OPACITY.savedValue());
+        } finally {
+            for (Setting<?> choice : picks.keySet()) choice.resetToDefault();
+            Settings.STORAGE_FOLDER_NAME.resetToDefault();
+            Settings.DURESS_ACTION.resetToDefault();
+        }
+    }
+
+    /** While a settings file is being read in, Reset waits: the import saves on another thread and either could win. */
+    @Test public void resetToDefaultsWaitsForAnImport() throws Exception {
+        Settings.VIDEO_SEEK_SECONDS.save(5);
+        try {
+            recreate();
+            openPageWith(HushTelegramPreferenceFragment.VIDEO_SEEK_ROW);
+            AbstractPreferenceFragment.settingImportInProgress = true;
+            tap(SettingsNavigation.RESET);
+            settle();
+            assertEquals("Wait for the settings import to finish, then save again.", ShadowToast.getTextOfLatestToast());
+            assertEquals(5, (int) Settings.VIDEO_SEEK_SECONDS.savedValue());
+            assertFalse(dialog.undoShown());
+        } finally {
+            AbstractPreferenceFragment.settingImportInProgress = false;
+            Settings.VIDEO_SEEK_SECONDS.resetToDefault();
+        }
+    }
+
+    /**
+     * With the passcode switches on, Reset leaves Hide picked chats and Hide accounts on: turning
+     * either off takes the passcode, which Reset doesn't ask for. Without them both go back.
+     */
+    @Test public void resetToDefaultsIsNoWayRoundThePasscode() throws Exception {
+        app.hushtelegram.extension.telegram.misc.AppPasscodeForTests.use("2468");
+        try {
+            Settings.HIDDEN_CHATS.save(true);
+            Settings.HIDDEN_CHATS_PASSCODE.save(true);
+            Settings.HIDE_ACCOUNTS.save(true);
+            Settings.HIDDEN_ACCOUNTS_LOCK.save(true);
+            recreate();
+            for (BooleanSetting hide : new BooleanSetting[]{Settings.HIDDEN_CHATS, Settings.HIDE_ACCOUNTS}) {
+                openPageWith(hide.key);
+                tap(SettingsNavigation.RESET);
+                settle();
+                assertTrue("Reset turned off " + hide.key + " without the passcode", hide.savedValue());
+            }
+            assertTrue(Settings.HIDDEN_CHATS_PASSCODE.savedValue());
+            assertTrue(Settings.HIDDEN_ACCOUNTS_LOCK.savedValue());
+
+            Settings.HIDDEN_CHATS_PASSCODE.save(false);
+            Settings.HIDDEN_ACCOUNTS_LOCK.save(false);
+            recreate();
+            for (BooleanSetting hide : new BooleanSetting[]{Settings.HIDDEN_CHATS, Settings.HIDE_ACCOUNTS}) {
+                openPageWith(hide.key);
+                tap(SettingsNavigation.RESET);
+                settle();
+                assertFalse(hide.key + " stayed on with no passcode in the way", hide.savedValue());
+            }
+        } finally {
+            app.hushtelegram.extension.telegram.misc.AppPasscodeForTests.restore();
+            Settings.HIDDEN_CHATS.resetToDefault();
+            Settings.HIDDEN_CHATS_PASSCODE.resetToDefault();
+            Settings.HIDE_ACCOUNTS.resetToDefault();
+            Settings.HIDDEN_ACCOUNTS_LOCK.resetToDefault();
+        }
+    }
+
+    /**
+     * Reset and Undo do what a tap on the switch does, not only save it: powered-off accounts come
+     * back to Telegram the moment the switch goes off. A change the row turns down is left alone.
+     */
+    @Test public void resetToDefaultsDoesWhatATapOnEachSwitchDoes() throws Exception {
+        Settings.POWER_OFF_ACCOUNTS.save(true);
+        try {
+            recreate();
+            openPageWith(Settings.POWER_OFF_ACCOUNTS.key);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.POWER_OFF_ACCOUNTS.key);
+            Preference.OnPreferenceChangeListener own = row.getOnPreferenceChangeListener();
+            assertNotNull(own);
+            java.util.List<Object> told = new java.util.ArrayList<>();
+            row.setOnPreferenceChangeListener((changed, value) -> {
+                told.add(value);
+                return own.onPreferenceChange(changed, value);
+            });
+            tap(SettingsNavigation.RESET);
+            settle();
+            assertFalse(Settings.POWER_OFF_ACCOUNTS.savedValue());
+            assertEquals("Reset only saved the switch", java.util.Arrays.asList((Object) false), told);
+            assertTrue(dialog.getView().findViewWithTag(SettingsDialog.UNDO_ACTION).performClick());
+            settle();
+            assertTrue(Settings.POWER_OFF_ACCOUNTS.savedValue());
+            assertEquals("Undo only saved the switch", java.util.Arrays.asList((Object) false, true), told);
+
+            row.setOnPreferenceChangeListener((changed, value) -> false);
+            tap(SettingsNavigation.RESET);
+            settle();
+            assertTrue("Reset went past a row that turned the change down", Settings.POWER_OFF_ACCOUNTS.savedValue());
+        } finally {
+            Settings.POWER_OFF_ACCOUNTS.resetToDefault();
+        }
+    }
+
+    /** Opens the switch page that shows the row for [key]. */
+    private void openPageWith(String key) {
+        for (PatchFamily.Page switches : PatchFamily.Page.values()) {
+            page.navigation.navigate(switches.title);
+            if (contains(key)) return;
+        }
+        fail("no page shows " + key);
+    }
+
+    /** Lets a choice's save finish: its write on the worker, then its answer on the main thread. */
+    private static void settle() throws Exception {
+        Utils.awaitBackgroundTasksForTests();
+        ShadowLooper.idleMainLooper();
     }
 
     private static String allText(View view) {

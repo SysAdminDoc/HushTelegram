@@ -665,29 +665,46 @@ final class SettingsNavigation extends BaseAdapter {
 
     /**
      * Reset to defaults: the open page's switches back the way they started, through their rows as
-     * a tap would go, so each is saved and a restart is noted where one is needed. Undo under the
-     * page puts them back. Pause, Debug logging, the locks and the ways into these settings stay as
-     * they are.
+     * a tap would go, so each is saved and a restart is noted where one is needed, and its choices
+     * with them. Undo under the page puts them back. Pause, Debug logging, the locks and what a
+     * passcode guards, the ways into these settings and what was typed or picked from the phone's
+     * files stay as they are.
      */
     void resetPage() {
         Section open = section(route);
-        if (open == null || SettingsLock.refuses()) return;
+        if (open == null || SettingsLock.refuses() || HushTelegramPreferenceFragment.heldForImport()) return;
         Map<TwoStatePreference, Boolean> before = new LinkedHashMap<>();
         collectChanged(open.category, before);
-        if (before.isEmpty()) {
+        Map<Setting<?>, Object> choices = new LinkedHashMap<>();
+        collectChanged(open.category, HushTelegramPreferenceFragment.resettableChoices(), choices);
+        if (before.isEmpty() && choices.isEmpty()) {
             Utils.showToastLong(L10n.t("This page is already at its defaults."));
             return;
         }
         for (Map.Entry<TwoStatePreference, Boolean> row : before.entrySet()) {
-            row.getKey().setChecked(HushTelegramPreferenceFragment.defaultOf(row.getKey()));
+            change(row.getKey(), HushTelegramPreferenceFragment.defaultOf(row.getKey()));
         }
+        Map<Setting<?>, Object> defaults = new LinkedHashMap<>();
+        for (Setting<?> choice : choices.keySet()) defaults.put(choice, choice.defaultValue);
+        page.saveChoices(defaults);
         host.showUndo(L10n.t("This page is back to its defaults."), () -> {
-            if (SettingsLock.refuses()) return;
+            if (SettingsLock.refuses() || HushTelegramPreferenceFragment.heldForImport()) return;
             for (Map.Entry<TwoStatePreference, Boolean> row : before.entrySet()) {
-                row.getKey().setChecked(row.getValue());
+                change(row.getKey(), row.getValue());
             }
+            page.saveChoices(choices);
             Utils.showToastLong(L10n.t("Settings restored."));
         });
+    }
+
+    /**
+     * Turns [row] to [value] as a tap does: its change listener goes first, which does the work
+     * that isn't only saving and may turn the change down.
+     */
+    private static void change(TwoStatePreference row, boolean value) {
+        if (row.isChecked() == value) return;
+        Preference.OnPreferenceChangeListener first = row.getOnPreferenceChangeListener();
+        if (first == null || first.onPreferenceChange(row, value)) row.setChecked(value);
     }
 
     /** Whether [group] has a switch Reset to defaults can reach. */
@@ -709,6 +726,19 @@ final class SettingsNavigation extends BaseAdapter {
                 TwoStatePreference toggle = (TwoStatePreference) row;
                 if (toggle.isChecked() != HushTelegramPreferenceFragment.defaultOf(toggle)) before.put(toggle, toggle.isChecked());
             }
+        }
+    }
+
+    /** Every choice of [known] shown in [group] that isn't at its default, with what it's saved as. */
+    private static void collectChanged(PreferenceGroup group, Map<String, Setting<?>> known, Map<Setting<?>, Object> before) {
+        for (int i = 0; i < group.getPreferenceCount(); i++) {
+            Preference row = group.getPreference(i);
+            if (row instanceof PreferenceGroup) {
+                collectChanged((PreferenceGroup) row, known, before);
+                continue;
+            }
+            Setting<?> choice = HushTelegramPreferenceFragment.resettableChoice(known, row);
+            if (choice != null && !choice.savedValue().equals(choice.defaultValue)) before.put(choice, choice.savedValue());
         }
     }
 

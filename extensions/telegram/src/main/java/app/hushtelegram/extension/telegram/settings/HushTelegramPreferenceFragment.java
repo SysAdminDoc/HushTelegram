@@ -60,6 +60,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -2568,10 +2569,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
      * @return whether the save started; false when it was held back for an import or one is already on its way
      */
     static boolean save(AlertDialog dialog, BooleanSupplier write, Consumer<Boolean> then) {
-        if (AbstractPreferenceFragment.settingImportInProgress) {
-            Utils.showToastLong(L10n.t("Wait for the settings import to finish, then save again."));
-            return false;
-        }
+        if (heldForImport()) return false;
         if (!SAVING.add(dialog)) return false;
         reach(dialog, false);
         Consumer<Boolean> finish = saved -> {
@@ -2590,6 +2588,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             }
         });
         if (!queued) finish.accept(false);
+        return true;
+    }
+
+    /** Whether a settings import is writing, which nothing may save beside. It says so when it is. */
+    static boolean heldForImport() {
+        if (!AbstractPreferenceFragment.settingImportInProgress) return false;
+        Utils.showToastLong(L10n.t("Wait for the settings import to finish, then save again."));
         return true;
     }
 
@@ -2613,13 +2618,15 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
 
     /**
      * Whether Reset to defaults puts [row] back: a switch for a feature. Pause, Debug logging, the
-     * ways into these settings and the locks stay as they are.
+     * ways into these settings and the locks stay as they are, and so do Hide picked chats and Hide
+     * accounts while turning them off takes the passcode.
      */
     static boolean resettable(Preference row) {
         if (!(row instanceof TwoStatePreference) || !row.hasKey()) return false;
         Setting<?> setting = Setting.getSettingFromPath(row.getKey());
         if (!(setting instanceof BooleanSetting)) return false;
         if (setting == BaseSettings.PAUSED || setting == BaseSettings.DEBUG) return false;
+        if (setting == Settings.HIDDEN_CHATS && passcodeOn() || setting == Settings.HIDE_ACCOUNTS && accountsLockOn()) return false;
         return !setting.key.endsWith("_lock") && setting != Settings.INSTANT_LOCK && setting != Settings.DURESS_WIPE;
     }
 
@@ -2627,6 +2634,84 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static boolean defaultOf(TwoStatePreference row) {
         Setting<?> setting = Setting.getSettingFromPath(row.getKey());
         return setting instanceof BooleanSetting && ((BooleanSetting) setting).defaultValue;
+    }
+
+    /**
+     * The choices Reset to defaults puts back along with the switches, each under the key of the
+     * row that shows it. What was typed, listed or picked from the phone's files stays, as do what
+     * the duress passcode does, the folder each account opens on and the services Telegram's
+     * traffic goes through.
+     */
+    static Map<String, Setting<?>> resettableChoices() {
+        Map<String, Setting<?>> choices = new HashMap<>();
+        choices.put(KEPT_DAYS_ROW, Settings.KEEP_DELETED_DAYS);
+        choices.put(STICKER_SIZE_ROW, Settings.STICKER_SIZE);
+        choices.put(STICKER_PANEL_ROW, Settings.STICKER_PANEL_SIZE);
+        choices.put(RECENT_STICKERS_ROW, Settings.RECENT_STICKERS);
+        choices.put(AVATAR_SIZE_ROW, Settings.CHAT_LIST_AVATAR_SIZE);
+        choices.put(SAVE_KINDS_ROW, Settings.SAVE_KINDS_LEFT_OUT);
+        choices.put(GALLERY_FOLDER_ROW, Settings.GALLERY_FOLDER);
+        choices.put(FOLDER_ICON_ROW, Settings.FOLDER_ICON_PACK);
+        choices.put(RECORD_WHICH_ROW, Settings.RECORD_CALLS_WHICH);
+        choices.put(RECORD_KEEP_ROW, Settings.RECORD_CALLS_KEEP_DAYS);
+        choices.put(VOICE_CHANGER_ROW, Settings.VOICE_CHANGER);
+        choices.put(VIDEO_SEEK_ROW, Settings.VIDEO_SEEK_SECONDS);
+        choices.put(TranslateTargetPicker.KEY, Settings.TRANSLATE_TARGET);
+        choices.put(LIST_BACKGROUND_ROW, Settings.LIST_BACKGROUND_DIM);
+        choices.put(CHAT_LIST_BANNER_ROW, Settings.CHAT_LIST_BANNER);
+        choices.put(BANNER_OPACITY_ROW, Settings.CHAT_LIST_BANNER_OPACITY);
+        choices.put(BANNER_ZOOM_ROW, Settings.CHAT_LIST_BANNER_ZOOM);
+        return choices;
+    }
+
+    /** The choice of [choices] that [row] shows, or null. A banner showing a picked picture stays. */
+    @Nullable
+    static Setting<?> resettableChoice(Map<String, Setting<?>> choices, Preference row) {
+        Setting<?> choice = row.hasKey() ? choices.get(row.getKey()) : null;
+        boolean picked = choice == Settings.CHAT_LIST_BANNER
+                && ChatListBanner.PICTURE.equals(Settings.CHAT_LIST_BANNER.savedValue());
+        return picked ? null : choice;
+    }
+
+    /**
+     * Saves [values], the choices Reset to defaults puts back or its Undo brings back, off the main
+     * thread and behind every save asked for before them. Then their rows, the lists and the bars
+     * show what's saved.
+     */
+    void saveChoices(Map<Setting<?>, Object> values) {
+        if (values.isEmpty()) return;
+        boolean queued = Utils.runInOrderOnBackgroundThread(() -> {
+            boolean saved = false;
+            try {
+                saved = saveEach(values);
+            } finally {
+                boolean result = saved;
+                Utils.runOnMainThread(() -> choicesSaved(values.keySet(), result));
+            }
+        });
+        if (!queued) choicesSaved(values.keySet(), false);
+    }
+
+    private static boolean saveEach(Map<Setting<?>, Object> values) {
+        boolean saved = true;
+        for (Map.Entry<Setting<?>, Object> choice : values.entrySet()) saved &= saveOne(choice.getKey(), choice.getValue());
+        return saved;
+    }
+
+    @SuppressWarnings("unchecked") // The value came from this setting: its default, or what it was saved as.
+    private static <T> boolean saveOne(Setting<T> choice, Object value) {
+        return choice.saveCommitted((T) value);
+    }
+
+    private void choicesSaved(Set<Setting<?>> choices, boolean saved) {
+        if (!saved) Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+        if (choices.contains(Settings.CHAT_LIST_AVATAR_SIZE)) Utils.runOnMainThreadDelayed(ChatListAvatar::resizeAll, 0);
+        if (choices.contains(Settings.LIST_BACKGROUND_DIM)) ListBackground.redraw();
+        if (choices.contains(Settings.CHAT_LIST_BANNER)) ChatListBanner.changed();
+        if (choices.contains(Settings.CHAT_LIST_BANNER_OPACITY) || choices.contains(Settings.CHAT_LIST_BANNER_ZOOM)) {
+            ChatListBanner.redraw();
+        }
+        if (getPreferenceScreen() != null) refreshSwitches();
     }
 
     /** Opens Telegram's help page on limited and banned accounts, or says no app here can. */
