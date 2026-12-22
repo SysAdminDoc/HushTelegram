@@ -385,10 +385,16 @@ public final class SettingsBackup {
             Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS);
 
     /**
+     * The longest text a file may hold. The longest this class writes is a full ignore list for
+     * groups: 200 group:person pairs of supergroup and person IDs, about 5,200 characters.
+     */
+    static final int MAX_TEXT_CHARS = 8 * 1024;
+
+    /**
      * Bounds for the parser, well past anything this class writes, so a file built to be
      * expensive to read is refused before it is.
      */
-    private static final SettingsJson.Limits LIMITS = new SettingsJson.Limits(8, 1024, 1024, 256, MAX_BYTES);
+    private static final SettingsJson.Limits LIMITS = new SettingsJson.Limits(8, 1024, MAX_TEXT_CHARS, 256, MAX_BYTES);
 
     /** Written by some editors at the start of a UTF-8 file. It isn't part of the JSON. */
     private static final String BYTE_ORDER_MARK = String.valueOf((char) 0xFEFF);

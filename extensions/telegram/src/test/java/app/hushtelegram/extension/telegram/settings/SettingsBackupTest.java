@@ -1946,6 +1946,48 @@ public class SettingsBackupTest {
     }
 
     /**
+     * The longest lists the ignore list keeps still travel (#127): 200 people with ten-digit IDs,
+     * and 200 group:person pairs from supergroups, each far past the 1,024 characters a file's
+     * text used to be held to, which made the import call the file damaged.
+     */
+    @Test
+    public void fullIgnoreListsRoundTrip() throws Exception {
+        String people = fullPeople();
+        String pairs = fullPairs();
+        assertTrue(pairs.length() > 5000 && pairs.length() <= SettingsBackup.MAX_TEXT_CHARS);
+        try {
+            Settings.IGNORED_USERS.save(people);
+            Settings.IGNORED_IN_GROUPS.save(pairs);
+            String file = SettingsBackup.create();
+            assertEquals(people, SettingsBackup.parse(file).texts.get(Settings.IGNORED_USERS));
+            assertEquals(pairs, SettingsBackup.parse(file).texts.get(Settings.IGNORED_IN_GROUPS));
+        } finally {
+            Settings.IGNORED_USERS.resetToDefault();
+            Settings.IGNORED_IN_GROUPS.resetToDefault();
+        }
+    }
+
+    /** As many people as the ignore list keeps, each with a ten-digit ID. */
+    static String fullPeople() {
+        StringBuilder people = new StringBuilder();
+        for (int i = 0; i < app.hushtelegram.extension.telegram.misc.IgnoredUsers.LIMIT; i++) {
+            if (i > 0) people.append(',');
+            people.append(9_000_000_000L + i);
+        }
+        return people.toString();
+    }
+
+    /** As many group:person pairs as a one-group list keeps, each a supergroup and a ten-digit ID. */
+    static String fullPairs() {
+        StringBuilder pairs = new StringBuilder();
+        for (int i = 0; i < app.hushtelegram.extension.telegram.misc.IgnoredUsers.LIMIT; i++) {
+            if (i > 0) pairs.append(',');
+            pairs.append(-1_009_000_000_000L - i).append(':').append(9_000_000_000L + i);
+        }
+        return pairs.toString();
+    }
+
+    /**
      * The people ignored in one group (#127) are a second list beside the first, so a 0.0.28 file
      * still reads the same: it comes back with its list and leaves the one-group list alone. A
      * newer file carries the pairs, held to what a long press would write, and the preview counts
