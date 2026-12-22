@@ -186,7 +186,7 @@ final class SettingsNavigation extends BaseAdapter {
     private final Map<PatchFamily.Group, Preference> groupHeadings = new EnumMap<>(PatchFamily.Group.class);
     /** The card each row of a split section is drawn in, and each of its headings. Empty elsewhere. */
     private final Map<Preference, Object> cards = new IdentityHashMap<>();
-    /** The dots on switches this build added and on the section rows that hold them, or null (#96). */
+    /** The dots on new switches and on the rows, tiles and chips of their sections, or null (#96, #167). */
     @Nullable private final NewRowDots dots;
 
     private final DataSetObserver changes = new DataSetObserver() {
@@ -924,7 +924,8 @@ final class SettingsNavigation extends BaseAdapter {
                 for (int group = 0; group < CategoryTiles.GROUPS; group++) {
                     for (Section section : sections) {
                         if (CategoryTiles.groupOf(section.id) != group || !listed(section)) continue;
-                        tiles.add(new CategoryGrid.Tile(section.id, section.link.getTitle(), section.link.getSummary()));
+                        tiles.add(new CategoryGrid.Tile(section.id, section.link.getTitle(), section.link.getSummary(),
+                                holdsNew(section)));
                     }
                     if (group == CategoryTiles.APP) {
                         changed.setSummary(changedSummary());
@@ -986,11 +987,18 @@ final class SettingsNavigation extends BaseAdapter {
         for (int group = 0; group < CategoryTiles.GROUPS; group++) {
             for (Section section : sections) {
                 if (CategoryTiles.groupOf(section.id) != group || !listed(section) && !section.id.equals(route)) continue;
+                // The open page's own rows carry their dots, so its chip goes without.
                 chips.add(new CategoryStrip.Chip(section.id, section.category.getTitle(),
-                        CategoryTiles.glyphOf(section.id), CategoryTiles.colorOf(section.id)));
+                        CategoryTiles.glyphOf(section.id), CategoryTiles.colorOf(section.id),
+                        !section.id.equals(route) && holdsNew(section)));
             }
         }
         return chips;
+    }
+
+    /** Whether [section]'s page holds a switch that's new, for its tile and chip (#167). */
+    private boolean holdsNew(Section section) {
+        return dots != null && dots.holdsNew(section.category);
     }
 
     /**

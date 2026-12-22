@@ -42,24 +42,32 @@ final class CategoryStrip extends HorizontalScrollView {
     /** A chip's tag is this followed by its category's id. */
     static final String CHIP = "hushtelegram_chip:";
 
-    /** A category, as a chip shows it. */
+    /** A category, as a chip shows it, and whether it holds a switch that's new ({@link NewRowDots}). */
     static final class Chip {
         final String id;
         final CharSequence title;
         final String glyph;
         final int color;
+        final boolean fresh;
 
         Chip(String id, CharSequence title, String glyph, int color) {
+            this(id, title, glyph, color, false);
+        }
+
+        Chip(String id, CharSequence title, String glyph, int color, boolean fresh) {
             this.id = id;
             this.title = title;
             this.glyph = glyph;
             this.color = color;
+            this.fresh = fresh;
         }
     }
 
     private final LinearLayout row;
     private final ScreenColors colors;
     private String shown = "";
+    /** The chips last shown, by id and dot, so a dot that comes or goes draws them again. */
+    private String drawn = "";
 
     CategoryStrip(Context context, ScreenColors colors) {
         super(context);
@@ -78,6 +86,7 @@ final class CategoryStrip extends HorizontalScrollView {
     void show(List<Chip> chips, String current, Consumer<String> pick) {
         row.removeAllViews();
         shown = current;
+        drawn = signature(chips);
         for (Chip chip : chips) row.addView(chip(chip, chip.id.equals(current), pick));
         // The open one in the middle of the strip, once it's laid out.
         post(this::centreShown);
@@ -86,6 +95,17 @@ final class CategoryStrip extends HorizontalScrollView {
     /** The id of the category the strip shows as open. */
     String shown() {
         return shown;
+    }
+
+    /** Whether the strip already draws [chips], each with the dot it should have. */
+    boolean draws(List<Chip> chips) {
+        return drawn.equals(signature(chips));
+    }
+
+    private static String signature(List<Chip> chips) {
+        StringBuilder out = new StringBuilder();
+        for (Chip chip : chips) out.append(chip.id).append('|').append(chip.fresh).append('\n');
+        return out.toString();
     }
 
     private void centreShown() {
@@ -138,12 +158,15 @@ final class CategoryStrip extends HorizontalScrollView {
         iconSpace.setMarginEnd(dp(8));
         view.addView(icon, iconSpace);
         TextView name = new TextView(context);
+        name.setId(android.R.id.title);
         name.setText(chip.title);
         name.setTextColor(colors.title);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         name.setSingleLine(true);
         view.addView(name);
+        // The same dot the category's row wears while its page holds a new switch.
+        NewRowDots.dot(view, chip.fresh, colors.accent);
         view.setOnClickListener(tapped -> pick.accept(chip.id));
         view.setAccessibilityDelegate(new AccessibilityDelegate() {
             @Override

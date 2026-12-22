@@ -624,7 +624,7 @@
         "https://github.com/SysAdminDoc/Hushfacebook"
       ],
       "license": "GPL-3.0-only",
-      "changes": "The new-setting dots copied from the Instagram sibling: package app.hushtelegram.extension.telegram.settings, owned by the settings list instead of a static page, sections that open in place instead of category pages, and only keys the sections hold can count as new."
+      "changes": "The new-setting dots copied from the Instagram sibling: package app.hushtelegram.extension.telegram.settings, owned by the settings list instead of a static page, the dot also on each category's row, tile and chip, and only keys the sections hold can count as new. A new switch keeps its dot for three days from the first time it shows, each with its own start, as Hushfacebook's Mark new settings does with three days picked, and flipping it counts it seen."
     },
     {
       "paths": [

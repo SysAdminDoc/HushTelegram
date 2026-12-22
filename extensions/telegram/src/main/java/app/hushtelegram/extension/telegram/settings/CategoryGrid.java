@@ -57,16 +57,25 @@ final class CategoryGrid extends Preference {
         void open(String id);
     }
 
-    /** One category on the grid: its route id, its name and what its page holds, if a line says it. */
+    /**
+     * One category on the grid: its route id, its name, what its page holds, if a line says it,
+     * and whether it holds a switch that's new ({@link NewRowDots}).
+     */
     static final class Tile {
         final String id;
         final CharSequence title;
         @Nullable final CharSequence detail;
+        final boolean fresh;
 
         Tile(String id, CharSequence title, @Nullable CharSequence detail) {
+            this(id, title, detail, false);
+        }
+
+        Tile(String id, CharSequence title, @Nullable CharSequence detail, boolean fresh) {
             this.id = id;
             this.title = title;
             this.detail = detail;
+            this.fresh = fresh;
         }
     }
 
@@ -179,6 +188,8 @@ final class CategoryGrid extends Preference {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         titleParams.topMargin = dp(context, 10);
         tile.addView(title, titleParams);
+        // The same dot the category's row wears while its page holds a new switch.
+        NewRowDots.dot(tile, category.fresh, colors.accent);
 
         if (!TextUtils.isEmpty(category.detail)) {
             TextView summary = new TextView(context);
@@ -223,8 +234,9 @@ final class CategoryGrid extends Preference {
         public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
             super.onInitializeAccessibilityNodeInfo(host, info);
             info.setClassName(Button.class.getName());
-            info.setContentDescription(TextUtils.isEmpty(category.detail) ? category.title
-                    : TextUtils.concat(category.title, "\n", category.detail));
+            CharSequence name = category.fresh ? NewRowDots.spoken(category.title) : category.title;
+            info.setContentDescription(TextUtils.isEmpty(category.detail) ? name
+                    : TextUtils.concat(name, "\n", category.detail));
             info.setClickable(true);
             if (!info.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)) {
                 info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);

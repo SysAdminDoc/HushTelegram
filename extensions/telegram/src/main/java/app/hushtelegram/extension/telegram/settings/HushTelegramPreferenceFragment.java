@@ -5814,11 +5814,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         /**
          * A tap on the row or its switch asks here first. While the settings are locked the switch
          * stays as it is and a note says why, with two exceptions ({@link SettingsLock#exempts}).
+         * A switch the person flips is no longer new, so its dot goes for good (#167).
          */
         @Override
         protected boolean callChangeListener(Object newValue) {
             if (!SettingsLock.exempts(getKey(), newValue) && SettingsLock.refuses()) return false;
-            return super.callChangeListener(newValue);
+            boolean flips = super.callChangeListener(newValue);
+            if (flips) NewRowDots.flipped(getContext(), getKey());
+            return flips;
         }
 
         @Override

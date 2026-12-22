@@ -609,7 +609,9 @@ public final class SettingsDialog extends DialogFragment {
             strip.pin(false);
             return;
         }
-        if (strip.getVisibility() != View.VISIBLE || !current.equals(strip.shown())) strip.show(chips, current, pick);
+        if (strip.getVisibility() != View.VISIBLE || !current.equals(strip.shown()) || !strip.draws(chips)) {
+            strip.show(chips, current, pick);
+        }
         strip.setVisibility(View.VISIBLE);
         column.stick(strip);
         strip.pin(column.stuck());
