@@ -361,6 +361,12 @@ Use system font	使用系统字体
 Bold, italic and code text use your phone's font instead of Telegram's built-in one. Restart Telegram to see the change.	粗体、斜体和代码文字使用手机的字体，而不是 Telegram 内置字体。重启 Telegram 后生效.
 AMOLED black	AMOLED 纯黑
 Night and Dark themes use pure black screens. Message bubbles and menus keep their colors. Restart Telegram to see the change.	“夜间”和“深色”主题使用纯黑屏幕。消息气泡和菜单保留原来的颜色。重启 Telegram 后生效.
+# context: Switch title on the Look and feel page under AMOLED black, off by default. Android calls the same thing dynamic color or wallpaper colors: the phone picks an accent palette from the home screen wallpaper.
+Dynamic colors	动态配色
+# context: Summary under that switch. Built-in themes are Telegram's Classic, Day, Dark, Night and Arctic. The ones you installed are .attheme files.
+Telegram's built-in themes use the colors your phone takes from its wallpaper. Themes you installed keep their own. Restart Telegram to see the change.	Telegram 的内置主题使用手机从壁纸中提取的颜色。您安装的主题保留自己的颜色。重启 Telegram 后生效.
+# context: That switch's summary on Android 11 and older, where the row is greyed out.
+Needs Android 12 or newer.	需要 Android 12 或更高版本.
 Hide translate bar	隐藏翻译栏
 Chats in another language stop showing the translate bar at the top. Translate moves to the chat's menu, and a chat you're translating keeps its bar.	其他语言的聊天不再在顶部显示翻译栏。“翻译”移到聊天菜单中，正在翻译的聊天会保留翻译栏.
 Exact numbers	显示精确数字

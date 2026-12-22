@@ -12,11 +12,11 @@ function Assert-Selection([bool]$Condition, [string]$Message) {
 $catalog = Get-Content (Join-Path $Root 'patches-list.json') -Raw | ConvertFrom-Json
 $model = Get-SelectionStatusModel -Root $Root
 $plans = @(Get-PatchSelectionCases -Catalog $catalog -StatusModel $model)
-Assert-Selection ($plans.Count -eq 100 -and @($plans.Id | Sort-Object -Unique).Count -eq 100) 'The matrix changed its bounded case inventory.'
+Assert-Selection ($plans.Count -eq 101 -and @($plans.Id | Sort-Object -Unique).Count -eq 101) 'The matrix changed its bounded case inventory.'
 Assert-Selection (@($plans | Where-Object Failure).Count -eq 10) 'A malformed, incomplete or typed-input refusal is missing.'
 Assert-Selection (@($plans | Where-Object Id -CEQ 'maps-array-noop').Count -eq 1) 'The CLI typed-option no-op case is missing.'
-Assert-Selection (@($plans | Where-Object Default).Count -eq 1 -and $plans[0].Id -ceq 'default77') 'Defaults must be exercised through the actual CLI defaults.'
-Assert-Selection ($plans[0].Names.Count -eq 77 -and ($plans | Where-Object Id -CEQ 'full82').Names.Count -eq 82) 'Default and full catalog counts changed.'
+Assert-Selection (@($plans | Where-Object Default).Count -eq 1 -and $plans[0].Id -ceq 'default78') 'Defaults must be exercised through the actual CLI defaults.'
+Assert-Selection ($plans[0].Names.Count -eq 78 -and ($plans | Where-Object Id -CEQ 'full83').Names.Count -eq 83) 'Default and full catalog counts changed.'
 $logoCase = @($plans | Where-Object Id -CEQ 'launch-logo')
 Assert-Selection ($logoCase.Count -eq 1 -and ($logoCase[0].Names -join ',') -ceq 'AMOLED black,Black and white launch logo') 'The launch logo needs its own case beside the switch it shows behind.'
 $copies = @($catalog.patches | Where-Object { @($_.options | Where-Object { $_.key -ceq 'packageName' }).Count })
@@ -248,7 +248,7 @@ $icons = "[resources] added resources: 3`r`n$iconLines$tail"
 $logos = "[resources] added resources: 3`r`n$logoLines$tail"
 $pickers = "[resources] added resources: 31`r`n$pickerLines$tail"
 $both = "[resources] added resources: 37`r`n$iconLines`r`n$pickerLines`r`n$logoLines$tail"
-$full = ($plans | Where-Object Id -CEQ 'full82').Names
+$full = ($plans | Where-Object Id -CEQ 'full83').Names
 $default = $plans[0].Names
 $logoOnly = ($plans | Where-Object Id -CEQ 'launch-logo').Names
 $pickerOnly = ($plans | Where-Object Id -CEQ 'app-icons').Names

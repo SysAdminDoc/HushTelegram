@@ -381,6 +381,12 @@ Use system font	Gunakan font sistem
 Bold, italic and code text use your phone's font instead of Telegram's built-in one. Restart Telegram to see the change.	Teks tebal, miring, dan kode memakai font ponsel Anda, bukan font bawaan Telegram. Mulai ulang Telegram untuk melihat perubahannya.
 AMOLED black	Hitam AMOLED
 Night and Dark themes use pure black screens. Message bubbles and menus keep their colors. Restart Telegram to see the change.	Tema Malam dan Gelap memakai layar hitam pekat. Gelembung pesan dan menu tetap berwarna. Mulai ulang Telegram untuk melihat perubahannya.
+# context: Switch title on the Look and feel page under AMOLED black, off by default. Android calls the same thing dynamic color or wallpaper colors: the phone picks an accent palette from the home screen wallpaper.
+Dynamic colors	Warna dinamis
+# context: Summary under that switch. Built-in themes are Telegram's Classic, Day, Dark, Night and Arctic. The ones you installed are .attheme files.
+Telegram's built-in themes use the colors your phone takes from its wallpaper. Themes you installed keep their own. Restart Telegram to see the change.	Tema bawaan Telegram memakai warna yang diambil ponsel Anda dari wallpaper-nya. Tema yang Anda pasang tetap memakai warnanya sendiri. Mulai ulang Telegram untuk melihat perubahannya.
+# context: That switch's summary on Android 11 and older, where the row is greyed out.
+Needs Android 12 or newer.	Memerlukan Android 12 atau yang lebih baru.
 Hide translate bar	Sembunyikan bilah terjemahan
 Chats in another language stop showing the translate bar at the top. Translate moves to the chat's menu, and a chat you're translating keeps its bar.	Obrolan dalam bahasa lain tidak lagi menampilkan bilah terjemahan di bagian atas. Terjemahkan pindah ke menu obrolan, dan obrolan yang sedang Anda terjemahkan tetap menampilkan bilahnya.
 # context: Conversations page switch title, below Hide translate bar. It hides the bar under a chat's top bar that shows the pinned message (Telegram's PinnedMessage strings).

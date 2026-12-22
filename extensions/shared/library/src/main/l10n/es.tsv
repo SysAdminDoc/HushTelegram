@@ -381,6 +381,12 @@ Use system font	Usar fuente del sistema
 Bold, italic and code text use your phone's font instead of Telegram's built-in one. Restart Telegram to see the change.	El texto en negrita, cursiva y de código usa la fuente de tu teléfono en lugar de la integrada en Telegram. Reinicia Telegram para ver el cambio.
 AMOLED black	Negro AMOLED
 Night and Dark themes use pure black screens. Message bubbles and menus keep their colors. Restart Telegram to see the change.	Los temas Noche y Oscuro usan pantallas de negro puro. Los globos de mensajes y los menús conservan sus colores. Reinicia Telegram para ver el cambio.
+# context: Switch title on the Look and feel page under AMOLED black, off by default. Android calls the same thing dynamic color or wallpaper colors: the phone picks an accent palette from the home screen wallpaper.
+Dynamic colors	Colores dinámicos
+# context: Summary under that switch. Built-in themes are Telegram's Classic, Day, Dark, Night and Arctic. The ones you installed are .attheme files.
+Telegram's built-in themes use the colors your phone takes from its wallpaper. Themes you installed keep their own. Restart Telegram to see the change.	Los temas integrados de Telegram usan los colores que tu teléfono toma de su fondo de pantalla. Los temas que instalaste conservan los suyos. Reinicia Telegram para ver el cambio.
+# context: That switch's summary on Android 11 and older, where the row is greyed out.
+Needs Android 12 or newer.	Necesita Android 12 o una versión posterior.
 Hide translate bar	Ocultar barra de traducción
 Chats in another language stop showing the translate bar at the top. Translate moves to the chat's menu, and a chat you're translating keeps its bar.	Los chats en otro idioma dejan de mostrar la barra de traducción arriba. Traducir pasa al menú del chat, y un chat que estás traduciendo conserva su barra.
 # context: Conversations page switch title, below Hide translate bar. It hides the bar under a chat's top bar that shows the pinned message (Telegram's PinnedMessage strings).

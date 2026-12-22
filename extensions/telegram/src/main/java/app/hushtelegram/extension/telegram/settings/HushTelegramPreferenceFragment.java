@@ -100,6 +100,7 @@ import app.hushtelegram.extension.telegram.misc.CustomFont;
 import app.hushtelegram.extension.telegram.misc.DataSaverDownloads;
 import app.hushtelegram.extension.telegram.misc.DeleteAccount;
 import app.hushtelegram.extension.telegram.misc.DuressWipe;
+import app.hushtelegram.extension.telegram.misc.DynamicColors;
 import app.hushtelegram.extension.telegram.misc.DoNotDisturb;
 import app.hushtelegram.extension.telegram.misc.FirebasePush;
 import app.hushtelegram.extension.telegram.misc.FolderIcons;
@@ -1894,6 +1895,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 on(pages, PatchFamily.AMOLED_BLACK).addPreference(lists);
                 on(pages, PatchFamily.AMOLED_BLACK).addPreference(listBackgroundRow(context));
             }
+        }
+        if (build.contains(PatchFamily.DYNAMIC_COLORS)) {
+            SwitchPreference dynamic = toggle(context, Settings.DYNAMIC_COLORS, L10n.t("Dynamic colors"), DynamicColors.supported()
+                    ? PatchFamily.DYNAMIC_COLORS.coverageSummary(L10n.t("Telegram's built-in themes use the colors your phone takes from its "
+                            + "wallpaper. Themes you installed keep their own. Restart Telegram to see the change."))
+                    : L10n.t("Needs Android 12 or newer."));
+            dynamic.setEnabled(DynamicColors.supported());
+            on(pages, PatchFamily.DYNAMIC_COLORS).addPreference(dynamic);
         }
         if (build.contains(PatchFamily.EXACT_NUMBERS)) {
             on(pages, PatchFamily.EXACT_NUMBERS).addPreference(toggle(context, Settings.EXACT_NUMBERS, L10n.t("Exact numbers"),

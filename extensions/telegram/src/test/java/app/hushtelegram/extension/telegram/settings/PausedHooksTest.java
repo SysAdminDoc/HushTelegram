@@ -302,6 +302,9 @@ public class PausedHooksTest {
                 app.hushtelegram.extension.telegram.misc.ListBackgroundForTests.forget(context);
             }
         }));
+        // A finished set of theme colors moves into the phone's palette.
+        probes.put(PatchFamily.DYNAMIC_COLORS, Collections.singletonList(
+                app.hushtelegram.extension.telegram.misc.DynamicColorsForTests::recolors));
         // A chat that isn't being translated answers that its translate bar is hidden, and the
         // pinned message bar answers hidden too.
         probes.put(PatchFamily.HIDE_TRANSLATE_BAR, Arrays.asList(

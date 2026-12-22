@@ -238,6 +238,29 @@ class AmoledBlackFixtureTest {
         }
     }
 
+    /** Both patches hook the color refresh, and nobody picks which one is applied first. */
+    @Test fun `dynamic colors go on before or after black themes`() {
+        for (build in Fixtures.declaredBuilds().filterNot { it.name.startsWith("plus") }) for (blackFirst in listOf(true, false)) {
+            val name = "${build.name}, ${if (blackFirst) "black first" else "dynamic first"}"
+            val context = context(build)
+            val colors = context.resolveDynamicColors()
+            assertEquals(name, emptyList<String>(), PatchLogCapture.warnings {
+                if (blackFirst) amoledBlackPatch.execute(context)
+                dynamicColorsPatch.execute(context)
+                if (!blackFirst) amoledBlackPatch.execute(context)
+            })
+            val refresh = colors.refresh.controlBody()
+            assertEquals("$name: the picture hears of the refresh first", "$LIST_BACKGROUND->refreshing()V", refresh[0].controlRef())
+            val recolor = refresh.indices.single { refresh[it].controlRef() == "$DYNAMIC_COLORS->recolor($SPARSE_INT_ARRAY" + "Ljava/lang/String;)V" }
+            assertEquals("$name: the finished set goes to use right after", Opcode.SPUT_OBJECT, refresh[recolor + 1].opcode)
+            assertEquals(name, 1, colors.lookup.controlBody().count { it.controlRef() == "$DYNAMIC_COLORS->color($SPARSE_INT_ARRAY" + "I)I" })
+            val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods
+            for (flag in listOf("dynamicColors", "amoledBlack", "listBackground")) {
+                assertEquals("$name: $flag", 1L, (status.single { it.origName == flag }.controlBody().first() as WideLiteralInstruction).wideLiteral)
+            }
+        }
+    }
+
     @Test fun `a build without the list targets keeps black themes and goes on without the picture`() {
         for (build in Fixtures.declaredBuilds()) {
             val mutations: List<Pair<String, (BytecodePatchContext, ListBackgroundSite) -> Unit>> = listOf(

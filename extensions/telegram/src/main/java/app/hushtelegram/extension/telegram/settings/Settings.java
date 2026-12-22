@@ -303,6 +303,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_amoled_black", FALSE, true);
 
     /**
+     * Telegram's built-in themes in the colors Android 12 and up take from the phone's wallpaper
+     * ({@link app.hushtelegram.extension.telegram.misc.DynamicColors}). Views keep the colors they were
+     * made with, so a change waits for a restart.
+     */
+    public static final BooleanSetting DYNAMIC_COLORS =
+            new BooleanSetting("hushtelegram_dynamic_colors", FALSE, true);
+
+    /**
      * A picture from the gallery behind Telegram's list pages, with their fills see-through over it
      * ({@link app.hushtelegram.extension.telegram.misc.ListBackground}). The picture is kept in
      * Telegram's own files on this phone.

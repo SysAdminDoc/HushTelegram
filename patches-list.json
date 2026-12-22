@@ -1467,6 +1467,63 @@
       "options": []
     },
     {
+      "name": "Dynamic colors",
+      "description": "Gives Telegram's built-in themes the colors your phone takes from its wallpaper, on Android 12 and up. Text stays as easy to read as before, and themes you installed keep their own colors. Starts off. Turn it on in HushTelegram settings > Look and feel, then restart Telegram.",
+      "category": "Theme",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "HushTelegram settings"
+      ],
+      "compatiblePackages": {
+        "org.telegram.messenger": [
+          "13.4.6"
+        ],
+        "org.telegram.messenger.web": [
+          "13.4.6"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "Telegram",
+          "packageName": "org.telegram.messenger",
+          "description": null,
+          "appIconColor": 2796526,
+          "signatures": [
+            "49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1"
+          ],
+          "targets": [
+            {
+              "version": "13.4.6",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 74211
+              }
+            }
+          ]
+        },
+        {
+          "name": "Telegram (telegram.org)",
+          "packageName": "org.telegram.messenger.web",
+          "description": null,
+          "appIconColor": 2796526,
+          "signatures": [
+            "49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1"
+          ],
+          "targets": [
+            {
+              "version": "13.4.6",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 74219
+              }
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Exact numbers",
       "description": "Shows member, subscriber, view, reply and reaction counts in full, like 12,345 instead of 12.3K. Starts off. Turn it on in HushTelegram settings > Look and feel.",
       "category": "Interface",

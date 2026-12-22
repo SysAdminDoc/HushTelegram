@@ -9,7 +9,7 @@
     { "id": "visit:tg://settings/folders", "kind": "visit", "link": "tg://settings/folders", "account": "signed in",
       "patches": ["Folders by chat type", "Hide folder tab counters"] },
     { "id": "visit:tg://settings/themes", "kind": "visit", "link": "tg://settings/themes", "account": "signed in",
-      "patches": ["AMOLED black", "Holiday look all year", "Use system font"] },
+      "patches": ["AMOLED black", "Dynamic colors", "Holiday look all year", "Use system font"] },
     { "id": "visit:tg://resolve?domain=telegram", "kind": "visit", "link": "tg://resolve?domain=telegram", "account": "signed in",
       "patches": ["Hide channel bar buttons", "Disable pull to next channel", "Hide recommendations"] },
     { "id": "settings:home", "kind": "settings-home", "patches": ["HushTelegram settings"] },

@@ -378,6 +378,12 @@ Use system font	Usar fonte do sistema
 Bold, italic and code text use your phone's font instead of Telegram's built-in one. Restart Telegram to see the change.	Texto em negrito, itálico e de código usa a fonte do seu celular em vez da que vem no Telegram. Reinicie o Telegram para ver a mudança.
 AMOLED black	Preto AMOLED
 Night and Dark themes use pure black screens. Message bubbles and menus keep their colors. Restart Telegram to see the change.	Os temas Noite e Escuro usam telas em preto puro. Os balões de mensagem e os menus mantêm suas cores. Reinicie o Telegram para ver a mudança.
+# context: Switch title on the Look and feel page under AMOLED black, off by default. Android calls the same thing dynamic color or wallpaper colors: the phone picks an accent palette from the home screen wallpaper.
+Dynamic colors	Cores dinâmicas
+# context: Summary under that switch. Built-in themes are Telegram's Classic, Day, Dark, Night and Arctic. The ones you installed are .attheme files.
+Telegram's built-in themes use the colors your phone takes from its wallpaper. Themes you installed keep their own. Restart Telegram to see the change.	Os temas integrados do Telegram usam as cores que o seu celular tira do papel de parede. Os temas que você instalou mantêm as deles. Reinicie o Telegram para ver a mudança.
+# context: That switch's summary on Android 11 and older, where the row is greyed out.
+Needs Android 12 or newer.	Precisa do Android 12 ou mais recente.
 Hide translate bar	Ocultar barra de tradução
 Chats in another language stop showing the translate bar at the top. Translate moves to the chat's menu, and a chat you're translating keeps its bar.	Conversas em outro idioma deixam de mostrar a barra de tradução no topo. Traduzir vai para o menu da conversa, e uma conversa que você está traduzindo mantém a barra.
 # context: Conversations page switch title, below Hide translate bar. It hides the bar under a chat's top bar that shows the pinned message (Telegram's PinnedMessage strings).

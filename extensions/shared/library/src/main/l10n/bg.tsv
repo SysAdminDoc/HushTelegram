@@ -378,6 +378,12 @@ Use system font	Системен шрифт
 Bold, italic and code text use your phone's font instead of Telegram's built-in one. Restart Telegram to see the change.	Удебеленият, курсивният и кодовият текст използват шрифта на телефона ви вместо вградения в Telegram. Рестартирайте Telegram, за да видите промяната.
 AMOLED black	AMOLED черно
 Night and Dark themes use pure black screens. Message bubbles and menus keep their colors. Restart Telegram to see the change.	Нощната и тъмната тема използват изцяло черни екрани. Балончетата със съобщения и менютата запазват цветовете си. Рестартирайте Telegram, за да видите промяната.
+# context: Switch title on the Look and feel page under AMOLED black, off by default. Android calls the same thing dynamic color or wallpaper colors: the phone picks an accent palette from the home screen wallpaper.
+Dynamic colors	Динамични цветове
+# context: Summary under that switch. Built-in themes are Telegram's Classic, Day, Dark, Night and Arctic. The ones you installed are .attheme files.
+Telegram's built-in themes use the colors your phone takes from its wallpaper. Themes you installed keep their own. Restart Telegram to see the change.	Вградените теми на Telegram използват цветовете, които телефонът ви взема от тапета си. Инсталираните от вас теми запазват своите. Рестартирайте Telegram, за да видите промяната.
+# context: That switch's summary on Android 11 and older, where the row is greyed out.
+Needs Android 12 or newer.	Изисква Android 12 или по-нова версия.
 Hide translate bar	Скриване на лентата за превод
 Chats in another language stop showing the translate bar at the top. Translate moves to the chat's menu, and a chat you're translating keeps its bar.	Чатовете на друг език вече не показват лентата за превод най-горе. Преводът се премества в менюто на чата, а чат, който превеждате, запазва лентата си.
 # context: Conversations page switch title, below Hide translate bar. It hides the bar under a chat's top bar that shows the pinned message (Telegram's PinnedMessage strings).

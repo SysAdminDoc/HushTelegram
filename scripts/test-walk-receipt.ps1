@@ -29,7 +29,7 @@ Assert-WalkContract ($signedOut -ccontains 'section:About' -and $signedOut -cnot
     'A signed-out walk needs the settings and not the screens past sign-in.'
 # A build without a family's patches doesn't need that family's screen.
 $noThemes = @(Get-WalkRequiredScenarios -Scenarios $scenarios -Account 'signed in' `
-        -Patches @($allPatches | Where-Object { @('AMOLED black', 'Holiday look all year', 'Use system font') -cnotcontains $_ }))
+        -Patches @($allPatches | Where-Object { @('AMOLED black', 'Dynamic colors', 'Holiday look all year', 'Use system font') -cnotcontains $_ }))
 Assert-WalkContract ($noThemes -cnotcontains 'visit:tg://settings/themes' -and $noThemes -ccontains 'visit:tg://settings/folders') `
     'The themes screen was required of a build with no theme patch, or another family dropped with it.'
 

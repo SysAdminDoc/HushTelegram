@@ -49,6 +49,7 @@ import app.hushtelegram.extension.shared.Logger;
 import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.settings.preference.ReopenSettingsAfterRestart;
 import app.hushtelegram.extension.telegram.misc.BlackTheme;
+import app.hushtelegram.extension.telegram.misc.DynamicColors;
 import app.hushtelegram.extension.telegram.misc.DuressWipe;
 import app.hushtelegram.extension.telegram.misc.FreeProxies;
 import app.hushtelegram.extension.telegram.misc.GhostButton;
@@ -396,6 +397,7 @@ public final class SettingsEntry {
             Logger.printException(() -> "Settings entry: onActivityCreate failure", ex);
         }
         BlackTheme.launchScreen(activity);
+        DynamicColors.screenCreated();
         RefreshRate.limit(activity);
     }
 

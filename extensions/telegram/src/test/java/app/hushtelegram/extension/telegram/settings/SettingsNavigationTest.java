@@ -320,6 +320,7 @@ public class SettingsNavigationTest {
         // The two background picture rows take Android 13, so this phone doesn't list them.
         assertEquals(-1, position(Settings.LIST_BACKGROUND.key));
         assertEquals(-1, position(HushTelegramPreferenceFragment.LIST_BACKGROUND_ROW));
+        assertEquals(position(Settings.AMOLED_BLACK.key) + 1, position(Settings.DYNAMIC_COLORS.key));
         assertEquals(position(Settings.USE_SYSTEM_FONT.key) + 1, position(HushTelegramPreferenceFragment.FONT_FILE_ROW));
         assertEquals(position(Settings.COPY_PROFILE_NAME.key) + 1, position(Settings.ADMIN_LIST.key));
         assertTrue(page.navigation.open(page.findPreference(Settings.HIDE_TRANSLATE_BAR.key)));

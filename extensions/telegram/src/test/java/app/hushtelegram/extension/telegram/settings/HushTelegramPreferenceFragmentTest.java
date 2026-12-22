@@ -161,6 +161,7 @@ public class HushTelegramPreferenceFragmentTest {
         ROW_TITLES.put(PatchFamily.HOLIDAY_LOOK, "New Year look all year");
         ROW_TITLES.put(PatchFamily.USE_SYSTEM_FONT, "Use system font");
         ROW_TITLES.put(PatchFamily.AMOLED_BLACK, "AMOLED black");
+        ROW_TITLES.put(PatchFamily.DYNAMIC_COLORS, "Dynamic colors");
         ROW_TITLES.put(PatchFamily.HIDE_TRANSLATE_BAR, "Hide translate bar");
         ROW_TITLES.put(PatchFamily.EXACT_NUMBERS, "Exact numbers");
         ROW_TITLES.put(PatchFamily.REVEAL_SPOILERS, "Reveal spoilers");
