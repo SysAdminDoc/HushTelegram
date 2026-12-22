@@ -1729,6 +1729,12 @@ Play video files in Telegram	在 Telegram 中播放视频文件
 A video sent as a file (MP4, MOV, MKV or WebM) shows as a video in the chat, and tapping it plays it in Telegram's player while it loads. Its arrow still saves it. Telegram's auto-download rules for videos apply to it.	以文件形式发送的视频（MP4、MOV、MKV 或 WebM）会在聊天中显示为视频，点按即可在加载时用 Telegram 的播放器播放。它的箭头仍可保存文件。Telegram 的视频自动下载规则同样适用.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that plays videos sent as files in Telegram's own player
 video files playing in Telegram's player	在 Telegram 播放器中播放视频文件
+# context: Title of a switch on the Playback page.
+Pause videos when you leave Telegram	离开 Telegram 时暂停视频
+# context: Summary of that switch. A round video is Telegram's round video message.
+A round video, or a video playing with sound in a chat, pauses when you switch apps or lock your phone, and stays paused until you tap it. Voice messages and music keep playing.	圆形视频，或在聊天中有声播放的视频，会在你切换应用或锁定手机时暂停，并一直保持暂停，直到你点按它。语音消息和音乐会继续播放.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that pauses a video when you leave the app.
+pausing videos when you leave Telegram	离开 Telegram 时暂停视频
 # context: a short toast. The phone has no app that can open the video, so it opens in Telegram's own viewer instead.
 No app can play this video	没有应用可以播放此视频
 # context: a short toast. The video couldn't be sent to the player app while it downloads, so it opens in Telegram's own viewer instead.

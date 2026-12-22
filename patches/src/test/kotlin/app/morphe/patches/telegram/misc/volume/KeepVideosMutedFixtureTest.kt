@@ -141,6 +141,7 @@ class KeepVideosMutedFixtureTest {
             }
             assertEquals(1L, status(context, "videoSeek"))
             assertEquals(1L, status(context, "videoFiles"))
+            assertEquals(1L, status(context, "backgroundVideo"))
             for ((signature, stock) in seekStock) {
                 assertSeekHooked("$name $signature", stock, seekMethod(context, seek, signature), seek.edits.filter { it.signature == signature })
             }
@@ -504,6 +505,9 @@ class KeepVideosMutedFixtureTest {
                 "missing video files flag" to { c, _ -> c.tgMutableClassDefBy(SETTINGS_STATUS).methods.removeAll { it.origName == "videoFiles" } },
                 "private video files hook" to { c, _ -> val h = c.tgMutableClassDefBy(VIDEO_FILES).methods.single { it.origName == "plays" }
                     h.accessFlags = h.accessFlags and AccessFlags.PUBLIC.value.inv() or AccessFlags.PRIVATE.value },
+                "missing background video flag" to { c, _ -> c.tgMutableClassDefBy(SETTINGS_STATUS).methods.removeAll { it.origName == "backgroundVideo" } },
+                "private background video stub" to { c, _ -> val h = c.tgMutableClassDefBy(BACKGROUND_VIDEO).methods.single { it.origName == "pause" }
+                    h.accessFlags = h.accessFlags and AccessFlags.PUBLIC.value.inv() or AccessFlags.PRIVATE.value },
                 "private video seek hook" to { c, _ -> val h = c.tgMutableClassDefBy(VIDEO_SEEK).methods.single { it.origName == "seekStep" }
                     h.accessFlags = h.accessFlags and AccessFlags.PUBLIC.value.inv() or AccessFlags.PRIVATE.value },
             )
@@ -520,13 +524,13 @@ class KeepVideosMutedFixtureTest {
     private fun context(build: File) = PatchContexts.of(ExtensionDex.classes() + hosts(build))
     private fun status(c: BytecodePatchContext, name: String) =
         (c.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == name }.controlBody().first() as WideLiteralInstruction).wideLiteral
-    private fun completeState(build: File, c: BytecodePatchContext) = (hosts(build).map { it.type } + listOf(VOLUME_KEYS, VIDEO_TURN, VIDEO_UPRIGHT, VIDEO_SOUND, VIDEO_TRACKS, EXTERNAL_VIDEO, VIDEO_SEEK, VIDEO_FILES, SETTINGS_STATUS))
+    private fun completeState(build: File, c: BytecodePatchContext) = (hosts(build).map { it.type } + listOf(VOLUME_KEYS, VIDEO_TURN, VIDEO_UPRIGHT, VIDEO_SOUND, VIDEO_TRACKS, EXTERNAL_VIDEO, VIDEO_SEEK, VIDEO_FILES, BACKGROUND_VIDEO, SETTINGS_STATUS))
         .filter { c.tgClassDefByOrNull(it) != null }.associateWith { type -> c.tgMutableClassDefBy(type).let { cls ->
             listOf(cls.accessFlags, cls.methods.map { key(it) to stateDigest(it.state()) }) } }
     private fun hostState(build: File, c: BytecodePatchContext, except: Set<String>) = hosts(build)
         .flatMap { c.tgMutableClassDefBy(it.type).methods }.filter { key(it) !in except }.associate { key(it) to stateDigest(it.state()) }
 
-    private fun hosts(build: File): List<ClassDef> {
+    internal fun hosts(build: File): List<ClassDef> {
         val identity = FixtureDex.inputIdentity(build)
         return HOSTS[identity]?.get() ?: loadHosts(build).also {
             if (HOSTS.size >= 2) HOSTS.clear()
@@ -587,7 +591,7 @@ class KeepVideosMutedFixtureTest {
                 .filter { it !in known && !it.startsWith("Ljava/") && !it.startsWith("Landroid/") && !it.startsWith("Lorg/telegram/messenger/") }.toSet()
         }
         return ((listOf(launch) + FixtureDex.classes(build, chats).values + playerDefs + tracks).map(ImmutableClassDef::of) + turns +
-            externalVideoHosts(build) + videoFilesHosts(build)).distinctBy { it.type }
+            externalVideoHosts(build) + videoFilesHosts(build) + backgroundVideoHosts(build)).distinctBy { it.type }
     }
 
     /** Every app class a method names: owners, field types, parameters, results and the types it makes. */

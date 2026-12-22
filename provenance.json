@@ -215,6 +215,7 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VolumeKeys.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VideoTurn.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VideoUpright.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/BackgroundVideo.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VideoSound.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VideoTracks.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/KeepAlive.java",

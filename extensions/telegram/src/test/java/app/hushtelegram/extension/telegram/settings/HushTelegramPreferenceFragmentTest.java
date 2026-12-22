@@ -792,6 +792,13 @@ public class HushTelegramPreferenceFragmentTest {
             // Videos follow the phone as Telegram has it until the switch is turned on.
             assertFalse(Settings.VIDEO_ONLY_FROM_BUTTON.key,
                     ((SwitchPreference) page.findPreference(Settings.VIDEO_ONLY_FROM_BUTTON.key)).isChecked());
+            assertEquals("Pause videos when you leave Telegram", String.valueOf(page.findPreference(Settings.PAUSE_BACKGROUND_VIDEO.key).getTitle()));
+            assertEquals("A round video, or a video playing with sound in a chat, pauses when you switch apps or lock your phone, "
+                    + "and stays paused until you tap it. Voice messages and music keep playing.",
+                    String.valueOf(page.findPreference(Settings.PAUSE_BACKGROUND_VIDEO.key).getSummary()));
+            // They play on as Telegram has it until the switch is turned on.
+            assertFalse(Settings.PAUSE_BACKGROUND_VIDEO.key,
+                    ((SwitchPreference) page.findPreference(Settings.PAUSE_BACKGROUND_VIDEO.key)).isChecked());
             assertEquals("Audio track and subtitles", String.valueOf(page.findPreference(Settings.VIDEO_TRACKS.key).getTitle()));
             assertEquals("A video's settings menu gets Audio track when the video has more than one, and Subtitles when it "
                     + "has any. The subtitles you pick show over the video.",

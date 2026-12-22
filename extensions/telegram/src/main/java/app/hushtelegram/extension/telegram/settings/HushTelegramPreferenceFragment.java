@@ -1644,6 +1644,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             if (PatchFamily.Capability.VIDEO_SEEK.installed()) {
                 on(pages, PatchFamily.KEEP_VIDEOS_MUTED).addPreference(videoSeekRow(context));
             }
+            if (PatchFamily.Capability.BACKGROUND_VIDEO.installed()) {
+                on(pages, PatchFamily.KEEP_VIDEOS_MUTED).addPreference(toggle(context, Settings.PAUSE_BACKGROUND_VIDEO,
+                        L10n.t("Pause videos when you leave Telegram"), L10n.t("A round video, or a video playing with sound"
+                                + " in a chat, pauses when you switch apps or lock your phone, and stays paused until you"
+                                + " tap it. Voice messages and music keep playing.")));
+            }
         }
         if (build.contains(PatchFamily.VOICE_ONE_AT_A_TIME)) {
             on(pages, PatchFamily.VOICE_ONE_AT_A_TIME).addPreference(toggle(context, Settings.VOICE_ONE_AT_A_TIME, L10n.t("Play voice messages one at a time"),

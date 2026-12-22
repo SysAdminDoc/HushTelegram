@@ -66,6 +66,7 @@ val keepVideosMutedPatch = bytecodePatch(
         val files = resolveVideoFiles()
         requireExternalVideoRuntime()
         val external = resolveExternalVideo()
+        val background = resolveBackgroundVideo()
         // Assembled on a copy first, so a refusal leaves the app untouched.
         site.replace(MutableMethod(ImmutableMethod.of(site.dispatch)))
         turn.rehearse()
@@ -117,6 +118,13 @@ val keepVideosMutedPatch = bytecodePatch(
             enableCapability("videoFiles")
         } else {
             patchLog.warning("Keep videos muted on volume keys: ${files.missing}. The patch goes on without playing video files in Telegram's player.")
+        }
+        // Only its stubs: the extension hears from Android when Telegram's last screen is gone.
+        if (background.missing == null) {
+            writeBackgroundVideoStubs(background.site!!)
+            enableCapability("backgroundVideo")
+        } else {
+            patchLog.warning("Keep videos muted on volume keys: ${background.missing}. The patch goes on without pausing videos when you leave Telegram.")
         }
         // Last: it goes in at the top of a method the edits above may also reach further down.
         if (external.missing == null) {

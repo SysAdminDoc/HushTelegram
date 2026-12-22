@@ -190,6 +190,7 @@ public final class SettingsBackup {
             Settings.VIDEO_TRACKS,
             Settings.EXTERNAL_PLAYER,
             Settings.VIDEO_FILES,
+            Settings.PAUSE_BACKGROUND_VIDEO,
             Settings.SWIPE_BACK_ON_PROFILES,
             Settings.HIDE_PHONE_NUMBER,
             Settings.SHARE_NUMBER_UNTICKED,

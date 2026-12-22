@@ -123,6 +123,7 @@ public final class SettingsStatus {
     public static boolean externalPlayer() { return false; }
     public static boolean videoSeek() { return false; }
     public static boolean videoFiles() { return false; }
+    public static boolean backgroundVideo() { return false; }
     public static boolean swipeBackOnProfiles() { return false; }
     public static boolean hidePhoneNumber() { return false; }
     public static boolean shareNumberUnticked() { return false; }

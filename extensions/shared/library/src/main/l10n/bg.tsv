@@ -1757,6 +1757,12 @@ Play video files in Telegram	Възпроизвеждане на видеофа�
 A video sent as a file (MP4, MOV, MKV or WebM) shows as a video in the chat, and tapping it plays it in Telegram's player while it loads. Its arrow still saves it. Telegram's auto-download rules for videos apply to it.	Видео, изпратено като файл (MP4, MOV, MKV или WebM), се показва като видео в чата и при докосване се възпроизвежда в плейъра на Telegram, докато се зарежда. Стрелката му все още го запазва. За него важат правилата на Telegram за автоматично изтегляне на видео.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that plays videos sent as files in Telegram's own player
 video files playing in Telegram's player	възпроизвеждането на видеофайлове в плейъра на Telegram
+# context: Title of a switch on the Playback page.
+Pause videos when you leave Telegram	Пауза на видеоклиповете при излизане от Telegram
+# context: Summary of that switch. A round video is Telegram's round video message.
+A round video, or a video playing with sound in a chat, pauses when you switch apps or lock your phone, and stays paused until you tap it. Voice messages and music keep playing.	Кръгло видеосъобщение или видеоклип, който се възпроизвежда със звук в чат, спира на пауза, когато преминете към друго приложение или заключите телефона, и остава на пауза, докато не го докоснете. Гласовите съобщения и музиката продължават.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that pauses a video when you leave the app.
+pausing videos when you leave Telegram	пауза на видеоклиповете при излизане от Telegram
 # context: a short toast. The phone has no app that can open the video, so it opens in Telegram's own viewer instead.
 No app can play this video	Няма приложение за това видео
 # context: a short toast. The video couldn't be sent to the player app while it downloads, so it opens in Telegram's own viewer instead.

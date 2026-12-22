@@ -457,6 +457,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_video_only_from_button", FALSE);
 
     /**
+     * A round video, or a video playing with sound in a chat, pauses once Telegram is left and waits
+     * for a tap ({@link app.hushtelegram.extension.telegram.misc.BackgroundVideo}). Telegram pauses
+     * the one in its viewer itself.
+     */
+    public static final BooleanSetting PAUSE_BACKGROUND_VIDEO =
+            new BooleanSetting("hushtelegram_pause_background_video", FALSE);
+
+    /**
      * Videos open in the viewer without sound until a volume key gives that video its sound (#61).
      */
     public static final BooleanSetting VIDEO_STARTS_SILENT =

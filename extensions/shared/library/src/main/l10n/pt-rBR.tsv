@@ -1758,6 +1758,12 @@ Play video files in Telegram	Reproduzir arquivos de vídeo no Telegram
 A video sent as a file (MP4, MOV, MKV or WebM) shows as a video in the chat, and tapping it plays it in Telegram's player while it loads. Its arrow still saves it. Telegram's auto-download rules for videos apply to it.	Um vídeo enviado como arquivo (MP4, MOV, MKV ou WebM) aparece como vídeo no chat, e tocar nele o reproduz no player do Telegram enquanto carrega. A seta dele continua salvando o arquivo. As regras de download automático de vídeos do Telegram valem para ele.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that plays videos sent as files in Telegram's own player
 video files playing in Telegram's player	reproduzir arquivos de vídeo no player do Telegram
+# context: Title of a switch on the Playback page.
+Pause videos when you leave Telegram	Pausar vídeos ao sair do Telegram
+# context: Summary of that switch. A round video is Telegram's round video message.
+A round video, or a video playing with sound in a chat, pauses when you switch apps or lock your phone, and stays paused until you tap it. Voice messages and music keep playing.	Um vídeo redondo, ou um vídeo tocando com som em um chat, pausa quando você troca de app ou bloqueia o celular, e continua pausado até você tocar nele. Mensagens de voz e música continuam tocando.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that pauses a video when you leave the app.
+pausing videos when you leave Telegram	pausar vídeos ao sair do Telegram
 # context: a short toast. The phone has no app that can open the video, so it opens in Telegram's own viewer instead.
 No app can play this video	Nenhum app consegue reproduzir este vídeo
 # context: a short toast. The video couldn't be sent to the player app while it downloads, so it opens in Telegram's own viewer instead.
