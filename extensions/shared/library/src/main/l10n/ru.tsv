@@ -3036,3 +3036,5 @@ Shows the classic Join and Mute buttons at the bottom of channels instead of the
 classic channel bottom bar	классическую нижнюю панель каналов
 Add to News	Добавить в новости
 Remove from News	Убрать из новостей
+# context: short message when the Passkeys row in Telegram's Privacy and Security is tapped after the account's last passkey was deleted; Telegram's label for that row is its string Passkey
+This account has no passkeys.	У этого аккаунта нет ключей доступа.

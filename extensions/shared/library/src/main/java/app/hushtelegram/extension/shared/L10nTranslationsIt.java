@@ -21,7 +21,7 @@ final class L10nTranslationsIt {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(3702);
+        Map<String, String> table = new HashMap<>(3704);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -3045,6 +3045,8 @@ final class L10nTranslationsIt {
                 "Non c'\u00e8 cronologia delle modifiche da cancellare.");
         table.put("These chats follow Ghost mode again.",
                 "Queste chat seguono di nuovo la Modalit\u00e0 fantasma.");
+        table.put("This account has no passkeys.",
+                "Questo account non ha passkey.");
         table.put("This account is powered off.",
                 "Questo account \u00e8 spento.");
         table.put("This app hasn't seen that ID yet",
@@ -3127,11 +3129,11 @@ final class L10nTranslationsIt {
                 "Prova");
         table.put("Try a different word or clear the search.",
                 "Prova una parola diversa o cancella la ricerca.");
-        table.put("Try a message",
-                "Prova un messaggio");
     }
 
     private static void fill25(Map<String, String> table) {
+        table.put("Try a message",
+                "Prova un messaggio");
         table.put("Try a message below to see which line would hide it. It isn't saved anywhere.",
                 "Prova un messaggio qui sotto per vedere quale riga lo nasconderebbe. Non viene salvato da nessuna parte.");
         table.put("Try again, or go back to Telegram.",
@@ -3250,11 +3252,11 @@ final class L10nTranslationsIt {
                 "Segnalazioni di utilizzo");
         table.put("Usage reports and call diagnostics",
                 "Segnalazioni di utilizzo e diagnostica delle chiamate");
-        table.put("Use 4 digits, the same length as your Telegram passcode.",
-                "Usa 4 cifre, la stessa lunghezza del tuo codice di Telegram.");
     }
 
     private static void fill26(Map<String, String> table) {
+        table.put("Use 4 digits, the same length as your Telegram passcode.",
+                "Usa 4 cifre, la stessa lunghezza del tuo codice di Telegram.");
         table.put("Use Google",
                 "Usa Google");
         table.put("Use normal paste",
@@ -3373,11 +3375,11 @@ final class L10nTranslationsIt {
                 "Quando elimini messaggi in una chat con una persona, la casella Elimina anche per\u2026 di Telegram parte gi\u00e0 spuntata, quindi i messaggi vengono eliminati per entrambi. Deselezionala per eliminarli solo per te.");
         table.put("When you remove or reorder photos that each have a caption, every caption stays with its own photo.",
                 "Quando rimuovi o riordini foto che hanno ciascuna una didascalia, ogni didascalia resta con la propria foto.");
-        table.put("When you send a link to a site in your rules, its preview comes from the other site the rule names, like fixupx.com for x.com. Your message keeps the link you typed.",
-                "Quando invii un link a un sito presente nelle tue regole, la sua anteprima proviene dall'altro sito indicato dalla regola, come fixupx.com per x.com. Il tuo messaggio mantiene il link che hai digitato.");
     }
 
     private static void fill27(Map<String, String> table) {
+        table.put("When you send a link to a site in your rules, its preview comes from the other site the rule names, like fixupx.com for x.com. Your message keeps the link you typed.",
+                "Quando invii un link a un sito presente nelle tue regole, la sua anteprima proviene dall'altro sito indicato dalla regola, come fixupx.com per x.com. Il tuo messaggio mantiene il link che hai digitato.");
         table.put("When you send a message in a chat, the read receipt Ghost mode held back there goes out too, so your other devices stop showing it unread. Works with Ghost mode and No read receipts on.",
                 "Quando invii un messaggio in una chat, viene inviata anche la conferma di lettura che la Modalit\u00e0 fantasma aveva trattenuto l\u00ec, cos\u00ec gli altri tuoi dispositivi non la mostrano pi\u00f9 come non letta. Funziona con Modalit\u00e0 fantasma e Nessuna conferma di lettura attive.");
         table.put("When you sign up a phone number that's new to Telegram, people who have it saved aren't told you joined. Accounts that already exist aren't affected.",
@@ -3496,11 +3498,11 @@ final class L10nTranslationsIt {
                 "un'immagine dietro le liste");
         table.put("account deletion",
                 "eliminazione account");
-        table.put("account registration dates",
-                "le date di registrazione degli account");
     }
 
     private static void fill28(Map<String, String> table) {
+        table.put("account registration dates",
+                "le date di registrazione degli account");
         table.put("admin tools in a chat's menu",
                 "gli strumenti di amministrazione nel menu di una chat");
         table.put("asking before a typed message goes out",
@@ -3619,11 +3621,11 @@ final class L10nTranslationsIt {
                 "la rotazione del video a schermo intero in entrambi i lati");
         table.put("gallery folder for saved photos and videos",
                 "la cartella galleria per foto e video salvati");
-        table.put("hidden chats in the unread counts",
-                "le chat nascoste nei contatori dei non letti");
     }
 
     private static void fill29(Map<String, String> table) {
+        table.put("hidden chats in the unread counts",
+                "le chat nascoste nei contatori dei non letti");
         table.put("hiding messages for you",
                 "nascondere i messaggi per te");
         table.put("hiding names in those screenshots",
@@ -3742,11 +3744,11 @@ final class L10nTranslationsIt {
                 "l'invio della foto di un'anteprima del link");
         table.put("share button beside channel posts",
                 "pulsante Condividi accanto ai post dei canali");
-        table.put("share sheet comments",
-                "commenti del menu di condivisione");
     }
 
     private static void fill30(Map<String, String> table) {
+        table.put("share sheet comments",
+                "commenti del menu di condivisione");
         table.put("shared link tracking",
                 "il tracciamento dei link condivisi");
         table.put("showing a message's or profile's JSON",

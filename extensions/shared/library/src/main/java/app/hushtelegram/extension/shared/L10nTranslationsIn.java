@@ -21,7 +21,7 @@ final class L10nTranslationsIn {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(3702);
+        Map<String, String> table = new HashMap<>(3704);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -3045,6 +3045,8 @@ final class L10nTranslationsIn {
                 "Tidak ada riwayat edit untuk dihapus.");
         table.put("These chats follow Ghost mode again.",
                 "Obrolan ini kembali mengikuti Mode hantu.");
+        table.put("This account has no passkeys.",
+                "Akun ini tidak punya passkey.");
         table.put("This account is powered off.",
                 "Akun ini sedang mati.");
         table.put("This app hasn't seen that ID yet",
@@ -3127,11 +3129,11 @@ final class L10nTranslationsIn {
                 "Coba");
         table.put("Try a different word or clear the search.",
                 "Coba kata lain atau hapus pencarian.");
-        table.put("Try a message",
-                "Coba pesan");
     }
 
     private static void fill25(Map<String, String> table) {
+        table.put("Try a message",
+                "Coba pesan");
         table.put("Try a message below to see which line would hide it. It isn't saved anywhere.",
                 "Coba pesan di bawah untuk melihat baris mana yang akan menyembunyikannya. Pesan itu tidak disimpan di mana pun.");
         table.put("Try again, or go back to Telegram.",
@@ -3250,11 +3252,11 @@ final class L10nTranslationsIn {
                 "Laporan penggunaan");
         table.put("Usage reports and call diagnostics",
                 "Laporan penggunaan dan diagnostik panggilan");
-        table.put("Use 4 digits, the same length as your Telegram passcode.",
-                "Gunakan 4 angka, sama panjang dengan kode sandi Telegram-mu.");
     }
 
     private static void fill26(Map<String, String> table) {
+        table.put("Use 4 digits, the same length as your Telegram passcode.",
+                "Gunakan 4 angka, sama panjang dengan kode sandi Telegram-mu.");
         table.put("Use Google",
                 "Pakai Google");
         table.put("Use normal paste",
@@ -3373,11 +3375,11 @@ final class L10nTranslationsIn {
                 "Saat Anda menghapus pesan di chat dengan seseorang, kotak Hapus juga untuk\u2026 dari Telegram sudah dicentang, jadi pesan dihapus untuk Anda berdua. Hapus centangnya untuk menghapus hanya untuk Anda.");
         table.put("When you remove or reorder photos that each have a caption, every caption stays with its own photo.",
                 "Saat kamu menghapus atau mengurutkan ulang foto yang masing-masing punya keterangan, setiap keterangan tetap pada fotonya sendiri.");
-        table.put("When you send a link to a site in your rules, its preview comes from the other site the rule names, like fixupx.com for x.com. Your message keeps the link you typed.",
-                "Saat Anda mengirim tautan ke situs dalam aturan Anda, pratinjaunya diambil dari situs lain yang disebut aturan itu, misalnya fixupx.com untuk x.com. Pesan Anda tetap memuat tautan yang Anda ketik.");
     }
 
     private static void fill27(Map<String, String> table) {
+        table.put("When you send a link to a site in your rules, its preview comes from the other site the rule names, like fixupx.com for x.com. Your message keeps the link you typed.",
+                "Saat Anda mengirim tautan ke situs dalam aturan Anda, pratinjaunya diambil dari situs lain yang disebut aturan itu, misalnya fixupx.com untuk x.com. Pesan Anda tetap memuat tautan yang Anda ketik.");
         table.put("When you send a message in a chat, the read receipt Ghost mode held back there goes out too, so your other devices stop showing it unread. Works with Ghost mode and No read receipts on.",
                 "Saat Anda mengirim pesan di sebuah obrolan, laporan dibaca yang ditahan Mode hantu di sana ikut terkirim, sehingga perangkat Anda yang lain tidak lagi menampilkannya belum dibaca. Berfungsi saat Mode hantu dan Tanpa laporan dibaca aktif.");
         table.put("When you sign up a phone number that's new to Telegram, people who have it saved aren't told you joined. Accounts that already exist aren't affected.",
@@ -3496,11 +3498,11 @@ final class L10nTranslationsIn {
                 "gambar di balik daftar");
         table.put("account deletion",
                 "penghapusan akun");
-        table.put("account registration dates",
-                "tanggal pendaftaran akun");
     }
 
     private static void fill28(Map<String, String> table) {
+        table.put("account registration dates",
+                "tanggal pendaftaran akun");
         table.put("admin tools in a chat's menu",
                 "alat admin di menu chat");
         table.put("asking before a typed message goes out",
@@ -3619,11 +3621,11 @@ final class L10nTranslationsIn {
                 "putaran video layar penuh ke dua arah");
         table.put("gallery folder for saved photos and videos",
                 "folder galeri untuk foto dan video yang disimpan");
-        table.put("hidden chats in the unread counts",
-                "obrolan tersembunyi dalam jumlah belum dibaca");
     }
 
     private static void fill29(Map<String, String> table) {
+        table.put("hidden chats in the unread counts",
+                "obrolan tersembunyi dalam jumlah belum dibaca");
         table.put("hiding messages for you",
                 "menyembunyikan pesan hanya untukmu");
         table.put("hiding names in those screenshots",
@@ -3742,11 +3744,11 @@ final class L10nTranslationsIn {
                 "mengirim foto dari pratinjau tautan");
         table.put("share button beside channel posts",
                 "tombol bagikan di samping postingan kanal");
-        table.put("share sheet comments",
-                "komentar di lembar berbagi");
     }
 
     private static void fill30(Map<String, String> table) {
+        table.put("share sheet comments",
+                "komentar di lembar berbagi");
         table.put("shared link tracking",
                 "pelacakan tautan yang dibagikan");
         table.put("showing a message's or profile's JSON",
