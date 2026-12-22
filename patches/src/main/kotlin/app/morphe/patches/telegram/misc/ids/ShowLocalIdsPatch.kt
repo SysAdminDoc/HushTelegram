@@ -65,6 +65,8 @@ val showLocalIdsPatch = bytecodePatch(
         val (joinDates, joinDatesMissing) = resolveMemberJoinDates()
         // And forward dates, in the two places a bubble writes Forwarded from.
         val (forwardDates, forwardDatesMissing) = resolveForwardDates()
+        // And media sizes, on the label a picture already has room for and after a length.
+        val (mediaSizes, mediaSizesMissing) = resolveMediaSizes()
         // And the long press on a profile's name (#145); its menu row rides on the ID rows' hook.
         val (namePress, namePressMissing) = resolveProfileNamePress(plan)
         // And the administrators list, whose stubs are rehearsed here and written last.
@@ -117,6 +119,12 @@ val showLocalIdsPatch = bytecodePatch(
         } else {
             patchLog.warning("Show user and chat IDs: $forwardDatesMissing. The patch goes on without forward dates.")
         }
+        if (mediaSizes != null) {
+            mediaSizes.applyTo(this)
+            enableCapability("mediaSizes")
+        } else {
+            patchLog.warning("Show user and chat IDs: $mediaSizesMissing. The patch goes on without file sizes on media.")
+        }
         if (namePress != null) {
             namePress.applyTo()
             enableCapability("profileNamePress")
@@ -162,7 +170,7 @@ internal data class LocalIdsPlan(
 }
 
 internal fun BytecodePatchContext.resolveLocalIds(): LocalIdsPlan {
-    listOf("showLocalIds", "profileLocalIds", "registrationDate", "memberJoinDates", "forwardDates", "adminList").forEach(::requireStatusMethod)
+    listOf("showLocalIds", "profileLocalIds", "registrationDate", "memberJoinDates", "forwardDates", "mediaSizes", "adminList").forEach(::requireStatusMethod)
     controlHook(LOCAL_IDS, "addToProfile", listOf("Landroid/view/View;", "J", "J"), "V")
     controlHook(LOCAL_IDS, "nativeAddRow", listOf("Ljava/lang/Object;", "Ljava/lang/String;"), "Landroid/view/View;")
     controlHook(LOCAL_IDS, "nativeDismiss", listOf("Ljava/lang/Object;"), "V")

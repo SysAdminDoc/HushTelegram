@@ -142,6 +142,8 @@ public final class SettingsBackup {
             Settings.REGISTRATION_DATE,
             Settings.MEMBER_JOIN_DATES,
             Settings.FORWARD_DATES,
+            Settings.MEDIA_SIZES,
+            Settings.STICKER_SIZES,
             Settings.SPECIAL_CONTACTS,
             Settings.LOCAL_NAMES,
             Settings.COPY_PROFILE_NAME,

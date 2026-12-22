@@ -8,6 +8,7 @@ import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
+import app.morphe.stateDigest
 import app.morphe.util.names.inTelegramPackage
 import app.morphe.util.names.loadsInt
 import app.morphe.util.names.origRef
@@ -122,6 +123,8 @@ class LocalControlsFixtureTest {
             // So do member join dates', which the member list test below holds to the stock code.
             val hooked = setOf(plan.method, special.putUser, special.updates) + context.resolveMemberJoinDates().first!!.methods +
                 context.resolveForwardDates().first!!.methods +
+                // And file sizes on media, which MediaSizesFixtureTest holds to it.
+                context.resolveMediaSizes().first!!.methods +
                 // And Rename on this phone's, which LocalNamesFixtureTest holds to the stock code.
                 context.resolveLocalNames().first!!.methods
             // The long press on the profile's name goes in as the profile's view returns.
@@ -302,7 +305,7 @@ class LocalControlsFixtureTest {
             }
             val stock = plan.methods.associate { key(it) to ImmutableMethod.of(it) }
             val sites = plan.methods.associate { key(it) to plan.sites(it) }
-            val hooked = setOf(local, special.putUser, special.updates) + plan.methods + context.resolveForwardDates().first!!.methods +
+            val hooked = setOf(local, special.putUser, special.updates) + plan.methods + context.resolveForwardDates().first!!.methods + context.resolveMediaSizes().first!!.methods +
                 context.resolveLocalNames().first!!.methods + context.resolveProfileNamePress(context.resolveLocalIds()).first!!.method
             val untouched = hostState(build, context, hooked)
             assertEquals(emptyList<String>(), PatchLogCapture.warnings { showLocalIdsPatch.execute(context) })
@@ -459,7 +462,7 @@ class LocalControlsFixtureTest {
             assertEquals("${build.name}: one class draws both", plan.line.definingClass, plan.compact.definingClass)
             val stock = plan.methods.associate { key(it) to ImmutableMethod.of(it) }
             val sites = plan.methods.associate { key(it) to plan.sites(it) }
-            val hooked = setOf(local, special.putUser, special.updates) + joinDates.methods + plan.methods + context.resolveLocalNames().first!!.methods +
+            val hooked = setOf(local, special.putUser, special.updates) + joinDates.methods + plan.methods + context.resolveLocalNames().first!!.methods + context.resolveMediaSizes().first!!.methods +
                 context.resolveProfileNamePress(context.resolveLocalIds()).first!!.method
             val untouched = hostState(build, context, hooked)
             assertEquals(emptyList<String>(), PatchLogCapture.warnings { showLocalIdsPatch.execute(context) })
@@ -553,6 +556,21 @@ class LocalControlsFixtureTest {
             assertEquals("${build.name} $name: the stub keeps answering 0", listOf(Opcode.CONST_4, Opcode.RETURN), date.map { it.opcode })
             flags(c, ID_FLAGS - "forwardDates" + "specialContacts" + "localNames" + "profileNamePress", true)
             flags(c, listOf("forwardDates"), false)
+        }
+    }
+
+    @Test fun `profile IDs go in without file sizes on media when the label on a picture changed`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val c = context(build)
+            val plan = c.resolveMediaSizes().first!!
+            plan.overlays.replaceInstruction(plan.labelled - 1, "nop")
+            val stock = plan.methods.associate { key(it) to it.state() }
+            val warnings = PatchLogCapture.warnings { showLocalIdsPatch.execute(c) }
+            assertEquals("${build.name}: $warnings", 1, warnings.size)
+            assertTrue("${build.name}: $warnings", "goes on without file sizes on media" in warnings.single())
+            assertEquals("${build.name}: the cell keeps its code", stock, plan.methods.associate { key(it) to it.state() })
+            flags(c, ID_FLAGS - "mediaSizes" + "specialContacts" + "localNames" + "profileNamePress", true)
+            flags(c, listOf("mediaSizes"), false)
         }
     }
 
@@ -707,7 +725,7 @@ class LocalControlsFixtureTest {
         listOf(NORMAL_PASTE, LOCAL_IDS, DOUBLE_TAP_REACTIONS, SETTINGS_STATUS)).filter { c.tgClassDefByOrNull(it) != null }
         .associateWith { c.tgMutableClassDefBy(it).state() }
     private fun hostState(build: File, c: BytecodePatchContext, except: Set<Method>) = hosts(build).flatMap { c.tgMutableClassDefBy(it.type).methods }
-        .filter { it !in except }.associate { key(it) to it.state() }
+        .filter { it !in except }.associate { key(it) to stateDigest(it.state()) }
 
     private fun hosts(build: File): List<ClassDef> {
         val identity = FixtureDex.inputIdentity(build)
@@ -721,7 +739,7 @@ class LocalControlsFixtureTest {
     private fun loadHosts(build: File): List<ClassDef> {
         val result = FixtureDex.classesWhere(build, { true }) { method ->
             method.origDefiningClass == PROFILE || method.origName == "onTextContextMenuItem" || method.origName == "onDoubleTap" ||
-                method.controlBody().let { body -> body.any { it.controlRef() == DOUBLE_TAP_CHOICE } || joinDateHost(body) ||
+                method.controlBody().let { body -> body.any { it.controlRef() == DOUBLE_TAP_CHOICE } || joinDateHost(body) || body.any { it.controlString() == MS_LABEL_PAINT } ||
                     body.any { it.loadsInt() && it.controlRef() == FD_FORWARDED_FROM } }
         }.associateByTo(linkedMapOf()) { it.type }
         val profile = result.getValue(PROFILE)
@@ -743,7 +761,7 @@ class LocalControlsFixtureTest {
         // Use normal paste also reads the entities method Mention by ID hooks. LocaleController holds the
         // getString(int) wrapper whose forwarded call 13.2 inlined into the profile's Send Gram title.
         result.putAll(FixtureDex.classes(build, setOf(boundMenu, "Lorg/telegram/messenger/R\$drawable;", "Lorg/telegram/messenger/MediaDataController;",
-            "Lorg/telegram/messenger/LocaleController;", LN_STORAGE, LN_CONTACTS, "Lorg/telegram/tgnet/ConnectionsManager;") + PROFILE_DC_TYPES + JD_TYPES + setOf(FD_MESSAGE, FD_TL_MESSAGE, FD_FWD_HEADER) +
+            "Lorg/telegram/messenger/LocaleController;", LN_STORAGE, LN_CONTACTS, "Lorg/telegram/tgnet/ConnectionsManager;") + PROFILE_DC_TYPES + JD_TYPES + setOf(FD_MESSAGE, FD_TL_MESSAGE, FD_FWD_HEADER) + MS_TYPES +
             ADMIN_LIST_TYPES))
         // Rename on this phone's mentions, with only the methods that make one: the rest of the chat
         // screen's classes would hand the other patches here places whose own classes this slice leaves out.
@@ -828,7 +846,7 @@ class LocalControlsFixtureTest {
             assertEquals("$case: stock exceptional path $i", code(a.exceptional[i], before).map(::target), code(b.exceptional[moved(i)], after))
         }
     }
-    private fun ClassDef.state() = listOf(accessFlags, superclass, interfaces.toList(), fields.map { listOf(it.name, it.type, it.accessFlags, it.initialValue) }, methods.map { key(it) to it.state() })
+    private fun ClassDef.state() = listOf(accessFlags, superclass, interfaces.toList(), fields.map { listOf(it.name, it.type, it.accessFlags, it.initialValue) }, methods.map { key(it) to stateDigest(it.state()) })
     private fun Method.state(): List<Any?> {
         val body = controlBody(); val flow = if (body.isEmpty()) null else ControlFlow.of(this)
         return listOf(accessFlags, implementation?.registerCount, body.map { it.operand() }, body.map { listOf(it.codeUnits, (it as? OffsetInstruction)?.codeOffset) },
@@ -860,7 +878,7 @@ class LocalControlsFixtureTest {
     companion object {
         private val HOSTS = mutableMapOf<String, SoftReference<List<ClassDef>>>()
         private val PASTE_FLAGS = listOf("normalPaste", "composePlainPaste", "captionPlainPaste")
-        private val ID_FLAGS = listOf("showLocalIds", "profileLocalIds", "registrationDate", "memberJoinDates", "forwardDates", "adminList")
+        private val ID_FLAGS = listOf("showLocalIds", "profileLocalIds", "registrationDate", "memberJoinDates", "forwardDates", "mediaSizes", "adminList")
         private val REACTION_FLAGS = listOf("disableDoubleTapReactions", "chatDoubleTapReaction", "previewDoubleTapReaction")
         private const val OVERFLOW_ICON = "Lorg/telegram/messenger/R\$drawable;->ic_ab_other:I"
         private const val COPY_ICON = "drawable/msg_copy"

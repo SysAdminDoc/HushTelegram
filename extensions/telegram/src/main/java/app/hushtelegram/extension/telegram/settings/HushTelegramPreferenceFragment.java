@@ -1847,6 +1847,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("A forwarded message's header also shows the date and time it was first sent, after Forwarded from. "
                                 + "The date comes with the message, so nothing more is asked of Telegram.")));
             }
+            if (PatchFamily.Capability.MEDIA_SIZES.installed()) {
+                on(pages, PatchFamily.SHOW_LOCAL_IDS).addPreference(toggle(context, Settings.MEDIA_SIZES, L10n.t("Show file sizes on media"),
+                        L10n.t("Photos, videos and GIFs show their file size in the top corner, every item of an album included. "
+                                + "Voice messages, round videos and music show it after their length. The size comes with the message, "
+                                + "so nothing is downloaded or asked of Telegram.")));
+                on(pages, PatchFamily.SHOW_LOCAL_IDS).addPreference(toggle(context, Settings.STICKER_SIZES,
+                        L10n.t("Show file sizes on stickers too"), L10n.t("Works with Show file sizes on media on.")));
+            }
             on(pages, PatchFamily.SHOW_LOCAL_IDS).addPreference(openByIdRow(context));
             if (PatchFamily.Capability.SPECIAL_CONTACTS.installed()) {
                 on(pages, PatchFamily.SHOW_LOCAL_IDS).addPreference(toggle(context, Settings.SPECIAL_CONTACTS, L10n.t("Special contacts"),

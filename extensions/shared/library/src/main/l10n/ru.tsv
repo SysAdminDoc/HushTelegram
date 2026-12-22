@@ -2543,6 +2543,16 @@ Show when forwards were first sent	Показывать дату отправк�
 A forwarded message's header also shows the date and time it was first sent, after Forwarded from. The date comes with the message, so nothing more is asked of Telegram.	Заголовок пересланного сообщения также показывает дату и время его первой отправки, после «Переслано от». Дата приходит вместе с сообщением, поэтому у Telegram ничего дополнительно не запрашивается.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Show user and chat IDs that shows when a forwarded message was first sent
 forward dates	даты пересланных сообщений
+# context: File sizes on media (#169). Title of a switch under Show user and chat IDs. It prints the file size on photos, videos, GIFs, voice messages, round videos and music in a chat.
+Show file sizes on media	Показывать размер файла на медиа
+# context: Summary under that switch. The top corner is the corner of the picture; the length is the time a voice message, round video or song lasts, which Telegram prints next to it. Telegram stays as it is.
+Photos, videos and GIFs show their file size in the top corner, every item of an album included. Voice messages, round videos and music show it after their length. The size comes with the message, so nothing is downloaded or asked of Telegram.	На фото, видео и GIF размер файла показывается в верхнем углу, в том числе на каждом элементе альбома. У голосовых, видеосообщений и музыки он стоит после длительности. Размер приходит вместе с сообщением, поэтому ничего не загружается и не запрашивается у Telegram.
+# context: Title of a second switch right under Show file sizes on media (#169). It adds the size to stickers as well.
+Show file sizes on stickers too	Показывать размер и на стикерах
+# context: Summary under Show file sizes on stickers too. It names the switch above it, so use the same words as that title.
+Works with Show file sizes on media on.	Работает, когда включено «Показывать размер файла на медиа».
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Show user and chat IDs that prints file sizes on media (#169)
+file sizes on media	размер файла на медиа
 # context: Title of a row under the Use system font switch (#79). A tap picks a font file (.ttf or .otf) from the phone, or changes or removes the one picked
 Font file	Файл шрифта
 # context: Summary under the Font file row when no font file is picked yet. Use system font is the switch above it

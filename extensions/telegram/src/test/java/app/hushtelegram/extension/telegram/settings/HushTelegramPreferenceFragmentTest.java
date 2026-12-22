@@ -2956,6 +2956,41 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** File sizes on media have two switches, the second for stickers, both off until turned on and only in a build whose hooks went in (#169). */
+    @Test
+    public void mediaSizesHaveTheirSwitchesWhenTheirHooksAreIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SHOW_LOCAL_IDS);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.FORWARD_DATES);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull("a build without the hooks has no switch", pageOf(controller).findPreference(Settings.MEDIA_SIZES.key));
+                assertNull(pageOf(controller).findPreference(Settings.STICKER_SIZES.key));
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.FORWARD_DATES,
+                    PatchFamily.Capability.MEDIA_SIZES);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference media = (SwitchPreference) page.findPreference(Settings.MEDIA_SIZES.key);
+                assertEquals("Show file sizes on media", String.valueOf(media.getTitle()));
+                assertEquals("Photos, videos and GIFs show their file size in the top corner, every item of an album included. "
+                        + "Voice messages, round videos and music show it after their length. The size comes with the message, "
+                        + "so nothing is downloaded or asked of Telegram.", String.valueOf(media.getSummary()));
+                assertFalse("off until turned on", media.isChecked());
+                SwitchPreference stickers = (SwitchPreference) page.findPreference(Settings.STICKER_SIZES.key);
+                assertEquals("Show file sizes on stickers too", String.valueOf(stickers.getTitle()));
+                assertEquals("Works with Show file sizes on media on.", String.valueOf(stickers.getSummary()));
+                assertFalse("off until turned on", stickers.isChecked());
+                // They sit right under the forward dates switch, the main one first.
+                SwitchPreference forwards = (SwitchPreference) page.findPreference(Settings.FORWARD_DATES.key);
+                assertSame(forwards.getParent(), media.getParent());
+                assertEquals(forwards.getOrder() + 1, media.getOrder());
+                assertEquals(media.getOrder() + 1, stickers.getOrder());
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
     /** Rename on this phone gets its own switch, off until turned on, only in a build where its hooks went in (#104). */
     @Test
     public void renameOnThisPhoneHasItsOwnSwitchWhenItsHooksAreIn() throws Exception {

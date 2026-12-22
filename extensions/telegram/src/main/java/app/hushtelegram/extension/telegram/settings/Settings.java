@@ -182,6 +182,14 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting FORWARD_DATES =
             new BooleanSetting("hushtelegram_forward_dates", FALSE);
 
+    /** File sizes on photos, videos and GIFs, and after the length of voice messages, round videos and music ({@link app.hushtelegram.extension.telegram.misc.MediaSizes}, #169). */
+    public static final BooleanSetting MEDIA_SIZES =
+            new BooleanSetting("hushtelegram_media_sizes", FALSE);
+
+    /** The same label on stickers, with {@link #MEDIA_SIZES} on (#169). */
+    public static final BooleanSetting STICKER_SIZES =
+            new BooleanSetting("hushtelegram_media_sizes_stickers", FALSE);
+
     /** A profile menu offers Track this user, and the people tracked get a history of what Telegram shows of them. */
     public static final BooleanSetting SPECIAL_CONTACTS =
             new BooleanSetting("hushtelegram_special_contacts", FALSE);
