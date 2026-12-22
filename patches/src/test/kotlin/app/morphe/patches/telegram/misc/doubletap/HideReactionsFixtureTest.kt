@@ -148,7 +148,9 @@ class HideReactionsFixtureTest {
             assertEquals(Opcode.INVOKE_STATIC_RANGE, after[at].opcode)
             assertEquals(Opcode.MOVE_RESULT, after[at + 1].opcode)
             assertEquals("${build.name}: the hook reads and rewrites one register", after[at].namedRegisters().toSet(), after[at + 1].namedRegisters().toSet())
-            assertEquals("${build.name}: stock code unchanged", before.map(::operand), (after.take(at - 1) + after.drop(at + 2)).map(::operand))
+            // The hook moves the switch tables, and the nop that aligns one comes or goes with an odd shift.
+            assertEquals("${build.name}: stock code unchanged", before.filter { it.opcode != Opcode.NOP }.map(::operand),
+                (after.take(at - 1) + after.drop(at + 2)).filter { it.opcode != Opcode.NOP }.map(::operand))
             val flow = ControlFlow.of(patched)
             // The 1 path jumps to the hook and the 0 path falls into it.
             assertTrue(after[at - 3].opcode in setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32))
