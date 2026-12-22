@@ -1499,7 +1499,10 @@ final class SettingsNavigation extends BaseAdapter {
 
         @Override
         protected View onCreateView(ViewGroup parent) {
-            return PageHero.build(getContext(), getTitle(), CategoryTiles.colorOf(id), CategoryTiles.glyphOf(id));
+            View view = PageHero.build(getContext(), getTitle(), CategoryTiles.colorOf(id), CategoryTiles.glyphOf(id));
+            // A screen reader stops on a list's whole row, so the row is the heading it can jump to.
+            view.setAccessibilityHeading(true);
+            return view;
         }
 
         @Override
