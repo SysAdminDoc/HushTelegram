@@ -4351,6 +4351,84 @@
       "options": []
     },
     {
+      "name": "More app icons",
+      "description": "Adds HushTelegram's icon in ten colors to Telegram's own App Icon picker, under Chat Settings, with a themed version on Android 13 and up. Telegram's icons stay as they are. It isn't selected by default, since it has Morphe rebuild Telegram's resources. Turn on Expert mode in Morphe Manager to pick it. Before you patch again without it, go back to one of Telegram's icons, or the app has no home screen icon until it next starts.",
+      "category": "Theme",
+      "use": false,
+      "dependencies": [
+        "BytecodePatch",
+        "ResourcePatch"
+      ],
+      "compatiblePackages": {
+        "org.telegram.messenger": [
+          "13.4.6"
+        ],
+        "org.telegram.messenger.web": [
+          "13.4.6"
+        ],
+        "org.telegram.plus": [
+          "13.4.3.0"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "Telegram",
+          "packageName": "org.telegram.messenger",
+          "description": null,
+          "appIconColor": 2796526,
+          "signatures": [
+            "49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1"
+          ],
+          "targets": [
+            {
+              "version": "13.4.6",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 74211
+              }
+            }
+          ]
+        },
+        {
+          "name": "Telegram (telegram.org)",
+          "packageName": "org.telegram.messenger.web",
+          "description": null,
+          "appIconColor": 2796526,
+          "signatures": [
+            "49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1"
+          ],
+          "targets": [
+            {
+              "version": "13.4.6",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 74219
+              }
+            }
+          ]
+        },
+        {
+          "name": "Plus Messenger",
+          "packageName": "org.telegram.plus",
+          "description": null,
+          "appIconColor": 38536,
+          "signatures": [
+            "6ebb622268aad319dbe8a1f414837d2843a9b35856aefb7dee2971a3d493f276"
+          ],
+          "targets": [
+            {
+              "version": "13.4.3.0",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 22790
+              }
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "My messages",
       "description": "Adds My messages to a group's menu at the top, which searches the group for the messages you sent. Starts off. Turn it on in HushTelegram settings > Conversations.",
       "category": "Search",

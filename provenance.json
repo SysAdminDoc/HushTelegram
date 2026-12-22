@@ -343,6 +343,7 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/PopularApps.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/ContactsNag.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/HolidayLook.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/AppIcons.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/Commerce.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/EmojiStatus.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/Suggestions.java",

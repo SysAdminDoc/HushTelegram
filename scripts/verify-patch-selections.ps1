@@ -56,6 +56,9 @@ function Get-SelectionStatusModel {
     [pscustomobject]@{ Families = $families; Capabilities = $capabilities; StatusNames = $all }
 }
 
+# The colors More app icons adds to Telegram's picker, each a launcher entry of its own.
+$script:AddedIconColors = @('Black', 'Blue', 'Cyan', 'Green', 'Orange', 'Pink', 'Red', 'Violet', 'White', 'Yellow')
+
 function Get-PatchSelectionCases {
     param([object]$Catalog, [object]$StatusModel)
     $api = 'Use registered Telegram API credentials'
@@ -64,10 +67,11 @@ function Get-PatchSelectionCases {
     $logo = 'Black and white launch logo'
     # A copy has another app ID, so it can't share a case with the checks that hold the original's.
     $clone = 'Install as a separate app'
-    $all = @($Catalog.patches.name | Where-Object { $_ -cne $clone })
+    $appIcons = 'More app icons'
+    $all = @(Get-UpdatePatchNames -PatchList $Catalog)
     $defaults = @($Catalog.patches | Where-Object { $_.use -is [bool] -and $_.use } | ForEach-Object { $_.name })
-    $required = @($StatusModel.Families.Name) + @('HushTelegram settings', $api, $maps, $icon, $logo)
-    if (@($Catalog.patches.name).Count -ne 82 -or $all.Count -ne 81 -or $defaults -ccontains $clone -or $defaults.Count -ne 77 -or $defaults -ccontains $api -or $defaults -ccontains $maps -or $defaults -ccontains $icon -or $defaults -ccontains $logo -or
+    $required = @($StatusModel.Families.Name) + @('HushTelegram settings', $api, $maps, $icon, $logo, $appIcons)
+    if (@($Catalog.patches.name).Count -ne 83 -or $all.Count -ne 82 -or $all -ccontains $clone -or $defaults -ccontains $appIcons -or $defaults -ccontains $clone -or $defaults.Count -ne 77 -or $defaults -ccontains $api -or $defaults -ccontains $maps -or $defaults -ccontains $icon -or $defaults -ccontains $logo -or
         @($Catalog.patches | Where-Object { $_.use -isnot [bool] }).Count -or
         (Compare-Object ($all | Sort-Object) ($required | Sort-Object) -CaseSensitive)) { throw 'CATALOG_INVALID' }
     $syntheticApiId = '19077001'
@@ -83,7 +87,7 @@ function Get-PatchSelectionCases {
             ApiId = $syntheticApiId; ApiHash = $hash; MapsKey = $key; Canaries = @($syntheticApiId, $hash, $key, $sentinel) }
     }
     New-SelectionCase 'default77' $defaults -Default $true
-    New-SelectionCase 'full81' $all
+    New-SelectionCase 'full82' $all
     New-SelectionCase 'settings-only' @('HushTelegram settings')
     foreach ($family in $StatusModel.Families) {
         New-SelectionCase ('single-' + $family.Enum.ToLowerInvariant().Replace('_', '-')) @($family.Name)
@@ -91,6 +95,7 @@ function Get-PatchSelectionCases {
     New-SelectionCase 'links-pair' @('Open links externally', 'Strip link tracking')
     New-SelectionCase 'previews-camera-pair' @('Disable draft link previews', 'Gallery camera on tap')
     New-SelectionCase 'launch-logo' @('AMOLED black', $logo)
+    New-SelectionCase 'app-icons' @($appIcons)
     New-SelectionCase 'credentials-unset' @($api, $maps)
     New-SelectionCase 'credentials-null' @($api, $maps) @{ $api = @{ apiId = $null; apiHash = $null }; $maps = @{ apiKey = $null } }
     New-SelectionCase 'credentials-configured' @($api, $maps) $configured -ApiConfigured $true -MapsConfigured $true
@@ -137,8 +142,8 @@ function Test-SelectionAddedResources {
     <#
     .SYNOPSIS
         Whether ResourceTableCheck's added resources are the ones the selection may add: the icon
-        patch's three mipmaps when it's in, the launch logo's two drawables and its theme when
-        that's in, and none otherwise.
+        patch's three mipmaps when it's in, the added icons' shape and three drawables each when
+        they're in, the launch logo's two drawables and its theme when that's in, and none otherwise.
     #>
     param([string]$Report, [string[]]$Closure)
     $match = [regex]::Match($Report, '\[resources\] added resources: (\d+)((?:\r?\n  [^\r\n]+)*)')
@@ -147,6 +152,12 @@ function Test-SelectionAddedResources {
     $allowed = @()
     if ($Closure -ccontains 'HushTelegram icon and name') {
         $allowed += @('mipmap/hush_launcher', 'mipmap/hush_launcher_foreground', 'mipmap/hush_launcher_monochrome')
+    }
+    if ($Closure -ccontains 'More app icons') {
+        $allowed += 'mipmap/hush_icon_shape'
+        foreach ($color in $script:AddedIconColors) {
+            foreach ($part in '', '_background', '_foreground') { $allowed += "drawable/hush_icon_$($color.ToLowerInvariant())$part" }
+        }
     }
     if ($Closure -ccontains 'Black and white launch logo') {
         $allowed += @('drawable/hush_launch_logo', 'drawable/hush_launch_logo_shape', 'style/HushTelegramLaunchStock')
@@ -348,7 +359,7 @@ function Invoke-PatchSelectionMatrix {
     $plans = @(Get-PatchSelectionCases -Catalog $catalog -StatusModel $model)
     if ($Case.Count) {
         if (@($Case | Where-Object { $plans.Id -cnotcontains $_ }).Count) { throw 'CASE_INVALID' }
-        if ($Case -ccontains 'full-configured' -and $Case -cnotcontains 'full81') { $Case += 'full81' }
+        if ($Case -ccontains 'full-configured' -and $Case -cnotcontains 'full82') { $Case += 'full82' }
         $plans = @($plans | Where-Object { $Case -ccontains $_.Id })
     }
     $stock = Get-ApkManifestFacts -Apk $Apk -Aapt2 $Aapt2
@@ -448,12 +459,14 @@ function Invoke-PatchSelectionMatrix {
                 $delta = @(ConvertTo-ManifestDeltaEntries -Delta (Get-ManifestDelta -Stock $stock -Patched $patched))
                 $allowed = @(if ($expected.settings) { 'exported-added activity-alias:app.hushtelegram.extension.telegram.settings.OpenSettings' }
                     if ($expected.push) { 'exported-added receiver:app.hushtelegram.extension.telegram.misc.UnifiedPushReceiver'
-                        'exported-added service:app.hushtelegram.extension.telegram.misc.UnifiedPushRaise' })
+                        'exported-added service:app.hushtelegram.extension.telegram.misc.UnifiedPushRaise' }
+                    if ($expected.closure -ccontains 'More app icons') {
+                        $script:AddedIconColors | ForEach-Object { "exported-added activity-alias:org.telegram.messenger.Hush${_}Icon" } })
                 if (Compare-Object @($delta | Sort-Object) @($allowed | Sort-Object)) { throw 'MANIFEST_DELTA_FAILED' }
                 $compiledPath = Join-Path $caseDir 'compiled-private.json'
                 $request = @($output, $expectationPath, $compiledPath)
                 if ($selection.Id -ceq 'full-configured') {
-                    $baseline = Join-Path $run 'full81-private.apk'
+                    $baseline = Join-Path $run 'full82-private.apk'
                     if (-not (Test-Path -LiteralPath $baseline -PathType Leaf)) { throw 'FULL_BASELINE_MISSING' }
                     $request += $baseline
                 }
@@ -482,7 +495,7 @@ function Invoke-PatchSelectionMatrix {
                     changedMethods = $facts.changedMethods; addedMethods = $facts.addedMethods; structuralFindings = $facts.structuralFindings
                     nativeEntries = $native.NativeLibraries.stock.nativeEntryCount; zipalignPassed = $native.ZipAlignment.passed })
                 $casePassed = $true
-                if ($selection.Id -ceq 'full81') { Copy-Item -LiteralPath $output -Destination (Join-Path $run 'full81-private.apk') }
+                if ($selection.Id -ceq 'full82') { Copy-Item -LiteralPath $output -Destination (Join-Path $run 'full82-private.apk') }
                 Write-Host "[selections] $($selection.Id) SELECTION_PASSED"
             } catch {
                 # CLI and Java failures can contain option values. Only this fixed code reaches the console.

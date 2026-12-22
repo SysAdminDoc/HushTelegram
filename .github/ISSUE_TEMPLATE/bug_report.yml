@@ -97,6 +97,7 @@ body:
         - Use registered Telegram API credentials
         - Use registered Maps API key
         - HushTelegram icon and name
+        - More app icons
         - Install as a separate app
         - Use system font
         - AMOLED black

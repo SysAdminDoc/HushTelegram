@@ -1463,6 +1463,10 @@ public class PatchFamilyTest {
                         ? new TreeSet<>(Arrays.asList("apiId", "apiHash"))
                         : Collections.singleton("Use registered Maps API key".equals(name) ? "apiKey" : "appName");
                 assertEquals(expected, keys);
+            } else if ("More app icons".equals(name)) {
+                // More choices in Telegram's own App Icon picker, which is the switch for them.
+                assertFalse("a patch that rebuilds resources must be optional", patch.getBoolean("use"));
+                assertEquals(0, patch.getJSONArray("options").length());
             } else if ("Install as a separate app".equals(name)) {
                 // A second app beside the first, which only patching can make and no switch can undo.
                 assertFalse("a copy must be asked for", patch.getBoolean("use"));
