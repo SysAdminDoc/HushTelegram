@@ -3509,3 +3509,9 @@ Hide replies to hidden people	Gizlenen kişilere verilen yanıtları gizle
 What others in a group write in reply to someone left out is left out too, and doesn't notify you. Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.	Bir grupta başkalarının gizlenen birine yanıt olarak yazdıkları da gösterilmez ve bildirim gelmez. Kendi mesajların kalır. Bu telefon yanıtlanan mesajı henüz yüklemediyse yanıt yine de görünebilir.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding replies to hidden people	gizlenen kişilere verilen yanıtları gizleme
+# context: Privacy page switch. It keeps the whole app out of screenshots, screen recordings, casts and the recent apps list
+Hide Telegram from screenshots	Telegram'ı ekran görüntülerinden gizle
+# context: the line under Hide Telegram from screenshots. Allow screenshots is the switch Allow screenshots in chats that don't allow saving
+Screenshots are blocked, and screen recordings, casts, shared screens and the recent apps list show a blank screen instead of Telegram. It overrides Allow screenshots. Notifications and the keyboard aren't covered.	Ekran görüntüsü alınamaz. Ekran kayıtları, yansıtmalar, paylaşılan ekran ve son uygulamalar listesi Telegram yerine boş bir ekran gösterir. Ekran görüntüsüne izin ver ayarından önce gelir. Bildirimler ve klavye gizlenmez.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding Telegram from screenshots	Telegram'ı ekran görüntülerinden gizleme

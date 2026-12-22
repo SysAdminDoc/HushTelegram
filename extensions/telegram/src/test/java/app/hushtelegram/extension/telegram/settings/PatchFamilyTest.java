@@ -1218,6 +1218,18 @@ public class PatchFamilyTest {
     }
 
     @Test
+    public void hidingFromScreenshotsSitsWithTheScreenshotNoticeAndWaitsForARestart() {
+        PatchFamily family = PatchFamily.SUPPRESS_SCREENSHOT_NOTIFICATION;
+        assertEquals("Suppress screenshot notification", family.patchName);
+        assertEquals(Arrays.asList(Settings.SUPPRESS_SCREENSHOT_NOTIFICATION, Settings.HIDE_FROM_SCREENSHOTS), family.switches);
+        assertFalse(Settings.HIDE_FROM_SCREENSHOTS.defaultValue);
+        assertTrue(Settings.HIDE_FROM_SCREENSHOTS.rebootApp);
+        assertEquals(EnumSet.of(PatchFamily.Capability.SECURE_WINDOWS), family.expectedCapabilities());
+        assertTrue(PatchFamily.Capability.SECURE_WINDOWS.rowOnly);
+        assertOnItsPage(family);
+    }
+
+    @Test
     public void hidePopularAppsCarriesItsSearchSwitchesOffByDefault() {
         PatchFamily family = PatchFamily.HIDE_POPULAR_APPS;
         assertEquals("Hide popular apps", family.patchName);

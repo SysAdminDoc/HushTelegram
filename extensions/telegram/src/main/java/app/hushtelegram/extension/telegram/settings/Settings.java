@@ -2021,6 +2021,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_suppress_screenshot_notification", FALSE);
 
     /**
+     * Every Telegram window is marked secure, so a screenshot, a recording or a cast never shows it
+     * ({@link app.hushtelegram.extension.telegram.misc.SecureWindows}). Read once as Telegram starts.
+     */
+    public static final BooleanSetting HIDE_FROM_SCREENSHOTS =
+            new BooleanSetting("hushtelegram_hide_from_screenshots", FALSE, true);
+
+    /**
      * Content restrictions on channels and chats (no forwards, no saving) are bypassed locally.
      * Forwarding, copying and saving work as if the restriction was never set
      * ({@link app.hushtelegram.extension.telegram.misc.ChannelRestrictions}).

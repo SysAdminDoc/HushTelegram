@@ -3509,3 +3509,9 @@ Hide replies to hidden people	Sembunyikan balasan ke orang yang disembunyikan
 What others in a group write in reply to someone left out is left out too, and doesn't notify you. Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.	Yang ditulis orang lain di grup sebagai balasan ke orang yang dilewati juga dilewati dan tidak memberi notifikasi. Pesan Anda sendiri tetap ada. Balasan masih bisa muncul selama ponsel ini belum memuat pesan yang dibalas.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding replies to hidden people	menyembunyikan balasan ke orang yang disembunyikan
+# context: Privacy page switch. It keeps the whole app out of screenshots, screen recordings, casts and the recent apps list
+Hide Telegram from screenshots	Sembunyikan Telegram dari tangkapan layar
+# context: the line under Hide Telegram from screenshots. Allow screenshots is the switch Allow screenshots in chats that don't allow saving
+Screenshots are blocked, and screen recordings, casts, shared screens and the recent apps list show a blank screen instead of Telegram. It overrides Allow screenshots. Notifications and the keyboard aren't covered.	Tangkapan layar diblokir, dan rekaman layar, transmisi, layar yang dibagikan, serta daftar aplikasi terbaru menampilkan layar kosong, bukan Telegram. Ini mengalahkan Izinkan tangkapan layar. Notifikasi dan keyboard tidak ikut disembunyikan.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding Telegram from screenshots	menyembunyikan Telegram dari tangkapan layar

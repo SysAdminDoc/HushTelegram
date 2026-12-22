@@ -832,6 +832,15 @@ public class HushTelegramPreferenceFragmentTest {
             // The share box starts ticked the way Telegram's does until someone turns the switch on.
             assertFalse(Settings.SHARE_NUMBER_UNTICKED.key,
                     ((SwitchPreference) page.findPreference(Settings.SHARE_NUMBER_UNTICKED.key)).isChecked());
+            assertEquals("Hide Telegram from screenshots",
+                    String.valueOf(page.findPreference(Settings.HIDE_FROM_SCREENSHOTS.key).getTitle()));
+            assertEquals("Screenshots are blocked, and screen recordings, casts, shared screens and the recent apps list show a "
+                    + "blank screen instead of Telegram. It overrides Allow screenshots. Notifications and the keyboard "
+                    + "aren't covered.",
+                    String.valueOf(page.findPreference(Settings.HIDE_FROM_SCREENSHOTS.key).getSummary()));
+            // Telegram can be captured until the switch is turned on.
+            assertFalse(Settings.HIDE_FROM_SCREENSHOTS.key,
+                    ((SwitchPreference) page.findPreference(Settings.HIDE_FROM_SCREENSHOTS.key)).isChecked());
             assertEquals("Message times with seconds", String.valueOf(page.findPreference(Settings.MESSAGE_SECONDS.key).getTitle()));
             assertEquals("Each message's time includes seconds, like 9:41:27 PM, so messages sent close together are "
                     + "easy to tell apart.",

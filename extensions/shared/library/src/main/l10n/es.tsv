@@ -3509,3 +3509,9 @@ Hide replies to hidden people	Ocultar respuestas a personas ocultas
 What others in a group write in reply to someone left out is left out too, and doesn't notify you. Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.	Lo que otros escriben en un grupo en respuesta a alguien omitido también se omite y no te notifica. Tus propios mensajes se quedan. Una respuesta puede aparecer mientras este teléfono no haya cargado el mensaje al que responde.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding replies to hidden people	ocultar respuestas a personas ocultas
+# context: Privacy page switch. It keeps the whole app out of screenshots, screen recordings, casts and the recent apps list
+Hide Telegram from screenshots	Ocultar Telegram en las capturas de pantalla
+# context: the line under Hide Telegram from screenshots. Allow screenshots is the switch Allow screenshots in chats that don't allow saving
+Screenshots are blocked, and screen recordings, casts, shared screens and the recent apps list show a blank screen instead of Telegram. It overrides Allow screenshots. Notifications and the keyboard aren't covered.	Las capturas se bloquean, y las grabaciones, las transmisiones, la pantalla compartida y la lista de apps recientes muestran una pantalla vacía en lugar de Telegram. Tiene prioridad sobre Permitir capturas de pantalla. Las notificaciones y el teclado no se ocultan.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding Telegram from screenshots	ocultar Telegram en las capturas de pantalla

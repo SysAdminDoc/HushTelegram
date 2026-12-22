@@ -58,6 +58,7 @@ import app.hushtelegram.extension.telegram.misc.GhostButton;
 import app.hushtelegram.extension.telegram.misc.GhostMode;
 import app.hushtelegram.extension.telegram.misc.KeepAlive;
 import app.hushtelegram.extension.telegram.misc.ReadsButton;
+import app.hushtelegram.extension.telegram.misc.SecureWindows;
 import app.hushtelegram.extension.telegram.misc.UltraLiteButton;
 import app.hushtelegram.extension.telegram.misc.RefreshRate;
 import app.hushtelegram.extension.telegram.misc.UnifiedPush;
@@ -139,7 +140,7 @@ public final class SettingsEntry {
      * next: signed out, the launcher hands straight over to the login screen. The same watcher asks
      * for the Keep-Alive Service once more when Android refused it in the background (#123). Also where the
      * release check, when it's on, asks at most once a day, on a worker, where free proxies are
-     * looked for every six hours when that's on, where a UnifiedPush sign-up is renewed, and where the start after a duress passcode clears Telegram's saved log-ins once more. A start that the settings screen's restart row asked for opens the
+     * looked for every six hours when that's on, where a UnifiedPush sign-up is renewed, where the start after a duress passcode clears Telegram's saved log-ins once more, and where Telegram's windows are kept out of screenshots before the first one opens. A start that the settings screen's restart row asked for opens the
      * screen again, on the page it was on.
      */
     public static void onApplicationCreate() {
@@ -177,6 +178,7 @@ public final class SettingsEntry {
         V2RayProxies.onTelegramStart();
         UnifiedPush.onTelegramStart(context);
         DuressWipe.onTelegramStart(context);
+        SecureWindows.onTelegramStart(context);
         DecoyAccounts.onTelegramStart();
         GhostMode.onTelegramStart();
         publishShortcut(context);

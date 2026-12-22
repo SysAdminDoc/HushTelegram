@@ -2481,6 +2481,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     Settings.SUPPRESS_SCREENSHOT_NOTIFICATION, L10n.t("Suppress screenshot notification"),
                     PatchFamily.SUPPRESS_SCREENSHOT_NOTIFICATION.coverageSummary(L10n.t(
                             "Telegram no longer tells the other person in a secret chat when you take a screenshot."))));
+            if (PatchFamily.Capability.SECURE_WINDOWS.installed()) {
+                on(pages, PatchFamily.SUPPRESS_SCREENSHOT_NOTIFICATION).addPreference(toggle(context,
+                        Settings.HIDE_FROM_SCREENSHOTS, L10n.t("Hide Telegram from screenshots"),
+                        L10n.t("Screenshots are blocked, and screen recordings, casts, shared screens and the recent apps list show a "
+                                + "blank screen instead of Telegram. It overrides Allow screenshots. Notifications and the keyboard "
+                                + "aren't covered.")));
+            }
         }
         if (build.contains(PatchFamily.BYPASS_CHANNEL_RESTRICTIONS)) {
             on(pages, PatchFamily.BYPASS_CHANNEL_RESTRICTIONS).addPreference(toggle(context,

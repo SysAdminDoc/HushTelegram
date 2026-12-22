@@ -537,9 +537,10 @@ public class PausedHooksTest {
         // The phone number screen offers a bot token sign-in.
         probes.put(PatchFamily.BOT_TOKEN_SIGN_IN, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.BotSignIn.offered(0)));
-        // A screenshot in a secret chat sends no notice.
-        probes.put(PatchFamily.SUPPRESS_SCREENSHOT_NOTIFICATION, Collections.singletonList(
-                () -> app.hushtelegram.extension.telegram.misc.ScreenshotNotification.suppress(1)));
+        // A screenshot in a secret chat sends no notice, and Telegram's windows stay out of screenshots.
+        probes.put(PatchFamily.SUPPRESS_SCREENSHOT_NOTIFICATION, Arrays.asList(
+                () -> app.hushtelegram.extension.telegram.misc.ScreenshotNotification.suppress(1),
+                app.hushtelegram.extension.telegram.misc.SecureWindows::on));
         // A chat and a message that forbid forwarding allow it, and a chat restricted for copyright or local law opens.
         probes.put(PatchFamily.BYPASS_CHANNEL_RESTRICTIONS, Arrays.asList(
                 () -> app.hushtelegram.extension.telegram.misc.ChannelRestrictions.isChatNoForwards(1) == 0,

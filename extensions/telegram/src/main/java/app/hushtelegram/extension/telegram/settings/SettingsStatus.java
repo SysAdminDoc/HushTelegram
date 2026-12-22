@@ -334,6 +334,7 @@ public final class SettingsStatus {
     public static boolean sentPhotoDetails() { return false; }
     public static boolean decoyAccounts() { return false; }
     public static boolean suppressScreenshotNotification() { return false; }
+    public static boolean secureWindows() { return false; }
     public static boolean bypassChannelRestrictions() { return false; }
     public static boolean openRestrictedChats() { return false; }
     public static boolean bannedChannelWeb() { return false; }

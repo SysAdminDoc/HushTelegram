@@ -3572,3 +3572,9 @@ Hide replies to hidden people	Скрыть ответы скрытым людя�
 What others in a group write in reply to someone left out is left out too, and doesn't notify you. Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.	То, что другие пишут в группе в ответ скрытому человеку, тоже не показывается и не уведомляет вас. Ваши сообщения остаются. Ответ всё же может появиться, пока телефон не загрузил сообщение, на которое он дан.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding replies to hidden people	скрытие ответов скрытым людям
+# context: Privacy page switch. It keeps the whole app out of screenshots, screen recordings, casts and the recent apps list
+Hide Telegram from screenshots	Скрывать Telegram на скриншотах
+# context: the line under Hide Telegram from screenshots. Allow screenshots is the switch Allow screenshots in chats that don't allow saving
+Screenshots are blocked, and screen recordings, casts, shared screens and the recent apps list show a blank screen instead of Telegram. It overrides Allow screenshots. Notifications and the keyboard aren't covered.	Скриншоты блокируются, а на записях экрана, трансляциях, при показе экрана и в списке недавних приложений вместо Telegram виден пустой экран. Это важнее, чем разрешение на скриншоты. Уведомления и клавиатура не скрываются.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding Telegram from screenshots	скрытие Telegram на скриншотах
