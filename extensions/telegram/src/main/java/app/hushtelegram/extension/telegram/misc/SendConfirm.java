@@ -6,10 +6,12 @@ package app.hushtelegram.extension.telegram.misc;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.Application;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.pm.PackageManager;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -32,7 +34,7 @@ import java.util.function.ToLongFunction;
 
 /**
  * Questions Telegram doesn't ask: send this sticker, this GIF, this voice message, this round video
- * message, this typed message, start this call, join this voice chat. Each is its own switch and
+ * message, this typed message, this tapped command, start this call, join this voice chat. Each is its own switch and
  * each stands in front of the one method that does the work, so with the switch off the method
  * runs as it always did.
  *
@@ -48,8 +50,8 @@ import java.util.function.ToLongFunction;
  *
  * <p>Only what a person starts by hand is asked about: a sticker or GIF picked in Telegram's
  * panels or its suggestion strip, a recording sent from the record button or from its preview, a typed message sent from
- * the chat bar, the call buttons in a chat's header and on a profile, and joining a group's voice chat or a channel's
- * live stream. A scheduled send, a send without sound, a send that already carries its own paid-message confirmation, an
+ * the chat bar, a /command tapped in a message, the call buttons in a chat's header and on a profile, and joining a group's
+ * voice chat or a channel's live stream. A scheduled send, a send without sound, a send that already carries its own paid-message confirmation, an
  * edit, a forward with nothing typed and a call started from anywhere else go through untouched.
  */
 public final class SendConfirm {
@@ -63,6 +65,7 @@ public final class SendConfirm {
     private static final int STRIP = 6;
     private static final int TEXT = 7;
     private static final int JOIN = 8;
+    private static final int COMMAND = 9;
 
     /** The state Telegram's chat bar sends a paused round video in, the one its paid-message question sends with. */
     static final int VIDEO_PREVIEW = 4;
@@ -86,6 +89,9 @@ public final class SendConfirm {
 
     /** The last question shown, so a second send while it's up asks nothing more. */
     private static WeakReference<Dialog> asked = new WeakReference<>(null);
+
+    /** The tapped command the question on screen is about, or null. On the main thread. */
+    private static HeldCommand held;
 
     /** Counts the round video sends that wait for their clip's preview; only the latest one asks. */
     private static int clipWait;
@@ -280,6 +286,93 @@ public final class SendConfirm {
     /** {@link #text} for the build whose send takes the sound flag first and the stars before the question. */
     public static boolean textReordered(Object bar, int notify, int scheduleDate, int repeat, long stars, int confirm) {
         return text(bar, scheduleDate, notify, repeat, confirm, stars);
+    }
+
+    /**
+     * In front of the chat bar's send of a /command tapped in a message, in a bot's description or in
+     * its bio, once Telegram has settled that it goes out now: a long press, which only writes the
+     * command in the message box, a hidden chat bar and a slow mode still counting down don't get
+     * here. Send runs the bar's own send again, so the reply, the topic and the account are the ones
+     * the tap had. Leaving the chat or Telegram drops the question, as Cancel does.
+     *
+     * @param message the message it was tapped in, or null
+     * @param longPress 1 for a long press
+     * @param username 1 when Telegram adds the bot's username in a group
+     */
+    public static boolean command(Object bar, Object message, Object command, int longPress, int username) {
+        if (passed(COMMAND)) return true;
+        if (longPress != 0 || !on(Settings.ASK_BEFORE_COMMAND)) return true;
+        return askAboutCommand(bar, String.valueOf(command), () -> resumeCommand(bar, message, command, username != 0), () -> closeReply(bar));
+    }
+
+    /** {@link #command}'s question. Send runs [send], and [closeReply] after it where the chat waits to close the reply. */
+    static boolean askAboutCommand(Object bar, String command, Runnable send, Runnable closeReply) {
+        Activity window = activity(bar);
+        if (window == null) return true;
+        if (asking()) return false;
+        HeldCommand now = new HeldCommand((View) bar, window);
+        boolean goesOn = ask(COMMAND, window, L10n.t(window, "Send command"), L10n.f(window, "Send %1$s to this chat?", L10n.isolate(command)),
+                L10n.t(window, "Send"), () -> {
+                    now.over();
+                    send.run();
+                    if (now.closesReply) closeReply.run();
+                }, now::over);
+        if (goesOn) return true;
+        now.watch(asked.get());
+        held = now;
+        return false;
+    }
+
+    /**
+     * The text the chat finds in its message box right after it handed the chat bar a tapped command.
+     * An empty box, null, has Telegram close the reply above it, which the send just took along. While
+     * the question is up nothing was sent, so the box reads as filled and the reply stays for Send.
+     */
+    public static CharSequence fieldAfterCommand(CharSequence text) {
+        HeldCommand now = held;
+        if (now == null) return text;
+        now.closesReply = true;
+        return text == null ? "" : text;
+    }
+
+    /** A tapped command whose question is up, dropped once its chat leaves the screen or Telegram goes to the background. */
+    private static final class HeldCommand implements View.OnAttachStateChangeListener, Application.ActivityLifecycleCallbacks {
+        private final View bar;
+        private final Activity window;
+        private Dialog question;
+        boolean closesReply;
+
+        HeldCommand(View bar, Activity window) {
+            this.bar = bar;
+            this.window = window;
+        }
+
+        void watch(Dialog question) {
+            this.question = question;
+            bar.addOnAttachStateChangeListener(this);
+            window.getApplication().registerActivityLifecycleCallbacks(this);
+        }
+
+        void over() {
+            if (held == this) held = null;
+            bar.removeOnAttachStateChangeListener(this);
+            window.getApplication().unregisterActivityLifecycleCallbacks(this);
+        }
+
+        private void left() {
+            if (question != null) question.dismiss();
+        }
+
+        @Override public void onViewAttachedToWindow(View view) {}
+        @Override public void onViewDetachedFromWindow(View view) { left(); }
+
+        @Override public void onActivityPaused(Activity activity) { if (activity == window) left(); }
+        @Override public void onActivityCreated(Activity activity, Bundle state) {}
+        @Override public void onActivityStarted(Activity activity) {}
+        @Override public void onActivityResumed(Activity activity) {}
+        @Override public void onActivityStopped(Activity activity) {}
+        @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) {}
+        @Override public void onActivityDestroyed(Activity activity) {}
     }
 
     /**
@@ -644,6 +737,12 @@ public final class SendConfirm {
 
     /** The chat bar's send, as its send button runs it: now, with sound. Replaced when patching. */
     public static void sendFromBar(Object bar) {}
+
+    /** The chat bar's own send of a tapped command, again, with the same arguments. Replaced when patching. */
+    public static void resumeCommand(Object bar, Object message, Object command, boolean username) {}
+
+    /** Telegram's close of the reply above the message box, where that box is empty. Replaced when patching. */
+    public static void closeReply(Object bar) {}
 
     /** Telegram's own start of a call. Replaced when patching. */
     public static void startCall(Object user, boolean video, boolean canVideo, Object activity, Object userFull, Object account) {}

@@ -310,6 +310,7 @@ public final class SettingsBackup {
             Settings.RECORD_VOICE_ONLY,
             Settings.RECORD_ROUND_ONLY,
             Settings.SEND_SILENTLY,
+            Settings.ASK_BEFORE_COMMAND,
             Settings.MESSAGE_MENU_COPY_PHOTO,
             Settings.MESSAGE_MENU_DETAILS,
             Settings.MESSAGE_MENU_QUICK_FORWARD,

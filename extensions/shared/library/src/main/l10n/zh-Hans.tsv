@@ -711,6 +711,12 @@ the record button recording round video only	录制按钮仅录制圆形视频
 Ask before sending a message	发送消息前询问
 # context: Summary of the Ask before sending a message switch. Send and Cancel are the dialog's buttons; silent messages are the ones sent without sound from the send button's menu
 Asks Send or Cancel before the send button or the keyboard's send key sends what you typed. Cancel leaves the text as it was. Scheduled and silent messages, edits and forwards go out without asking.	发送按钮或键盘上的发送键发送你输入的内容前，会询问“发送”或“取消”。选择“取消”后文字保持原样。定时消息、静音消息、编辑和转发不会询问.
+# context: what a build can lose of the switch below, named in the diagnostic report.
+asking before a tapped command goes out	发送点按的命令前的询问
+# context: Title of a switch on the Conversations page. A command is a word such as /start that a bot answers. Telegram shows it as a link in a message, and one tap sends it.
+Ask before sending a tapped command	发送点按的命令前询问
+# context: that switch's summary. Send and Cancel are the question's two buttons.
+Asks Send or Cancel before a /command you tap in a message goes into the chat. Holding it still writes it in the message box, and picks from the bot's menu go out without asking.	在消息中点按的 /命令 发送到聊天前，会询问“发送”或“取消”。长按仍会将它写入消息输入框，从机器人菜单中选择的命令不会询问.
 Ask before starting a call	发起通话前询问
 Asks Call or Cancel before the call button in a chat or on a profile starts a call.	聊天或个人资料中的通话按钮发起通话前，会询问“通话”或“取消”.
 # context: Title of the switch on the Conversations page (#79) that asks before you join a group's voice chat or a channel's live stream
@@ -734,6 +740,10 @@ Call	通话
 Send message	发送消息
 # context: The question in that dialog, above its Send and Cancel buttons
 Send this message to this chat?	要将这条消息发送到此聊天吗?
+# context: Title of the question before a tapped command goes out.
+Send command	发送命令
+# context: that question. %1$s is the command, such as /start.
+Send %1$s to this chat?	要将 %1$s 发送到此聊天吗?
 # context: Title of the dialog that asks before you join a group's voice chat (#79)
 Join voice chat	加入语音聊天
 # context: The question in that dialog, above its Join and Cancel buttons

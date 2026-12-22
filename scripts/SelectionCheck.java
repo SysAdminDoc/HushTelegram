@@ -546,6 +546,7 @@ public final class SelectionCheck {
         hook(calls, flags, "recordVoiceOnly", "misc/RecordButton", "camera");
         hook(calls, flags, "recordRoundOnly", "misc/RecordButton", "voice");
         hook(calls, flags, "sendSilently", "misc/SilentSend", "send", "bell");
+        hook(calls, flags, "askBeforeCommand", "misc/SendConfirm", "command", "fieldAfterCommand");
         hook(calls, flags, "outsideTranslate", "misc/OutsideTranslate", "show", "fill", "chosen", "headerMenu", "headerClick");
         hook(calls, flags, "hideChannelButtons", "misc/ChannelButtons", "set");
         hook(calls, flags, "hideChannelMute", "misc/ChannelMute", "begin", "muteLabelled", "finish", "visibility");

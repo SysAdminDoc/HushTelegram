@@ -743,6 +743,12 @@ the record button recording round video only	kayıt düğmesinin yalnızca yuvar
 Ask before sending a message	Mesaj göndermeden önce sor
 # context: Summary of the Ask before sending a message switch. Send and Cancel are the dialog's buttons; silent messages are the ones sent without sound from the send button's menu
 Asks Send or Cancel before the send button or the keyboard's send key sends what you typed. Cancel leaves the text as it was. Scheduled and silent messages, edits and forwards go out without asking.	Gönder düğmesi veya klavyenin gönder tuşu yazdığınızı göndermeden önce Gönder veya İptal sorar. İptal metni olduğu gibi bırakır. Zamanlanmış ve sessiz mesajlar, düzenlemeler ve iletmeler sormadan gider.
+# context: what a build can lose of the switch below, named in the diagnostic report.
+asking before a tapped command goes out	dokunulan bir komut gönderilmeden önce sorma
+# context: Title of a switch on the Conversations page. A command is a word such as /start that a bot answers. Telegram shows it as a link in a message, and one tap sends it.
+Ask before sending a tapped command	Dokunulan komutu göndermeden önce sor
+# context: that switch's summary. Send and Cancel are the question's two buttons.
+Asks Send or Cancel before a /command you tap in a message goes into the chat. Holding it still writes it in the message box, and picks from the bot's menu go out without asking.	Bir mesajda dokunduğunuz /komut sohbete gitmeden önce Gönder veya İptal sorar. Basılı tutmak onu yine mesaj kutusuna yazar, bot menüsünden seçilenler ise sormadan gider.
 Ask before starting a call	Arama başlatmadan önce sor
 Asks Call or Cancel before the call button in a chat or on a profile starts a call.	Bir sohbetteki veya profildeki arama düğmesi arama başlatmadan önce Ara veya İptal sorar.
 # context: Title of the switch on the Conversations page (#79) that asks before you join a group's voice chat or a channel's live stream
@@ -766,6 +772,10 @@ Call	Ara
 Send message	Mesaj gönder
 # context: The question in that dialog, above its Send and Cancel buttons
 Send this message to this chat?	Bu mesaj bu sohbete gönderilsin mi?
+# context: Title of the question before a tapped command goes out.
+Send command	Komut gönder
+# context: that question. %1$s is the command, such as /start.
+Send %1$s to this chat?	%1$s bu sohbete gönderilsin mi?
 # context: Title of the dialog that asks before you join a group's voice chat (#79)
 Join voice chat	Sesli sohbete katıl
 # context: The question in that dialog, above its Join and Cancel buttons

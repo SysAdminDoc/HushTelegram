@@ -123,6 +123,7 @@ class SendConfirmFixtureTest {
                 c.returnType == "V" && VideoShape.values().any { it.target == c.parameterTypes.map { p -> p.toString() } }
             } == true }) return true
         if (body.any { it.call()?.let { c -> c.origDefiningClass == SEND_HELPER && c.origName == "sendSticker" } == true }) return true
+        if (readsBoxAfterCommand(m)) return true
         return body.any { it.call()?.let { c -> c.origReturnType == "V" && c.origParameterTypes == callParameters } == true }
     }
 
@@ -151,7 +152,7 @@ class SendConfirmFixtureTest {
         val touch = context.tgMutableClassDefBy(frame).methods.single { it.name == "onTouchEvent" }
         assertTrue("$name: the touch handler doesn't ask", touch.controlBody().none { it.controlRef() == "$RECORD_BUTTON->hidden(Ljava/lang/Object;)Z" })
         for ((method, value) in listOf("askBeforeSending" to 1L, "hideRecordButton" to 0L, "recordVoiceOnly" to 1L, "recordRoundOnly" to 1L,
-                "sendSilently" to 1L)) {
+                "sendSilently" to 1L, "askBeforeCommand" to 1L)) {
             val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == method }.controlBody()
             assertEquals("$name $method", value, (status.first() as WideLiteralInstruction).wideLiteral)
         }
@@ -172,7 +173,7 @@ class SendConfirmFixtureTest {
         assertTrue("$name: no send asks the switch", context.tgMutableClassDefBy(SEND_HELPER).methods.none { m ->
             m.controlBody().any { it.controlRef() in listOf(SILENT_READ, SILENT_JOINED) }
         })
-        for ((method, value) in listOf("askBeforeSending" to 1L, "askBeforeText" to 1L, "sendSilently" to 0L)) {
+        for ((method, value) in listOf("askBeforeSending" to 1L, "askBeforeText" to 1L, "sendSilently" to 0L, "askBeforeCommand" to 1L)) {
             val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == method }.controlBody()
             assertEquals("$name $method", value, (status.first() as WideLiteralInstruction).wideLiteral)
         }
@@ -500,7 +501,7 @@ class SendConfirmFixtureTest {
                 assertEquals("$name $n: the chat's own field", field, read[1].controlRef())
             }
             for (method in listOf("askBeforeSending", "askBeforeText", "askBeforeJoin", "hideRecordButton", "recordVoiceOnly", "recordRoundOnly",
-                    "sendSilently")) {
+                    "sendSilently", "askBeforeCommand")) {
                 val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == method }.controlBody()
                 assertEquals("$name $method", 1L, (status.first() as WideLiteralInstruction).wideLiteral)
             }

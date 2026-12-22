@@ -124,7 +124,7 @@ public enum PatchFamily {
     KEEP_DELETED_MESSAGES(FamilyNames.KEEP_DELETED_MESSAGES, "keepDeleted", null, Settings.KEEP_DELETED_MESSAGES, Settings.RED_DELETED_LABEL, Settings.FADE_DELETED,
             Settings.KEEP_OWN_DELETED, Settings.KEEP_DELETED_SKIP_BOTS,
             Settings.KEEP_EDIT_HISTORY, Settings.KEEP_TIMED_MEDIA, Settings.KEEP_SECRET_TIMED, Settings.KEEP_REMOVED_CHATS),
-    ASK_BEFORE_STICKER(FamilyNames.ASK_BEFORE_STICKER, "askBeforeSending", null, Settings.ASK_BEFORE_STICKER, Settings.ASK_BEFORE_GIF, Settings.ASK_BEFORE_VOICE_VIDEO, Settings.ASK_BEFORE_ROUND_VIDEO, Settings.ASK_BEFORE_MESSAGE, Settings.ASK_BEFORE_CALL, Settings.ASK_BEFORE_JOIN, Settings.HIDE_RECORD_BUTTON, Settings.RECORD_VOICE_ONLY, Settings.RECORD_ROUND_ONLY, Settings.SEND_SILENTLY),
+    ASK_BEFORE_STICKER(FamilyNames.ASK_BEFORE_STICKER, "askBeforeSending", null, Settings.ASK_BEFORE_STICKER, Settings.ASK_BEFORE_GIF, Settings.ASK_BEFORE_VOICE_VIDEO, Settings.ASK_BEFORE_ROUND_VIDEO, Settings.ASK_BEFORE_MESSAGE, Settings.ASK_BEFORE_CALL, Settings.ASK_BEFORE_JOIN, Settings.HIDE_RECORD_BUTTON, Settings.RECORD_VOICE_ONLY, Settings.RECORD_ROUND_ONLY, Settings.SEND_SILENTLY, Settings.ASK_BEFORE_COMMAND),
     OUTSIDE_TRANSLATE(FamilyNames.OUTSIDE_TRANSLATE, "outsideTranslate", null, Settings.OUTSIDE_TRANSLATE, Settings.TRANSLATE_MARK),
     HIDE_CHANNEL_BUTTONS(FamilyNames.HIDE_CHANNEL_BUTTONS, "hideChannelButtons", null, Settings.HIDE_CHANNEL_BUTTONS, Settings.HIDE_CHANNEL_MUTE, Settings.HIDE_CHANNEL_SHARE, Settings.CLASSIC_CHANNEL_BAR),
     HIDE_SEND_AS(FamilyNames.HIDE_SEND_AS, "hideSendAs", null, Settings.HIDE_SEND_AS, Settings.HIDE_GIFT_BUTTON,
@@ -585,7 +585,8 @@ public enum PatchFamily {
         HIDE_RECORD(ASK_BEFORE_STICKER, "hideRecordButton", "hiding the record button", true),
         VOICE_ONLY(ASK_BEFORE_STICKER, "recordVoiceOnly", "the record button recording voice only", true),
         ROUND_ONLY(ASK_BEFORE_STICKER, "recordRoundOnly", "the record button recording round video only", true),
-        SEND_SILENTLY(ASK_BEFORE_STICKER, "sendSilently", "sending everything without a sound", true);
+        SEND_SILENTLY(ASK_BEFORE_STICKER, "sendSilently", "sending everything without a sound", true),
+        ASK_COMMAND(ASK_BEFORE_STICKER, "askBeforeCommand", "asking before a tapped command goes out", true);
 
         public final PatchFamily family;
         final String statusMethod;

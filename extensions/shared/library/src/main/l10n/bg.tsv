@@ -740,6 +740,12 @@ the record button recording round video only	записването само н�
 Ask before sending a message	Потвърждение преди изпращане на съобщение
 # context: Summary of the Ask before sending a message switch. Send and Cancel are the dialog's buttons; silent messages are the ones sent without sound from the send button's menu
 Asks Send or Cancel before the send button or the keyboard's send key sends what you typed. Cancel leaves the text as it was. Scheduled and silent messages, edits and forwards go out without asking.	Пита „Изпращане“ или „Отказ“, преди бутонът за изпращане или клавишът за изпращане на клавиатурата да изпрати написаното от вас. „Отказ“ оставя текста както си е. Планираните и тихите съобщения, редакциите и препращанията се изпращат без питане.
+# context: what a build can lose of the switch below, named in the diagnostic report.
+asking before a tapped command goes out	въпросът преди изпращане на докосната команда
+# context: Title of a switch on the Conversations page. A command is a word such as /start that a bot answers. Telegram shows it as a link in a message, and one tap sends it.
+Ask before sending a tapped command	Потвърждение преди изпращане на докосната команда
+# context: that switch's summary. Send and Cancel are the question's two buttons.
+Asks Send or Cancel before a /command you tap in a message goes into the chat. Holding it still writes it in the message box, and picks from the bot's menu go out without asking.	Пита „Изпращане“ или „Отказ“, преди /команда, която докоснете в съобщение, да отиде в чата. Задържането ѝ пак я записва в полето за съобщение, а изборите от менюто на бота се изпращат без въпрос.
 Ask before starting a call	Потвърждение преди започване на обаждане
 Asks Call or Cancel before the call button in a chat or on a profile starts a call.	Пита „Обаждане“ или „Отказ“, преди бутонът за обаждане в чат или профил да започне обаждане.
 # context: Title of the switch on the Conversations page (#79) that asks before you join a group's voice chat or a channel's live stream
@@ -763,6 +769,10 @@ Call	Обаждане
 Send message	Изпращане на съобщение
 # context: The question in that dialog, above its Send and Cancel buttons
 Send this message to this chat?	Да се изпрати ли това съобщение в този чат?
+# context: Title of the question before a tapped command goes out.
+Send command	Изпращане на команда
+# context: that question. %1$s is the command, such as /start.
+Send %1$s to this chat?	Да се изпрати ли %1$s в този чат?
 # context: Title of the dialog that asks before you join a group's voice chat (#79)
 Join voice chat	Влизане в гласов чат
 # context: The question in that dialog, above its Join and Cancel buttons

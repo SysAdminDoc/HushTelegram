@@ -1445,6 +1445,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting ASK_BEFORE_MESSAGE =
             new BooleanSetting("hushtelegram_ask_before_message", FALSE);
 
+    /** A /command tapped in a message asks Send or Cancel before Telegram sends it. */
+    public static final BooleanSetting ASK_BEFORE_COMMAND =
+            new BooleanSetting("hushtelegram_ask_before_command", FALSE);
+
     /** Joining a voice chat or a live stream asks Join or Cancel first. */
     public static final BooleanSetting ASK_BEFORE_JOIN =
             new BooleanSetting("hushtelegram_ask_before_join_call", FALSE);

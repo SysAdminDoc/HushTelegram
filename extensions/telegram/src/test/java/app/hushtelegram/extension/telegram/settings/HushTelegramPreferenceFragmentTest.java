@@ -1449,6 +1449,13 @@ public class HushTelegramPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.ASK_BEFORE_JOIN.key).getSummary()));
             assertFalse(Settings.ASK_BEFORE_JOIN.key,
                     ((SwitchPreference) page.findPreference(Settings.ASK_BEFORE_JOIN.key)).isChecked());
+            assertEquals("Ask before sending a tapped command", String.valueOf(page.findPreference(Settings.ASK_BEFORE_COMMAND.key).getTitle()));
+            assertEquals("Asks Send or Cancel before a /command you tap in a message goes into the chat. Holding it still writes it in "
+                    + "the message box, and picks from the bot's menu go out without asking.",
+                    String.valueOf(page.findPreference(Settings.ASK_BEFORE_COMMAND.key).getSummary()));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.ASK_BEFORE_COMMAND.key)).isChecked());
+            assertEquals(page.findPreference(Settings.ASK_BEFORE_MESSAGE.key).getOrder() + 1,
+                    page.findPreference(Settings.ASK_BEFORE_COMMAND.key).getOrder());
             assertEquals("Send without sound", String.valueOf(page.findPreference(Settings.SEND_SILENTLY.key).getTitle()));
             assertEquals("Everything you send arrives without a sound for the other person, as if you'd picked Send without "
                     + "sound each time. In a channel you post in, the bell in the message box still decides, and starts out silent.",
@@ -5902,10 +5909,11 @@ public class HushTelegramPreferenceFragmentTest {
             assertEquals(null, page.findPreference(Settings.RECORD_VOICE_ONLY.key));
             assertEquals(null, page.findPreference(Settings.RECORD_ROUND_ONLY.key));
             assertEquals(null, page.findPreference(Settings.SEND_SILENTLY.key));
+            assertEquals(null, page.findPreference(Settings.ASK_BEFORE_COMMAND.key));
         }
         PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.ASK_TEXT, PatchFamily.Capability.ASK_JOIN,
                 PatchFamily.Capability.HIDE_RECORD, PatchFamily.Capability.VOICE_ONLY, PatchFamily.Capability.ROUND_ONLY,
-                PatchFamily.Capability.SEND_SILENTLY);
+                PatchFamily.Capability.SEND_SILENTLY, PatchFamily.Capability.ASK_COMMAND);
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushTelegramPreferenceFragment page = pageOf(controller);
             assertNotNull(page.findPreference(Settings.ASK_BEFORE_MESSAGE.key));
@@ -5914,6 +5922,7 @@ public class HushTelegramPreferenceFragmentTest {
             assertNotNull(page.findPreference(Settings.RECORD_VOICE_ONLY.key));
             assertNotNull(page.findPreference(Settings.RECORD_ROUND_ONLY.key));
             assertNotNull(page.findPreference(Settings.SEND_SILENTLY.key));
+            assertNotNull(page.findPreference(Settings.ASK_BEFORE_COMMAND.key));
         }
     }
 

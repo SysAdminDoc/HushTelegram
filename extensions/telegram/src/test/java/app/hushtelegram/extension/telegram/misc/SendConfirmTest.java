@@ -50,7 +50,7 @@ public class SendConfirmTest {
     /** Built when a test runs, after the rule gave the settings a context; run alone, a field here would load Settings without one. */
     private static List<BooleanSetting> switches() {
         return Arrays.asList(Settings.ASK_BEFORE_STICKER, Settings.ASK_BEFORE_GIF, Settings.ASK_BEFORE_VOICE_VIDEO, Settings.ASK_BEFORE_ROUND_VIDEO,
-                Settings.ASK_BEFORE_MESSAGE, Settings.ASK_BEFORE_CALL, Settings.ASK_BEFORE_JOIN);
+                Settings.ASK_BEFORE_MESSAGE, Settings.ASK_BEFORE_COMMAND, Settings.ASK_BEFORE_CALL, Settings.ASK_BEFORE_JOIN);
     }
 
     @Before public void reset() { restore(); }
@@ -98,6 +98,8 @@ public class SendConfirmTest {
         assertTrue(SendConfirm.stripSticker(new Object(), 0L));
         assertTrue(SendConfirm.text(view, 0, 1, 0, 1, 0L));
         assertTrue(SendConfirm.textReordered(view, 1, 0, 0, 0L, 1));
+        assertTrue(SendConfirm.command(view, new Object(), "/start", 0, 0));
+        assertNull("nothing waits, so an empty box is Telegram's to read", SendConfirm.fieldAfterCommand(null));
         assertTrue(SendConfirm.join(new Object(), null, 0, null, window, null, null));
         assertNull("no question was put", ShadowDialog.getLatestDialog());
         assertTrue(String.join("\n", HookStatus.report()).contains(FamilyNames.ASK_BEFORE_STICKER));
@@ -696,6 +698,103 @@ public class SendConfirmTest {
         assertFalse(last.isShowing());
         assertFalse("asked", SendConfirm.textReordered(bar, 1, 0, 0, 0L, 1));
         assertNotSame(last, ShadowDialog.getLatestDialog());
+        ShadowDialog.getLatestDialog().dismiss();
+    }
+
+    /** Every text the question shows, joined. */
+    private static String words(View root) {
+        if (root instanceof TextView) return ((TextView) root).getText() + "\n";
+        StringBuilder all = new StringBuilder();
+        if (root instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) root).getChildCount(); i++) all.append(words(((ViewGroup) root).getChildAt(i)));
+        return all.toString();
+    }
+
+    private static View decor(Dialog dialog) {
+        return dialog.getWindow().getDecorView();
+    }
+
+    @Test public void aTappedCommandAsksByNameAndSendRunsItOnceWithItsReplyClosedAfter() {
+        Activity window = window();
+        View bar = new View(window);
+        window.setContentView(bar);
+        Settings.ASK_BEFORE_MESSAGE.save(true);
+        assertTrue("the typed message's switch leaves commands alone", SendConfirm.command(bar, null, "/start", 0, 0));
+        Settings.ASK_BEFORE_COMMAND.save(true);
+        assertTrue("a long press only writes it in the message box", SendConfirm.command(bar, null, "/start", 1, 0));
+        assertTrue("no window", SendConfirm.command(new Object(), null, "/start", 0, 0));
+        assertNull(ShadowDialog.getLatestDialog());
+
+        List<String> ran = new java.util.ArrayList<>();
+        assertFalse("asked instead", SendConfirm.askAboutCommand(bar, "/start", () -> ran.add("send"), () -> ran.add("close the reply")));
+        // The chat reads its message box right after, and closes the reply above an empty one.
+        assertEquals("the reply stays for Send", "", String.valueOf(SendConfirm.fieldAfterCommand(null)));
+        assertEquals("a box with text reads as it is", "draft", SendConfirm.fieldAfterCommand("draft"));
+        Dialog dialog = ShadowDialog.getLatestDialog();
+        assertTrue("names the command: " + words(decor(dialog)), words(decor(dialog)).contains("/start"));
+        assertFalse("a second tap asks nothing more", SendConfirm.command(bar, null, "/stop", 0, 0));
+        assertSame(dialog, ShadowDialog.getLatestDialog());
+        TextView send = button(decor(dialog), "Send");
+        send.performClick();
+        send.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals(Arrays.asList("send", "close the reply"), ran);
+        assertFalse(dialog.isShowing());
+        assertNull("the question is over", SendConfirm.fieldAfterCommand(null));
+
+        // From a profile the chat never looks at its message box, so Send leaves the reply to Telegram.
+        ran.clear();
+        assertFalse(SendConfirm.askAboutCommand(bar, "/help", () -> ran.add("send"), () -> ran.add("close the reply")));
+        button(decor(ShadowDialog.getLatestDialog()), "Send").performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals(Arrays.asList("send"), ran);
+
+        ran.clear();
+        assertFalse(SendConfirm.askAboutCommand(bar, "/help", () -> ran.add("send"), () -> ran.add("close the reply")));
+        SendConfirm.fieldAfterCommand(null);
+        button(decor(ShadowDialog.getLatestDialog()), "Cancel").performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals("Cancel sends nothing and leaves the reply up", Arrays.asList(), ran);
+        assertNull(SendConfirm.fieldAfterCommand(null));
+
+        AtomicBoolean through = new AtomicBoolean();
+        SendConfirm.answered(9, () -> through.set(SendConfirm.command(bar, null, "/start", 0, 0)));
+        assertTrue("the answered command goes through", through.get());
+        assertFalse("and used its pass up", SendConfirm.passed(9));
+    }
+
+    @Test public void leavingTheChatOrTelegramDropsTheQuestionAboutACommand() {
+        ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup();
+        Activity window = controller.get();
+        FrameLayout chat = new FrameLayout(window);
+        View bar = new View(window);
+        chat.addView(bar);
+        window.setContentView(chat);
+        AtomicInteger sent = new AtomicInteger();
+        assertFalse(SendConfirm.askAboutCommand(bar, "/start", sent::incrementAndGet, sent::incrementAndGet));
+        Dialog left = ShadowDialog.getLatestDialog();
+        assertTrue(left.isShowing());
+        chat.removeView(bar);
+        ShadowLooper.idleMainLooper();
+        assertFalse("the chat is gone", left.isShowing());
+        assertNull(SendConfirm.fieldAfterCommand(null));
+
+        chat.addView(bar);
+        assertFalse(SendConfirm.askAboutCommand(bar, "/start", sent::incrementAndGet, sent::incrementAndGet));
+        Dialog behind = ShadowDialog.getLatestDialog();
+        assertNotSame(left, behind);
+        try (ActivityController<Activity> other = Robolectric.buildActivity(Activity.class).setup()) {
+            other.pause();
+            assertTrue("another window's pause leaves it", behind.isShowing());
+        }
+        controller.pause();
+        ShadowLooper.idleMainLooper();
+        assertFalse("Telegram went to the background", behind.isShowing());
+        assertEquals("nothing went out", 0, sent.get());
+
+        // And nothing keeps listening: the next question is dropped by its own chat only.
+        controller.resume();
+        assertFalse(SendConfirm.askAboutCommand(bar, "/start", sent::incrementAndGet, sent::incrementAndGet));
+        assertTrue(ShadowDialog.getLatestDialog().isShowing());
         ShadowDialog.getLatestDialog().dismiss();
     }
 

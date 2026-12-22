@@ -740,6 +740,12 @@ the record button recording round video only	o botão de gravar gravando só ví
 Ask before sending a message	Perguntar antes de enviar uma mensagem
 # context: Summary of the Ask before sending a message switch. Send and Cancel are the dialog's buttons; silent messages are the ones sent without sound from the send button's menu
 Asks Send or Cancel before the send button or the keyboard's send key sends what you typed. Cancel leaves the text as it was. Scheduled and silent messages, edits and forwards go out without asking.	Pergunta Enviar ou Cancelar antes de o botão de enviar ou a tecla de enviar do teclado mandar o que você digitou. Cancelar deixa o texto como estava. Mensagens agendadas e silenciosas, edições e encaminhamentos saem sem perguntar.
+# context: what a build can lose of the switch below, named in the diagnostic report.
+asking before a tapped command goes out	a pergunta antes de enviar um comando tocado
+# context: Title of a switch on the Conversations page. A command is a word such as /start that a bot answers. Telegram shows it as a link in a message, and one tap sends it.
+Ask before sending a tapped command	Perguntar antes de enviar um comando tocado
+# context: that switch's summary. Send and Cancel are the question's two buttons.
+Asks Send or Cancel before a /command you tap in a message goes into the chat. Holding it still writes it in the message box, and picks from the bot's menu go out without asking.	Pergunta Enviar ou Cancelar antes de um /comando que você toca em uma mensagem ir para o chat. Segurar ainda o escreve na caixa de mensagem, e o que você escolhe no menu do bot sai sem perguntar.
 Ask before starting a call	Perguntar antes de iniciar uma chamada
 Asks Call or Cancel before the call button in a chat or on a profile starts a call.	Pergunta Ligar ou Cancelar antes de o botão de chamada em uma conversa ou perfil iniciar uma chamada.
 # context: Title of the switch on the Conversations page (#79) that asks before you join a group's voice chat or a channel's live stream
@@ -763,6 +769,10 @@ Call	Ligar
 Send message	Enviar mensagem
 # context: The question in that dialog, above its Send and Cancel buttons
 Send this message to this chat?	Enviar esta mensagem para este chat?
+# context: Title of the question before a tapped command goes out.
+Send command	Enviar comando
+# context: that question. %1$s is the command, such as /start.
+Send %1$s to this chat?	Enviar %1$s para este chat?
 # context: Title of the dialog that asks before you join a group's voice chat (#79)
 Join voice chat	Entrar no chat de voz
 # context: The question in that dialog, above its Join and Cancel buttons

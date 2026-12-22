@@ -743,6 +743,12 @@ the record button recording round video only	tombol rekam yang hanya merekam vid
 Ask before sending a message	Tanya dulu sebelum mengirim pesan
 # context: Summary of the Ask before sending a message switch. Send and Cancel are the dialog's buttons; silent messages are the ones sent without sound from the send button's menu
 Asks Send or Cancel before the send button or the keyboard's send key sends what you typed. Cancel leaves the text as it was. Scheduled and silent messages, edits and forwards go out without asking.	Menanyakan Kirim atau Batal sebelum tombol kirim atau tombol kirim di keyboard mengirim yang Anda ketik. Batal membiarkan teksnya seperti semula. Pesan terjadwal dan senyap, suntingan, serta terusan terkirim tanpa bertanya.
+# context: what a build can lose of the switch below, named in the diagnostic report.
+asking before a tapped command goes out	pertanyaan sebelum perintah yang diketuk terkirim
+# context: Title of a switch on the Conversations page. A command is a word such as /start that a bot answers. Telegram shows it as a link in a message, and one tap sends it.
+Ask before sending a tapped command	Tanya dulu sebelum mengirim perintah yang diketuk
+# context: that switch's summary. Send and Cancel are the question's two buttons.
+Asks Send or Cancel before a /command you tap in a message goes into the chat. Holding it still writes it in the message box, and picks from the bot's menu go out without asking.	Menanyakan Kirim atau Batal sebelum /perintah yang Anda ketuk di sebuah pesan masuk ke obrolan. Menahannya tetap menuliskannya di kotak pesan, dan pilihan dari menu bot terkirim tanpa bertanya.
 Ask before starting a call	Tanya dulu sebelum memulai panggilan
 Asks Call or Cancel before the call button in a chat or on a profile starts a call.	Menanyakan Panggil atau Batal sebelum tombol panggilan di obrolan atau profil memulai panggilan.
 # context: Title of the switch on the Conversations page (#79) that asks before you join a group's voice chat or a channel's live stream
@@ -766,6 +772,10 @@ Call	Panggil
 Send message	Kirim pesan
 # context: The question in that dialog, above its Send and Cancel buttons
 Send this message to this chat?	Kirim pesan ini ke obrolan ini?
+# context: Title of the question before a tapped command goes out.
+Send command	Kirim perintah
+# context: that question. %1$s is the command, such as /start.
+Send %1$s to this chat?	Kirim %1$s ke obrolan ini?
 # context: Title of the dialog that asks before you join a group's voice chat (#79)
 Join voice chat	Gabung obrolan suara
 # context: The question in that dialog, above its Join and Cancel buttons
