@@ -54,7 +54,7 @@ class SendConfirmFixtureTest {
     private val textLength = "Ljava/lang/CharSequence;->length()I"
     private val fixed = setOf(
         "Lorg/telegram/ui/Components/ChatActivityEnterView;", "Lorg/telegram/messenger/MediaController;", "Lorg/telegram/ui/LaunchActivity;",
-        CALLBACK, chat, voip, "Lorg/telegram/messenger/VideoEditedInfo;",
+        CALLBACK, chat, voip, "Lorg/telegram/messenger/VideoEditedInfo;", SEND_HELPER,
     )
 
     /** Telegram's join of a voice chat: the chat, its invite hash, whether it starts one, a join-as flag, the window, the screen and the account. */
@@ -106,7 +106,7 @@ class SendConfirmFixtureTest {
         val params = m.origParameterTypes
         val instance = !com.android.tools.smali.dexlib2.AccessFlags.STATIC.isSet(m.accessFlags)
         if (!instance && m.origReturnType == "V" && params == callParameters) return true
-        if (isJoin(m)) return true
+        if (isJoin(m) || isJoinedRead(m)) return true
         if (instance && m.origReturnType == "V" && params == listOf(
                 "Landroid/view/View;", "Ljava/lang/Object;", "Ljava/lang/String;", "Ljava/lang/Object;", "Z", "I", "I",
                 "Lorg/telegram/messenger/MediaController\$PhotoEntry;", "Z",
@@ -150,7 +150,29 @@ class SendConfirmFixtureTest {
             "The patch goes on without Hide the record button."), PatchLogCapture.warnings { sendConfirmPatch.execute(context) })
         val touch = context.tgMutableClassDefBy(frame).methods.single { it.name == "onTouchEvent" }
         assertTrue("$name: the touch handler doesn't ask", touch.controlBody().none { it.controlRef() == "$RECORD_BUTTON->hidden(Ljava/lang/Object;)Z" })
-        for ((method, value) in listOf("askBeforeSending" to 1L, "hideRecordButton" to 0L, "recordVoiceOnly" to 1L, "recordRoundOnly" to 1L)) {
+        for ((method, value) in listOf("askBeforeSending" to 1L, "hideRecordButton" to 0L, "recordVoiceOnly" to 1L, "recordRoundOnly" to 1L,
+                "sendSilently" to 1L)) {
+            val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == method }.controlBody()
+            assertEquals("$name $method", value, (status.first() as WideLiteralInstruction).wideLiteral)
+        }
+    }
+
+    @Test fun `a build whose chat bar lost its bell keeps every question and leaves the silent send out`() {
+        val build = Fixtures.declaredBuilds().first()
+        val name = build.name
+        val stock = hostsOf(build)
+        val bell = PatchContexts.of(ExtensionDex.classes() + stock).resolveSilentSend().reads.single { it.hook == SILENT_BELL }.method
+        val hosts = stock.map { host ->
+            if (host.type != bell.definingClass) host else ImmutableClassDef(host.type, host.accessFlags, host.superclass, host.interfaces, host.sourceFile,
+                host.annotations, host.fields, host.methods.filter { it.name != bell.name || it.controlBody().none { i -> i.controlString() == "silent_" } })
+        }
+        val context = PatchContexts.of(ExtensionDex.classes() + hosts)
+        assertEquals(name, listOf("Ask before sending a sticker: the chat bar's bell is missing or ambiguous (0). " +
+            "The patch goes on without Send without sound."), PatchLogCapture.warnings { sendConfirmPatch.execute(context) })
+        assertTrue("$name: no send asks the switch", context.tgMutableClassDefBy(SEND_HELPER).methods.none { m ->
+            m.controlBody().any { it.controlRef() in listOf(SILENT_READ, SILENT_JOINED) }
+        })
+        for ((method, value) in listOf("askBeforeSending" to 1L, "askBeforeText" to 1L, "sendSilently" to 0L)) {
             val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == method }.controlBody()
             assertEquals("$name $method", value, (status.first() as WideLiteralInstruction).wideLiteral)
         }
@@ -477,7 +499,8 @@ class SendConfirmFixtureTest {
                 assertEquals("$name $n", listOf(Opcode.CHECK_CAST, opcode), read.take(2).map { it.opcode })
                 assertEquals("$name $n: the chat's own field", field, read[1].controlRef())
             }
-            for (method in listOf("askBeforeSending", "askBeforeText", "askBeforeJoin", "hideRecordButton", "recordVoiceOnly", "recordRoundOnly")) {
+            for (method in listOf("askBeforeSending", "askBeforeText", "askBeforeJoin", "hideRecordButton", "recordVoiceOnly", "recordRoundOnly",
+                    "sendSilently")) {
                 val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == method }.controlBody()
                 assertEquals("$name $method", 1L, (status.first() as WideLiteralInstruction).wideLiteral)
             }

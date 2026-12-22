@@ -1404,6 +1404,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         PatchFamily.ASK_BEFORE_STICKER.coverageSummary(L10n.t("Asks Join or Cancel before you join a group's voice chat or a channel's live "
                                 + "stream. Starting a new one doesn't ask."))));
             }
+            if (PatchFamily.Capability.SEND_SILENTLY.installed()) {
+                on(pages, PatchFamily.ASK_BEFORE_STICKER).addPreference(toggle(context, Settings.SEND_SILENTLY, L10n.t("Send without sound"),
+                        PatchFamily.ASK_BEFORE_STICKER.coverageSummary(L10n.t("Everything you send arrives without a sound for the other person, as if you'd "
+                                + "picked Send without sound each time. In a channel you post in, the bell in the message box still decides, and starts "
+                                + "out silent."))));
+            }
         }
         if (build.contains(PatchFamily.CROP_GUARD)) {
             on(pages, PatchFamily.CROP_GUARD).addPreference(toggle(context, Settings.CROP_GUARD, L10n.t("Never send an uncropped photo"),

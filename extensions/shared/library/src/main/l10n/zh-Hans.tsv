@@ -3078,3 +3078,9 @@ Show description	显示说明
 On	开启
 # context: What a screen reader says for the picture in a switch's help sheet. %1$s is the switch's title, %2$s is "Off" and %3$s is "On".
 Picture: %1$s, %2$s, then %3$s	图片：%1$s，%2$s，然后 %3$s
+# context: a switch on the Conversations page; Telegram's own label is SendWithoutSound
+Send without sound	无声发送
+# context: under Send without sound; Telegram's own label is SendWithoutSound, and the bell is the one in a channel's message box
+Everything you send arrives without a sound for the other person, as if you'd picked Send without sound each time. In a channel you post in, the bell in the message box still decides, and starts out silent.	你发送的所有内容到达对方时都没有提示音，就像每次都选择了“无声发送”。在你发帖的频道里，仍由消息框中的铃铛决定，铃铛一开始是静音的.
+# context: names a part of the patch in a list of what this build has or is missing
+sending everything without a sound	无声发送所有内容

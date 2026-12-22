@@ -431,7 +431,7 @@ public class PausedHooksTest {
                 () -> app.hushtelegram.extension.telegram.misc.KeepDeleted.on(),
                 () -> app.hushtelegram.extension.telegram.misc.KeepDeletedForTests.paintsRed()));
         // A sticker, a GIF, a voice message, a round video message, a typed message, a call and a
-        // voice chat's join each ask first, under their own switches.
+        // voice chat's join each ask first, under their own switches, and what's sent makes no sound.
         probes.put(PatchFamily.ASK_BEFORE_STICKER, Arrays.asList(
                 () -> app.hushtelegram.extension.telegram.misc.SendConfirmForTests.stickerOn(),
                 () -> app.hushtelegram.extension.telegram.misc.SendConfirmForTests.gifOn(),
@@ -439,7 +439,8 @@ public class PausedHooksTest {
                 () -> app.hushtelegram.extension.telegram.misc.SendConfirmForTests.roundVideoOn(),
                 () -> app.hushtelegram.extension.telegram.misc.SendConfirmForTests.messageOn(),
                 () -> app.hushtelegram.extension.telegram.misc.SendConfirmForTests.callOn(),
-                () -> app.hushtelegram.extension.telegram.misc.SendConfirmForTests.joinOn()));
+                () -> app.hushtelegram.extension.telegram.misc.SendConfirmForTests.joinOn(),
+                () -> app.hushtelegram.extension.telegram.misc.SilentSendForTests.quiets()));
         // Translation only works while the switch is on.
         probes.put(PatchFamily.OUTSIDE_TRANSLATE, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.OutsideTranslateForTests.active()));

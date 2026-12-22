@@ -3135,3 +3135,9 @@ Show description	Показать описание
 On	Включено
 # context: What a screen reader says for the picture in a switch's help sheet. %1$s is the switch's title, %2$s is "Off" and %3$s is "On".
 Picture: %1$s, %2$s, then %3$s	Картинка: %1$s, %2$s, затем %3$s
+# context: a switch on the Conversations page; Telegram's own label is SendWithoutSound
+Send without sound	Отправлять без звука
+# context: under Send without sound; Telegram's own label is SendWithoutSound, and the bell is the one in a channel's message box
+Everything you send arrives without a sound for the other person, as if you'd picked Send without sound each time. In a channel you post in, the bell in the message box still decides, and starts out silent.	Всё, что вы отправляете, приходит собеседнику без звука, как если бы вы каждый раз выбирали «Отправить без звука». В канале, где вы публикуете, по-прежнему решает колокольчик в поле ввода, и вначале звук у него выключен.
+# context: names a part of the patch in a list of what this build has or is missing
+sending everything without a sound	отправка всего без звука

@@ -1339,6 +1339,13 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting RECORD_ROUND_ONLY =
             new BooleanSetting("hushtelegram_record_round_only", FALSE);
 
+    /**
+     * Every message, forward and game goes out the way Telegram's own Send without sound sends it.
+     * A channel whose bell was ever tapped keeps what the bell says.
+     */
+    public static final BooleanSetting SEND_SILENTLY =
+            new BooleanSetting("hushtelegram_send_silently", FALSE);
+
     /** Stored once {@link #ASK_BEFORE_ROUND_VIDEO} has taken the voice message switch's value. */
     static final String ROUND_VIDEO_CARRIED = "hushtelegram_round_video_carried";
 

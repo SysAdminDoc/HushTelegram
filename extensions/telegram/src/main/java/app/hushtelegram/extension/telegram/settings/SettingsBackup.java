@@ -286,6 +286,7 @@ public final class SettingsBackup {
             Settings.HIDE_RECORD_BUTTON,
             Settings.RECORD_VOICE_ONLY,
             Settings.RECORD_ROUND_ONLY,
+            Settings.SEND_SILENTLY,
             Settings.MESSAGE_MENU_COPY_PHOTO,
             Settings.MESSAGE_MENU_DETAILS,
             Settings.MESSAGE_MENU_QUICK_FORWARD,

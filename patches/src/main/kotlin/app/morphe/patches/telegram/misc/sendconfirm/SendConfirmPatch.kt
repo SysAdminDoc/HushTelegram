@@ -150,24 +150,28 @@ val sendConfirmPatch = bytecodePatch(
     execute {
         val site = resolveSendConfirm()
         val record = resolveRecordButton(site.videoTouch)
+        val silent = resolveSilentSend()
         // Assembled on copies first, so a refusal leaves the app untouched.
         site.insert { target, apply -> apply(MutableMethod(ImmutableMethod.of(target))) }
         record.hide?.rehearse()
         record.voiceOnly?.rehearse()
         record.roundOnly?.rehearse()
+        silent.rehearse()
         writeSendConfirmStubs(site)
         // The questions go in at the indices they were found at, before the record button's own hooks move anything.
         site.insert { target, apply -> apply(target) }
         record.voiceOnly?.apply()
         record.hide?.apply()
         record.roundOnly?.apply()
+        silent.apply()
         for ((missing, what) in listOf(record.hideMissing to "Hide the record button", record.voiceOnlyMissing to "Record voice messages only",
-                record.roundOnlyMissing to "Record round video messages only")) {
+                record.roundOnlyMissing to "Record round video messages only", silent.missing to "Send without sound")) {
             if (missing != null) patchLog.warning("$NAME: $missing. The patch goes on without $what.")
         }
         if (record.hide != null) enableCapability("hideRecordButton")
         if (record.voiceOnly != null) enableCapability("recordVoiceOnly")
         if (record.roundOnly != null) enableCapability("recordRoundOnly")
+        if (silent.missing == null) enableCapability("sendSilently")
         enableCapability("askBeforeText")
         enableCapability("askBeforeJoin")
         enableStatus("askBeforeSending")
