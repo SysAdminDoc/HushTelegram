@@ -556,6 +556,7 @@ public enum PatchFamily {
         CHAT_WALLPAPERS(AMOLED_BLACK, "ignoreChatWallpapers", "ignoring wallpapers others set", true),
         PLAIN_REPLIES(AMOLED_BLACK, "plainReplies", "plain replies and quotes", true),
         CUSTOM_FONT(USE_SYSTEM_FONT, "customFont", "a font file of your own", true),
+        CODE_FONT(USE_SYSTEM_FONT, "codeFont", "the font for code", true),
         HIDE_PINNED_BAR(HIDE_TRANSLATE_BAR, "hidePinnedBar", "pinned message bar in chats", true),
         ALWAYS_TRANSLATE_BAR(HIDE_TRANSLATE_BAR, "alwaysTranslateBar", "translate bar in every chat", true),
         RED_DELETED_LABEL(KEEP_DELETED_MESSAGES, "redDeletedLabel", "red deleted label", true),

@@ -21,7 +21,7 @@ final class L10nTranslationsRu {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4716);
+        Map<String, String> table = new HashMap<>(4718);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4842,6 +4842,8 @@ final class L10nTranslationsRu {
                 "\u0437\u043d\u0430\u0447\u043a\u0438 \u043d\u0430 \u0432\u043a\u043b\u0430\u0434\u043a\u0430\u0445 \u043f\u0430\u043f\u043e\u043a");
         table.put("the folder tabs at the bottom",
                 "\u0432\u043a\u043b\u0430\u0434\u043a\u0438 \u043f\u0430\u043f\u043e\u043a \u0432\u043d\u0438\u0437\u0443");
+        table.put("the font for code",
+                "\u0448\u0440\u0438\u0444\u0442 \u043a\u043e\u0434\u0430");
         table.put("the hidden accounts",
                 "\u0441\u043a\u0440\u044b\u0442\u044b\u0435 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u044b");
         table.put("the phone's speed rating",
@@ -4858,11 +4860,11 @@ final class L10nTranslationsRu {
                 "\u0437\u0430\u043f\u0438\u0441\u044c \u0442\u043e\u043b\u044c\u043a\u043e \u0433\u043e\u043b\u043e\u0441\u043e\u0432\u044b\u0445 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0439");
         table.put("the topic list for bots",
                 "\u0441\u043f\u0438\u0441\u043e\u043a \u0442\u0435\u043c \u0443 \u0431\u043e\u0442\u043e\u0432");
-        table.put("the translation service, its key and the chats you turned translation on for",
-                "\u0441\u0435\u0440\u0432\u0438\u0441 \u043f\u0435\u0440\u0435\u0432\u043e\u0434\u0430, \u0435\u0433\u043e \u043a\u043b\u044e\u0447 \u0438 \u0447\u0430\u0442\u044b, \u0434\u043b\u044f \u043a\u043e\u0442\u043e\u0440\u044b\u0445 \u0432\u044b \u0432\u043a\u043b\u044e\u0447\u0438\u043b\u0438 \u043f\u0435\u0440\u0435\u0432\u043e\u0434");
     }
 
     private static void fill39(Map<String, String> table) {
+        table.put("the translation service, its key and the chats you turned translation on for",
+                "\u0441\u0435\u0440\u0432\u0438\u0441 \u043f\u0435\u0440\u0435\u0432\u043e\u0434\u0430, \u0435\u0433\u043e \u043a\u043b\u044e\u0447 \u0438 \u0447\u0430\u0442\u044b, \u0434\u043b\u044f \u043a\u043e\u0442\u043e\u0440\u044b\u0445 \u0432\u044b \u0432\u043a\u043b\u044e\u0447\u0438\u043b\u0438 \u043f\u0435\u0440\u0435\u0432\u043e\u0434");
         table.put("the voice changer",
                 "\u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435 \u0433\u043e\u043b\u043e\u0441\u0430");
         table.put("translate bar in every chat",

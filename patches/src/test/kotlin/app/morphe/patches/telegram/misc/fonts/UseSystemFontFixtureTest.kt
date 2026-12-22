@@ -58,7 +58,9 @@ class UseSystemFontFixtureTest {
             val old = ImmutableMethod.of(site.method)
             val builders = site.built.map { key(it.method) }.toSet()
             val oldBuilders = site.built.associate { key(it.method) to ImmutableMethod.of(it.method) }
-            val untouched = hostState(build, context, setOf(loader) + builders)
+            // Code in messages has hooks of its own, checked in CodeFontFixtureTest.
+            val code = context.resolveCodeFont().map { key(it.method) }.toSet()
+            val untouched = hostState(build, context, setOf(loader) + builders + code)
             assertEquals(emptyList<String>(), PatchLogCapture.warnings { useSystemFontPatch.execute(context) })
             assertWalletBuilders(name, site.built, oldBuilders, walletBuilds(build))
 
@@ -90,7 +92,7 @@ class UseSystemFontFixtureTest {
             }
             assertTrue("$name: nothing jumps into the hook", (0 until b.normal.size).filter { it != 0 && it != 1 && it != 2 }
                 .none { from -> b.normal[from].any { it in 1..3 } })
-            assertEquals("$name: every caller and every other host method", untouched, hostState(build, context, setOf(loader) + builders))
+            assertEquals("$name: every caller and every other host method", untouched, hostState(build, context, setOf(loader) + builders + code))
             val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "useSystemFont" }.controlBody()
             assertEquals(1L, (status.first() as WideLiteralInstruction).wideLiteral)
         }
@@ -218,9 +220,9 @@ class UseSystemFontFixtureTest {
         }
     }
 
-    /** AndroidUtilities, and every class with a method that names a bundled font file. */
+    /** AndroidUtilities, and every class with a method that names a bundled font file or draws in the phone's monospace. */
     private fun loadHosts(build: File): List<ClassDef> {
-        val named = FixtureDex.classesWhere(build, { true }) { method -> method.controlBody().any { it.controlString()?.startsWith("fonts/") == true } }
+        val named = FixtureDex.classesWhere(build, { true }) { method -> method.controlBody().any { it.controlString()?.startsWith("fonts/") == true || it.controlRef() == PHONE_MONOSPACE } }
         val utilities = FixtureDex.classes(build, setOf(ANDROID_UTILITIES)).values
         return (named + utilities).associateBy { it.type }.values.map(ImmutableClassDef::of)
     }

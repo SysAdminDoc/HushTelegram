@@ -3888,3 +3888,5 @@ Telegram didn't answer. Try again.	Telegram не ответил. Попробу�
 asking your own assistant about unread messages	вопросы собственному ассистенту о непрочитанных сообщениях
 # context: names a part of a patch in the settings status, after a phrase like "not in this build:". The menu that opens at the top when a chat is held in the chat list
 the chat list's long press menu	меню при удержании чата в списке
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:". The font code in messages is drawn in
+the font for code	шрифт кода

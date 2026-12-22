@@ -133,6 +133,7 @@ public class PausedHooksTest {
         Settings.CHAT_LIST_TITLE_TEXT.resetToDefault();
         ReleaseCheckForTests.forget();
         app.hushtelegram.extension.telegram.misc.DoNotDisturbForTests.forget();
+        app.hushtelegram.extension.telegram.misc.CodeFontForTests.restore();
     }
 
     /**
@@ -287,7 +288,12 @@ public class PausedHooksTest {
         probes.put(PatchFamily.USE_SYSTEM_FONT, Arrays.asList(
                 () -> app.hushtelegram.extension.telegram.misc.SystemFont.typeface("fonts/rmedium.ttf") != null,
                 () -> app.hushtelegram.extension.telegram.misc.SystemFont.built("fonts/rmono_var.ttf",
-                        android.graphics.Typeface.DEFAULT) != android.graphics.Typeface.DEFAULT));
+                        android.graphics.Typeface.DEFAULT) != android.graphics.Typeface.DEFAULT,
+                () -> {
+                    app.hushtelegram.extension.telegram.misc.CodeFontForTests.pickSerifAndStartAgain();
+                    return app.hushtelegram.extension.telegram.misc.SystemFont.monospace(
+                            android.graphics.Typeface.MONOSPACE) != android.graphics.Typeface.MONOSPACE;
+                }));
         // Night's window color, as Telegram reads it from the theme file, turns black, and with a
         // picture saved the list pages' color comes back marked for the picture to show through. A
         // group's wallpaper is left out, and a reply takes the theme's color.

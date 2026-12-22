@@ -103,6 +103,7 @@ public final class SettingsStatus {
     public static boolean chatListBanner() { return false; }
     public static boolean useSystemFont() { return false; }
     public static boolean customFont() { return false; }
+    public static boolean codeFont() { return false; }
     public static boolean amoledBlack() { return false; }
     public static boolean listBackground() { return false; }
     public static boolean ignoreChatWallpapers() { return false; }

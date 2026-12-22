@@ -20,6 +20,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
@@ -39,6 +40,7 @@ public class SystemFontTest {
         SettingReadsForTests.mend(Settings.USE_SYSTEM_FONT);
         Settings.USE_SYSTEM_FONT.resetToDefault();
         Settings.CODE_FONT.resetToDefault();
+        SystemFont.startAgain();
         HookStatus.clear();
     }
 
@@ -113,6 +115,50 @@ public class SystemFontTest {
         assertTrue("code keeps its columns", SystemFont.fixedWidth(serif));
         Settings.CODE_FONT.save("comic");
         assertSame("a choice from nowhere", Typeface.MONOSPACE, SystemFont.typeface("fonts/rmono.ttf"));
+    }
+
+    /**
+     * Telegram names the phone's monospace itself when it draws code in a message, so the pick has to
+     * reach that face too. It used to change only the few places that load Telegram's font file, and
+     * code in chats stayed as it was.
+     */
+    @Test public void codeInMessagesTakesThePickAndEveryOtherFaceStays() {
+        Typeface phone = Typeface.MONOSPACE;
+        assertSame("off by default", phone, SystemFont.monospace(phone));
+        SystemFont.startAgain();
+        Settings.CODE_FONT.save(SystemFont.CODE_SERIF);
+        assertSame("a pick waits for the switch", phone, SystemFont.monospace(phone));
+        SystemFont.startAgain();
+
+        Settings.USE_SYSTEM_FONT.save(true);
+        Typeface code = SystemFont.monospace(phone);
+        assertSame("the pick", SystemFont.preview(RuntimeEnvironment.getApplication(), SystemFont.CODE_SERIF), code);
+        assertNotSame("isn't the phone's monospace", phone, code);
+        for (Typeface other : new Typeface[]{Typeface.DEFAULT, Typeface.DEFAULT_BOLD, Typeface.SERIF}) {
+            assertSame("other styles", other, SystemFont.monospace(other));
+        }
+        assertNull(SystemFont.monospace(null));
+
+        Settings.CODE_FONT.save(SystemFont.CODE_PHONE);
+        assertSame("lines already laid out keep their face until a restart", code, SystemFont.monospace(phone));
+        SystemFont.startAgain();
+        assertSame(phone, SystemFont.monospace(phone));
+    }
+
+    @Test public void codeInMessagesStaysThePhonesWhilePausedEarlyOrUnreadable() {
+        Typeface phone = Typeface.MONOSPACE;
+        Settings.USE_SYSTEM_FONT.save(true);
+        Settings.CODE_FONT.save(SystemFont.CODE_SERIF);
+        SettingsContextRule.withoutContext(() -> assertSame("early start", phone, SystemFont.monospace(phone)));
+        assertNotSame("the early answer isn't kept", phone, SystemFont.monospace(phone));
+        SystemFont.startAgain();
+        PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+        assertSame("paused", phone, SystemFont.monospace(phone));
+        PauseForTests.resume();
+        SystemFont.startAgain();
+        SettingReadsForTests.breakReads(Settings.USE_SYSTEM_FONT);
+        assertSame("unreadable switch", phone, SystemFont.monospace(phone));
+        assertFalse(HookStatus.missing(FamilyNames.USE_SYSTEM_FONT).isEmpty());
     }
 
     @Test public void onlyAFixedWidthFaceDrawsCode() {

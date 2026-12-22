@@ -2237,7 +2237,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             if (PatchFamily.Capability.CUSTOM_FONT.installed()) {
                 on(pages, PatchFamily.USE_SYSTEM_FONT).addPreference(fontFileRow(context));
             }
-            on(pages, PatchFamily.USE_SYSTEM_FONT).addPreference(codeFontRow(context));
+            if (PatchFamily.Capability.CODE_FONT.installed()) {
+                on(pages, PatchFamily.USE_SYSTEM_FONT).addPreference(codeFontRow(context));
+            }
         }
         if (build.contains(PatchFamily.AMOLED_BLACK)) {
             on(pages, PatchFamily.AMOLED_BLACK).addPreference(toggle(context, Settings.AMOLED_BLACK, L10n.t("AMOLED black"),

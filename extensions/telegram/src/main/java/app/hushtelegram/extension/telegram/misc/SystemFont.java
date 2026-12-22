@@ -46,6 +46,13 @@ public final class SystemFont {
     private static final String MONO = "fonts/rmono.ttf";
 
     /**
+     * The face code in messages takes, settled the first time one is drawn or measured. Lines laid
+     * out in one face can't be drawn in another, so it holds until Telegram starts again.
+     */
+    @Nullable
+    private static volatile Typeface messageCode;
+
+    /**
      * Asked before Telegram loads a font from its assets.
      *
      * @param asset the asset path Telegram asked for, such as fonts/rmedium.ttf
@@ -93,6 +100,39 @@ public final class SystemFont {
             HookStatus.threw(FamilyNames.USE_SYSTEM_FONT, "system font", failure);
             return built;
         }
+    }
+
+    /**
+     * Asked each time Telegram puts a face on the paint that measures or draws code in a message.
+     * That text never loads a file: Telegram names the phone's monospace face itself, so
+     * {@link #typeface} doesn't see it. Telegram also tells code apart by that very face when it
+     * sends a message, so only what goes onto a paint is changed, never what a style says it is.
+     *
+     * @param face the face Telegram is about to use, for code or for any other style
+     * @return the face picked for code when it was the phone's monospace, or the same face
+     */
+    public static Typeface monospace(Typeface face) {
+        if (face == null || face != Typeface.MONOSPACE) return face;
+        Typeface settled = messageCode;
+        if (settled != null) return settled;
+        HookStatus.invoked(FamilyNames.USE_SYSTEM_FONT);
+        try {
+            if (!Utils.settingsReady()) return face;
+            Typeface picked = Settings.USE_SYSTEM_FONT.get()
+                    ? preview(Utils.getContext(), Settings.CODE_FONT.get()) : face;
+            if (picked == null) picked = face;
+            if (picked != face) HookStatus.counted(FamilyNames.USE_SYSTEM_FONT, "code font used");
+            messageCode = picked;
+            return picked;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.USE_SYSTEM_FONT, "code font", failure);
+            return face;
+        }
+    }
+
+    /** Takes the pick up again, as a new start would. */
+    static void startAgain() {
+        messageCode = null;
     }
 
     /** The phone's face matching a bundled file's weight and style, or null for one this leaves alone. */

@@ -2877,6 +2877,11 @@ public class HushTelegramPreferenceFragmentTest {
         PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.USE_SYSTEM_FONT);
         PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull("a build that can't change code doesn't offer it",
+                    pageOf(controller).findPreference(HushTelegramPreferenceFragment.CODE_FONT_ROW));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CODE_FONT);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             HushTelegramPreferenceFragment page = pageOf(controller);
             assertNull("the font file takes its own hooks", page.findPreference(HushTelegramPreferenceFragment.FONT_FILE_ROW));
             Preference code = page.findPreference(HushTelegramPreferenceFragment.CODE_FONT_ROW);

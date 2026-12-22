@@ -3825,3 +3825,5 @@ Telegram didn't answer. Try again.	Telegram tidak menjawab. Coba lagi.
 asking your own assistant about unread messages	bertanya kepada asistenmu sendiri tentang pesan yang belum dibaca
 # context: names a part of a patch in the settings status, after a phrase like "not in this build:". The menu that opens at the top when a chat is held in the chat list
 the chat list's long press menu	menu tekan lama di daftar obrolan
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:". The font code in messages is drawn in
+the font for code	font untuk kode

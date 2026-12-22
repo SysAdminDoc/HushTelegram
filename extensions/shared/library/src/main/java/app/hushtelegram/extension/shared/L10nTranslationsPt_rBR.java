@@ -21,7 +21,7 @@ final class L10nTranslationsPt_rBR {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4588);
+        Map<String, String> table = new HashMap<>(4590);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4710,6 +4710,8 @@ final class L10nTranslationsPt_rBR {
                 "os \u00edcones das abas de pastas");
         table.put("the folder tabs at the bottom",
                 "as abas de pastas embaixo");
+        table.put("the font for code",
+                "a fonte do c\u00f3digo");
         table.put("the hidden accounts",
                 "as contas ocultas");
         table.put("the phone's speed rating",
@@ -4734,11 +4736,11 @@ final class L10nTranslationsPt_rBR {
                 "barra de tradu\u00e7\u00e3o em todas as conversas");
         table.put("translating typed text",
                 "traduzir o texto digitado");
-        table.put("trending packs in the sticker and emoji keyboards",
-                "pacotes populares dos teclados de stickers e emojis");
     }
 
     private static void fill38(Map<String, String> table) {
+        table.put("trending packs in the sticker and emoji keyboards",
+                "pacotes populares dos teclados de stickers e emojis");
         table.put("ultra lite mode",
                 "o modo ultraleve");
         table.put("unblocking everyone at once",
