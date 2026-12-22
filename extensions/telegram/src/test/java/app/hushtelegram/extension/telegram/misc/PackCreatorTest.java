@@ -176,6 +176,7 @@ public class PackCreatorTest {
         PackCreator.opened(menu, pack(PACK), sheet);
         Settings.SHOW_PACK_CREATOR.save(true);
         for (HushTelegramPause.Reason reason : HushTelegramPause.Reason.values()) {
+            if (reason == HushTelegramPause.Reason.NONE) continue;
             PauseForTests.pause(reason);
             PackCreator.opened(menu, pack(PACK), sheet);
             PauseForTests.resume();
