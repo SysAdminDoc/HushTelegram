@@ -489,8 +489,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     void refreshSwitches() {
         updateUIToSettingValues();
         onRestartPendingChanged();
-        // An import can change the filter lists, the sticker size, the title emoji, the gallery folder and the
-        // translation language too, and their rows say so.
+        // An import and Reset to defaults change the choices, lists and texts too, and their rows say so.
         if (getPreferenceScreen() == null) return;
         Preference groups = findPreference(FilterEditor.GROUPS);
         if (groups != null) groups.setSummary(FilterEditor.summary(Settings.MESSAGE_FILTERS_GROUPS));
@@ -562,6 +561,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (picture != null) picture.setSummary(listBackgroundSummary(getContext()));
         Preference banner = findPreference(CHAT_LIST_BANNER_ROW);
         if (banner != null) banner.setSummary(chatListBannerSummary(getContext()));
+        Preference bannerOpacity = findPreference(BANNER_OPACITY_ROW);
+        if (bannerOpacity != null) bannerOpacity.setSummary(bannerOpacitySummary());
+        Preference bannerZoom = findPreference(BANNER_ZOOM_ROW);
+        if (bannerZoom != null) bannerZoom.setSummary(bannerZoomSummary());
+        Preference ignored = findPreference(IGNORED_USERS_ROW);
+        if (ignored != null) ignored.setSummary(IgnoredUsers.summary());
+        Preference picked = findPreference(PICKED_FILTERS_ROW);
+        if (picked != null) picked.setSummary(PickedFilters.summary());
         Preference font = findPreference(FONT_FILE_ROW);
         if (font != null) font.setSummary(fontFileSummary(getContext()));
         Preference code = findPreference(CODE_FONT_ROW);

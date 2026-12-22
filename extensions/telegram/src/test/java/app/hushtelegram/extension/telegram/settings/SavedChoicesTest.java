@@ -6,6 +6,7 @@ package app.hushtelegram.extension.telegram.settings;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -51,7 +52,7 @@ import java.util.TreeMap;
 
 /**
  * The settings page shows what's saved. Pause turns the features off and leaves every saved choice
- * as it is, so the page reads the same then.
+ * as it is, so the page reads the same then, and an import changes the choices under a page that's open.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33)
@@ -87,6 +88,25 @@ public class SavedChoicesTest {
         Map<String, String> before = rowTexts();
         PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
         assertSameTexts(before, rowTexts());
+    }
+
+    /** An import writes the choices while the page is up, and tells it to look again. */
+    @Test public void aPageLeftOpenShowsWhatAnImportBrought() {
+        Map<String, String> open = new TreeMap<>();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            for (Map.Entry<Setting<?>, Runnable> pick : picks.entrySet()) {
+                if (carried().contains(pick.getKey())) pick.getValue().run();
+            }
+            fillTheLists();
+            for (Setting<?> each : carried()) {
+                assertNotEquals(each.key + " has nothing to try", each.defaultValue, each.savedValue());
+            }
+            page.refreshSwitches();
+            ShadowLooper.idleMainLooper();
+            collect(page.getPreferenceScreen(), open);
+        }
+        assertSameTexts(rowTexts(), open);
     }
 
     /** Every choice, list and text a settings file brings, its switches aside. */
