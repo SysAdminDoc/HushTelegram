@@ -32,6 +32,8 @@ public final class TLRPC {
         public boolean broadcast;
         public boolean megagroup;
         public boolean noforwards;
+        public boolean forum;
+        public boolean monoforum;
     }
 
     /** A channel or supergroup. */
@@ -126,9 +128,39 @@ public final class TLRPC {
     public static class UserFull {
         public long id;
         public String about;
+        public boolean noforwards_my_enabled;
+        public boolean noforwards_peer_enabled;
     }
 
     public static class TL_userFull extends UserFull { }
+
+    /** Asks for a person's profile. */
+    public static class TL_users_getFullUser extends TLObject {
+        public InputUser id;
+    }
+
+    /** The answer: the profile, with the people and chats it names. */
+    public static class TL_users_userFull extends TLObject {
+        public UserFull full_user;
+        public java.util.ArrayList<Chat> chats = new java.util.ArrayList<>();
+        public java.util.ArrayList<User> users = new java.util.ArrayList<>();
+    }
+
+    public static class InputUser {
+        public long user_id;
+        public long access_hash;
+    }
+
+    public static class TL_inputUser extends InputUser { }
+
+    /** One chat in the chat list. */
+    public static class Dialog {
+        public long id;
+        public int unread_count;
+        public int read_inbox_max_id;
+    }
+
+    public static class TL_dialog extends Dialog { }
 
     public static class TL_boolTrue { }
 
@@ -324,6 +356,7 @@ public final class TLRPC {
         public int date;
         public long dialog_id;
         public boolean out;
+        public boolean post;
         public Peer peer_id;
         public Peer from_id;
         public MessageFwdHeader fwd_from;
@@ -575,6 +608,7 @@ public final class TLRPC {
         public boolean mutual_contact;
         public boolean deleted;
         public boolean bot;
+        public boolean bot_forum_view;
         public boolean min;
     }
 
@@ -630,7 +664,16 @@ public final class TLRPC {
     /** Requests a bot can't make, and the empty answers a bot account gets for them on the phone. */
     public static class TL_messages_getDialogs { }
 
-    public static class TL_messages_getHistory { }
+    public static class TL_messages_getHistory extends TLObject {
+        public InputPeer peer;
+        public int offset_id;
+        public int offset_date;
+        public int add_offset;
+        public int limit;
+        public int max_id;
+        public int min_id;
+        public long hash;
+    }
 
     public static class TL_contacts_getContacts { }
 

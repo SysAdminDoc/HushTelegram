@@ -14,6 +14,7 @@ import app.morphe.patches.telegram.misc.localcontrols.controlMembers
 import app.morphe.patches.telegram.misc.localcontrols.controlShape
 import app.morphe.patches.telegram.misc.localcontrols.controlSingle
 import app.morphe.patches.telegram.misc.localcontrols.requireReachable
+import app.morphe.patches.telegram.misc.mymessages.requireServerCalls
 import app.morphe.util.names.origString
 import app.morphe.util.names.tgClassDefByOrNull
 import app.morphe.util.superclassChain
@@ -24,6 +25,11 @@ private const val AS_OBJECT = "Ljava/lang/Object;"
 private const val AS_TEXT = "Ljava/lang/CharSequence;"
 private const val AS_BOX = "Lorg/telegram/ui/Components/ChatActivityEnterView;"
 private const val AS_DRAWABLES = "Lorg/telegram/messenger/R\$drawable;"
+private const val AS_TLRPC = "Lorg/telegram/tgnet/TLRPC\$"
+private const val AS_STRING = "Ljava/lang/String;"
+private const val AS_LIST = "Ljava/util/ArrayList;"
+private const val AS_LONG = "Ljava/lang/Long;"
+private const val AS_CONTROLLER = "Lorg/telegram/messenger/MessagesController;"
 internal const val AS_GET_TEXT = "$AS_BOX->getFieldText()$AS_TEXT"
 internal const val AS_SET_TEXT = "$AS_BOX->setFieldText($AS_TEXT)V"
 internal const val AS_ICON = "$AS_DRAWABLES->msg2_ask_question:I"
@@ -53,6 +59,36 @@ internal fun BytecodePatchContext.resolveAssistant(chat: String): AssistantPlan 
     AssistantPlan(refused.message ?: "the chat's message box can't be read")
 } catch (failed: RuntimeException) {
     AssistantPlan("the chat's message box can't be read (${failed.javaClass.simpleName}: ${failed.message})")
+}
+
+/**
+ * Ask assistant about a chat's unread part asks the server for its history and reads the answer and
+ * the chat's own no-saving marks by name, so every one of them is checked here. Returns why this
+ * build can't, or null when it can.
+ */
+internal fun BytecodePatchContext.resolveAssistantUnread(): String? = try {
+    requireStatusMethod("assistantUnread")
+    requireServerCalls()
+    controlMembers("${AS_TLRPC}TL_messages_getHistory;", "<init>()V", "peer:${AS_TLRPC}InputPeer;", "offset_id:I", "min_id:I", "limit:I")
+    controlMembers("${AS_TLRPC}messages_Messages;", "messages:$AS_LIST", "users:$AS_LIST", "chats:$AS_LIST")
+    controlMembers("${AS_TLRPC}Message;", "id:I", "message:$AS_STRING", "out:Z", "post:Z", "noforwards:Z", "from_id:${AS_TLRPC}Peer;",
+        "peer_id:${AS_TLRPC}Peer;", "action:${AS_TLRPC}MessageAction;", "media:${AS_TLRPC}MessageMedia;")
+    controlMembers("${AS_TLRPC}MessageMedia;", "ttl_seconds:I")
+    controlMembers("${AS_TLRPC}Dialog;", "unread_count:I", "read_inbox_max_id:I")
+    controlMembers("${AS_TLRPC}Chat;", "id:J", "title:$AS_STRING", "forum:Z", "monoforum:Z", "noforwards:Z")
+    controlMembers("${AS_TLRPC}User;", "id:J", "first_name:$AS_STRING", "last_name:$AS_STRING", "bot_forum_view:Z")
+    controlMembers("${AS_TLRPC}UserFull;", "noforwards_my_enabled:Z", "noforwards_peer_enabled:Z")
+    controlMembers("${AS_TLRPC}TL_users_getFullUser;", "<init>()V", "id:${AS_TLRPC}InputUser;")
+    controlMembers("${AS_TLRPC}TL_users_userFull;", "full_user:${AS_TLRPC}UserFull;")
+    controlMembers(AS_CONTROLLER, "getInputPeer(J)${AS_TLRPC}InputPeer;", "getInputUser(J)${AS_TLRPC}InputUser;",
+        "getChat($AS_LONG)${AS_TLRPC}Chat;", "getUser($AS_LONG)${AS_TLRPC}User;", "getUserFull(J)${AS_TLRPC}UserFull;",
+        "blockePeers:Lorg/telegram/messenger/support/LongSparseIntArray;")
+    controlMembers("Lorg/telegram/messenger/support/LongSparseIntArray;", "indexOfKey(J)I")
+    null
+} catch (refused: PatchException) {
+    refused.message ?: "a chat's unread messages can't be asked for"
+} catch (failed: RuntimeException) {
+    "a chat's unread messages can't be asked for (${failed.javaClass.simpleName}: ${failed.message})"
 }
 
 /** The [chat] screen's own message box. */

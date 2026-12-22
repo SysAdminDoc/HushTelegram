@@ -3874,3 +3874,17 @@ Model for voice messages (optional)	Модель для голосовых со�
 This message is too long for the service.	Это сообщение слишком длинное для сервиса.
 # context: under a voice message when the AI service turns it down. %1$d is the HTTP status, like 400
 The service answered with error %1$d. It may not read voice messages.	Сервис ответил ошибкой %1$d. Возможно, он не читает голосовые сообщения.
+# context: Conversations page switch under Add Ask assistant to the message menu (#133). It adds Ask assistant to the menu a long press on a chat in the chat list opens
+Ask assistant about unread messages	Спрашивать ассистента о непрочитанных
+# context: the line under Ask assistant about unread messages. Ask assistant is the name of the menu item, as translated elsewhere
+Long press a chat in the chat list, tap the three dots and pick Ask assistant. The text of its unread messages goes to your service, the newest first when not all of it fits, and the chat stays unread. Not in secret chats, groups with topics or chats that don't allow saving.	Удерживайте чат в списке чатов, нажмите на три точки и выберите «Спросить ассистента». Текст непрочитанных сообщений уходит в ваш сервис, сначала самые новые, если всё не помещается, а чат остаётся непрочитанным. Не в секретных чатах, группах с темами и чатах, которые запрещают сохранение.
+# context: in the Ask assistant sheet the first time a chat's unread messages would go to an address, above a Send button. %1$s is the host name of the AI service the person added
+This chat's unread messages leave this phone with their senders' names and go to %1$s, the service you set up. What the service does with them is up to whoever runs it.	Непрочитанные сообщения этого чата покидают этот телефон вместе с именами отправителей и уходят на %1$s, в сервис, который вы настроили. Что сервис с ними сделает, решает тот, кто им управляет.
+# context: small line in the Ask assistant sheet when a chat holds more unread text than one question takes. %1$d is how many of the newest messages went along
+Only the newest %1$d unread messages fit.	Поместились только самые новые непрочитанные сообщения: %1$d.
+# context: in the Ask assistant sheet when Telegram's server gave no answer for the chat's unread messages
+Telegram didn't answer. Try again.	Telegram не ответил. Попробуйте ещё раз.
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:"
+asking your own assistant about unread messages	вопросы собственному ассистенту о непрочитанных сообщениях
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:". The menu that opens at the top when a chat is held in the chat list
+the chat list's long press menu	меню при удержании чата в списке

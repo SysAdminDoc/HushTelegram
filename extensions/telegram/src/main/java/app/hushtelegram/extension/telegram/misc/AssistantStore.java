@@ -239,8 +239,8 @@ public final class AssistantStore {
         return starters;
     }
 
-    /** Follow an address told about pictures and files, or about voice messages. An address never holds a space. */
-    private static final String FILES = " files", SOUND = " sound";
+    /** Follow an address told about pictures and files, voice messages or unread parts. An address never holds a space. */
+    private static final String FILES = " files", SOUND = " sound", UNREAD = " unread";
 
     /** Whether the person has been told that messages, and with [files] pictures and files, go to this address. */
     static boolean told(Service service, boolean files) {
@@ -252,6 +252,11 @@ public final class AssistantStore {
         return state().told.contains(service.address + SOUND);
     }
 
+    /** Whether they've been told that everything unread in a chat goes to this address. */
+    static boolean toldOfUnread(Service service) {
+        return state().told.contains(service.address + UNREAD);
+    }
+
     /** Remembers that they have. A service at another address says it again. */
     static boolean markTold(Service service, boolean files) {
         return markTold(service, files ? new String[]{"", FILES} : new String[]{""});
@@ -259,6 +264,10 @@ public final class AssistantStore {
 
     static boolean markToldOfSound(Service service) {
         return markTold(service, new String[]{SOUND});
+    }
+
+    static boolean markToldOfUnread(Service service) {
+        return markTold(service, new String[]{UNREAD});
     }
 
     private static boolean markTold(Service service, String[] kinds) {

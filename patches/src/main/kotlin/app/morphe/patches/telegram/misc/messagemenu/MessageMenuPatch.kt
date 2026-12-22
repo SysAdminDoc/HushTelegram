@@ -265,6 +265,13 @@ val messageMenuPatch = bytecodePatch(
         } else {
             patchLog.warning("Add Repeat to the message menu: ${assistant.missing}. The patch goes on without Ask assistant.")
         }
+        // Its item sits in the chat list's long press menu, which Hide folder tab counters hooks. The settings row waits for both.
+        val unread = resolveAssistantUnread()
+        if (unread == null) {
+            enableCapability("assistantUnread")
+        } else {
+            patchLog.warning("Add Repeat to the message menu: $unread. The patch goes on without Ask assistant about unread messages.")
+        }
         // It's a button in the selection bar, and reads and fills the box through Ask assistant's stubs.
         val combine = resolveMessageCombine(site.chat)
         val combineMissing = combine.missing ?: assistant.missing ?: between.missing

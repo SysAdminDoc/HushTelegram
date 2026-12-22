@@ -483,6 +483,7 @@ class HiddenChatsFixtureTest {
             assertEquals(name, flag.namedRegisters().single(), reset.namedRegisters()[1])
             assertEquals(1L, statusOf(context, "hiddenChats"))
             assertEquals(1L, statusOf(context, "hiddenUnread"))
+            assertEquals(1L, statusOf(context, "chatListMenu"))
             assertEquals(1L, statusOf(context, "sortByDate"))
             assertEquals(1L, statusOf(context, "hiddenPasscode"))
             assertEquals(1L, statusOf(context, "adminChats"))
@@ -526,6 +527,7 @@ class HiddenChatsFixtureTest {
             assertEquals("$name: $warnings", 1, warnings.size)
             assertTrue("$name: ${warnings.single()}", "click handler is missing or ambiguous" in warnings.single() && "without Hide from chat list" in warnings.single())
             assertEquals(1L, statusOf(context, "hiddenChats"))
+            assertEquals(0L, statusOf(context, "chatListMenu"))
             assertEquals(1, context.tgMutableClassDefBy(MESSAGES_CONTROLLER).methods.single { it.origName == "sortDialogs" }.body()
                 .count { it.ref() == "$HIDDEN_CHATS->prune(Ljava/lang/Object;)V" })
             val stubs = context.tgMutableClassDefBy(HIDDEN_CHATS).methods.associateBy { it.name }

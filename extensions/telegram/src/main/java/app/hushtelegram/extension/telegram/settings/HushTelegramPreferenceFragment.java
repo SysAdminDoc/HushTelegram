@@ -1438,6 +1438,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Photos and text files like .txt, .csv or .json go to your service with the text when you tap a prompt. Up to 10 "
                                 + "pictures at a time, made smaller first and without their location and camera details. Your model has to be one "
                                 + "that reads pictures. View-once and timed media never goes.")));
+                // The item sits in the long press menu, which Hide folder tab counters hooks.
+                if (PatchFamily.Capability.ASSISTANT_UNREAD.installed() && PatchFamily.Capability.CHAT_LIST_MENU.installed()) {
+                    on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_ASSISTANT_UNREAD,
+                            L10n.t("Ask assistant about unread messages"),
+                            L10n.t("Long press a chat in the chat list, tap the three dots and pick Ask assistant. The text of its unread "
+                                    + "messages goes to your service, the newest first when not all of it fits, and the chat stays unread. Not in "
+                                    + "secret chats, groups with topics or chats that don't allow saving.")));
+                }
             }
             if (PatchFamily.Capability.MESSAGE_COMBINE.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_COMBINE,

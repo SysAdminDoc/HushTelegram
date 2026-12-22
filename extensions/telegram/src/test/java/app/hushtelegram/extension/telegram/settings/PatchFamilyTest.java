@@ -271,6 +271,7 @@ public class PatchFamilyTest {
         Settings.VIEW_JSON.resetToDefault();
         Settings.MESSAGE_MENU_ASSISTANT.resetToDefault();
         Settings.MESSAGE_MENU_ASSISTANT_FILES.resetToDefault();
+        Settings.MESSAGE_MENU_ASSISTANT_UNREAD.resetToDefault();
         Settings.MESSAGE_COMBINE.resetToDefault();
         Settings.HIDE_PICKED.resetToDefault();
         Settings.MESSAGE_MENU_ADD_FILTER.resetToDefault();
@@ -605,7 +606,7 @@ public class PatchFamilyTest {
         PatchFamily family = PatchFamily.MESSAGE_MENU_REPEAT;
         assertEquals("Add Repeat to the message menu", family.patchName);
         assertEquals(Arrays.asList(Settings.MESSAGE_MENU_REPEAT, Settings.MESSAGE_MENU_COPY_PHOTO, Settings.MESSAGE_MENU_DETAILS,
-                Settings.MESSAGE_MENU_QUICK_FORWARD, Settings.MESSAGE_MENU_COPY_PROTECTED, Settings.MESSAGE_MENU_SAVE_PROTECTED, Settings.MESSAGE_MENU_FORWARD_COPY, Settings.MESSAGE_MENU_FAST_FORWARD, Settings.MESSAGE_MENU_FORWARD_SAVED, Settings.MESSAGE_MENU_SAVE_COVER, Settings.MESSAGE_MENU_SAVE_ART, Settings.MESSAGE_MENU_CLEAR_CACHE, Settings.MESSAGE_MENU_HIDE, Settings.MESSAGE_MENU_PLAIN_FORWARD, Settings.MESSAGE_MENU_DELETE_FOR_THEM, Settings.MESSAGE_MENU_BOOKMARKS, Settings.MESSAGE_MENU_REMIND, Settings.MESSAGE_MENU_EDIT_COPY, Settings.MESSAGE_MENU_READ_AS_TEXT, Settings.READ_AS_TEXT_SERVICE, Settings.ALLOW_SCREENSHOTS, Settings.SECRET_CHAT_SCREENSHOTS, Settings.TIMED_MEDIA_SCREENSHOTS, Settings.SELECT_BETWEEN, Settings.SELECTION_SCREENSHOT, Settings.SELECTION_REDACTION, Settings.SELECT_ALL, Settings.SELECTION_HIDE, Settings.ALSO_DELETE_CHECKED, Settings.LINK_PREVIEW_PHOTO, Settings.VIEW_JSON, Settings.MESSAGE_MENU_ASSISTANT, Settings.MESSAGE_MENU_ASSISTANT_FILES, Settings.MESSAGE_COMBINE, Settings.HIDE_PICKED, Settings.MESSAGE_MENU_ADD_FILTER, Settings.MESSAGE_MENU_RELOAD, Settings.MESSAGE_MENU_VIEW_THREAD, Settings.CHAT_SEARCH_BUTTON, Settings.CHAT_MEDIA_BUTTON, Settings.MESSAGE_MENU_GROUP), family.switches);
+                Settings.MESSAGE_MENU_QUICK_FORWARD, Settings.MESSAGE_MENU_COPY_PROTECTED, Settings.MESSAGE_MENU_SAVE_PROTECTED, Settings.MESSAGE_MENU_FORWARD_COPY, Settings.MESSAGE_MENU_FAST_FORWARD, Settings.MESSAGE_MENU_FORWARD_SAVED, Settings.MESSAGE_MENU_SAVE_COVER, Settings.MESSAGE_MENU_SAVE_ART, Settings.MESSAGE_MENU_CLEAR_CACHE, Settings.MESSAGE_MENU_HIDE, Settings.MESSAGE_MENU_PLAIN_FORWARD, Settings.MESSAGE_MENU_DELETE_FOR_THEM, Settings.MESSAGE_MENU_BOOKMARKS, Settings.MESSAGE_MENU_REMIND, Settings.MESSAGE_MENU_EDIT_COPY, Settings.MESSAGE_MENU_READ_AS_TEXT, Settings.READ_AS_TEXT_SERVICE, Settings.ALLOW_SCREENSHOTS, Settings.SECRET_CHAT_SCREENSHOTS, Settings.TIMED_MEDIA_SCREENSHOTS, Settings.SELECT_BETWEEN, Settings.SELECTION_SCREENSHOT, Settings.SELECTION_REDACTION, Settings.SELECT_ALL, Settings.SELECTION_HIDE, Settings.ALSO_DELETE_CHECKED, Settings.LINK_PREVIEW_PHOTO, Settings.VIEW_JSON, Settings.MESSAGE_MENU_ASSISTANT, Settings.MESSAGE_MENU_ASSISTANT_FILES, Settings.MESSAGE_MENU_ASSISTANT_UNREAD, Settings.MESSAGE_COMBINE, Settings.HIDE_PICKED, Settings.MESSAGE_MENU_ADD_FILTER, Settings.MESSAGE_MENU_RELOAD, Settings.MESSAGE_MENU_VIEW_THREAD, Settings.CHAT_SEARCH_BUTTON, Settings.CHAT_MEDIA_BUTTON, Settings.MESSAGE_MENU_GROUP), family.switches);
         for (BooleanSetting setting : family.switches) {
             assertFalse(setting.key, setting.defaultValue);
             assertFalse(setting.key, setting.rebootApp);
@@ -614,7 +615,7 @@ public class PatchFamilyTest {
                 PatchFamily.Capability.SCREENSHOTS, PatchFamily.Capability.TIMED_SCREENSHOTS, PatchFamily.Capability.SELECT_BETWEEN, PatchFamily.Capability.SELECTION_SCREENSHOT, PatchFamily.Capability.SELECTION_REDACTION, PatchFamily.Capability.SELECT_ALL,
                 PatchFamily.Capability.SHARED_MEDIA_SELECT_ALL,
                 PatchFamily.Capability.HIDE_FOR_ME, PatchFamily.Capability.SELECTION_HIDE, PatchFamily.Capability.ALSO_DELETE_CHECKED, PatchFamily.Capability.BOOKMARKS, PatchFamily.Capability.REMIND_ME,
-                PatchFamily.Capability.PHOTO_EDIT, PatchFamily.Capability.READ_AS_TEXT, PatchFamily.Capability.LINK_PREVIEW_PHOTO, PatchFamily.Capability.VIEW_JSON, PatchFamily.Capability.RELOAD_MESSAGE, PatchFamily.Capability.ASSISTANT, PatchFamily.Capability.MESSAGE_COMBINE,
+                PatchFamily.Capability.PHOTO_EDIT, PatchFamily.Capability.READ_AS_TEXT, PatchFamily.Capability.LINK_PREVIEW_PHOTO, PatchFamily.Capability.VIEW_JSON, PatchFamily.Capability.RELOAD_MESSAGE, PatchFamily.Capability.ASSISTANT, PatchFamily.Capability.ASSISTANT_UNREAD, PatchFamily.Capability.MESSAGE_COMBINE,
                 PatchFamily.Capability.VIEW_THREAD, PatchFamily.Capability.CHAT_BUTTONS, PatchFamily.Capability.MENU_GROUP),
                 family.expectedCapabilities());
         assertEquals("viewThread", PatchFamily.Capability.VIEW_THREAD.statusMethod);
@@ -630,6 +631,7 @@ public class PatchFamilyTest {
         assertEquals("viewJson", PatchFamily.Capability.VIEW_JSON.statusMethod);
         assertEquals("reloadMessage", PatchFamily.Capability.RELOAD_MESSAGE.statusMethod);
         assertEquals("assistant", PatchFamily.Capability.ASSISTANT.statusMethod);
+        assertEquals("assistantUnread", PatchFamily.Capability.ASSISTANT_UNREAD.statusMethod);
         assertEquals("messageCombine", PatchFamily.Capability.MESSAGE_COMBINE.statusMethod);
         assertEquals("alsoDeleteChecked", PatchFamily.Capability.ALSO_DELETE_CHECKED.statusMethod);
         assertOnItsPage(family);
@@ -1143,7 +1145,7 @@ public class PatchFamilyTest {
             assertEquals(setting.key, setting == Settings.HIDE_ALL_CHATS || setting == Settings.FOLDER_TAB_ICONS, setting.rebootApp);
         }
         assertEquals(EnumSet.of(PatchFamily.Capability.LAUNCH_FOLDER, PatchFamily.Capability.HIDE_ALL_CHATS,
-                PatchFamily.Capability.HIDDEN_CHATS, PatchFamily.Capability.SORT_BY_DATE, PatchFamily.Capability.ADMIN_CHATS, PatchFamily.Capability.FIT_TABS, PatchFamily.Capability.BOTTOM_TABS, PatchFamily.Capability.TAB_ICONS, PatchFamily.Capability.HIDDEN_ACCOUNTS, PatchFamily.Capability.HIDDEN_PASSCODE, PatchFamily.Capability.HIDDEN_UNREAD, PatchFamily.Capability.CHAT_LIST_AVATAR, PatchFamily.Capability.SAVED_MEDIA_FIRST), family.expectedCapabilities());
+                PatchFamily.Capability.HIDDEN_CHATS, PatchFamily.Capability.SORT_BY_DATE, PatchFamily.Capability.ADMIN_CHATS, PatchFamily.Capability.FIT_TABS, PatchFamily.Capability.BOTTOM_TABS, PatchFamily.Capability.TAB_ICONS, PatchFamily.Capability.HIDDEN_ACCOUNTS, PatchFamily.Capability.HIDDEN_PASSCODE, PatchFamily.Capability.HIDDEN_UNREAD, PatchFamily.Capability.CHAT_LIST_MENU, PatchFamily.Capability.CHAT_LIST_AVATAR, PatchFamily.Capability.SAVED_MEDIA_FIRST), family.expectedCapabilities());
         assertEquals("launchFolder", PatchFamily.Capability.LAUNCH_FOLDER.statusMethod);
         assertEquals("hideAllChats", PatchFamily.Capability.HIDE_ALL_CHATS.statusMethod);
         assertEquals("hiddenChats", PatchFamily.Capability.HIDDEN_CHATS.statusMethod);
@@ -1152,6 +1154,7 @@ public class PatchFamilyTest {
         assertEquals("hiddenAccounts", PatchFamily.Capability.HIDDEN_ACCOUNTS.statusMethod);
         assertEquals("hiddenPasscode", PatchFamily.Capability.HIDDEN_PASSCODE.statusMethod);
         assertEquals("hiddenUnread", PatchFamily.Capability.HIDDEN_UNREAD.statusMethod);
+        assertEquals("chatListMenu", PatchFamily.Capability.CHAT_LIST_MENU.statusMethod);
         assertEquals("chatListAvatar", PatchFamily.Capability.CHAT_LIST_AVATAR.statusMethod);
         assertEquals("savedMediaFirst", PatchFamily.Capability.SAVED_MEDIA_FIRST.statusMethod);
         assertOnItsPage(family);

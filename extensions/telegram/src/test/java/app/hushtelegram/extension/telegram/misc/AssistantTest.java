@@ -211,7 +211,7 @@ public class AssistantTest {
         ShadowDialog.reset();
     }
 
-    private static void settle() throws Exception {
+    static void settle() throws Exception {
         for (int round = 0; round < 3; round++) {
             Utils.awaitBackgroundTasksForTests();
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
@@ -247,11 +247,11 @@ public class AssistantTest {
         Selection.selected = new SparseArray[]{side, new SparseArray<>()};
     }
 
-    private static String report() {
+    static String report() {
         return String.join("\n", HookStatus.report());
     }
 
-    private static List<String> buttons(View view) {
+    static List<String> buttons(View view) {
         List<String> found = new ArrayList<>();
         if (view instanceof Button) found.add(((Button) view).getText().toString());
         if (view instanceof ViewGroup) {
@@ -278,7 +278,7 @@ public class AssistantTest {
         return pick(prompt);
     }
 
-    private static Dialog pick(String prompt) throws Exception {
+    static Dialog pick(String prompt) throws Exception {
         Dialog list = ShadowDialog.getLatestDialog();
         assertNotNull("the prompts are listed", list);
         Button row = button(list.getWindow().getDecorView(), prompt);
@@ -291,20 +291,20 @@ public class AssistantTest {
         return sheet;
     }
 
-    private static TextView part(Dialog sheet, String tag) {
+    static TextView part(Dialog sheet, String tag) {
         TextView part = sheet.getWindow().getDecorView().findViewWithTag("hushtelegram_assistant_" + tag);
         assertNotNull(tag, part);
         return part;
     }
 
-    private static boolean shows(Dialog sheet, String tag) {
+    static boolean shows(Dialog sheet, String tag) {
         for (View view = part(sheet, tag); ; view = (View) view.getParent()) {
             if (view.getVisibility() != View.VISIBLE) return false;
             if (!(view.getParent() instanceof View)) return true;
         }
     }
 
-    private static void assertActions(Dialog sheet, String... tags) {
+    static void assertActions(Dialog sheet, String... tags) {
         List<String> shown = new ArrayList<>();
         for (String tag : new String[]{"send", "retry", "draft", "copy"}) if (shows(sheet, tag)) shown.add(tag);
         assertEquals(Arrays.asList(tags), shown);

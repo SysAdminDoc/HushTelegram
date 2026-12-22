@@ -533,6 +533,7 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/AssistantFiles.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/AssistantSound.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/AssistantStore.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/AssistantUnread.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/AssistantSheet.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/AssistantEditor.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/ViewThread.java",

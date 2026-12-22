@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.diagnostics.HookStatus;
+import app.hushtelegram.extension.shared.settings.BooleanSetting;
 import app.hushtelegram.extension.telegram.settings.AssistantSheet;
 import app.hushtelegram.extension.telegram.settings.FamilyNames;
 import app.hushtelegram.extension.telegram.settings.PatchFamily;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Ask assistant (#133): a message's long-press menu and the selection bar offer the person's own
@@ -33,7 +35,7 @@ import java.util.function.Consumer;
  * Their pictures and text files go along only with a switch of their own on ({@link AssistantFiles}).
  * It goes once per tap, to the address in {@link AssistantStore}, and there's none until the person
  * types one. The first time for an address the sheet says so and waits. Secret chats never have
- * the item.
+ * the item. {@link AssistantUnread} asks about a chat's unread part from the chat list.
  */
 public final class Assistant {
     private Assistant() {}
@@ -105,16 +107,27 @@ public final class Assistant {
         }
         if (material.tooLong()) return refuse(context, L10n.t(context, "That's too much text. Select fewer messages."));
         if (material.tooManyPictures()) return refuse(context, L10n.t(context, "Select 10 pictures or fewer."));
+        WeakReference<Object> held = new WeakReference<>(chat);
+        if (!offer(context, Settings.MESSAGE_MENU_ASSISTANT, material, held, MessageMenu.canSend(messages.get(0)), () -> {
+            Object there = held.get();
+            return there == null ? null : MessageMenu.activity(there);
+        })) return false;
+        if (material.missing()) MessageMenu.feedback(context, L10n.t(context, "Left out what isn't downloaded"));
+        return true;
+    }
+
+    /**
+     * Lists the prompts to run on [source] while [guard] is on, or says there's no service yet. The
+     * answer shows over [screen], and can go in the message box of [chat] when it's [sendable].
+     */
+    static boolean offer(Context context, BooleanSetting guard, Source source, WeakReference<Object> chat, boolean sendable, Supplier<Activity> screen) {
         AssistantStore.Service service = AssistantStore.service();
         if (service == null) return refuse(context, L10n.t(context, "Add an assistant service in settings first"));
         List<AssistantStore.Prompt> prompts = AssistantStore.prompts();
         List<String> names = new ArrayList<>();
         for (AssistantStore.Prompt prompt : prompts) names.add(prompt.name);
-        boolean sendable = MessageMenu.canSend(messages.get(0));
-        if (material.missing()) MessageMenu.feedback(context, L10n.t(context, "Left out what isn't downloaded"));
-        WeakReference<Object> held = new WeakReference<>(chat);
-        Utils.runOnMainThread(() -> MessageMenu.chooseRow(context, L10n.t(context, "Ask assistant"), names, Settings.MESSAGE_MENU_ASSISTANT,
-                index -> open(held, new Question(service, prompts.get(index), material, held, sendable))));
+        Utils.runOnMainThread(() -> MessageMenu.chooseRow(context, L10n.t(context, "Ask assistant"), names, guard,
+                index -> open(screen, new Question(service, prompts.get(index), source, chat, sendable))));
         HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "assistant opened");
         return true;
     }
@@ -124,10 +137,9 @@ public final class Assistant {
         return false;
     }
 
-    private static void open(WeakReference<Object> held, Question question) {
+    private static void open(Supplier<Activity> screen, Question question) {
         try {
-            Object chat = held.get();
-            Activity activity = chat == null ? null : MessageMenu.activity(chat);
+            Activity activity = screen.get();
             if (activity == null || activity.isFinishing() || activity.isDestroyed()) throw new IllegalStateException("no screen to show it on");
             AssistantSheet.show(activity, question);
         } catch (Throwable failure) {
@@ -164,6 +176,47 @@ public final class Assistant {
         return name == null ? "" : name.trim();
     }
 
+    /** What a question is about. */
+    interface Source {
+        /**
+         * What the request holds as the person's message: words, or a list of parts. It may ask Telegram
+         * for them, so it's only for the worker thread. {@link Told} says why there's nothing to send.
+         */
+        Object content(AssistantClient.Call call) throws Exception;
+
+        /** Whether anything but words goes. */
+        default boolean files() {
+            return false;
+        }
+
+        default boolean pictures() {
+            return false;
+        }
+
+        /** Whether it's a chat's unread part, with everyone's names. */
+        default boolean unread() {
+            return false;
+        }
+
+        /** Whether the person has been told that this kind goes to the service's address. */
+        boolean told(AssistantStore.Service service);
+
+        /** Remembers that they have. */
+        void markTold(AssistantStore.Service service);
+
+        /** What to say under the answer, or empty. */
+        default String note() {
+            return "";
+        }
+    }
+
+    /** Why there's nothing to ask about, in words for the person. */
+    static final class Told extends Exception {
+        Told(String why) {
+            super(why);
+        }
+    }
+
     /** Hears how a request goes, on the main thread, and nothing once it's cancelled. */
     public interface Reader {
         /** The answer so far. */
@@ -176,19 +229,19 @@ public final class Assistant {
         void failed(String why);
     }
 
-    /** One prompt about the messages picked, and what the sheet can do with it. Used on the main thread. */
+    /** One prompt about some messages, and what the sheet can do with it. Used on the main thread. */
     public static final class Question {
         private final AssistantStore.Service service;
         private final AssistantStore.Prompt prompt;
-        private final AssistantFiles.Material material;
+        private final Source source;
         private final WeakReference<Object> chat;
         private final boolean sendable;
         @Nullable private AssistantClient.Call call;
 
-        Question(AssistantStore.Service service, AssistantStore.Prompt prompt, AssistantFiles.Material material, WeakReference<Object> chat, boolean sendable) {
+        Question(AssistantStore.Service service, AssistantStore.Prompt prompt, Source source, WeakReference<Object> chat, boolean sendable) {
             this.service = service;
             this.prompt = prompt;
-            this.material = material;
+            this.source = source;
             this.chat = chat;
             this.sendable = sendable;
         }
@@ -210,17 +263,27 @@ public final class Assistant {
 
         /** Whether pictures or files go along with the text. */
         public boolean files() {
-            return material.files();
+            return source.files();
         }
 
-        /** Whether the person hasn't been told yet that messages, or files too, go to this address. */
+        /** Whether it's about everything unread in a chat. */
+        public boolean unread() {
+            return source.unread();
+        }
+
+        /** What to say under the answer, such as that not everything fit, or empty. */
+        public String note() {
+            return source.note();
+        }
+
+        /** Whether the person hasn't been told yet that what this one sends goes to this address. */
         public boolean needsNotice() {
-            return !AssistantStore.told(service, material.files());
+            return !source.told(service);
         }
 
         /** They've read it and gone on. Should the write fail, the next question says it again. */
         public void agree() {
-            Utils.runInOrderOnBackgroundThread(() -> AssistantStore.markTold(service, material.files()));
+            Utils.runInOrderOnBackgroundThread(() -> source.markTold(service));
         }
 
         /** Asks, or asks again. */
@@ -228,7 +291,8 @@ public final class Assistant {
             cancel();
             AssistantClient.Call started = new AssistantClient.Call();
             call = started;
-            HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, material.files() ? "assistant asked with files" : "assistant asked");
+            HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, source.files() ? "assistant asked with files"
+                    : source.unread() ? "assistant asked about unread" : "assistant asked");
             work.execute(() -> run(started, reader));
         }
 
@@ -236,7 +300,7 @@ public final class Assistant {
             AtomicReference<String> waiting = new AtomicReference<>();
             Runnable tell;
             try {
-                AssistantClient.Result result = AssistantClient.ask(service, prompt.text, material.content(started), started, soFar -> {
+                AssistantClient.Result result = AssistantClient.ask(service, prompt.text, source.content(started), started, soFar -> {
                     // One redraw at a time, always with the newest text.
                     if (soFar.isEmpty() || waiting.getAndSet(soFar) != null) return;
                     Utils.runOnMainThreadDelayed(() -> {
@@ -249,7 +313,10 @@ public final class Assistant {
             } catch (AssistantClient.Failed failed) {
                 if (failed.why == AssistantClient.Why.CANCELLED) return;
                 HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, failed.getMessage());
-                tell = () -> reader.failed(failed.said(material.pictures()));
+                tell = () -> reader.failed(failed.said(source.pictures()));
+            } catch (Told told) {
+                HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "assistant had nothing to ask about");
+                tell = () -> reader.failed(told.getMessage());
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "assistant request", failure);
                 tell = () -> reader.failed(L10n.t("Couldn't complete that action. Try again."));

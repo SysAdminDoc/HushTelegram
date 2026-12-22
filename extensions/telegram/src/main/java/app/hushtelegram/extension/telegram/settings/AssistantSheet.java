@@ -96,7 +96,9 @@ public final class AssistantSheet {
                 text.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
                 text.setText(whole);
                 text.setTextIsSelectable(true);
-                say(status, cutShort ? L10n.t("The answer stopped early.") : "", colors.summary);
+                String note = question.note();
+                say(status, !cutShort ? note : note.isEmpty() ? L10n.t("The answer stopped early.")
+                        : L10n.t("The answer stopped early.") + " " + note, colors.summary);
                 only(actions, question.sendable() ? new View[]{draft, copy} : new View[]{copy});
             }
 
@@ -129,7 +131,10 @@ public final class AssistantSheet {
 
         if (question.needsNotice()) {
             String host = L10n.isolate(question.host());
-            text.setText(question.files()
+            text.setText(question.unread()
+                    ? L10n.f("This chat's unread messages leave this phone with their senders' names and go to %1$s, the service you "
+                            + "set up. What the service does with them is up to whoever runs it.", host)
+                    : question.files()
                     ? L10n.f("The pictures or files you picked leave this phone with their text and go to %1$s, the service you set up. With more "
                             + "than one message, the senders' names go too. What the service does with it is up to whoever runs it.", host)
                     : L10n.f("The text you picked leaves this phone and goes to %1$s, the service you set up. With more than one "

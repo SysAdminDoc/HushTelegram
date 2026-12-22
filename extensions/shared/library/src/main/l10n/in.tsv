@@ -3811,3 +3811,17 @@ Model for voice messages (optional)	Model untuk pesan suara (opsional)
 This message is too long for the service.	Pesan ini terlalu panjang untuk layanan itu.
 # context: under a voice message when the AI service turns it down. %1$d is the HTTP status, like 400
 The service answered with error %1$d. It may not read voice messages.	Layanan menjawab dengan kesalahan %1$d. Mungkin layanan itu tidak bisa membaca pesan suara.
+# context: Conversations page switch under Add Ask assistant to the message menu (#133). It adds Ask assistant to the menu a long press on a chat in the chat list opens
+Ask assistant about unread messages	Tanya asisten tentang pesan yang belum dibaca
+# context: the line under Ask assistant about unread messages. Ask assistant is the name of the menu item, as translated elsewhere
+Long press a chat in the chat list, tap the three dots and pick Ask assistant. The text of its unread messages goes to your service, the newest first when not all of it fits, and the chat stays unread. Not in secret chats, groups with topics or chats that don't allow saving.	Tekan lama sebuah obrolan di daftar obrolan, ketuk tiga titik, lalu pilih Tanya asisten. Teks pesannya yang belum dibaca dikirim ke layananmu, yang terbaru lebih dulu jika tidak semuanya muat, dan obrolan itu tetap belum dibaca. Tidak di obrolan rahasia, grup dengan topik, atau obrolan yang melarang penyimpanan.
+# context: in the Ask assistant sheet the first time a chat's unread messages would go to an address, above a Send button. %1$s is the host name of the AI service the person added
+This chat's unread messages leave this phone with their senders' names and go to %1$s, the service you set up. What the service does with them is up to whoever runs it.	Pesan yang belum dibaca di obrolan ini keluar dari ponsel ini beserta nama pengirimnya dan dikirim ke %1$s, layanan yang kamu atur. Apa yang dilakukan layanan itu dengannya terserah pengelolanya.
+# context: small line in the Ask assistant sheet when a chat holds more unread text than one question takes. %1$d is how many of the newest messages went along
+Only the newest %1$d unread messages fit.	Hanya %1$d pesan terbaru yang belum dibaca yang muat.
+# context: in the Ask assistant sheet when Telegram's server gave no answer for the chat's unread messages
+Telegram didn't answer. Try again.	Telegram tidak menjawab. Coba lagi.
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:"
+asking your own assistant about unread messages	bertanya kepada asistenmu sendiri tentang pesan yang belum dibaca
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:". The menu that opens at the top when a chat is held in the chat list
+the chat list's long press menu	menu tekan lama di daftar obrolan

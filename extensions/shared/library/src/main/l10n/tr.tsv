@@ -3811,3 +3811,17 @@ Model for voice messages (optional)	Sesli mesajlar için model (isteğe bağlı)
 This message is too long for the service.	Bu mesaj hizmet için çok uzun.
 # context: under a voice message when the AI service turns it down. %1$d is the HTTP status, like 400
 The service answered with error %1$d. It may not read voice messages.	Hizmet %1$d hatasıyla yanıt verdi. Sesli mesajları okuyamıyor olabilir.
+# context: Conversations page switch under Add Ask assistant to the message menu (#133). It adds Ask assistant to the menu a long press on a chat in the chat list opens
+Ask assistant about unread messages	Okunmamış mesajları asistana sor
+# context: the line under Ask assistant about unread messages. Ask assistant is the name of the menu item, as translated elsewhere
+Long press a chat in the chat list, tap the three dots and pick Ask assistant. The text of its unread messages goes to your service, the newest first when not all of it fits, and the chat stays unread. Not in secret chats, groups with topics or chats that don't allow saving.	Sohbet listesinde bir sohbete uzun bas, üç noktaya dokun ve Asistana sor seçeneğini seç. Okunmamış mesajlarının metni hizmetine gider, hepsi sığmazsa önce en yeniler, ve sohbet okunmamış kalır. Gizli sohbetlerde, konulu gruplarda ve kaydetmeye izin vermeyen sohbetlerde olmaz.
+# context: in the Ask assistant sheet the first time a chat's unread messages would go to an address, above a Send button. %1$s is the host name of the AI service the person added
+This chat's unread messages leave this phone with their senders' names and go to %1$s, the service you set up. What the service does with them is up to whoever runs it.	Bu sohbetin okunmamış mesajları gönderenlerin adlarıyla bu telefondan çıkar ve ayarladığın hizmete, %1$s adresine gider. Hizmetin onlarla ne yapacağı, onu işletene kalmıştır.
+# context: small line in the Ask assistant sheet when a chat holds more unread text than one question takes. %1$d is how many of the newest messages went along
+Only the newest %1$d unread messages fit.	Yalnızca en yeni %1$d okunmamış mesaj sığıyor.
+# context: in the Ask assistant sheet when Telegram's server gave no answer for the chat's unread messages
+Telegram didn't answer. Try again.	Telegram yanıt vermedi. Tekrar dene.
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:"
+asking your own assistant about unread messages	okunmamış mesajları kendi asistanına sorma
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:". The menu that opens at the top when a chat is held in the chat list
+the chat list's long press menu	sohbet listesindeki uzun basma menüsü

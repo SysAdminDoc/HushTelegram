@@ -1700,6 +1700,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MESSAGE_MENU_ASSISTANT_FILES =
             new BooleanSetting("hushtelegram_message_menu_assistant_files", FALSE);
 
+    /** Ask assistant about everything unread in a chat, from a long press in the chat list ({@link app.hushtelegram.extension.telegram.misc.AssistantUnread}). */
+    public static final BooleanSetting MESSAGE_MENU_ASSISTANT_UNREAD =
+            new BooleanSetting("hushtelegram_message_menu_assistant_unread", FALSE);
+
     /** Combine into my message box in the selection bar: the picked messages' text as one draft ({@link app.hushtelegram.extension.telegram.misc.MessageCombine}). */
     public static final BooleanSetting MESSAGE_COMBINE =
             new BooleanSetting("hushtelegram_message_combine", FALSE);

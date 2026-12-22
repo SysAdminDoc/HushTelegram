@@ -253,4 +253,24 @@ public class AssistantStoreTest {
         AssistantStore.markToldOfSound(second);
         assertFalse("an address that's gone is forgotten", AssistantStore.toldOfSound(first));
     }
+
+    @Test public void unreadPartsHaveANoticeOfTheirOwnPerAddress() {
+        AssistantStore.Service first = hearing("a", "v"), second = hearing("b", "v");
+        AssistantStore.saveService(-1, first);
+        AssistantStore.markTold(first, true);
+        AssistantStore.markToldOfSound(first);
+        assertFalse("picked messages and voice were all it said", AssistantStore.toldOfUnread(first));
+        assertTrue(AssistantStore.markToldOfUnread(first));
+        AssistantStore.forgetForTests();
+        assertTrue("a restart remembers", AssistantStore.toldOfUnread(first));
+        assertTrue("and what else it said", AssistantStore.told(first, true) && AssistantStore.toldOfSound(first));
+        assertFalse("another address says it again", AssistantStore.toldOfUnread(second));
+        AssistantStore.saveService(-1, second);
+        assertTrue(AssistantStore.markToldOfUnread(second));
+        assertFalse("it says nothing of picked messages", AssistantStore.told(second, false));
+        assertFalse("or of voice", AssistantStore.toldOfSound(second));
+        AssistantStore.removeService(0);
+        AssistantStore.markToldOfUnread(second);
+        assertFalse("an address that's gone is forgotten", AssistantStore.toldOfUnread(first));
+    }
 }

@@ -332,6 +332,7 @@ public class HushTelegramPreferenceFragmentTest {
                         // behind the lists takes Android 13. The ignore list is filled from a profile's
                         // menu, which only Show user and chat IDs adds to. Decoy accounts hides accounts from
                         // the lists Hide accounts reaches. Filter these words adds to Hide messages by keyword.
+                        // Ask assistant about unread messages sits in Hide picked chats' long press menu.
                         boolean expected = build.contains(family)
                                 && (setting != Settings.IGNORE_LIST || build.contains(PatchFamily.SHOW_LOCAL_IDS))
                                 && (setting != Settings.GHOST_CHATS && setting != Settings.FAKE_TYPING
@@ -340,6 +341,8 @@ public class HushTelegramPreferenceFragmentTest {
                                 && (setting != Settings.MESSAGE_MENU_DELETE_FOR_THEM
                                         || build.contains(PatchFamily.KEEP_DELETED_MESSAGES))
                                 && (setting != Settings.MESSAGE_MENU_ADD_FILTER || build.contains(PatchFamily.HIDE_BY_KEYWORD))
+                                && (setting != Settings.MESSAGE_MENU_ASSISTANT_UNREAD
+                                        || build.contains(PatchFamily.HIDE_FOLDER_COUNTERS))
                                 && (setting != Settings.LIST_BACKGROUND || ListBackground.supported());
                         if (drawn != expected) wrong.add(build + ": " + setting.key + (drawn ? " is drawn" : " isn't drawn"));
                     }
@@ -2594,6 +2597,32 @@ public class HushTelegramPreferenceFragmentTest {
             assertNull(page.findPreference(AssistantEditor.SERVICE_KEY));
             assertNull(page.findPreference(AssistantEditor.PROMPTS_KEY));
             assertNull(page.findPreference(Settings.MESSAGE_MENU_ASSISTANT_FILES.key));
+        }
+    }
+
+    /** The unread question needs Ask assistant, what it reads from Telegram and the long press menu it sits in, and starts off (#133). */
+    @Test
+    public void theUnreadRowNeedsItsThreePartsAndStartsOff() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT, PatchFamily.HIDE_FOLDER_COUNTERS);
+        Set<PatchFamily.Capability> needed = EnumSet.of(PatchFamily.Capability.ASSISTANT, PatchFamily.Capability.ASSISTANT_UNREAD,
+                PatchFamily.Capability.CHAT_LIST_MENU);
+        PatchFamily.capabilitiesForTests = EnumSet.copyOf(needed);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference row = (SwitchPreference) pageOf(controller).findPreference(Settings.MESSAGE_MENU_ASSISTANT_UNREAD.key);
+            assertNotNull(row);
+            assertEquals("Ask assistant about unread messages", String.valueOf(row.getTitle()));
+            assertEquals("Long press a chat in the chat list, tap the three dots and pick Ask assistant. The text of its unread messages "
+                    + "goes to your service, the newest first when not all of it fits, and the chat stays unread. Not in secret chats, "
+                    + "groups with topics or chats that don't allow saving.", String.valueOf(row.getSummary()));
+            assertFalse(row.isChecked());
+        }
+        for (PatchFamily.Capability missing : needed) {
+            Set<PatchFamily.Capability> rest = EnumSet.copyOf(needed);
+            rest.remove(missing);
+            PatchFamily.capabilitiesForTests = rest;
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull(missing.name(), pageOf(controller).findPreference(Settings.MESSAGE_MENU_ASSISTANT_UNREAD.key));
+            }
         }
     }
 

@@ -3811,3 +3811,17 @@ Model for voice messages (optional)	语音消息模型（可选）
 This message is too long for the service.	这条消息对该服务来说太长了.
 # context: under a voice message when the AI service turns it down. %1$d is the HTTP status, like 400
 The service answered with error %1$d. It may not read voice messages.	服务返回了错误 %1$d。它可能无法读取语音消息.
+# context: Conversations page switch under Add Ask assistant to the message menu (#133). It adds Ask assistant to the menu a long press on a chat in the chat list opens
+Ask assistant about unread messages	向助手询问未读消息
+# context: the line under Ask assistant about unread messages. Ask assistant is the name of the menu item, as translated elsewhere
+Long press a chat in the chat list, tap the three dots and pick Ask assistant. The text of its unread messages goes to your service, the newest first when not all of it fits, and the chat stays unread. Not in secret chats, groups with topics or chats that don't allow saving.	在聊天列表中长按一个聊天，点按三个点，然后选择“询问助手”。其中未读消息的文字会发送到你的服务，放不下时优先发送最新的，聊天仍保持未读。私密聊天、带话题的群组和不允许保存的聊天中不可用.
+# context: in the Ask assistant sheet the first time a chat's unread messages would go to an address, above a Send button. %1$s is the host name of the AI service the person added
+This chat's unread messages leave this phone with their senders' names and go to %1$s, the service you set up. What the service does with them is up to whoever runs it.	此聊天的未读消息会连同发送者的名字离开这部手机，发送到 %1$s，也就是你设置的服务。服务如何处理这些内容，取决于它的运营者.
+# context: small line in the Ask assistant sheet when a chat holds more unread text than one question takes. %1$d is how many of the newest messages went along
+Only the newest %1$d unread messages fit.	只放得下最新的 %1$d 条未读消息.
+# context: in the Ask assistant sheet when Telegram's server gave no answer for the chat's unread messages
+Telegram didn't answer. Try again.	Telegram 没有回应，请重试.
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:"
+asking your own assistant about unread messages	向你自己的助手询问未读消息
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:". The menu that opens at the top when a chat is held in the chat list
+the chat list's long press menu	聊天列表的长按菜单

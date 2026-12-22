@@ -151,6 +151,7 @@ public final class SettingsStatus {
     public static boolean adminChats() { return false; }
     public static boolean hiddenAccounts() { return false; }
     public static boolean hiddenUnread() { return false; }
+    public static boolean chatListMenu() { return false; }
     public static boolean chatListAvatar() { return false; }
     public static boolean savedMediaFirst() { return false; }
     public static boolean forwardHideSender() { return false; }
@@ -173,6 +174,7 @@ public final class SettingsStatus {
     public static boolean viewJson() { return false; }
     public static boolean reloadMessage() { return false; }
     public static boolean assistant() { return false; }
+    public static boolean assistantUnread() { return false; }
     public static boolean messageCombine() { return false; }
     public static boolean viewThread() { return false; }
     public static boolean chatButtons() { return false; }

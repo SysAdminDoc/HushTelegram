@@ -3811,3 +3811,17 @@ Model for voice messages (optional)	Modell für Sprachnachrichten (optional)
 This message is too long for the service.	Diese Nachricht ist zu lang für den Dienst.
 # context: under a voice message when the AI service turns it down. %1$d is the HTTP status, like 400
 The service answered with error %1$d. It may not read voice messages.	Der Dienst hat mit Fehler %1$d geantwortet. Vielleicht kann er keine Sprachnachrichten lesen.
+# context: Conversations page switch under Add Ask assistant to the message menu (#133). It adds Ask assistant to the menu a long press on a chat in the chat list opens
+Ask assistant about unread messages	Assistent zu ungelesenen Nachrichten fragen
+# context: the line under Ask assistant about unread messages. Ask assistant is the name of the menu item, as translated elsewhere
+Long press a chat in the chat list, tap the three dots and pick Ask assistant. The text of its unread messages goes to your service, the newest first when not all of it fits, and the chat stays unread. Not in secret chats, groups with topics or chats that don't allow saving.	Drücke in der Chatliste lange auf einen Chat, tippe auf die drei Punkte und wähle Assistent fragen. Der Text der ungelesenen Nachrichten geht an deinen Dienst, die neuesten zuerst, wenn nicht alles passt, und der Chat bleibt ungelesen. Nicht in geheimen Chats, Gruppen mit Themen oder Chats, die kein Speichern erlauben.
+# context: in the Ask assistant sheet the first time a chat's unread messages would go to an address, above a Send button. %1$s is the host name of the AI service the person added
+This chat's unread messages leave this phone with their senders' names and go to %1$s, the service you set up. What the service does with them is up to whoever runs it.	Die ungelesenen Nachrichten dieses Chats verlassen dieses Telefon mit den Namen der Absender und gehen an %1$s, den Dienst, den du eingerichtet hast. Was der Dienst damit macht, entscheidet, wer ihn betreibt.
+# context: small line in the Ask assistant sheet when a chat holds more unread text than one question takes. %1$d is how many of the newest messages went along
+Only the newest %1$d unread messages fit.	Nur die neuesten %1$d ungelesenen Nachrichten passen.
+# context: in the Ask assistant sheet when Telegram's server gave no answer for the chat's unread messages
+Telegram didn't answer. Try again.	Telegram antwortete nicht. Versuch es noch mal.
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:"
+asking your own assistant about unread messages	das Befragen deines eigenen Assistenten zu ungelesenen Nachrichten
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:". The menu that opens at the top when a chat is held in the chat list
+the chat list's long press menu	das Menü beim langen Drücken in der Chatliste

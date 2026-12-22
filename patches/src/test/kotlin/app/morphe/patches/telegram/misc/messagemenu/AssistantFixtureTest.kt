@@ -11,6 +11,7 @@ import app.morphe.KeptClasses
 import app.morphe.PatchContexts
 import app.morphe.hostsOf
 import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patches.telegram.misc.blocked.SERVER_CALL_HOSTS
 import app.morphe.patches.telegram.misc.extension.PatchLogCapture
 import app.morphe.patches.telegram.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.telegram.misc.localcontrols.controlBody
@@ -41,6 +42,17 @@ internal fun assistantHosts(build: File, base: List<ClassDef>): List<ClassDef> {
         dex.classes.filter { it.type in fields && it.superclass == BOX }.mapTo(boxes) { it.type }
         true
     }) { it.definingClass in boxes }.distinctBy { it.type }.map(ImmutableClassDef::of)
+}
+
+private const val HISTORY = "Lorg/telegram/tgnet/TLRPC\$TL_messages_getHistory;"
+
+/** What Ask assistant about unread messages is checked against, so every test that runs the message menu needs these. */
+internal fun assistantUnreadHosts(build: File, base: List<ClassDef>): List<ClassDef> {
+    val have = base.map { it.origType }.toSet()
+    val needed = SERVER_CALL_HOSTS + "Lorg/telegram/messenger/support/LongSparseIntArray;" +
+        listOf("TL_messages_getHistory", "messages_Messages", "Message", "MessageMedia", "Dialog", "Chat", "User", "UserFull", "TL_users_getFullUser",
+            "TL_users_userFull").map { "Lorg/telegram/tgnet/TLRPC\$$it;" }
+    return FixtureDex.classes(build, needed - have).values.map(ImmutableClassDef::of)
 }
 
 /** Ask assistant (#133): the stubs that read and fill the chat's own message box, or a clean refusal. */
@@ -77,6 +89,7 @@ class AssistantFixtureTest {
             assertEquals("$name: nothing in the box stub sends", listOf(AS_SET_TEXT), fill.drop(2).mapNotNull { it.controlRef() })
             assertTrue("$name: the row has Telegram's icon", (context.stub("icon").first() as WideLiteralInstruction).wideLiteral ushr 24 == 0x7fL)
             assertEquals(name, 1L, context.flag("assistant"))
+            assertEquals(name, 1L, context.flag("assistantUnread"))
             assertEquals(name, 1L, context.flag("messageMenuRepeat"))
         }
     }
@@ -102,6 +115,21 @@ class AssistantFixtureTest {
         }
     }
 
+    @Test fun `a server request that can't stop at the last read message leaves only the unread question out`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = PatchContexts.of(ExtensionDex.classes() + hosts(build).map { cls ->
+                if (cls.origType == HISTORY) without(cls, "min_id") else cls
+            })
+            val warnings = PatchLogCapture.warnings { messageMenuPatch.execute(context) }
+            assertEquals("$name: $warnings", 1, warnings.size)
+            assertTrue("$name: $warnings", "min_id" in warnings.single() && "goes on without Ask assistant about unread messages" in warnings.single())
+            assertTrue("$name: the build flag stays off", context.flag("assistantUnread") != 1L)
+            assertEquals("$name: Ask assistant itself", 1L, context.flag("assistant"))
+            assertEquals("$name: the menu's own flag", 1L, context.flag("messageMenuRepeat"))
+        }
+    }
+
     private fun refused(context: BytecodePatchContext, name: String) {
         val warnings = PatchLogCapture.warnings { messageMenuPatch.execute(context) }
         assertEquals("$name: $warnings", 1, warnings.count { "goes on without Ask assistant" in it })
@@ -117,6 +145,9 @@ class AssistantFixtureTest {
 
     private fun withoutFill(owner: ClassDef): ClassDef = kept(owner, ImmutableClassDef(owner.type, owner.accessFlags, owner.superclass,
         owner.interfaces, owner.sourceFile, owner.annotations, owner.fields, owner.methods.filter { it.origName != "setFieldText" }))
+
+    private fun without(owner: ClassDef, field: String): ClassDef = kept(owner, ImmutableClassDef(owner.type, owner.accessFlags, owner.superclass,
+        owner.interfaces, owner.sourceFile, owner.annotations, owner.fields.filter { it.origName != field }, owner.methods))
 
     private fun withSecondBox(owner: ClassDef): ClassDef = kept(owner, ImmutableClassDef(owner.type, owner.accessFlags,
         owner.superclass, owner.interfaces, owner.sourceFile, owner.annotations,

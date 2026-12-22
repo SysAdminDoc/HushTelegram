@@ -181,7 +181,7 @@ final class AssistantFiles {
     }
 
     /** Everything that goes with one question, in the order it was written: words and pictures in turn. */
-    static final class Material {
+    static final class Material implements Assistant.Source {
         /** A String for words, a File for a picture. Two Strings never follow each other. */
         private final List<Object> parts = new ArrayList<>();
         private int pictures;
@@ -242,20 +242,24 @@ final class AssistantFiles {
             return missing;
         }
 
-        /** Whether anything but words goes. */
-        boolean files() {
+        @Override public boolean files() {
             return files;
         }
 
-        boolean pictures() {
+        @Override public boolean pictures() {
             return pictures > 0;
         }
 
-        /**
-         * What the request holds as the person's message: plain words, or with pictures a list of parts.
-         * Pictures are drawn again here, so this belongs on the worker thread.
-         */
-        Object content(AssistantClient.Call call) throws AssistantClient.Failed, JSONException {
+        @Override public boolean told(AssistantStore.Service service) {
+            return AssistantStore.told(service, files);
+        }
+
+        @Override public void markTold(AssistantStore.Service service) {
+            AssistantStore.markTold(service, files);
+        }
+
+        /** Plain words, or with pictures a list of parts. The pictures are drawn again here. */
+        @Override public Object content(AssistantClient.Call call) throws AssistantClient.Failed, JSONException {
             if (pictures == 0) return parts.isEmpty() ? "" : parts.get(0);
             JSONArray content = new JSONArray();
             int drawn = 0;
