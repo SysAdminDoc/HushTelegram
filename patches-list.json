@@ -3610,7 +3610,7 @@
     },
     {
       "name": "Holiday look all year",
-      "description": "Shows Telegram's Santa hat and New Year snow all year, not just around New Year. Starts off. Turn it on in HushTelegram settings > Look and feel. The same page has Emoji next to the chat list title, which puts an emoji or a few letters of your choice after Telegram's name, on this phone only.",
+      "description": "Shows Telegram's Santa hat and New Year snow all year, not just around New Year. Starts off. Turn it on in HushTelegram settings > Look and feel. The same page has Emoji next to the chat list title, which puts an emoji or a few letters of your choice after Telegram's name, on this phone only. Plus Messenger writes its own title there, so it gets the hat, the snow and the banner.",
       "category": "Theme",
       "use": true,
       "dependencies": [
@@ -3623,6 +3623,9 @@
         ],
         "org.telegram.messenger.web": [
           "13.4.6"
+        ],
+        "org.telegram.plus": [
+          "13.4.3.0"
         ]
       },
       "compatibility": [
@@ -3658,6 +3661,24 @@
               "experimental": false,
               "versionCodes": {
                 "ARM64_V8A": 74219
+              }
+            }
+          ]
+        },
+        {
+          "name": "Plus Messenger",
+          "packageName": "org.telegram.plus",
+          "description": null,
+          "appIconColor": 38536,
+          "signatures": [
+            "6ebb622268aad319dbe8a1f414837d2843a9b35856aefb7dee2971a3d493f276"
+          ],
+          "targets": [
+            {
+              "version": "13.4.3.0",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 22790
               }
             }
           ]
