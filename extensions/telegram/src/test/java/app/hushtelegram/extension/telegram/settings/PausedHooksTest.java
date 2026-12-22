@@ -237,6 +237,7 @@ public class PausedHooksTest {
                 // Back from a pinned message is Telegram's own again.
                 app.hushtelegram.extension.telegram.misc.PinnedReturnForTests::on));
         probes.put(PatchFamily.NORMAL_PASTE, Arrays.asList(app.hushtelegram.extension.telegram.misc.TextReplacementsForTests::replaces,
+                app.hushtelegram.extension.telegram.misc.MessageUndoForTests::offers,
                 () -> app.hushtelegram.extension.telegram.misc.LengthCounter.shown(3) == 3, () -> {
             android.content.ClipboardManager clipboard = (android.content.ClipboardManager) RuntimeEnvironment.getApplication()
                     .getSystemService(android.content.Context.CLIPBOARD_SERVICE);

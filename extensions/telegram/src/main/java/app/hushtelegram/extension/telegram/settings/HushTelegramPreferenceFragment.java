@@ -1121,6 +1121,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("The message box and captions show how many characters you've used from the first one. "
                                 + "Near the limit Telegram's own countdown takes over.")));
             }
+            if (PatchFamily.Capability.MESSAGE_UNDO.installed()) {
+                on(pages, PatchFamily.NORMAL_PASTE).addPreference(toggle(context, Settings.MESSAGE_UNDO, L10n.t("Undo and redo in the text menu"),
+                        L10n.t("Tap the cursor or hold a word in the message box or a caption to find them. They bring back text with its "
+                                + "formatting, even a message you just sent or cleared, but never in another chat.")));
+            }
         }
         if (build.contains(PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS)) {
             on(pages, PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS).addPreference(toggle(context, Settings.DISABLE_DOUBLE_TAP_REACTIONS, L10n.t("Disable double-tap reactions"),

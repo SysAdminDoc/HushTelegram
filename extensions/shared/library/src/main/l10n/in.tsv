@@ -3739,3 +3739,11 @@ Count characters from the start	Hitung karakter sejak awal
 The message box and captions show how many characters you've used from the first one. Near the limit Telegram's own countdown takes over.	Kotak pesan dan keterangan menampilkan jumlah karakter yang Anda pakai sejak karakter pertama. Mendekati batas, hitungan mundur Telegram mengambil alih.
 # context: names a part of the patch in a list of what this build has or is missing
 early length counter	compteur de caractères anticipé
+# context: Conversations page switch title, under Count characters from the start. Adds Undo and Redo to the menu with Cut, Copy and Paste.
+Undo and redo in the text menu	Urungkan dan ulangi di menu teks
+# context: the line under Undo and redo in the text menu
+Tap the cursor or hold a word in the message box or a caption to find them. They bring back text with its formatting, even a message you just sent or cleared, but never in another chat.	Ketuk kursor atau tahan sebuah kata di kotak pesan atau keterangan untuk menemukannya. Keduanya mengembalikan teks beserta formatnya, bahkan pesan yang baru Anda kirim atau hapus, tetapi tidak pernah di obrolan lain.
+# context: Item in the message box's text menu, next to Undo. Puts back what Undo took away.
+Redo	Ulangi
+# context: names a part of the patch in a list of what this build has or is missing
+undo and redo	urungkan dan ulangi

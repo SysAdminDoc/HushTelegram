@@ -35,12 +35,12 @@ private const val FRAME = "Landroid/widget/FrameLayout;"
 
 /**
  * EditTextCaption's constructor [made], handed to the extension at its return [at], and what tells
- * its message fields apart: [captions], the fields Telegram's attach menu ([attachMenu]) and its
- * photo viewer's caption view ([captionView]) build around one.
+ * its message fields apart: [captions], the two fields Telegram's attach menu ([attachMenu]) builds
+ * around one, and [viewer], the one its photo viewer's caption view ([captionView]) does.
  */
 internal class MessageBoxSite(
     val made: MutableMethod, val at: Int, val self: Int,
-    val captions: List<String>, val attachMenu: String, val captionView: String,
+    val captions: List<String>, val viewer: String, val attachMenu: String, val captionView: String,
 ) {
     private fun insert(target: MutableMethod) =
         target.addInstructionsAtControlFlowLabel(at, "invoke-static {v$self}, $MESSAGE_BOX_MADE")
@@ -58,7 +58,12 @@ internal class MessageBoxSite(
 
     private fun BytecodePatchContext.writeKind(install: Boolean) = writeStub(MESSAGE_BOX, "holderKind", 2, buildString {
         appendLine("instance-of v0, p0, $ENTER_VIEW")
+        appendLine("if-eqz v0, :hush_viewer")
+        appendLine("return v0")
+        appendLine(":hush_viewer")
+        appendLine("instance-of v0, p0, $viewer")
         appendLine("if-eqz v0, :hush_caption")
+        appendLine("const/4 v0, 0x3")
         appendLine("return v0")
         appendLine(":hush_caption")
         for (caption in captions) {
@@ -107,8 +112,8 @@ internal fun BytecodePatchContext.resolveMessageBox(editor: String): MessageBoxS
     val attach = owners.filterValues { it.size == 2 }.keys.toList().controlSingle("the attach menu's captions")
     val view = owners.filter { (owner, made) -> made.size == 1 && owner.laysOverAnotherView() }.keys.toList()
         .controlSingle("the photo viewer's caption")
-    val captions = (owners.getValue(attach) + owners.getValue(view)).sorted()
-    return MessageBoxSite(made, body.lastIndex, self, captions, attach.type, view.type).also { it.rehearse(this) }
+    return MessageBoxSite(made, body.lastIndex, self, owners.getValue(attach).sorted(), owners.getValue(view).single(),
+        attach.type, view.type).also { it.rehearse(this) }
 }
 
 /** The photo viewer's caption view is given the viewer's own frame and the one that holds its captions. */

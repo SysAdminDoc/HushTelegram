@@ -451,6 +451,7 @@ public final class SelectionCheck {
         hook(calls, flags, "sentLinkTracking", "misc/LinkRouting", "cleanSent");
         hook(calls, flags, "mentionById", "misc/MentionById", "add");
         hook(calls, flags, "textReplacements", "misc/MessageBox", "made");
+        hook(calls, flags, "messageUndo", "misc/MessageBox", "made");
         hook(calls, flags, "lengthCounter", "misc/LengthCounter", "shown");
         hook(calls, flags, "firebaseCertificateHeader", "misc/FirebasePush", "certificateHeader");
         hook(calls, flags, "repairFirebasePush", "misc/FirebasePush", "registerDeviceAnswer");

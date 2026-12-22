@@ -73,6 +73,7 @@ public final class SettingsStatus {
     public static boolean mentionById() { return false; }
     public static boolean textReplacements() { return false; }
     public static boolean lengthCounter() { return false; }
+    public static boolean messageUndo() { return false; }
     public static boolean captionPlainPaste() { return false; }
     public static boolean profileLocalIds() { return false; }
     public static boolean specialContacts() { return false; }

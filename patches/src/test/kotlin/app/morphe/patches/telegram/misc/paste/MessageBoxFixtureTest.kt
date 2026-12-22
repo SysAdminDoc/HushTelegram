@@ -85,12 +85,13 @@ class MessageBoxFixtureTest {
             val attach = context.tgClassDefByOrNull(site.attachMenu)!!
             assertTrue("$name: ${attach.type}", attach.methods.any { m -> m.parameterTypes.map { it.toString() } == listOf(BOLD_CURSOR, "Z", "I") })
             assertEquals("$name: the caption view", FRAME, context.tgClassDefByOrNull(site.captionView)!!.superclass)
-            assertEquals("$name: two captions in the attach menu, one in the viewer", 3, site.captions.distinct().size)
-            val field = site.captions.map { context.tgClassDefByOrNull(it)!!.superclass }.distinct().single()
-            val others = messageBoxHosts(build).filter { it.superclass == field && it.type !in site.captions }
+            val captions = site.captions + site.viewer
+            assertEquals("$name: two captions in the attach menu, one in the viewer", 3, captions.distinct().size)
+            val field = captions.map { context.tgClassDefByOrNull(it)!!.superclass }.distinct().single()
+            val others = messageBoxHosts(build).filter { it.superclass == field && it.type !in captions }
             assertEquals("$name: names, gift notes and the share sheet's comment stay out", 3, others.size)
             val asked = context.kind().controlBody().filter { it.opcode == Opcode.INSTANCE_OF }.map { it.controlRef() }
-            assertEquals("$name: what the extension asks", listOf("Lorg/telegram/ui/Components/ChatActivityEnterView;") + site.captions, asked)
+            assertEquals("$name: what the extension asks", listOf("Lorg/telegram/ui/Components/ChatActivityEnterView;", site.viewer) + site.captions, asked)
         }
     }
 

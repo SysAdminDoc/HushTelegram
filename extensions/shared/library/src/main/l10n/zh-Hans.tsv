@@ -3739,3 +3739,11 @@ Count characters from the start	从头开始计数字符
 The message box and captions show how many characters you've used from the first one. Near the limit Telegram's own countdown takes over.	消息框和说明文字会从第一个字符起显示您已用的字符数。接近上限时，由 Telegram 自己的倒计数接管.
 # context: names a part of the patch in a list of what this build has or is missing
 early length counter	提前显示的字数计数器
+# context: Conversations page switch title, under Count characters from the start. Adds Undo and Redo to the menu with Cut, Copy and Paste.
+Undo and redo in the text menu	文本菜单中的撤销和重做
+# context: the line under Undo and redo in the text menu
+Tap the cursor or hold a word in the message box or a caption to find them. They bring back text with its formatting, even a message you just sent or cleared, but never in another chat.	在消息框或说明文字中点按光标或长按某个词即可找到。它们会连同格式一起恢复文字，甚至包括你刚发送或清空的消息，但绝不会恢复到其他聊天中.
+# context: Item in the message box's text menu, next to Undo. Puts back what Undo took away.
+Redo	重做
+# context: names a part of the patch in a list of what this build has or is missing
+undo and redo	撤销和重做

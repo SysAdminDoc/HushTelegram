@@ -845,7 +845,7 @@ class LocalControlsFixtureTest {
             result[create[made].call()!!.definingClass] = owners.getValue(create[made].call()!!.definingClass)
             create[made + 2].controlField()!!.type
         }
-        for (host in messageBoxHosts(build) + counterHosts(build)) result.putIfAbsent(host.type, host)
+        for (host in messageBoxHosts(build) + counterHosts(build) + messageBarHosts(build)) result.putIfAbsent(host.type, host)
         // Use normal paste also reads the entities method Mention by ID hooks. LocaleController holds the
         // getString(int) wrapper whose forwarded call 13.2 inlined into the profile's Send Gram title.
         result.putAll(FixtureDex.classes(build, setOf(boundMenu, "Lorg/telegram/messenger/R\$drawable;", "Lorg/telegram/messenger/MediaDataController;",

@@ -372,6 +372,8 @@ public final class TextReplacements {
             if (own) return;
             Swap done = last;
             last = null;
+            // An undo puts text back. Nobody typed it.
+            if (MessageUndo.applying()) return;
             try {
                 if (!on()) return;
                 int end = start + count;

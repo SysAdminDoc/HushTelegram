@@ -32,9 +32,10 @@ private const val HTML = "Landroid/content/ClipData\$Item;->getHtmlText()Ljava/l
 val useNormalPastePatch = bytecodePatch(
     name = "Use normal paste",
     description = "Pastes text exactly as you copied it, without Telegram adding formatting, tables or code styling. " +
-        "Three more switches work as you type a message. Mention by ID turns @ and a user ID into a real mention of " +
+        "Four more switches work as you type a message. Mention by ID turns @ and a user ID into a real mention of " +
         "people the app has already seen. Text replacements turns short texts from your own list into longer ones. " +
         "Count characters from the start shows how much of a message or caption you've used before Telegram's own countdown does. " +
+        "Undo and redo in the text menu bring back what you typed, deleted or sent, formatting included. " +
         "All start off. Turn them on in HushTelegram settings > Conversations.",
     default = true,
 ) {
@@ -45,6 +46,7 @@ val useNormalPastePatch = bytecodePatch(
         requireStatusMethod("mentionById")
         requireStatusMethod("textReplacements")
         requireStatusMethod("lengthCounter")
+        requireStatusMethod("messageUndo")
         val sites = resolveNormalPaste()
         // Mentions come second: a build without them keeps the plain paste.
         val mentions = try {
@@ -65,6 +67,13 @@ val useNormalPastePatch = bytecodePatch(
             patchLog.warning("Use normal paste: ${unfit.message}. The early length counter is left out.")
             null
         }
+        val place = try {
+            if (box == null) throw PatchException("the text editor can't be watched")
+            resolveMessagePlace()
+        } catch (unfit: PatchException) {
+            patchLog.warning("Use normal paste: ${unfit.message}. Undo and redo are left out.")
+            null
+        }
         sites.forEach { it.insert(MutableMethod(ImmutableMethod.of(it.method))) }
         sites.forEach { it.insert(it.method) }
         mentions?.let {
@@ -78,6 +87,10 @@ val useNormalPastePatch = bytecodePatch(
         counters?.let {
             it.forEach { counter -> counter.insert() }
             enableCapability("lengthCounter")
+        }
+        place?.let {
+            it.insert(this)
+            enableCapability("messageUndo")
         }
         enableCapability("composePlainPaste")
         enableCapability("captionPlainPaste")

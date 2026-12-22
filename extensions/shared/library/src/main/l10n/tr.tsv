@@ -3739,3 +3739,11 @@ Count characters from the start	Karakterleri baştan say
 The message box and captions show how many characters you've used from the first one. Near the limit Telegram's own countdown takes over.	Mesaj kutusu ve açıklamalar, ilk karakterden itibaren kaç karakter kullandığınızı gösterir. Sınıra yaklaşınca Telegram'ın kendi geri sayımı devralır.
 # context: names a part of the patch in a list of what this build has or is missing
 early length counter	ранний счётчик символов
+# context: Conversations page switch title, under Count characters from the start. Adds Undo and Redo to the menu with Cut, Copy and Paste.
+Undo and redo in the text menu	Metin menüsünde geri al ve yinele
+# context: the line under Undo and redo in the text menu
+Tap the cursor or hold a word in the message box or a caption to find them. They bring back text with its formatting, even a message you just sent or cleared, but never in another chat.	Bulmak için mesaj kutusunda veya açıklamada imlece dokunun ya da bir kelimeyi basılı tutun. Metni biçimiyle geri getirirler, az önce gönderdiğiniz veya sildiğiniz mesajı bile, ama asla başka bir sohbette değil.
+# context: Item in the message box's text menu, next to Undo. Puts back what Undo took away.
+Redo	Yinele
+# context: names a part of the patch in a list of what this build has or is missing
+undo and redo	geri al ve yinele

@@ -3739,3 +3739,11 @@ Count characters from the start	Zeichen von Anfang an zählen
 The message box and captions show how many characters you've used from the first one. Near the limit Telegram's own countdown takes over.	Das Nachrichtenfeld und Bildunterschriften zeigen ab dem ersten Zeichen, wie viele du verwendet hast. Kurz vor dem Limit übernimmt Telegrams eigener Countdown.
 # context: names a part of the patch in a list of what this build has or is missing
 early length counter	früher Zeichenzähler
+# context: Conversations page switch title, under Count characters from the start. Adds Undo and Redo to the menu with Cut, Copy and Paste.
+Undo and redo in the text menu	Rückgängig und Wiederholen im Textmenü
+# context: the line under Undo and redo in the text menu
+Tap the cursor or hold a word in the message box or a caption to find them. They bring back text with its formatting, even a message you just sent or cleared, but never in another chat.	Tippe auf den Cursor oder halte ein Wort im Nachrichtenfeld oder in einer Bildunterschrift gedrückt, um sie zu finden. Sie holen Text mit seiner Formatierung zurück, auch eine gerade gesendete oder gelöschte Nachricht, aber nie in einem anderen Chat.
+# context: Item in the message box's text menu, next to Undo. Puts back what Undo took away.
+Redo	Wiederholen
+# context: names a part of the patch in a list of what this build has or is missing
+undo and redo	Rückgängig und Wiederholen

@@ -3739,3 +3739,11 @@ Count characters from the start	Contar caracteres desde el principio
 The message box and captions show how many characters you've used from the first one. Near the limit Telegram's own countdown takes over.	El cuadro de mensaje y las descripciones muestran cuántos caracteres llevas desde el primero. Cerca del límite sigue la cuenta atrás de Telegram.
 # context: names a part of the patch in a list of what this build has or is missing
 early length counter	contador de caracteres anticipado
+# context: Conversations page switch title, under Count characters from the start. Adds Undo and Redo to the menu with Cut, Copy and Paste.
+Undo and redo in the text menu	Deshacer y rehacer en el menú de texto
+# context: the line under Undo and redo in the text menu
+Tap the cursor or hold a word in the message box or a caption to find them. They bring back text with its formatting, even a message you just sent or cleared, but never in another chat.	Toca el cursor o mantén pulsada una palabra en el cuadro de mensaje o en una descripción para encontrarlos. Recuperan el texto con su formato, incluso un mensaje que acabas de enviar o borrar, pero nunca en otro chat.
+# context: Item in the message box's text menu, next to Undo. Puts back what Undo took away.
+Redo	Rehacer
+# context: names a part of the patch in a list of what this build has or is missing
+undo and redo	deshacer y rehacer

@@ -151,6 +151,7 @@ public final class SettingsBackup {
             Settings.MENTION_BY_ID,
             Settings.TEXT_REPLACEMENTS,
             Settings.LENGTH_COUNTER,
+            Settings.MESSAGE_UNDO,
             Settings.SHOW_LOCAL_IDS,
             Settings.PROFILE_DATA_CENTER,
             Settings.REGISTRATION_DATE,

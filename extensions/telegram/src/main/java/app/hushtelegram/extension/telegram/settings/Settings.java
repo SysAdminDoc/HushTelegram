@@ -185,6 +185,13 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting LENGTH_COUNTER =
             new BooleanSetting("hushtelegram_length_counter", FALSE);
 
+    /**
+     * Undo and Redo in the text menu of the message box and captions, formatting and custom emoji
+     * included ({@link app.hushtelegram.extension.telegram.misc.MessageBox}).
+     */
+    public static final BooleanSetting MESSAGE_UNDO =
+            new BooleanSetting("hushtelegram_message_undo", FALSE);
+
     public static final BooleanSetting SHOW_LOCAL_IDS =
             new BooleanSetting("hushtelegram_show_local_ids", FALSE);
 
