@@ -81,12 +81,14 @@ final class Sketches {
         put(sketches, Settings.CHAT_LIST_AVATAR, Sketches::avatarSize);
         put(sketches, Settings.KEEP_SEARCH_FIELD, Sketches::keepSearchField);
         // Conversations
+        put(sketches, Settings.BOT_TOPICS, Sketches::botTopics);
         put(sketches, Settings.HIDE_GREETING_STICKERS, Sketches::greetingSticker);
         put(sketches, Settings.REVEAL_SPOILERS, Sketches::spoilers);
         put(sketches, Settings.HIDE_REACTION_ROWS, Sketches::reactionRows);
         put(sketches, Settings.HIDE_REACTION_PICKER, Sketches::reactionPicker);
         put(sketches, Settings.HIDE_EMOJI_PACK_NOTE, Sketches::emojiPackNote);
         put(sketches, Settings.HIDE_TRANSLATE_BAR, Sketches::translateBar);
+        put(sketches, Settings.TRANSLATE_MARK, Sketches::translateMark);
         put(sketches, Settings.HIDE_PINNED_BAR, Sketches::pinnedBar);
         put(sketches, Settings.ALWAYS_SHOW_TRANSLATE_BAR, Sketches::alwaysTranslateBar);
         put(sketches, Settings.REVEAL_TIMED_MEDIA, Sketches::timedMedia);
@@ -96,7 +98,10 @@ final class Sketches {
         put(sketches, Settings.KEEP_DELETED_MESSAGES, Sketches::deletedMessages);
         put(sketches, Settings.RED_DELETED_LABEL, Sketches::redDeleted);
         put(sketches, Settings.HIDE_RECORD_BUTTON, Sketches::recordButton);
+        put(sketches, Settings.MESSAGE_MENU_GROUP, Sketches::menuGroup);
+        put(sketches, Settings.SELECTION_REDACTION, Sketches::namesHidden);
         // Media and storage
+        put(sketches, Settings.VIDEO_FILES, Sketches::videoFiles);
         put(sketches, Settings.SONG_DATES, Sketches::songDates);
         put(sketches, Settings.FILE_ICONS, Sketches::fileIcons);
         // Look and feel
@@ -105,6 +110,7 @@ final class Sketches {
         put(sketches, Settings.FORWARD_DATES, Sketches::forwardDates);
         put(sketches, Settings.CHAT_LIST_TITLE, Sketches::chatListTitle);
         put(sketches, Settings.AMOLED_BLACK, Sketches::amoledBlack);
+        put(sketches, Settings.DYNAMIC_COLORS, Sketches::dynamicColors);
         put(sketches, Settings.LIST_BACKGROUND, Sketches::listBackground);
         put(sketches, Settings.HIDE_CHANNEL_MUTE, Sketches::channelMute);
         put(sketches, Settings.HIDE_CHANNEL_SHARE, Sketches::channelShare);
@@ -116,6 +122,8 @@ final class Sketches {
         put(sketches, Settings.HIDE_STICKER_TIME, Sketches::stickerTime);
         put(sketches, Settings.CHANGE_STICKER_SIZE, Sketches::stickerSize);
         put(sketches, Settings.SHOW_LOCAL_IDS, Sketches::localIds);
+        put(sketches, Settings.MEDIA_SIZES, Sketches::mediaSizes);
+        put(sketches, Settings.STICKER_SIZES, Sketches::stickerFileSize);
         put(sketches, Settings.HIDE_CHANNEL_BUTTONS, Sketches::channelButtons);
         put(sketches, Settings.CLASSIC_CHANNEL_BAR, Sketches::classicChannelBar);
         put(sketches, Settings.HIDE_SEND_AS, Sketches::sendAs);
@@ -294,6 +302,19 @@ final class Sketches {
         chats(p, 0.11f, 7);
     }
 
+    /** The parts Telegram colors (its top, the unread counts and the round button) in the phone's own color. */
+    private static void dynamicColors(PicturePair.Pen p, boolean on) {
+        int colored = on ? p.palette.changed : p.palette.quiet;
+        p.box(0, 0, 1, 0.1f, 0, colored);
+        p.text(0.24f, 0.045f, 0.34f, p.palette.screen);
+        for (int i = 0; i < 7; i++) {
+            float y = 0.12f + i * 0.11f;
+            chat(p, y, p.palette.quiet);
+            if (i < 3) p.dot(0.88f, y + 0.07f, 0.035f, colored);
+        }
+        p.dot(0.84f, 0.9f, 0.09f, colored);
+    }
+
     private static void systemFont(PicturePair.Pen p, boolean on) {
         listTop(p);
         int text = on ? p.palette.changed : p.palette.quiet;
@@ -355,6 +376,103 @@ final class Sketches {
             p.dot(0.5f, 0.3f, 0.22f, accent);
             float[][] sparks = {{0.2f, 0.2f}, {0.82f, 0.18f}, {0.25f, 0.42f}, {0.78f, 0.4f}, {0.5f, 0.12f}};
             for (float[] spark : sparks) p.dot(spark[0], spark[1], 0.03f, accent);
+        }
+        composer(p);
+    }
+
+    /** A photo and a voice message, with the size in the photo's top corner and after the voice's length. */
+    private static void mediaSizes(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        p.box(0.04f, 0.14f, 0.66f, 0.3f, 0.04f, p.palette.quiet);
+        if (on) p.box(0.07f, 0.16f, 0.24f, 0.035f, 0.03f, p.palette.changed);
+        p.box(0.04f, 0.5f, 0.7f, 0.11f, 0.04f, p.palette.quieter);
+        p.dot(0.14f, 0.555f, 0.07f, p.palette.quiet);
+        p.text(0.26f, 0.53f, 0.42f, p.palette.quiet);
+        p.text(0.26f, 0.565f, 0.1f, p.palette.quiet);
+        if (on) p.text(0.39f, 0.565f, 0.16f, p.palette.changed);
+        composer(p);
+    }
+
+    private static void stickerFileSize(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        bubble(p, 0.14f, 0.6f, 2, false, p.palette.quiet);
+        p.dot(0.7f, 0.46f, 0.2f, p.palette.quiet);
+        if (on) p.box(0.52f, 0.33f, 0.2f, 0.035f, 0.04f, p.palette.changed);
+        composer(p);
+    }
+
+    /** A bot opened on its chat, or on the list of its topics. */
+    private static void botTopics(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        if (!on) {
+            bubble(p, 0.14f, 0.7f, 2, false, p.palette.quiet);
+            bubble(p, 0.28f, 0.5f, 1, true, p.palette.quiet);
+            bubble(p, 0.38f, 0.6f, 3, false, p.palette.quiet);
+            composer(p);
+            return;
+        }
+        for (int i = 0; i < 6; i++) {
+            float y = 0.13f + i * 0.12f;
+            p.box(0.06f, y + 0.015f, 0.1f, 0.055f, 0.03f, p.palette.changed);
+            p.text(0.24f, y + 0.015f, 0.36f, p.palette.changed);
+            p.text(0.24f, y + 0.055f, 0.56f, p.palette.quiet);
+            p.text(0.82f, y + 0.015f, 0.1f, p.palette.quiet);
+        }
+    }
+
+    /** The short word under a translated message. */
+    private static void translateMark(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        for (int i = 0; i < 2; i++) {
+            float y = 0.14f + i * 0.26f;
+            p.box(0.04f, y, 0.74f, on ? 0.2f : 0.15f, 0.04f, p.palette.quieter);
+            for (int line = 0; line < 3; line++) p.text(0.08f, y + 0.025f + line * 0.035f, line == 2 ? 0.36f : 0.64f, p.palette.quiet);
+            if (on) p.text(0.08f, y + 0.155f, 0.24f, p.palette.changed);
+        }
+        composer(p);
+    }
+
+    /** A message's menu, with the items HushTelegram adds one by one or behind a single row. */
+    private static void menuGroup(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        bubble(p, 0.14f, 0.7f, 2, false, p.palette.quiet);
+        int rows = on ? 6 : 9;
+        p.box(0.12f, 0.28f, 0.6f, 0.03f + rows * 0.055f, 0.04f, p.palette.quieter);
+        for (int i = 0; i < rows; i++) {
+            float y = 0.3f + i * 0.055f;
+            boolean added = on ? i == 5 : i >= 5;
+            int color = added ? p.palette.changed : p.palette.quiet;
+            p.dot(0.19f, y + 0.015f, 0.025f, color);
+            p.text(0.27f, y + 0.005f, i % 2 == 0 ? 0.34f : 0.26f, color);
+        }
+    }
+
+    /** The saved picture of a group's messages, with its names and photos or with plain ones. */
+    private static void namesHidden(PicturePair.Pen p, boolean on) {
+        int accent = p.palette.changed;
+        for (int i = 0; i < 4; i++) {
+            float y = 0.08f + i * 0.21f;
+            if (on) p.dot(0.1f, y + 0.12f, 0.055f, p.palette.quieter);
+            else p.ring(0.1f, y + 0.12f, 0.05f, accent);
+            p.box(0.2f, y, 0.68f, 0.15f, 0.04f, p.palette.quieter);
+            if (on) p.box(0.24f, y + 0.02f, 0.2f, 0.024f, 0, p.palette.quiet);
+            else p.text(0.24f, y + 0.02f, i % 2 == 0 ? 0.36f : 0.28f, accent);
+            for (int line = 0; line < 2; line++) p.text(0.24f, y + 0.06f + line * 0.035f, line == 0 ? 0.58f : 0.34f, p.palette.quiet);
+        }
+    }
+
+    /** A video sent as a file: a file's row, or a video to tap. */
+    private static void videoFiles(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        bubble(p, 0.14f, 0.6f, 2, false, p.palette.quiet);
+        if (on) {
+            p.box(0.04f, 0.3f, 0.7f, 0.26f, 0.04f, p.palette.changed);
+            p.dot(0.39f, 0.43f, 0.09f, p.palette.screen);
+        } else {
+            p.box(0.04f, 0.3f, 0.7f, 0.11f, 0.04f, p.palette.quieter);
+            p.dot(0.14f, 0.355f, 0.07f, p.palette.changed);
+            p.text(0.26f, 0.33f, 0.36f, p.palette.changed);
+            p.text(0.26f, 0.365f, 0.2f, p.palette.changed);
         }
         composer(p);
     }

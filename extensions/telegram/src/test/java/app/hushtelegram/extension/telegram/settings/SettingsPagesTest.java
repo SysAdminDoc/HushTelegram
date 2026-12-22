@@ -360,6 +360,11 @@ public class SettingsPagesTest {
         picks.put(Settings.STICKER_SIZE, () -> Settings.STICKER_SIZE.save(125));
         picks.put(Settings.STICKER_PANEL_SIZE, () -> Settings.STICKER_PANEL_SIZE.save(96));
         picks.put(Settings.RECENT_STICKERS, () -> Settings.RECENT_STICKERS.save(50));
+        picks.put(Settings.CACHE_SIZE_LIMIT, () -> Settings.CACHE_SIZE_LIMIT.save(
+                app.hushtelegram.extension.telegram.misc.CacheLimit.CHOICES[1]));
+        picks.put(Settings.STORAGE_KINDS_LEFT_OUT, () -> Settings.STORAGE_KINDS_LEFT_OUT.save(
+                app.hushtelegram.extension.telegram.misc.StorageFolder.kindsLeftOutValue(EnumSet.of(
+                        app.hushtelegram.extension.telegram.misc.StorageFolder.Kind.values()[0]))));
         picks.put(Settings.CHAT_LIST_AVATAR_SIZE, () -> Settings.CHAT_LIST_AVATAR_SIZE.save(110));
         picks.put(Settings.SAVE_KINDS_LEFT_OUT, () -> Settings.SAVE_KINDS_LEFT_OUT.save(
                 app.hushtelegram.extension.telegram.misc.SaveDownloads.leftOutValue(EnumSet.of(
@@ -399,6 +404,8 @@ public class SettingsPagesTest {
                 settle();
                 assertEquals(choice.getKey() + " stayed", choice.getValue().defaultValue, choice.getValue().savedValue());
             }
+            // Telegram reads its folders once at its start, so this one waits for a restart like a tap on it does.
+            assertTrue("no restart asked for", AbstractPreferenceFragment.restartPending.contains(Settings.STORAGE_KINDS_LEFT_OUT.key));
             assertEquals("Reset took a typed name", "Mine", Settings.STORAGE_FOLDER_NAME.savedValue());
             assertEquals("Reset changed what the duress passcode does", "wipe", Settings.DURESS_ACTION.savedValue());
 

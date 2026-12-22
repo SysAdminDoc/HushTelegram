@@ -2689,8 +2689,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         choices.put(STICKER_SIZE_ROW, Settings.STICKER_SIZE);
         choices.put(STICKER_PANEL_ROW, Settings.STICKER_PANEL_SIZE);
         choices.put(RECENT_STICKERS_ROW, Settings.RECENT_STICKERS);
+        choices.put(CACHE_SIZE_ROW, Settings.CACHE_SIZE_LIMIT);
         choices.put(AVATAR_SIZE_ROW, Settings.CHAT_LIST_AVATAR_SIZE);
         choices.put(SAVE_KINDS_ROW, Settings.SAVE_KINDS_LEFT_OUT);
+        choices.put(STORAGE_KINDS_ROW, Settings.STORAGE_KINDS_LEFT_OUT);
         choices.put(GALLERY_FOLDER_ROW, Settings.GALLERY_FOLDER);
         choices.put(FOLDER_ICON_ROW, Settings.FOLDER_ICON_PACK);
         choices.put(RECORD_WHICH_ROW, Settings.RECORD_CALLS_WHICH);
@@ -2717,17 +2719,24 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     /**
      * Saves [values], the choices Reset to defaults puts back or its Undo brings back, off the main
      * thread and behind every save asked for before them. Then their rows, the lists and the bars
-     * show what's saved.
+     * show what's saved, and a choice Telegram reads once at its start asks for a restart.
      */
     void saveChoices(Map<Setting<?>, Object> values) {
         if (values.isEmpty()) return;
         boolean queued = Utils.runInOrderOnBackgroundThread(() -> {
+            Map<Setting<?>, Object> before = new HashMap<>();
             boolean saved = false;
             try {
+                for (Setting<?> choice : values.keySet()) before.put(choice, choice.savedValue());
                 saved = saveEach(values);
             } finally {
                 boolean result = saved;
-                Utils.runOnMainThread(() -> choicesSaved(values.keySet(), result));
+                Utils.runOnMainThread(() -> {
+                    for (Map.Entry<Setting<?>, Object> choice : before.entrySet()) {
+                        noteRestartPending(choice.getKey(), choice.getValue());
+                    }
+                    choicesSaved(values.keySet(), result);
+                });
             }
         });
         if (!queued) choicesSaved(values.keySet(), false);
