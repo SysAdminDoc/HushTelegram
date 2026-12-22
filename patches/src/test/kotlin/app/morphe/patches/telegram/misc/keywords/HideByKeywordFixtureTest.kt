@@ -9,6 +9,7 @@ import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.patches.telegram.misc.blocked.BLOCKED_TYPE
+import app.morphe.patches.telegram.misc.blocked.IgnoreListFixtureTest
 import app.morphe.patches.telegram.misc.blocked.MESSAGE_OBJECT
 import app.morphe.patches.telegram.misc.blocked.MIGRATE_TO
 import app.morphe.patches.telegram.misc.blocked.PEERS
@@ -80,7 +81,8 @@ class HideByKeywordFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             for (blockedFirst in listOf(true, false)) {
                 val name = "${build.name} blocked first=$blockedFirst"
-                val context = PatchContexts.of(ExtensionDex.classes() + hosts(build))
+                // The ignore list's own places too, or Hide blocked users goes on without them and logs it.
+                val context = PatchContexts.of(ExtensionDex.classes() + (hosts(build) + IgnoreListFixtureTest.ignoreHosts(build)).distinctBy { it.type })
                 val sites = context.resolveHideByKeyword()
                 val first = if (blockedFirst) hideBlockedInGroupsPatch else hideByKeywordPatch
                 val second = if (blockedFirst) hideByKeywordPatch else hideBlockedInGroupsPatch
