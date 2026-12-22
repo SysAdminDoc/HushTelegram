@@ -3306,6 +3306,22 @@ Check all proxies now	立即检查所有代理
 Checking proxies	正在检查代理
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Check all now button that Free proxies adds to Telegram's proxy screen
 Check all now button	“立即全部检查”按钮
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the IPv4 or IPv6 row
+connecting over IPv4 or IPv6 first	优先通过 IPv4 或 IPv6 连接
+# context: Row under Free proxies on the Chat list page and the title of its three choices: which kind of internet address Telegram connects over first. IPv4 and IPv6 stay as they are
+IPv4 or IPv6	IPv4 或 IPv6
+# context: First of the three choices for IPv4 or IPv6: Telegram picks for itself, as it does without HushTelegram
+Telegram's own choice	由 Telegram 决定
+# context: Second of the three choices for IPv4 or IPv6
+IPv4 first	优先 IPv4
+# context: Third of the three choices for IPv4 or IPv6
+IPv6 first	优先 IPv6
+# context: Summary of the IPv4 or IPv6 row while Telegram picks for itself
+Telegram picks which one it connects over.	由 Telegram 选择通过哪一种连接.
+# context: Summary of the IPv4 or IPv6 row with IPv4 first picked
+Telegram connects over IPv4 when your network has it, and tries IPv6 when that doesn't answer.	网络支持 IPv4 时，Telegram 通过它连接，没有响应时再尝试 IPv6.
+# context: Summary of the IPv4 or IPv6 row with IPv6 first picked
+Telegram connects over IPv6 when your network has it, and tries IPv4 when that doesn't answer.	网络支持 IPv6 时，Telegram 通过它连接，没有响应时再尝试 IPv4.
 # context: Chat list page switch title, under Always show Downloads button (#147), with its summary. When on, the search field at the top of the chat list stays put while the list scrolls, and the folder tabs under it stay too. The story bar is the one in Hide Stories' summary; use the same words for it
 Keep the search field showing	保持显示搜索栏
 The search field at the top of the chat list stays in place while you scroll, and so do the folder tabs under it. The story bar still folds away as you scroll.	滚动时，聊天列表顶部的搜索栏会留在原处，下面的文件夹标签页也一样。动态栏仍会随滚动收起.

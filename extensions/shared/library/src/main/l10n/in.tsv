@@ -3306,6 +3306,22 @@ Check all proxies now	Periksa semua proxy sekarang
 Checking proxies	Memeriksa proxy
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Check all now button that Free proxies adds to Telegram's proxy screen
 Check all now button	tombol Periksa semua sekarang
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the IPv4 or IPv6 row
+connecting over IPv4 or IPv6 first	koneksi lewat IPv4 atau IPv6 dulu
+# context: Row under Free proxies on the Chat list page and the title of its three choices: which kind of internet address Telegram connects over first. IPv4 and IPv6 stay as they are
+IPv4 or IPv6	IPv4 atau IPv6
+# context: First of the three choices for IPv4 or IPv6: Telegram picks for itself, as it does without HushTelegram
+Telegram's own choice	Pilihan Telegram sendiri
+# context: Second of the three choices for IPv4 or IPv6
+IPv4 first	IPv4 dulu
+# context: Third of the three choices for IPv4 or IPv6
+IPv6 first	IPv6 dulu
+# context: Summary of the IPv4 or IPv6 row while Telegram picks for itself
+Telegram picks which one it connects over.	Telegram memilih sendiri mana yang dipakai.
+# context: Summary of the IPv4 or IPv6 row with IPv4 first picked
+Telegram connects over IPv4 when your network has it, and tries IPv6 when that doesn't answer.	Telegram terhubung lewat IPv4 kalau jaringanmu punya, dan mencoba IPv6 kalau tidak ada jawaban.
+# context: Summary of the IPv4 or IPv6 row with IPv6 first picked
+Telegram connects over IPv6 when your network has it, and tries IPv4 when that doesn't answer.	Telegram terhubung lewat IPv6 kalau jaringanmu punya, dan mencoba IPv4 kalau tidak ada jawaban.
 # context: Chat list page switch title, under Always show Downloads button (#147), with its summary. When on, the search field at the top of the chat list stays put while the list scrolls, and the folder tabs under it stay too. The story bar is the one in Hide Stories' summary; use the same words for it
 Keep the search field showing	Tetap tampilkan kolom pencarian
 The search field at the top of the chat list stays in place while you scroll, and so do the folder tabs under it. The story bar still folds away as you scroll.	Kolom pencarian di bagian atas daftar obrolan tetap di tempatnya saat Anda menggulir, begitu juga tab folder di bawahnya. Bilah cerita tetap menutup seperti biasa saat Anda menggulir.

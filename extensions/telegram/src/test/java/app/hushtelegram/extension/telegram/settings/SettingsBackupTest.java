@@ -254,7 +254,7 @@ public class SettingsBackupTest {
         assertEquals(Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
                 Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.HIDDEN_PROFILE_PICTURES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT,
-                Settings.KEEP_EDIT_KINDS_LEFT_OUT, Settings.DELETED_MARK, Settings.EDITED_MARK), SettingsBackup.TEXTS);
+                Settings.KEEP_EDIT_KINDS_LEFT_OUT, Settings.DELETED_MARK, Settings.EDITED_MARK, Settings.IP_FIRST), SettingsBackup.TEXTS);
         assertEquals(Arrays.asList(Settings.HIDE_ADS, Settings.HIDE_STORIES, Settings.STORIES_JOINED_ONLY, Settings.HIDE_RECOMMENDATIONS, Settings.HIDE_KEYBOARD_FEATURED, Settings.HIDE_COMMERCE, Settings.HIDE_EMOJI_STATUS, Settings.MOVING_EMOJI_STATUS,
                         Settings.HIDE_PROMOTIONAL_BANNERS, Settings.HIDE_SPONSORED_PROXY, Settings.HIDE_POPULAR_APPS, Settings.SEARCH_ONLY_MY_CHATS, Settings.SEARCH_STYLED_NAMES, Settings.BLOCK_NEW_CHATS, Settings.DISABLE_SECRET_CHATS, Settings.HIDE_CONTACTS_BLOCK,
                         Settings.HIDE_GREETING_STICKERS, Settings.DISABLE_CHAT_SWIPE, Settings.CHAT_PREVIEW_BUTTONS, Settings.DISABLE_CHANNEL_PULL, Settings.DISABLE_TOPIC_PULL, Settings.PINNED_RETURN, Settings.NORMAL_PASTE, Settings.MENTION_BY_ID, Settings.SHOW_LOCAL_IDS, Settings.PROFILE_DATA_CENTER, Settings.REGISTRATION_DATE, Settings.MEMBER_JOIN_DATES, Settings.FORWARD_DATES, Settings.MEDIA_SIZES, Settings.STICKER_SIZES,
@@ -953,7 +953,7 @@ public class SettingsBackupTest {
         Set<StringSetting> others = new java.util.HashSet<>(Arrays.asList(Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.STORAGE_FOLDER_NAME, Settings.FOLDER_ICON_PACK,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
                 Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.HIDDEN_PROFILE_PICTURES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT,
-                Settings.KEEP_EDIT_KINDS_LEFT_OUT, Settings.DELETED_MARK, Settings.EDITED_MARK));
+                Settings.KEEP_EDIT_KINDS_LEFT_OUT, Settings.DELETED_MARK, Settings.EDITED_MARK, Settings.IP_FIRST));
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
         state.getBundle("texts").putInt(Settings.TITLE_EMOJI.key, 1);
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
@@ -1634,6 +1634,32 @@ public class SettingsBackupTest {
                     HushTelegramPreferenceFragment.GALLERY_FOLDER_ROW).getSummary()).contains("DCIM/Telegram/Photos"));
             // Each save reads the choice, so nothing waits for a restart.
             assertTrue(AbstractPreferenceFragment.restartPending.isEmpty());
+        }
+    }
+
+    /** IPv4 or IPv6 first goes out with the switches, comes back only as one of its three choices, and shows by name in the preview. */
+    @Test
+    public void ipv4OrIpv6FirstRoundTripsAsOneOfItsThreeChoicesAndShowsInThePreview() throws Exception {
+        Settings.IP_FIRST.save("ipv6");
+        String file = SettingsBackup.create();
+        assertEquals("ipv6", new JSONObject(file).getJSONObject("settings").get(Settings.IP_FIRST.key));
+        for (Object bad : new Object[]{"ipv5", "IPV6", 6, true}) {
+            JSONObject wrong = new JSONObject(file);
+            wrong.getJSONObject("settings").put(Settings.IP_FIRST.key, bad);
+            assertEquals(String.valueOf(bad), SettingsBackup.Reason.VALUE, reasonFor(wrong.toString()));
+        }
+        Settings.IP_FIRST.resetToDefault();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            deliver(activity, tap(activity, page, IMPORT_ROW), file);
+            AlertDialog preview = shownPreview();
+            assertEquals("IPv4 or IPv6: Telegram's own choice to IPv6 first", String.valueOf(shadowOf(preview).getMessage()));
+            preview.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("ipv6", Settings.IP_FIRST.savedValue());
+        } finally {
+            Settings.IP_FIRST.resetToDefault();
         }
     }
 

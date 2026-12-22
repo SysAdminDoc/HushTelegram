@@ -3369,6 +3369,22 @@ Check all proxies now	Проверить все прокси сейчас
 Checking proxies	Проверка прокси
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Check all now button that Free proxies adds to Telegram's proxy screen
 Check all now button	кнопка «Проверить все сейчас»
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the IPv4 or IPv6 row
+connecting over IPv4 or IPv6 first	подключение сначала по IPv4 или IPv6
+# context: Row under Free proxies on the Chat list page and the title of its three choices: which kind of internet address Telegram connects over first. IPv4 and IPv6 stay as they are
+IPv4 or IPv6	IPv4 или IPv6
+# context: First of the three choices for IPv4 or IPv6: Telegram picks for itself, as it does without HushTelegram
+Telegram's own choice	Выбор Telegram
+# context: Second of the three choices for IPv4 or IPv6
+IPv4 first	Сначала IPv4
+# context: Third of the three choices for IPv4 or IPv6
+IPv6 first	Сначала IPv6
+# context: Summary of the IPv4 or IPv6 row while Telegram picks for itself
+Telegram picks which one it connects over.	Telegram сам выбирает, по какому подключаться.
+# context: Summary of the IPv4 or IPv6 row with IPv4 first picked
+Telegram connects over IPv4 when your network has it, and tries IPv6 when that doesn't answer.	Telegram подключается по IPv4, если он есть в вашей сети, и пробует IPv6, если ответа нет.
+# context: Summary of the IPv4 or IPv6 row with IPv6 first picked
+Telegram connects over IPv6 when your network has it, and tries IPv4 when that doesn't answer.	Telegram подключается по IPv6, если он есть в вашей сети, и пробует IPv4, если ответа нет.
 # context: Chat list page switch title, under Always show Downloads button (#147), with its summary. When on, the search field at the top of the chat list stays put while the list scrolls, and the folder tabs under it stay too. The story bar is the one in Hide Stories' summary; use the same words for it
 Keep the search field showing	Не скрывать поле поиска
 The search field at the top of the chat list stays in place while you scroll, and so do the folder tabs under it. The story bar still folds away as you scroll.	Поле поиска вверху списка чатов остаётся на месте при прокрутке, как и вкладки папок под ним. Панель историй по-прежнему сворачивается при прокрутке.

@@ -9,6 +9,7 @@ import app.hushtelegram.extension.telegram.misc.CacheLimit;
 import app.hushtelegram.extension.telegram.misc.CallVoice;
 import app.hushtelegram.extension.telegram.misc.FolderIcons;
 import app.hushtelegram.extension.telegram.misc.GalleryFolder;
+import app.hushtelegram.extension.telegram.misc.IpFirst;
 import app.hushtelegram.extension.telegram.misc.SaveDownloads;
 import app.hushtelegram.extension.telegram.misc.StorageFolder;
 import app.hushtelegram.extension.telegram.misc.SystemFont;
@@ -45,6 +46,7 @@ final class SettingsPicks {
         picks.put(Settings.GALLERY_FOLDER, () -> Settings.GALLERY_FOLDER.save(GalleryFolder.CHOICES.get(1)));
         picks.put(Settings.FOLDER_ICON_PACK, () -> Settings.FOLDER_ICON_PACK.save(FolderIcons.CHOICES.get(1)));
         picks.put(Settings.CODE_FONT, () -> Settings.CODE_FONT.save(SystemFont.CODE_TELEGRAM));
+        picks.put(Settings.IP_FIRST, () -> Settings.IP_FIRST.save(IpFirst.IPV6));
         picks.put(Settings.RECORD_CALLS_WHICH, () -> Settings.RECORD_CALLS_WHICH.save(
                 HushTelegramPreferenceFragment.recordScopes().get(1)));
         picks.put(Settings.RECORD_CALLS_KEEP_DAYS, () -> Settings.RECORD_CALLS_KEEP_DAYS.save(30));

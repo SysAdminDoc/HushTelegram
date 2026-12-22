@@ -118,6 +118,7 @@ import app.hushtelegram.extension.telegram.misc.GhostChats;
 import app.hushtelegram.extension.telegram.misc.HiddenChats;
 import app.hushtelegram.extension.telegram.misc.HiddenMessages;
 import app.hushtelegram.extension.telegram.misc.IgnoredUsers;
+import app.hushtelegram.extension.telegram.misc.IpFirst;
 import app.hushtelegram.extension.telegram.misc.KeepAlive;
 import app.hushtelegram.extension.telegram.misc.KeepDeleted;
 import app.hushtelegram.extension.telegram.misc.KeepEdits;
@@ -228,6 +229,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String GHOST_CHATS_ROW = "action_ghost_chats";
     /** The Calls to record row's key. The choice itself is saved under {@link Settings#RECORD_CALLS_WHICH}. */
     static final String RECORD_WHICH_ROW = "action_record_calls_which";
+    /** The IPv4 or IPv6 row's key. The choice itself is saved under {@link Settings#IP_FIRST}. */
+    static final String IP_FIRST_ROW = "action_ip_first";
     /** The Voice changer row's key. The voice itself is saved under {@link Settings#VOICE_CHANGER}. */
     static final String VOICE_CHANGER_ROW = "action_voice_changer";
     /** The Chats to record row's key. The chats are kept by {@link RecordChats}. */
@@ -525,6 +528,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (gallery != null) gallery.setSummary(galleryFolderSummary());
         Preference recordWhich = findPreference(RECORD_WHICH_ROW);
         if (recordWhich != null) recordWhich.setSummary(recordWhichLabel(RecordChats.scope()));
+        Preference ipFirst = findPreference(IP_FIRST_ROW);
+        if (ipFirst != null) ipFirst.setSummary(ipFirstSummary(Settings.IP_FIRST.savedValue()));
         Preference voiceChanger = findPreference(VOICE_CHANGER_ROW);
         if (voiceChanger != null) voiceChanger.setSummary(voiceChangerLabel(Settings.VOICE_CHANGER.savedValue()));
         Preference recordKeep = findPreference(RECORD_KEEP_ROW);
@@ -1056,6 +1061,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         PatchFamily.FREE_PROXIES.coverageSummary(L10n.t("Telegram's proxy screen gets a Check all now button. "
                                 + "A tap has Telegram check every saved proxy again, even ones it checked in the last 2 minutes."))));
             }
+            if (PatchFamily.Capability.IP_FIRST.installed()) proxies.addPreference(ipFirstRow(context));
             FreeProxies.watch(this);
         }
         if (build.contains(PatchFamily.TEST_SERVER_SIGN_IN)) {
@@ -3045,6 +3051,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         choices.put(GALLERY_FOLDER_ROW, Settings.GALLERY_FOLDER);
         choices.put(FOLDER_ICON_ROW, Settings.FOLDER_ICON_PACK);
         choices.put(CODE_FONT_ROW, Settings.CODE_FONT);
+        choices.put(IP_FIRST_ROW, Settings.IP_FIRST);
         choices.put(RECORD_WHICH_ROW, Settings.RECORD_CALLS_WHICH);
         choices.put(RECORD_KEEP_ROW, Settings.RECORD_CALLS_KEEP_DAYS);
         choices.put(VOICE_CHANGER_ROW, Settings.VOICE_CHANGER);
@@ -3108,6 +3115,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     private void choicesSaved(Set<Setting<?>> choices, boolean saved) {
         if (!saved) Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
         if (choices.contains(Settings.CHAT_LIST_AVATAR_SIZE)) Utils.runOnMainThreadDelayed(ChatListAvatar::resizeAll, 0);
+        if (choices.contains(Settings.IP_FIRST)) IpFirst.changed();
         if (choices.contains(Settings.LIST_BACKGROUND_DIM)) ListBackground.redraw();
         if (choices.contains(Settings.CHAT_LIST_BANNER)) ChatListBanner.changed();
         if (choices.contains(Settings.CHAT_LIST_BANNER_OPACITY) || choices.contains(Settings.CHAT_LIST_BANNER_ZOOM)) {
@@ -5061,6 +5069,64 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (RecordChats.GROUPS.equals(scope)) return L10n.t("Voice chats and live streams only");
         if (RecordChats.CHOSEN.equals(scope)) return L10n.t("Only calls in the chats you pick below");
         return L10n.t("Every call");
+    }
+
+    /** Which kind of address Telegram connects over first: the row says what the choice does, and a tap lists all three. */
+    private Preference ipFirstRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(IP_FIRST_ROW);
+        row.setTitle(L10n.t("IPv4 or IPv6"));
+        row.setPersistent(false);
+        row.setSummary(ipFirstSummary(Settings.IP_FIRST.savedValue()));
+        row.setOnPreferenceClickListener(p -> {
+            showIpFirst(context, p);
+            return true;
+        });
+        return row;
+    }
+
+    /** The three with the saved one checked, saved and closed the way the calls to record are. Telegram picks again at once. */
+    void showIpFirst(Context context, Preference row) {
+        if (SettingsLock.refuses()) return;
+        CharSequence[] labels = new CharSequence[IpFirst.CHOICES.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = ipFirstLabel(IpFirst.CHOICES.get(i));
+        show(new AlertDialog.Builder(context)
+                .setTitle(L10n.t("IPv4 or IPv6"))
+                .setSingleChoiceItems(labels, ipFirstSaved(), (dialog, which) -> {
+                    boolean started = save((AlertDialog) dialog,
+                            () -> Settings.IP_FIRST.saveCommitted(IpFirst.CHOICES.get(which)), landed -> {
+                                if (landed) {
+                                    row.setSummary(ipFirstSummary(Settings.IP_FIRST.savedValue()));
+                                    IpFirst.changed();
+                                    dialog.dismiss();
+                                } else {
+                                    checkSaved((AlertDialog) dialog, ipFirstSaved());
+                                    Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+                                }
+                            });
+                    if (!started) checkSaved((AlertDialog) dialog, ipFirstSaved());
+                })
+                .setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    private static int ipFirstSaved() {
+        return Math.max(0, IpFirst.CHOICES.indexOf(Settings.IP_FIRST.savedValue()));
+    }
+
+    static String ipFirstLabel(String choice) {
+        if (IpFirst.IPV4.equals(choice)) return L10n.t("IPv4 first");
+        if (IpFirst.IPV6.equals(choice)) return L10n.t("IPv6 first");
+        return L10n.t("Telegram's own choice");
+    }
+
+    private static String ipFirstSummary(String choice) {
+        if (IpFirst.IPV4.equals(choice)) {
+            return L10n.t("Telegram connects over IPv4 when your network has it, and tries IPv6 when that doesn't answer.");
+        }
+        if (IpFirst.IPV6.equals(choice)) {
+            return L10n.t("Telegram connects over IPv6 when your network has it, and tries IPv4 when that doesn't answer.");
+        }
+        return L10n.t("Telegram picks which one it connects over.");
     }
 
     /** The voice changer (#79): the row names the voice, and a tap lists them. */

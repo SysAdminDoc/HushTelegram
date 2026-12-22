@@ -587,6 +587,7 @@ public enum PatchFamily {
         PROXY_ORDER(FREE_PROXIES, "proxyOrder", "proxy order", true),
         V2RAY_PROXIES(FREE_PROXIES, "v2rayProxies", "V2Ray-style servers", true),
         PROXY_CHECK_ALL(FREE_PROXIES, "proxyCheckAll", "Check all now button", true),
+        IP_FIRST(FREE_PROXIES, "ipFirst", "connecting over IPv4 or IPv6 first", true),
         SONG_DATES(LYRICS, "songDates", "dates on your profile songs", true),
         SLEEP_TIMER(LYRICS, "sleepTimer", "sleep timer in the music player", true),
         ASK_TEXT(ASK_BEFORE_STICKER, "askBeforeText", "asking before a typed message goes out", true),

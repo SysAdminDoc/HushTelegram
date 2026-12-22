@@ -48,6 +48,7 @@ import app.hushtelegram.extension.telegram.misc.CallVoice;
 import app.hushtelegram.extension.telegram.misc.ChatListAvatar;
 import app.hushtelegram.extension.telegram.misc.Bookmarks;
 import app.hushtelegram.extension.telegram.misc.ChatListBanner;
+import app.hushtelegram.extension.telegram.misc.IpFirst;
 import app.hushtelegram.extension.telegram.misc.KeepDeleted;
 import app.hushtelegram.extension.telegram.misc.KeptLook;
 import app.hushtelegram.extension.telegram.misc.KeepEdits;
@@ -436,6 +437,7 @@ public final class SettingsBackup {
      * The short texts a file carries as they're saved: the emoji beside the chat list's title, the
      * gallery folder choice, the translation language, the folder icon pack, the name of Telegram's
      * own folder, the kinds What to copy and Where to keep edits leave out, which calls Record calls saves,
+     * whether Telegram connects over IPv4 or IPv6 first,
      * the voice in calls, the font for code, the text shown in place of Telegram's name, the link preview rules, the chats kept after you were removed
      * from them, the chat list banner's choice (never its picture) and the names given on this
      * phone, the ignore list and the stickers and sources picked to hide. A build from before them
@@ -448,7 +450,7 @@ public final class SettingsBackup {
             Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.HIDDEN_PROFILE_PICTURES, Settings.STORAGE_KINDS_LEFT_OUT,
             Settings.REACTION_CHATS_LEFT_OUT,
             Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT, Settings.KEEP_EDIT_KINDS_LEFT_OUT,
-            Settings.DELETED_MARK, Settings.EDITED_MARK);
+            Settings.DELETED_MARK, Settings.EDITED_MARK, Settings.IP_FIRST);
 
     /**
      * The longest text a file may hold. The longest this class writes is a full ignore list for
@@ -994,6 +996,7 @@ public final class SettingsBackup {
         if (setting == Settings.STORAGE_KINDS_LEFT_OUT) return StorageFolder.allowedKindsLeftOut(value);
         if (setting == Settings.REACTION_CHATS_LEFT_OUT) return ReactionChats.allowedLeftOut(value);
         if (setting == Settings.RECORD_CALLS_WHICH) return HushTelegramPreferenceFragment.recordScopes().contains(value);
+        if (setting == Settings.IP_FIRST) return IpFirst.CHOICES.contains(value);
         if (setting == Settings.CHAT_LIST_TITLE_TEXT) return TitleEmoji.titleAllowed(value);
         if (setting == Settings.DELETED_MARK || setting == Settings.EDITED_MARK) return KeptLook.allowed(value);
         if (setting == Settings.LINK_PREVIEW_RULE_LIST) return LinkPreviewRules.allowed(value);

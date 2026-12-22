@@ -354,6 +354,7 @@ public final class SettingsStatus {
     public static boolean freeProxies() { return false; }
     public static boolean proxyOrder() { return false; }
     public static boolean proxyCheckAll() { return false; }
+    public static boolean ipFirst() { return false; }
     public static boolean v2rayProxies() { return false; }
     public static boolean myMessages() { return false; }
     public static boolean adminTools() { return false; }

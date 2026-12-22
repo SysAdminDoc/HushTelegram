@@ -44,7 +44,7 @@ class FreeProxiesFixtureTest {
         .single { it.name == "setProxySettings" && it.parameterTypes.size == 2 }.parameterTypes[1].toString()
 
     /** What the patch reads in [build], with the proxy screen as [screenAs] makes it. */
-    private fun contextOf(build: File, screenAs: (ClassDef) -> ClassDef = { it }): BytecodePatchContext {
+    internal fun contextOf(build: File, screenAs: (ClassDef) -> ClassDef = { it }): BytecodePatchContext {
         val manager = FixtureDex.classes(build, setOf(CONNECTIONS_MANAGER)).values.single()
         val kept = FixtureDex.classes(build, setOf(SHARED_CONFIG, PROXY_INFO, dataOf(build),
             "Lorg/telegram/messenger/MessagesController;", notifications, PROXY_LIST_SCREEN)).values
@@ -63,7 +63,7 @@ class FreeProxiesFixtureTest {
             (listOf(manager) + kept + base + screens).distinctBy { it.type }.map(ImmutableClassDef::of))
     }
 
-    private fun BytecodePatchContext.flag(name: String) =
+    internal fun BytecodePatchContext.flag(name: String) =
         (tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == name }.controlBody().first() as WideLiteralInstruction).wideLiteral
 
     @Test fun `the stubs reach Telegram's proxy list and the sign-in screen asks before the blocked country`() {

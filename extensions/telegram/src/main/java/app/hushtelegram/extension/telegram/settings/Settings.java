@@ -1087,6 +1087,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_proxy_check_all", FALSE);
 
     /**
+     * Which kind of address Telegram connects over first: "" for Telegram's own pick, "ipv4" or
+     * "ipv6" ({@link app.hushtelegram.extension.telegram.misc.IpFirst}). A network without that kind
+     * keeps Telegram's own pick. Telegram's own at first.
+     */
+    public static final StringSetting IP_FIRST = new StringSetting("hushtelegram_ip_first", "");
+
+    /**
      * A group's menu at the top has My messages, which searches the group for the messages you
      * sent the way Telegram's search does once you pick yourself as the sender. Off by default.
      */

@@ -1583,7 +1583,7 @@ public class SettingsNavigationTest {
             assertEquals(android.content.Intent.ACTION_CREATE_DOCUMENT, export.intent.getAction());
             while (page.navigation.back()) { }
 
-            // Every chooser: sticker and avatar size, recent stickers, the cache size, both download speed limits, the chat list banner with its opacity and zoom, the font file, both filter lists, the title
+            // Every chooser: sticker and avatar size, recent stickers, the cache size, both download speed limits, IPv4 or IPv6, the chat list banner with its opacity and zoom, the font file, both filter lists, the title
             // emoji and title text, the translation service and language, the push app, Open a chat by ID, the proxy
             // lists, the V2Ray links and server, the device in Active sessions and the link preview rules. The background
             // picture row takes Android 13, so HushTelegramPreferenceFragmentTest tries it locked there.
@@ -1591,6 +1591,7 @@ public class SettingsNavigationTest {
             for (String key : Arrays.asList(HushTelegramPreferenceFragment.STICKER_SIZE_ROW, HushTelegramPreferenceFragment.STICKER_PANEL_ROW,
                     HushTelegramPreferenceFragment.RECENT_STICKERS_ROW, HushTelegramPreferenceFragment.CACHE_SIZE_ROW,
                     HushTelegramPreferenceFragment.WIFI_LIMIT_ROW, HushTelegramPreferenceFragment.MOBILE_LIMIT_ROW,
+                    HushTelegramPreferenceFragment.IP_FIRST_ROW,
                     HushTelegramPreferenceFragment.AVATAR_SIZE_ROW,
                     HushTelegramPreferenceFragment.CHAT_LIST_BANNER_ROW, HushTelegramPreferenceFragment.BANNER_OPACITY_ROW,
                     HushTelegramPreferenceFragment.BANNER_ZOOM_ROW,

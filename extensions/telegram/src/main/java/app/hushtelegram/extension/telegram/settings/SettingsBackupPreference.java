@@ -515,6 +515,10 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Pitch in calls"),
                         HushTelegramPreferenceFragment.callPitchLabel(Settings.CALL_VOICE_PITCH.savedValue()),
                         HushTelegramPreferenceFragment.callPitchLabel((Integer) change.getValue())));
+            } else if (change.getKey() == Settings.IP_FIRST) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("IPv4 or IPv6"),
+                        HushTelegramPreferenceFragment.ipFirstLabel(Settings.IP_FIRST.savedValue()),
+                        HushTelegramPreferenceFragment.ipFirstLabel((String) change.getValue())));
             } else if (change.getKey() == Settings.RECORD_CALLS_WHICH) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Calls to record"),
                         HushTelegramPreferenceFragment.recordWhichLabel(RecordChats.scope()),

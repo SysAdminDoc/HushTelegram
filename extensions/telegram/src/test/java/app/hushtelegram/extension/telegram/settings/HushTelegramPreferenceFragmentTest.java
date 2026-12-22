@@ -2633,6 +2633,52 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * IPv4 or IPv6 is the last of the proxy rows on builds that took its hook. A tap lists Telegram's
+     * own choice and the two others with the saved one checked, and a pick saves, says what it does
+     * and closes the list.
+     */
+    @Test
+    public void theIpv4OrIpv6RowListsItsThreeChoicesAndSaysWhatEachDoes() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.FREE_PROXIES);
+        PatchFamily.capabilitiesForTests = EnumSet.complementOf(EnumSet.of(PatchFamily.Capability.IP_FIRST));
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(HushTelegramPreferenceFragment.IP_FIRST_ROW));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            Preference row = rows.get(indexOfKey(rows, Settings.PROXY_CHECK_ALL.key) + 1);
+            assertEquals(HushTelegramPreferenceFragment.IP_FIRST_ROW, row.getKey());
+            assertEquals("IPv4 or IPv6", String.valueOf(row.getTitle()));
+            assertEquals("Telegram picks which one it connects over.", String.valueOf(row.getSummary()));
+            assertFalse("it stores nothing itself", row.isPersistent());
+
+            AlertDialog list = dialogOf(row);
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < list.getListView().getCount(); i++) labels.add(String.valueOf(list.getListView().getAdapter().getItem(i)));
+            assertEquals(Arrays.asList("Telegram's own choice", "IPv4 first", "IPv6 first"), labels);
+            assertEquals(0, list.getListView().getCheckedItemPosition());
+            shadowOf(list).clickOnItem(2);
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals("ipv6", Settings.IP_FIRST.savedValue());
+            assertEquals("Telegram connects over IPv6 when your network has it, and tries IPv4 when that doesn't answer.",
+                    String.valueOf(row.getSummary()));
+
+            list = dialogOf(row);
+            assertEquals(2, list.getListView().getCheckedItemPosition());
+            shadowOf(list).clickOnItem(1);
+            settle();
+            assertEquals("ipv4", Settings.IP_FIRST.savedValue());
+            assertEquals("Telegram connects over IPv4 when your network has it, and tries IPv6 when that doesn't answer.",
+                    String.valueOf(row.getSummary()));
+        } finally {
+            Settings.IP_FIRST.resetToDefault();
+        }
+    }
+
+    /**
      * The ClearURLs list and redirect skipping change how every cleaned link is cleaned, so they show
      * wherever link cleaning is in the build. Sent links have their own row, only on builds that hooked
      * the send (#142). All three start off.

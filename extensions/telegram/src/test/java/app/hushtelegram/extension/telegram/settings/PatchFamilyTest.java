@@ -802,7 +802,11 @@ public class PatchFamilyTest {
         assertFalse("the switch stays on this phone", Settings.V2RAY_PROXIES.includeWithImportExport);
         // The proxy order has no switch of its own: the order saved is the setting.
         assertEquals(EnumSet.of(PatchFamily.Capability.PROXY_ORDER, PatchFamily.Capability.V2RAY_PROXIES,
-                PatchFamily.Capability.PROXY_CHECK_ALL), family.expectedCapabilities());
+                PatchFamily.Capability.PROXY_CHECK_ALL, PatchFamily.Capability.IP_FIRST), family.expectedCapabilities());
+        assertEquals("ipFirst", PatchFamily.Capability.IP_FIRST.statusMethod);
+        assertTrue(PatchFamily.Capability.IP_FIRST.rowOnly);
+        assertEquals("Telegram picks IPv4 or IPv6 itself until one is chosen", "", Settings.IP_FIRST.defaultValue);
+        assertFalse(Settings.IP_FIRST.rebootApp);
         assertEquals("proxyOrder", PatchFamily.Capability.PROXY_ORDER.statusMethod);
         assertEquals("proxyCheckAll", PatchFamily.Capability.PROXY_CHECK_ALL.statusMethod);
         assertEquals("v2rayProxies", PatchFamily.Capability.V2RAY_PROXIES.statusMethod);

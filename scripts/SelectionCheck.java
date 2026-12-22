@@ -400,6 +400,7 @@ public final class SelectionCheck {
         hook(calls, flags, "decoyAccounts", "misc/DecoyAccounts", "activated", "listed", "held", "rings");
         hook(calls, flags, "proxyOrder", "misc/ProxyOrder", "sort");
         hook(calls, flags, "proxyCheckAll", "misc/ProxyCheck", "resumed");
+        hook(calls, flags, "ipFirst", "misc/IpFirst", "strategy");
         hook(calls, flags, "callDebugUpload", "misc/CallDebug", "skipCallDebugUpload");
         hook(calls, flags, "callLogFileUpload", "misc/CallDebug", "skipCallLogFileUpload");
         hook(calls, flags, "callLogUpload", "misc/CallDebug", "skipCallLogUpload");
