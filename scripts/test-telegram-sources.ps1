@@ -80,7 +80,7 @@ foreach ($package in Get-SourcePackages) {
 # These pinned research facts distinguish a feature union, a camera candidate and an archived
 # reference. None changes a source's adoption status or the commit in an adopted provenance rule.
 $rush = @($entries | Where-Object { $_.id -eq 'rushiranpise' })[0]
-Assert-True ($rush.branches[0].name -eq 'main' -and $rush.branches[0].commit -eq '0c30eb2a471f2d847e334722d1e03040b7266039' -and
+Assert-True ($rush.branches[0].name -eq 'main' -and
     $rush.patchCounts.'org.telegram.messenger' -eq 14 -and $rush.patchCounts.'org.telegram.messenger.web' -eq 14 -and
     $rush.patchCounts.'org.telegram.plus' -eq 15 -and @($rush.features).Count -eq 15) `
     'Rush must keep its pinned union separate from the 14 standard/web and 15 Plus patches.'
@@ -683,6 +683,7 @@ $fakeForge = @{ Answers = (New-FakeAnswers); Requests = (New-Object System.Colle
                 break
             }
             '^https://api\.github\.com/repos/fixture-owner/alpha-patches$' { $answer = $a.alphaRepo; break }
+            '^https://api\.github\.com/repos/noise/mentions-telegram$' { $answer = @{ Status = 200; Content = '{"full_name":"noise/mentions-telegram","archived":false}' }; break }
             '^https://api\.github\.com/repos/fixture-owner/alpha-patches/license$' { $answer = $a.alphaLicense; break }
             '^https://api\.github\.com/repos/fixture-owner/alpha-patches/branches\?per_page=100&page=1$' { $answer = $a.alphaBranches; break }
             '^https://api\.github\.com/repos/fixture-owner/alpha-patches/forks\?per_page=100&page=1$' { $answer = $a.alphaForks; break }

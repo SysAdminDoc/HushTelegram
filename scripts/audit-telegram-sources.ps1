@@ -405,6 +405,10 @@ foreach ($item in @(Get-SourceProperty $ledgerDocument 'outOfScope' | Where-Obje
 $elsewhere = @{}
 foreach ($item in @(Get-SourceProperty $ledgerDocument 'elsewhere' | Where-Object { $_ })) {
     $elsewhere[(ConvertTo-ElsewhereKey $item.repository)] = $item
+    # An index can go on listing the GitHub address a source left, which only answers 404 now.
+    foreach ($old in @(Get-SourceProperty $item 'formerly' | Where-Object { $_ })) {
+        $known[(ConvertTo-SourceKey $old)] = [pscustomobject]@{ Kind = 'moved'; Lineage = $null; Entry = $null; Record = $item }
+    }
 }
 # The indexes' own data repositories, read below as indexes. A code search hit in one is a copy of
 # a bundle's patch list, never a source of its own. Jman's registry is listed under its old name too.
@@ -511,6 +515,8 @@ Invoke-Source 'Morphe directory' {
                 @($compatibilities[[int]$index] | Where-Object { $packages -contains $_.packageName }).Count -gt 0
         } | ForEach-Object { [string]$_.name })
         if (-not $key) {
+            # Jman's registry below compares the version of a source recorded on another forge.
+            if ("$($bundle.source)" -eq 'codeberg' -and $elsewhere.ContainsKey("codeberg.org/$($bundle.repo)".ToLowerInvariant())) { continue }
             Add-Finding -Kind 'index-unresolved' -Repository $null -Detail "the Morphe directory lists $($bundle.repo) on $($bundle.source), which is not GitHub or GitLab" -Evidence $null
             continue
         }
@@ -536,6 +542,7 @@ Invoke-Source 'Awesome Morphe' {
             Where-Object { $packages -contains $_ } | Select-Object -Unique)
         if ($apps.Count -eq 0) { continue }
         if (-not $key) {
+            if ($repo -and $property.Name -like 'codeberg:*' -and $elsewhere.ContainsKey("codeberg.org/$repo".ToLowerInvariant())) { continue }
             Add-Finding -Kind 'index-unresolved' -Repository $null -Detail "Awesome Morphe lists $($property.Name) $repo, which is not a GitHub or GitLab repository it names" -Evidence $null
             continue
         }
@@ -834,7 +841,7 @@ function Test-KnownRepository {
                 -Detail "a copy of $($Record.Lineage) now holds Telegram files the lineage doesn't" `
                 -Evidence ([ordered]@{ hits = @($Candidate.Hits | Where-Object { $diverged -contains $_.blob }) })
         }
-    } elseif ($Candidate.Packages.Count -gt 0) {
+    } elseif ($Record.Kind -ne 'moved' -and $Candidate.Packages.Count -gt 0) {
         # An index listing a recorded fork or an out-of-scope repository for a Telegram
         # package means it publishes a bundle of its own. The Morphe Archive keeps every fork's
         # patch list, so a fork only it lists counts for packages its entry doesn't target.
@@ -850,6 +857,10 @@ function Test-KnownRepository {
                         (@($Candidate.Packages) -join ', ') + '; give it an entry of its own') -Evidence $evidence
             }
         } else {
+            # An index can go on listing a repository that was deleted, and there's nothing left to record.
+            $where = Split-SourceKey $Key
+            if ($where.Host -eq 'github.com' -and
+                (Invoke-SourceRequest -Uri "https://api.github.com/repos/$(Get-EncodedPath $where.Path)" -Auth github).Status -eq 404) { return }
             Add-Finding -Kind 'listed-as-bundle' -Repository ([string]$Record.Record.repository) `
                 -Detail ("out of scope in the ledger, but $listers lists it as a bundle for " + (@($Candidate.Packages) -join ', ') +
                     '; record it as an entry') -Evidence $evidence

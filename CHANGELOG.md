@@ -5,6 +5,7 @@ Every HushTelegram release, newest first.
 ## Unreleased
 
 * **Telegram:** Hide messages by keyword: a line that's only an account's `@username` now also hides messages that link to it, whether the link is in the text, behind other words or on a button under the message. The username links `t.me`, `telegram.me` and `tg://resolve` all count.
+* **Tooling:** The source census is settled and dated December 22. It keeps track of bundles that moved to Codeberg, and an index that still lists a deleted repo no longer counts as a finding.
 * **Telegram:** Locked settings now stay locked from inside a chat too. The Ghost mode and Ultra lite mode buttons, ignoring someone, hiding a sticker or source, filtering words from a message and picking a translation or Read as text language all say the settings are locked instead of changing them.
 * **Tooling:** The source census reads Awesome Morphe's bundle list again. It moved to a new file with a new layout on December 6, and the census now says so when it can't tell which repo a bundle comes from.
 * **Telegram:** New **Hide Telegram from screenshots** switch on the Privacy page, off by default. Screenshots are blocked, and screen recordings, casts, shared screens and the recent apps list show a blank screen where Telegram would be. It covers chats, photos, stories, calls and pop-ups. Notifications and the keyboard still show.
