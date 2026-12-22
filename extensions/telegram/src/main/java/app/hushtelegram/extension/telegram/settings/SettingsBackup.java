@@ -346,6 +346,7 @@ public final class SettingsBackup {
             Settings.VIEW_JSON,
             Settings.MESSAGE_MENU_ASSISTANT,
             Settings.MESSAGE_MENU_ASSISTANT_FILES,
+            Settings.MESSAGE_COMBINE,
             Settings.HIDE_PICKED,
             Settings.MESSAGE_MENU_ADD_FILTER,
             Settings.MESSAGE_MENU_RELOAD,

@@ -2551,6 +2551,23 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Combine into my message box has its own switch, off at first, on builds that wrote its stubs. */
+    @Test
+    public void theCombineRowIsOffAndOnlyOnBuildsThatCanFillTheMessageBox() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.MESSAGE_COMBINE);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference row = (SwitchPreference) pageOf(controller).findPreference(Settings.MESSAGE_COMBINE.key);
+            assertEquals("Add Combine to the selection bar", String.valueOf(row.getTitle()));
+            assertTrue(String.valueOf(row.getSummary()).contains("Nothing is sent or deleted."));
+            assertFalse(row.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(Settings.MESSAGE_COMBINE.key));
+        }
+    }
+
     /** View Thread on every reply in a group without a linked channel has its own switch, off at first, on builds that hooked the menu (#161). */
     @Test
     public void theViewThreadRowIsOffAndOnlyOnBuildsWhoseMenuTookTheHook() throws Exception {

@@ -3747,3 +3747,11 @@ Tap the cursor or hold a word in the message box or a caption to find them. They
 Redo	Rehacer
 # context: names a part of the patch in a list of what this build has or is missing
 undo and redo	deshacer y rehacer
+# context: Button in the selection bar when messages are picked: their text goes in the message box as one draft
+Combine into my message box	Unir en mi cuadro de mensaje
+# context: Toast when a chat is read only
+You can't write in this chat	No puedes escribir en este chat
+Add Combine to the selection bar	Añadir Unir a la barra de selección
+Puts the text of the messages you select in the message box as one draft, oldest first and each on its own line, after anything you typed. Nothing is sent or deleted. Not in secret chats.	Pone el texto de los mensajes que selecciones en el cuadro de mensaje como un solo borrador, primero el más antiguo y cada uno en su línea, después de lo que hayas escrito. No se envía ni se borra nada. No funciona en chats secretos.
+# context: names a part of the patch in a list of what this build has or is missing
+combining messages in the message box	unir mensajes

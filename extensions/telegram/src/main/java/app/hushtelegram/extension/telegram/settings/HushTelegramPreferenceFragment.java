@@ -1432,6 +1432,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "pictures at a time, made smaller first and without their location and camera details. Your model has to be one "
                                 + "that reads pictures. View-once and timed media never goes.")));
             }
+            if (PatchFamily.Capability.MESSAGE_COMBINE.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_COMBINE,
+                        L10n.t("Add Combine to the selection bar"),
+                        L10n.t("Puts the text of the messages you select in the message box as one draft, oldest first and each on its own "
+                                + "line, after anything you typed. Nothing is sent or deleted. Not in secret chats.")));
+            }
             if (PatchFamily.Capability.VIEW_THREAD.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_VIEW_THREAD,
                         L10n.t("Add View Thread to replies in every group"),

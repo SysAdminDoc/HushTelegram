@@ -3747,3 +3747,11 @@ Tap the cursor or hold a word in the message box or a caption to find them. They
 Redo	重做
 # context: names a part of the patch in a list of what this build has or is missing
 undo and redo	撤销和重做
+# context: Button in the selection bar when messages are picked: their text goes in the message box as one draft
+Combine into my message box	合并到我的消息框
+# context: Toast when a chat is read only
+You can't write in this chat	你不能在此聊天中发言
+Add Combine to the selection bar	在选择栏中添加合并
+Puts the text of the messages you select in the message box as one draft, oldest first and each on its own line, after anything you typed. Nothing is sent or deleted. Not in secret chats.	把你选中的消息文字作为一条草稿放进消息框,从最早的开始,每条一行,接在你已输入的内容后面。不会发送或删除任何内容。不适用于私密聊天.
+# context: names a part of the patch in a list of what this build has or is missing
+combining messages in the message box	合并消息

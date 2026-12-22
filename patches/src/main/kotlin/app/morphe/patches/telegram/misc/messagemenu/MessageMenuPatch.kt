@@ -119,7 +119,8 @@ val messageMenuPatch = bytecodePatch(
     name = NAME,
     description = "Adds Repeat, Copy photo, Message details and Quick forward to a message's press-and-hold menu, for " +
         "resending, copying and forwarding faster. Read as text writes a voice message out on your phone, " +
-        "and Ask assistant runs your own prompts on a message with an AI service you set up. All six start off. " +
+        "and Ask assistant runs your own prompts on a message with an AI service you set up. With several messages " +
+        "selected, Combine puts their text in your message box as one draft. All seven start off. " +
         "Turn them on in HushTelegram settings > Conversations.",
     default = true,
 ) {
@@ -263,6 +264,15 @@ val messageMenuPatch = bytecodePatch(
             enableCapability("assistant")
         } else {
             patchLog.warning("Add Repeat to the message menu: ${assistant.missing}. The patch goes on without Ask assistant.")
+        }
+        // It's a button in the selection bar, and reads and fills the box through Ask assistant's stubs.
+        val combine = resolveMessageCombine(site.chat)
+        val combineMissing = combine.missing ?: assistant.missing ?: between.missing
+        if (combineMissing == null) {
+            combine.apply(this)
+            enableCapability("messageCombine")
+        } else {
+            patchLog.warning("Add Repeat to the message menu: $combineMissing. The patch goes on without Combine into my message box.")
         }
         val viewThread = resolveViewThread(site.fill, site.choose, site.chat)
         if (viewThread.missing == null) {

@@ -3810,3 +3810,11 @@ Tap the cursor or hold a word in the message box or a caption to find them. They
 Redo	Повторить
 # context: names a part of the patch in a list of what this build has or is missing
 undo and redo	отмена и повтор
+# context: Button in the selection bar when messages are picked: their text goes in the message box as one draft
+Combine into my message box	Собрать в моё поле ввода
+# context: Toast when a chat is read only
+You can't write in this chat	В этом чате нельзя писать
+Add Combine to the selection bar	Добавить «Собрать» в панель выбора
+Puts the text of the messages you select in the message box as one draft, oldest first and each on its own line, after anything you typed. Nothing is sent or deleted. Not in secret chats.	Помещает текст выбранных сообщений в поле ввода одним черновиком, сначала самое старое, каждое с новой строки, после уже набранного. Ничего не отправляется и не удаляется. Не работает в секретных чатах.
+# context: names a part of the patch in a list of what this build has or is missing
+combining messages in the message box	объединение сообщений

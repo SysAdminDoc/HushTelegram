@@ -3747,3 +3747,11 @@ Tap the cursor or hold a word in the message box or a caption to find them. They
 Redo	Yinele
 # context: names a part of the patch in a list of what this build has or is missing
 undo and redo	geri al ve yinele
+# context: Button in the selection bar when messages are picked: their text goes in the message box as one draft
+Combine into my message box	Mesaj kutumda birleştir
+# context: Toast when a chat is read only
+You can't write in this chat	Bu sohbete yazamazsın
+Add Combine to the selection bar	Seçim çubuğuna Birleştir ekle
+Puts the text of the messages you select in the message box as one draft, oldest first and each on its own line, after anything you typed. Nothing is sent or deleted. Not in secret chats.	Seçtiğin mesajların metnini, en eskisi önce ve her biri kendi satırında olacak şekilde, yazdıklarının ardına tek bir taslak olarak mesaj kutusuna koyar. Hiçbir şey gönderilmez veya silinmez. Gizli sohbetlerde çalışmaz.
+# context: names a part of the patch in a list of what this build has or is missing
+combining messages in the message box	mesajları birleştirme

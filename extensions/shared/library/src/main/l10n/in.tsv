@@ -3747,3 +3747,11 @@ Tap the cursor or hold a word in the message box or a caption to find them. They
 Redo	Ulangi
 # context: names a part of the patch in a list of what this build has or is missing
 undo and redo	urungkan dan ulangi
+# context: Button in the selection bar when messages are picked: their text goes in the message box as one draft
+Combine into my message box	Gabungkan ke kotak pesan saya
+# context: Toast when a chat is read only
+You can't write in this chat	Anda tidak bisa menulis di chat ini
+Add Combine to the selection bar	Tambahkan Gabungkan ke bilah pilihan
+Puts the text of the messages you select in the message box as one draft, oldest first and each on its own line, after anything you typed. Nothing is sent or deleted. Not in secret chats.	Menaruh teks pesan yang Anda pilih di kotak pesan sebagai satu draf, yang terlama lebih dulu dan masing-masing di barisnya sendiri, setelah yang sudah Anda ketik. Tidak ada yang dikirim atau dihapus. Tidak di chat rahasia.
+# context: names a part of the patch in a list of what this build has or is missing
+combining messages in the message box	menggabungkan pesan

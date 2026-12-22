@@ -86,7 +86,7 @@
     },
     {
       "name": "Add Repeat to the message menu",
-      "description": "Adds Repeat, Copy photo, Message details and Quick forward to a message's press-and-hold menu, for resending, copying and forwarding faster. Read as text writes a voice message out on your phone, and Ask assistant runs your own prompts on a message with an AI service you set up. All six start off. Turn them on in HushTelegram settings > Conversations.",
+      "description": "Adds Repeat, Copy photo, Message details and Quick forward to a message's press-and-hold menu, for resending, copying and forwarding faster. Read as text writes a voice message out on your phone, and Ask assistant runs your own prompts on a message with an AI service you set up. With several messages selected, Combine puts their text in your message box as one draft. All seven start off. Turn them on in HushTelegram settings > Conversations.",
       "category": "Conversations",
       "use": true,
       "dependencies": [

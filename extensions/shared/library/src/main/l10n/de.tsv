@@ -3747,3 +3747,11 @@ Tap the cursor or hold a word in the message box or a caption to find them. They
 Redo	Wiederholen
 # context: names a part of the patch in a list of what this build has or is missing
 undo and redo	Rückgängig und Wiederholen
+# context: Button in the selection bar when messages are picked: their text goes in the message box as one draft
+Combine into my message box	In mein Nachrichtenfeld übernehmen
+# context: Toast when a chat is read only
+You can't write in this chat	In diesem Chat kannst du nicht schreiben
+Add Combine to the selection bar	„Übernehmen“ in der Auswahlleiste
+Puts the text of the messages you select in the message box as one draft, oldest first and each on its own line, after anything you typed. Nothing is sent or deleted. Not in secret chats.	Setzt den Text der ausgewählten Nachrichten als einen Entwurf ins Nachrichtenfeld, die älteste zuerst und jede in einer eigenen Zeile, hinter das, was du schon getippt hast. Es wird nichts gesendet oder gelöscht. Nicht in geheimen Chats.
+# context: names a part of the patch in a list of what this build has or is missing
+combining messages in the message box	Nachrichten zusammenführen

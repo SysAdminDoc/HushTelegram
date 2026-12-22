@@ -3746,3 +3746,11 @@ Tap the cursor or hold a word in the message box or a caption to find them. They
 Redo	Ripeti
 # context: names a part of the patch in a list of what this build has or is missing
 undo and redo	annulla e ripeti
+# context: Button in the selection bar when messages are picked: their text goes in the message box as one draft
+Combine into my message box	Unisci nella mia casella di messaggio
+# context: Toast when a chat is read only
+You can't write in this chat	Non puoi scrivere in questa chat
+Add Combine to the selection bar	Aggiungi Unisci alla barra di selezione
+Puts the text of the messages you select in the message box as one draft, oldest first and each on its own line, after anything you typed. Nothing is sent or deleted. Not in secret chats.	Mette il testo dei messaggi selezionati nella casella di messaggio come un'unica bozza, dal più vecchio e ciascuno su una riga, dopo quello che hai già scritto. Non viene inviato né eliminato nulla. Non nelle chat segrete.
+# context: names a part of the patch in a list of what this build has or is missing
+combining messages in the message box	unione dei messaggi

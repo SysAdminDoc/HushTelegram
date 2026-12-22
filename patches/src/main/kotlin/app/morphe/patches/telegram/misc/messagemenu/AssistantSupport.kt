@@ -45,12 +45,7 @@ internal fun BytecodePatchContext.resolveAssistant(chat: String): AssistantPlan 
     controlHook(ASSISTANT, "icon", listOf(), "I")
     controlMembers(AS_BOX, "getFieldText()$AS_TEXT", "setFieldText($AS_TEXT)V")
     controlMembers(AS_DRAWABLES, "static msg2_ask_question:I")
-    val screen = tgClassDefByOrNull(chat)
-    controlShape(screen != null, "the chat screen is missing")
-    // The screen builds its box as a subclass of its own, so the field is known by what its type extends.
-    val box = screen!!.fields.filter { !AccessFlags.STATIC.isSet(it.accessFlags) && AS_BOX in superclassChain(it.type) }
-        .controlSingle("the chat's message box").origString()
-    requireReachable(box, static = false)
+    val box = messageBoxField(chat)
     // Checked before anything changes, so a refusal leaves the app as it was.
     writeAssistantStubs(chat, box, install = false)
     AssistantPlan(null, box, chat)
@@ -58,6 +53,17 @@ internal fun BytecodePatchContext.resolveAssistant(chat: String): AssistantPlan 
     AssistantPlan(refused.message ?: "the chat's message box can't be read")
 } catch (failed: RuntimeException) {
     AssistantPlan("the chat's message box can't be read (${failed.javaClass.simpleName}: ${failed.message})")
+}
+
+/** The [chat] screen's own message box. */
+internal fun BytecodePatchContext.messageBoxField(chat: String): String {
+    val screen = tgClassDefByOrNull(chat)
+    controlShape(screen != null, "the chat screen is missing")
+    // The screen builds its box as a subclass of its own, so the field is known by what its type extends.
+    val box = screen!!.fields.filter { !AccessFlags.STATIC.isSet(it.accessFlags) && AS_BOX in superclassChain(it.type) }
+        .controlSingle("the chat's message box").origString()
+    requireReachable(box, static = false)
+    return box
 }
 
 private fun BytecodePatchContext.writeAssistantStubs(chat: String, box: String, install: Boolean = true) {
