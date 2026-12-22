@@ -10,6 +10,7 @@ import app.morphe.Fixtures
 import app.morphe.KeptClasses
 import app.morphe.PatchContexts
 import app.morphe.hostsOf
+import app.morphe.patches.telegram.misc.deleted.NOTIFICATION_CENTER
 import app.morphe.patches.telegram.misc.extension.PatchLogCapture
 import app.morphe.patches.telegram.misc.extension.localRegisterCount
 import app.morphe.patches.telegram.misc.localcontrols.controlBody
@@ -287,7 +288,8 @@ class IgnoreListFixtureTest {
         private const val POPUP = "Lorg/telegram/ui/ActionBar/ActionBarPopupWindow\$ActionBarPopupWindowLayout;"
         /** Hide replies to hidden people, in the same patch, reads this one off a message. */
         private const val REPLY_HEADER = "Lorg/telegram/tgnet/TLRPC\$MessageReplyHeader;"
-        private val FIXED = setOf(MESSAGE_OBJECT, CONTROLLER, PRINTING_USER, USER, CHAT, PEER, PEER_REACTION, REACTIONS, REACTIONS_LIST, POPUP, REPLY_HEADER)
+        private val FIXED = setOf(MESSAGE_OBJECT, CONTROLLER, PRINTING_USER, USER, CHAT, PEER, PEER_REACTION, REACTIONS, REACTIONS_LIST, POPUP, REPLY_HEADER,
+            NOTIFICATION_CENTER)
 
         private val cache = KeptClasses<String, ClassDef>()
 

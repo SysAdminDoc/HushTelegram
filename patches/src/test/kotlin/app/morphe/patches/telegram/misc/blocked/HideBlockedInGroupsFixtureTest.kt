@@ -9,6 +9,7 @@ import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patches.telegram.misc.deleted.NOTIFICATION_CENTER
 import app.morphe.patches.telegram.misc.extension.PatchLogCapture
 import app.morphe.patches.telegram.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.telegram.misc.localcontrols.controlBody
@@ -32,6 +33,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import app.morphe.util.names.origRef
+import app.morphe.util.names.replaceInstruction
 import app.morphe.util.names.origDefiningClass
 import app.morphe.util.names.origDescriptor
 import app.morphe.util.names.origName
@@ -40,7 +42,7 @@ import app.morphe.util.names.tgMutableClassDefBy
 /** The open chat's three type tests, the new-message notification skip, the reply header check, the stubs and the runtime. */
 class HideBlockedInGroupsFixtureTest {
     private val hostTypes = setOf(MESSAGE_OBJECT, "Lorg/telegram/messenger/MessagesController;", PEERS, "Lorg/telegram/tgnet/TLRPC\$Message;", REPLY_HEADER,
-        NOTIFICATIONS)
+        NOTIFICATIONS, NOTIFICATION_CENTER)
 
     private fun hosts(build: File): List<ClassDef> {
         val hosts = FixtureDex.classesWhere(build, { true }) { m ->
@@ -158,6 +160,56 @@ class HideBlockedInGroupsFixtureTest {
             assertEquals("$name: the replies' switch shows", 1L, context.repliesFlag())
         }
     }
+
+    @Test fun `the open chat's notice of a changed blocked list goes to the extension too`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = PatchContexts.of(ExtensionDex.classes() + hosts(build))
+            val chat = context.resolveHideBlockedInGroups().first().first.definingClass
+            val (stock, changed) = context.resolveBlockedNotice(chat)
+            val before = ImmutableMethod.of(stock).controlBody()
+            assertEquals("$name: right after the test of the notice's number", listOf(Opcode.SGET, BLOCKED_LOADED, Opcode.IF_NE),
+                listOf(before[changed - 2].opcode, before[changed - 2].controlRef(), before[changed - 1].opcode))
+            assertEquals(emptyList<String>(), PatchLogCapture.warnings { hideBlockedInGroupsPatch.execute(context) })
+
+            val after = stock.controlBody()
+            val calls = after.indices.filter { after[it].controlRef() == BLOCKED_LIST_CHANGED }
+            assertEquals("$name: one call", 1, calls.size)
+            val call = calls.single()
+            assertEquals("$name: it takes nothing", listOf(Opcode.INVOKE_STATIC, emptyList<Int>()), listOf(after[call].opcode, after[call].namedRegisters()))
+            assertEquals("$name: only the notice's own test leads there", listOf(call - 1),
+                ControlFlow.of(stock).normal.let { normal -> normal.indices.filter { call in normal[it] } })
+            assertEquals("$name: the test reads the notice's number", BLOCKED_LOADED, after[call - 2].controlRef())
+            // The same method may hold the chat's type tests, so what this patch adds comes out of both sides.
+            val added = setOf(BLOCKED_LIST_CHANGED, BLOCKED_TYPE)
+            val kept = after.indices.filter { after[it].controlRef() !in added && !(it > 0 && after[it - 1].controlRef() == BLOCKED_TYPE) && after[it].opcode != Opcode.NOP }
+            assertEquals("$name: Telegram's own handling stays", before.filter { it.opcode != Opcode.NOP }.map { kind(it.opcode) to it.controlRef() },
+                kept.map { kind(after[it].opcode) to after[it].controlRef() })
+
+            val stub = { n: String -> context.tgMutableClassDefBy(LISTED_MESSAGES).methods.single { it.origName == n }.controlBody().mapNotNull { it.controlRef() } }
+            assertTrue("$name: a scheduled message or quick reply stays", "$MESSAGE_OBJECT->scheduled:Z" in stub("apart") && "$MESSAGE_OBJECT->isQuickReply()Z" in stub("apart"))
+            assertTrue("$name: the chat's own deleted notice", "$NOTIFICATION_CENTER->messagesDeleted:I" in stub("vanish"))
+        }
+    }
+
+    @Test fun `a build whose open chat no longer hears of it keeps the rest`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = PatchContexts.of(ExtensionDex.classes() + hosts(build))
+            val chat = context.resolveHideBlockedInGroups().first().first.definingClass
+            val (notices, changed) = context.resolveBlockedNotice(chat)
+            val (number) = notices.controlBody()[changed - 2].namedRegisters()
+            notices.replaceInstruction(changed - 2, "const/16 v$number, 0x1")
+            val warned = PatchLogCapture.warnings { hideBlockedInGroupsPatch.execute(context) }
+            assertTrue("$name: $warned", warned.single().contains("what a chat already lists stays until it's opened again"))
+            val stubs = context.tgMutableClassDefBy(LISTED_MESSAGES).methods
+            assertTrue("$name: nothing vanishes", stubs.single { it.origName == "vanish" }.controlBody().none { it.opcode == Opcode.CHECK_CAST })
+            assertTrue("$name: the type tests are in", context.tgMutableClassDefBy(chat).methods.any { m -> m.controlBody().any { it.controlRef() == BLOCKED_TYPE } })
+        }
+    }
+
+    /** A plain jump, whichever reach it needs. */
+    private fun kind(opcode: Opcode) = if (opcode == Opcode.GOTO_16 || opcode == Opcode.GOTO_32) Opcode.GOTO else opcode
 
     @Test fun `a build whose reply header changed keeps everything but the replies' switch`() {
         for (build in Fixtures.declaredBuilds()) {

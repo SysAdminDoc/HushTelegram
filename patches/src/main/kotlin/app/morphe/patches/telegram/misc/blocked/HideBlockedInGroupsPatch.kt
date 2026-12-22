@@ -166,6 +166,7 @@ val hideBlockedInGroupsPatch = bytecodePatch(
         // The ignore list's own places, each one left out with a warning where this build doesn't fit it.
         applyIgnoreListPlaces()
         applyHiddenReplies()
+        applyListedMessages(sites.first().first.definingClass)
         enableStatus("hideBlockedInGroups")
     }
 }

@@ -41,6 +41,9 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  *
  * <p>One more switch leaves out what others write in answer to a message these leave out, in the
  * same places ({@link HiddenReplies}). Your own messages always stay.
+ *
+ * <p>What an open chat already lists goes too, once its sender is blocked or ignored
+ * ({@link ListedMessages}).
  */
 public final class BlockedSenders {
     private BlockedSenders() {}
@@ -88,7 +91,10 @@ public final class BlockedSenders {
                     return HIDDEN;
                 }
             }
-            if (!answersHidden(message, chat, post, blocking, ignoring)) return type;
+            if (!answersHidden(message, chat, post, blocking, ignoring)) {
+                if (chat < 0 && !post) ListedMessages.listed(message);
+                return type;
+            }
             HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "reply to a hidden person left out");
             return HIDDEN;
         } catch (Throwable failure) {
@@ -169,6 +175,13 @@ public final class BlockedSenders {
         long sender = sender(quoted);
         if (!listedInGroup(chat, post(quoted), sender)) return false;
         return ignoring && leftOut(chat, sender, quoted) || blocking && blocked(quoted, sender);
+    }
+
+    /** Whether a group leaves [message] out now for who sent it, remembered the way {@link #type} remembers one. */
+    static boolean leavesOut(Object message, boolean blocking, boolean ignoring) {
+        if (!hiddenPersons(message, blocking, ignoring)) return false;
+        remember(message, chat(message), sender(message));
+        return true;
     }
 
     // ---- Answers to a hidden person -----------------------------------------------------------
@@ -383,6 +396,7 @@ public final class BlockedSenders {
         }
         reacting = new WeakReference<>(null);
         HiddenReplies.resetForTests();
+        ListedMessages.resetForTests();
     }
 
     /**

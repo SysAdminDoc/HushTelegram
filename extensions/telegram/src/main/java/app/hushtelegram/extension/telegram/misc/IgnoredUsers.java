@@ -295,19 +295,25 @@ public final class IgnoredUsers {
         next.remove(user);
         if (ignore) next.add(user);
         while (next.size() > LIMIT) next.remove(next.iterator().next());
-        return Settings.IGNORED_USERS.save(join(next));
+        return saved(Settings.IGNORED_USERS.save(join(next)), ignore);
     }
 
     /** Ignores [user] in the group [chat] alone, or stops. Answers whether the list was saved. */
     static synchronized boolean setIn(long chat, long user, boolean ignore) {
         if (chat >= 0 || user <= 0) return false;
-        return Settings.IGNORED_IN_GROUPS.save(withPair(groups().keys, chat, user, ignore));
+        return saved(Settings.IGNORED_IN_GROUPS.save(withPair(groups().keys, chat, user, ignore)), ignore);
     }
 
     /** Hides [user]'s voice messages in the group [chat], or shows them again. Answers whether the list was saved. */
     static synchronized boolean setVoice(long chat, long user, boolean hide) {
         if (chat >= 0 || user <= 0) return false;
-        return Settings.HIDDEN_VOICES.save(withPair(voices().keys, chat, user, hide));
+        return saved(Settings.HIDDEN_VOICES.save(withPair(voices().keys, chat, user, hide)), hide);
+    }
+
+    /** Passes on whether a list was saved, and has what it now leaves out leave the open chats too. */
+    private static boolean saved(boolean saved, boolean added) {
+        if (saved && added) ListedMessages.recheck();
+        return saved;
     }
 
     /** [keys] with chat:user moved to the end, or taken out, the earliest going past {@link #LIMIT}, as saved. */

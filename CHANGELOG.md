@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** Block someone, or ignore them in a group, and what they wrote leaves the group you have open right away. It used to stay on screen until you opened the group again. Nothing is deleted. Needs **Hide blocked users in groups** or the ignore list for groups on.
 * **Telegram:** Forwarding rules name a chat you later hid or left. It used to show as a bare number. With the hidden chats behind your passcode, a rule says "A hidden chat" instead of naming it.
 * **Telegram:** Picking or removing a background picture, chat list banner or font tells you when it couldn't be saved. It used to say it worked either way.
 * **Telegram:** The **Folders to keep in shared storage** row reads right when you tick a single folder.
