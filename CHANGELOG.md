@@ -4,6 +4,9 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** Messages kept after someone deleted them can be faded, so they stand apart from the ones still in the chat. Turn on **Fade deleted messages** under Keep deleted messages.
+* **Telegram:** Pick your own words for the deleted and edited marks. Type a word or a symbol under Keep deleted messages, and clear the box to get the usual one back. Your word for edited works even while Keep deleted messages is off.
+* **Telegram:** Keep deleted messages can leave bots out. With **Leave out messages from bots** on, what a bot deletes goes as usual.
 * **Telegram:** New **Hide News tab** switch on the Look and feel page, off by default. Telegram 13.4 put a News tab first in the bottom bar and pushed your chats to second place. With the switch on it's gone and Chats comes first again, so the swipe that opens the side menu works like it used to. Restart Telegram after you change it.
 * **Telegram:** New **Classic channel bottom bar** switch on the Look and feel page, off by default. Channels get their Join and Mute buttons back at the bottom where 13.4 shows a News menu, and Add to News moves to the chat's three-dot menu.
 * **Telegram:** The ignore list for groups reaches further. Hold someone's picture in a group to ignore them there or in every group, and find who's ignored in that group from its three-dot menu. Their reaction pictures, typing and chat list previews stay out of the group too. (#127)

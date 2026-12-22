@@ -458,6 +458,12 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Text for the chat list title"),
                         TitleEmojiEditor.shown(Settings.CHAT_LIST_TITLE_TEXT.savedValue()),
                         TitleEmojiEditor.shown((String) change.getValue())));
+            } else if (change.getKey() == Settings.DELETED_MARK) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Your word for deleted"),
+                        TitleEmojiEditor.shown(Settings.DELETED_MARK.savedValue()), TitleEmojiEditor.shown((String) change.getValue())));
+            } else if (change.getKey() == Settings.EDITED_MARK) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Your word for edited"),
+                        TitleEmojiEditor.shown(Settings.EDITED_MARK.savedValue()), TitleEmojiEditor.shown((String) change.getValue())));
             } else if (change.getKey() == Settings.GALLERY_FOLDER) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Gallery folder"),
                         HushTelegramPreferenceFragment.galleryFolderLabel(Settings.GALLERY_FOLDER.savedValue()),

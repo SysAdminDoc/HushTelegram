@@ -296,6 +296,7 @@ final class KeepDeletedBridge implements KeepDeleted.Source, KeepEdits.Source, K
         Object database = HostNames.getterOrField(storage, "getDatabase", "database");
         Object cursor = method(database.getClass(), "queryFinalized", String.class, Object[].class).invoke(database, sql, new Object[0]);
         ArrayList<KeepDeleted.Row> rows = new ArrayList<>();
+        boolean skipsBots = KeepDeleted.skipsBots();
         try {
             Class<?> type = cursor.getClass();
             Method next = method(type, "next");
@@ -310,7 +311,8 @@ final class KeepDeletedBridge implements KeepDeleted.Source, KeepEdits.Source, K
                 boolean[] data = message == null ? null : flags(message);
                 // A message that can't be read is left to Telegram.
                 rows.add(new KeepDeleted.Row(dialog, id, mine || (data != null && data[0]), timed || data == null || data[1],
-                        data == null || data[2] || chatIsProtected(dialog), message, data != null && data[3]));
+                        data == null || data[2] || chatIsProtected(dialog), message, data != null && data[3],
+                        skipsBots && data != null && fromBot(message, dialog)));
             }
         } finally {
             method(cursor.getClass(), "dispose").invoke(cursor);
@@ -529,6 +531,25 @@ final class KeepDeletedBridge implements KeepDeleted.Source, KeepEdits.Source, K
         boolean mediaTimer = media != null && HostNames.field(media.getClass(), "ttl_seconds").getInt(media) != 0;
         boolean noForwards = HostNames.field(type, "noforwards").getBoolean(message);
         return new boolean[] {mine, chatTimer || mediaTimer, noForwards, mediaTimer && !chatTimer};
+    }
+
+    /**
+     * Whether a bot sent [message] in [dialog]. Telegram leaves the sender out where the chat says
+     * who it is, which in a private chat is the other person. Someone the app knows nothing about,
+     * and anything that goes wrong, reads as a person, so the message is kept.
+     */
+    private boolean fromBot(Object message, long dialog) {
+        try {
+            Object from = HostNames.field(message.getClass(), "from_id").get(message);
+            long sender = from != null ? HostNames.field(from.getClass(), "user_id").getLong(from) : Math.max(dialog, 0);
+            if (sender <= 0) return false;
+            Object user = method(controller.getClass(), "getUser", Long.class).invoke(controller, Long.valueOf(sender));
+            if (user == null) user = method(storage.getClass(), "getUser", long.class).invoke(storage, sender);
+            return user != null && HostNames.field(user.getClass(), "bot").getBoolean(user);
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.KEEP_DELETED_MESSAGES, "sender", failure);
+            return false;
+        }
     }
 
     /** A group or channel that doesn't allow saving or forwarding its content. */

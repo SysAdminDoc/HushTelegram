@@ -134,6 +134,8 @@ val keepDeletedPatch = bytecodePatch(
         } else {
             patchLog.warning("Keep deleted messages: ${plan.editsMissing}. The patch goes on without Keep edit history.")
         }
+        // Read once the label, the red one and the edits bar are in the bubble.
+        applyKeptLook(plan.layout, plan.start)
         if (timed.missing == null) {
             applyKeepTimedMedia(timed)
             enableCapability("keepTimedMedia")

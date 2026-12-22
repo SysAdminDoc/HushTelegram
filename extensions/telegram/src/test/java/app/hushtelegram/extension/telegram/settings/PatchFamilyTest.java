@@ -174,6 +174,10 @@ public class PatchFamilyTest {
         Settings.MESSAGE_MENU_REPEAT.resetToDefault();
         Settings.KEEP_DELETED_MESSAGES.resetToDefault();
         Settings.RED_DELETED_LABEL.resetToDefault();
+        Settings.FADE_DELETED.resetToDefault();
+        Settings.DELETED_MARK.resetToDefault();
+        Settings.EDITED_MARK.resetToDefault();
+        Settings.KEEP_DELETED_SKIP_BOTS.resetToDefault();
         Settings.KEEP_OWN_DELETED.resetToDefault();
         Settings.KEEP_SECRET_TIMED.resetToDefault();
         Settings.KEEP_REMOVED_CHATS.resetToDefault();
@@ -539,21 +543,26 @@ public class PatchFamilyTest {
     public void keepDeletedMessagesHasItsOwnOffByDefaultSwitchThatAppliesAtOnce() {
         PatchFamily family = PatchFamily.KEEP_DELETED_MESSAGES;
         assertEquals("Keep deleted messages", family.patchName);
-        // The second switch, the red label, starts off too and shows at the next measuring. The third, your
-        // own messages, starts off and keeps from the next deletion on. The edit history starts off and keeps
+        // The second switch, the red label, starts off too and shows at the next measuring. The third, the
+        // fade, starts off and shows at the next layout. Your own messages and leaving bots out start off and
+        // count from the next deletion on. The edit history starts off and keeps
         // from the next edit on. Timed media starts off and holds the next timed media you open. Secret chat
         // timers start off and keep what's due from the next timer on. Chats you're removed from start off and
         // are kept from the next removal on.
-        assertEquals(Arrays.asList(Settings.KEEP_DELETED_MESSAGES, Settings.RED_DELETED_LABEL, Settings.KEEP_OWN_DELETED, Settings.KEEP_EDIT_HISTORY,
-                Settings.KEEP_TIMED_MEDIA, Settings.KEEP_SECRET_TIMED, Settings.KEEP_REMOVED_CHATS), family.switches);
+        assertEquals(Arrays.asList(Settings.KEEP_DELETED_MESSAGES, Settings.RED_DELETED_LABEL, Settings.FADE_DELETED, Settings.KEEP_OWN_DELETED,
+                Settings.KEEP_DELETED_SKIP_BOTS, Settings.KEEP_EDIT_HISTORY, Settings.KEEP_TIMED_MEDIA, Settings.KEEP_SECRET_TIMED, Settings.KEEP_REMOVED_CHATS), family.switches);
         for (BooleanSetting setting : family.switches) {
             assertFalse(setting.key, setting.defaultValue);
             assertFalse(setting.key, setting.rebootApp);
         }
-        assertEquals(EnumSet.of(PatchFamily.Capability.RED_DELETED_LABEL, PatchFamily.Capability.EDIT_HISTORY,
+        assertEquals(EnumSet.of(PatchFamily.Capability.RED_DELETED_LABEL, PatchFamily.Capability.FADE_DELETED,
+                PatchFamily.Capability.EDITED_MARK, PatchFamily.Capability.SKIP_BOTS, PatchFamily.Capability.EDIT_HISTORY,
                 PatchFamily.Capability.EDIT_BAR, PatchFamily.Capability.TIMED_MEDIA, PatchFamily.Capability.SECRET_TIMED, PatchFamily.Capability.SECRET_DELETES,
                 PatchFamily.Capability.REMOVED_CHATS), family.expectedCapabilities());
         assertEquals("redDeletedLabel", PatchFamily.Capability.RED_DELETED_LABEL.statusMethod);
+        assertEquals("fadeKept", PatchFamily.Capability.FADE_DELETED.statusMethod);
+        assertEquals("editedMark", PatchFamily.Capability.EDITED_MARK.statusMethod);
+        assertEquals("keepDeletedSkipBots", PatchFamily.Capability.SKIP_BOTS.statusMethod);
         assertEquals("keepEditHistory", PatchFamily.Capability.EDIT_HISTORY.statusMethod);
         assertEquals("editHistoryBar", PatchFamily.Capability.EDIT_BAR.statusMethod);
         assertEquals("keepTimedMedia", PatchFamily.Capability.TIMED_MEDIA.statusMethod);

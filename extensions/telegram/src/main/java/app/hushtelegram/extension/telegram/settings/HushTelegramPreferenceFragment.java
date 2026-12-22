@@ -505,6 +505,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (emoji != null) emoji.setSummary(TitleEmojiEditor.summary(Settings.TITLE_EMOJI.savedValue()));
         Preference ownTitle = findPreference(TitleEmojiEditor.TITLE_KEY);
         if (ownTitle != null) ownTitle.setSummary(TitleEmojiEditor.titleSummary(Settings.CHAT_LIST_TITLE_TEXT.savedValue()));
+        Preference deletedMark = findPreference(MarkEditor.DELETED_KEY);
+        if (deletedMark != null) deletedMark.setSummary(MarkEditor.summary(Settings.DELETED_MARK));
+        Preference editedMark = findPreference(MarkEditor.EDITED_KEY);
+        if (editedMark != null) editedMark.setSummary(MarkEditor.summary(Settings.EDITED_MARK));
         Preference proxyOrder = findPreference(ProxyOrderEditor.KEY);
         if (proxyOrder != null) proxyOrder.setSummary(ProxyOrder.summary());
         Preference previewRules = findPreference(LinkPreviewRulesEditor.KEY);
@@ -1403,12 +1407,28 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Show deleted in red"), L10n.t("The deleted label next to a kept message's time turns red, so"
                                 + " it stands out in the chat. Works with Keep deleted messages on.")));
             }
+            if (PatchFamily.Capability.FADE_DELETED.installed()) {
+                on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(toggle(context, Settings.FADE_DELETED,
+                        L10n.t("Fade deleted messages"), L10n.t("A kept message's whole bubble shows at half strength, so you can"
+                                + " tell it apart at a glance. A chat that's open changes once you open it again. Works with Keep"
+                                + " deleted messages on.")));
+            }
+            on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(markRow(context, MarkEditor.DELETED_KEY, Settings.DELETED_MARK));
+            if (PatchFamily.Capability.EDITED_MARK.installed()) {
+                on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(markRow(context, MarkEditor.EDITED_KEY, Settings.EDITED_MARK));
+            }
             on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(clearKeptRow(context));
             on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(keptDaysRow(context));
             on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(toggle(context, Settings.KEEP_OWN_DELETED,
                     L10n.t("Keep my messages too"), L10n.t("When someone deletes a whole chat for both of you, your own messages"
                             + " stay here along with theirs. So do messages you delete on another of your devices. Works with Keep"
                             + " deleted messages on.")));
+            if (PatchFamily.Capability.SKIP_BOTS.installed()) {
+                on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(toggle(context, Settings.KEEP_DELETED_SKIP_BOTS,
+                        L10n.t("Leave out messages from bots"), L10n.t("A message a bot sent goes when it's deleted, the way Telegram"
+                                + " does it. Bots often clean up after themselves, so this keeps those out of your chats. Messages"
+                                + " already kept stay. Works with Keep deleted messages on.")));
+            }
             // The earlier text shows in Message details, which the message menu patch adds.
             if (PatchFamily.Capability.EDIT_HISTORY.installed()) {
                 on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(toggle(context, Settings.KEEP_EDIT_HISTORY,
@@ -6296,6 +6316,22 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     private void chatListTitleSaved(Context context, String before) {
         if (noteRestartPending(Settings.CHAT_LIST_TITLE_TEXT, before)) showRestartDialog(context);
         else Utils.showToastShort(L10n.t("Saved."));
+    }
+
+    /** One of the words next to a message's time: the row shows it, and a tap opens its editor. */
+    private Preference markRow(Context context, String key, StringSetting setting) {
+        Row row = new Row(context);
+        row.setKey(key);
+        row.setTitle(MarkEditor.title(setting));
+        row.setPersistent(false);
+        row.setSummary(MarkEditor.summary(setting));
+        row.setOnPreferenceClickListener(p -> {
+            Activity activity = getActivity();
+            if (SettingsLock.refuses()) return true;
+            if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) own(MarkEditor.open(activity, p, setting));
+            return true;
+        });
+        return row;
     }
 
     /** Where the outside translate sends text: the row names the service, and a tap opens its editor. */

@@ -3435,3 +3435,37 @@ Your phone's monospace	La monoespaciada de tu teléfono
 Telegram's Roboto Mono	Roboto Mono de Telegram
 # context: Code font choice: a fixed-width font with serifs, like an old typewriter
 Typewriter	Máquina de escribir
+# context: Switch title on the Conversations page, under Show deleted in red
+Fade deleted messages	Atenuar los mensajes eliminados
+# context: Under the Fade deleted messages switch: the bubble is drawn half transparent
+A kept message's whole bubble shows at half strength, so you can tell it apart at a glance. A chat that's open changes once you open it again. Works with Keep deleted messages on.	La burbuja entera de un mensaje conservado se ve medio transparente, para que lo distingas de un vistazo. Un chat abierto cambia cuando lo vuelves a abrir. Funciona con Conservar los mensajes eliminados activado.
+# context: Switch title under Keep my messages too: deleted messages that a bot sent aren't kept
+Leave out messages from bots	Omitir los mensajes de bots
+# context: Under the Leave out messages from bots switch
+A message a bot sent goes when it's deleted, the way Telegram does it. Bots often clean up after themselves, so this keeps those out of your chats. Messages already kept stay. Works with Keep deleted messages on.	Un mensaje enviado por un bot desaparece cuando se elimina, como lo hace Telegram. Los bots suelen limpiar lo que dejan, y así esos mensajes no se quedan en tus chats. Los mensajes ya conservados se quedan. Funciona con Conservar los mensajes eliminados activado.
+# context: Row title: the word a kept message shows next to its time in place of deleted
+Your word for deleted	Tu palabra para eliminado
+# context: Row title: the word an edited message shows next to its time in place of Telegram's own (EditedMessage)
+Your word for edited	Tu palabra para editado
+# context: Under Your word for edited; %1$s is the word typed in
+Edited messages say %1$s next to their time, on this phone only. Tap to change it.	Los mensajes editados muestran %1$s junto a la hora, solo en este teléfono. Toca para cambiarlo.
+# context: Under Your word for edited while no word is typed in
+Type what an edited message says next to its time in place of Telegram's word. Only this phone shows it.	Escribe lo que muestra un mensaje editado junto a la hora en lugar de la palabra de Telegram. Solo este teléfono lo muestra.
+# context: Under Your word for deleted; %1$s is the word typed in
+Kept messages say %1$s next to their time. Tap to change it.	Los mensajes conservados muestran %1$s junto a la hora. Toca para cambiarlo.
+# context: Under Your word for deleted while no word is typed in; deleted is the label a kept message carries
+Type what a kept message says next to its time in place of deleted.	Escribe lo que muestra un mensaje conservado junto a la hora en lugar de eliminado.
+# context: Hint in the empty box of the editors for both words
+A word or an emoji	Una palabra o un emoji
+# context: In the editor of Your word for edited, above the box
+Shown next to the time of a message Telegram marks as edited. Only this phone shows it, and it works with Keep deleted messages off too. Leave it empty to keep Telegram's word. A chat that's open changes once you open it again.	Aparece junto a la hora de un mensaje que Telegram marca como editado. Solo este teléfono lo muestra, y también funciona con Conservar los mensajes eliminados desactivado. Déjalo vacío para mantener la palabra de Telegram. Un chat abierto cambia cuando lo vuelves a abrir.
+# context: In the editor of Your word for deleted, above the box
+Shown next to the time of a message Keep deleted messages kept. Leave it empty to say deleted. A chat that's open changes once you open it again.	Aparece junto a la hora de un mensaje que conservó Conservar los mensajes eliminados. Déjalo vacío para que diga eliminado. Un chat abierto cambia cuando lo vuelves a abrir.
+# context: Short message when either word couldn't be saved
+Couldn't save the word. Try again in a moment.	No se guardó la palabra. Inténtalo en un momento.
+# context: Part of a list in the patch report: what this build is missing
+kept messages drawn faded	los mensajes conservados atenuados
+# context: Part of a list in the patch report: what this build is missing
+your own word for edited	tu propia palabra para editado
+# context: Part of a list in the patch report: what this build is missing
+leaving bot messages out	omitir los mensajes de bots

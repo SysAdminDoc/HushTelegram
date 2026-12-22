@@ -49,6 +49,7 @@ import app.hushtelegram.extension.telegram.misc.ChatListAvatar;
 import app.hushtelegram.extension.telegram.misc.Bookmarks;
 import app.hushtelegram.extension.telegram.misc.ChatListBanner;
 import app.hushtelegram.extension.telegram.misc.KeepDeleted;
+import app.hushtelegram.extension.telegram.misc.KeptLook;
 import app.hushtelegram.extension.telegram.misc.KeepEdits;
 import app.hushtelegram.extension.telegram.misc.DataSaverDownloads;
 import app.hushtelegram.extension.telegram.misc.FolderIcons;
@@ -243,7 +244,9 @@ public final class SettingsBackup {
             Settings.MESSAGE_MENU_REPEAT,
             Settings.KEEP_DELETED_MESSAGES,
             Settings.RED_DELETED_LABEL,
+            Settings.FADE_DELETED,
             Settings.KEEP_OWN_DELETED,
+            Settings.KEEP_DELETED_SKIP_BOTS,
             Settings.KEEP_EDIT_HISTORY,
             Settings.KEEP_TIMED_MEDIA,
             Settings.KEEP_SECRET_TIMED,
@@ -427,7 +430,8 @@ public final class SettingsBackup {
             Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS,
             Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT,
             Settings.REACTION_CHATS_LEFT_OUT,
-            Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT, Settings.KEEP_EDIT_KINDS_LEFT_OUT);
+            Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT, Settings.KEEP_EDIT_KINDS_LEFT_OUT,
+            Settings.DELETED_MARK, Settings.EDITED_MARK);
 
     /**
      * The longest text a file may hold. The longest this class writes is a full ignore list for
@@ -973,6 +977,7 @@ public final class SettingsBackup {
         if (setting == Settings.REACTION_CHATS_LEFT_OUT) return ReactionChats.allowedLeftOut(value);
         if (setting == Settings.RECORD_CALLS_WHICH) return HushTelegramPreferenceFragment.recordScopes().contains(value);
         if (setting == Settings.CHAT_LIST_TITLE_TEXT) return TitleEmoji.titleAllowed(value);
+        if (setting == Settings.DELETED_MARK || setting == Settings.EDITED_MARK) return KeptLook.allowed(value);
         if (setting == Settings.LINK_PREVIEW_RULE_LIST) return LinkPreviewRules.allowed(value);
         if (setting == Settings.KEPT_REMOVED_CHATS) return KeepRemoved.allowed(value);
         if (setting == Settings.CHAT_LIST_BANNER) return ChatListBanner.allowed(value);

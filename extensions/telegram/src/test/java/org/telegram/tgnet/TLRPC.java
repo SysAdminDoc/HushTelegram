@@ -31,6 +31,7 @@ public final class TLRPC {
         public java.util.ArrayList<TL_username> usernames = new java.util.ArrayList<>();
         public boolean broadcast;
         public boolean megagroup;
+        public boolean noforwards;
     }
 
     /** A channel or supergroup. */
@@ -332,6 +333,13 @@ public final class TLRPC {
         public String message;
         public java.util.ArrayList<Object> entities = new java.util.ArrayList<>();
         public long grouped_id;
+        public int ttl_period;
+        public boolean noforwards;
+
+        /** Telegram reads a stored message back out of its database this way. */
+        public static Message TLdeserialize(InputSerializedData stream, int constructor, boolean exception) {
+            return stream.message;
+        }
     }
 
     /** A message's attachment: a photo or a document, each null for the other kind. */
@@ -340,6 +348,7 @@ public final class TLRPC {
         public Document document;
         public WebPage webpage;
         public boolean spoiler;
+        public int ttl_seconds;
     }
 
     /** Where a forwarded message came from. */

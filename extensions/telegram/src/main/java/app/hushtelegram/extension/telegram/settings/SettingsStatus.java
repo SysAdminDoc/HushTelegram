@@ -188,6 +188,9 @@ public final class SettingsStatus {
     public static boolean messageMenuRepeat() { return false; }
     public static boolean keepDeleted() { return false; }
     public static boolean redDeletedLabel() { return false; }
+    public static boolean fadeKept() { return false; }
+    public static boolean editedMark() { return false; }
+    public static boolean keepDeletedSkipBots() { return false; }
     public static boolean keepEditHistory() { return false; }
     public static boolean editHistoryBar() { return false; }
     public static boolean keepTimedMedia() { return false; }

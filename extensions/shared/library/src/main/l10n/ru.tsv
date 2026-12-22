@@ -3498,3 +3498,37 @@ Your phone's monospace	Моноширинный шрифт телефона
 Telegram's Roboto Mono	Roboto Mono из Telegram
 # context: Code font choice: a fixed-width font with serifs, like an old typewriter
 Typewriter	Пишущая машинка
+# context: Switch title on the Conversations page, under Show deleted in red
+Fade deleted messages	Приглушать удалённые сообщения
+# context: Under the Fade deleted messages switch: the bubble is drawn half transparent
+A kept message's whole bubble shows at half strength, so you can tell it apart at a glance. A chat that's open changes once you open it again. Works with Keep deleted messages on.	Весь пузырь сохранённого сообщения становится полупрозрачным, чтобы его было видно с первого взгляда. Открытый чат изменится, когда вы откроете его снова. Работает при включённом «Сохранять удалённые сообщения».
+# context: Switch title under Keep my messages too: deleted messages that a bot sent aren't kept
+Leave out messages from bots	Не сохранять сообщения ботов
+# context: Under the Leave out messages from bots switch
+A message a bot sent goes when it's deleted, the way Telegram does it. Bots often clean up after themselves, so this keeps those out of your chats. Messages already kept stay. Works with Keep deleted messages on.	Сообщение от бота исчезает после удаления, как это делает Telegram. Боты часто убирают за собой, и такие сообщения не будут оставаться в ваших чатах. Уже сохранённые сообщения остаются. Работает при включённом «Сохранять удалённые сообщения».
+# context: Row title: the word a kept message shows next to its time in place of deleted
+Your word for deleted	Своё слово вместо «удалено»
+# context: Row title: the word an edited message shows next to its time in place of Telegram's own (EditedMessage)
+Your word for edited	Своё слово вместо «изменено»
+# context: Under Your word for edited; %1$s is the word typed in
+Edited messages say %1$s next to their time, on this phone only. Tap to change it.	Изменённые сообщения показывают %1$s рядом со временем, только на этом телефоне. Нажмите, чтобы изменить.
+# context: Under Your word for edited while no word is typed in
+Type what an edited message says next to its time in place of Telegram's word. Only this phone shows it.	Введите, что изменённое сообщение показывает рядом со временем вместо слова Telegram. Это видно только на этом телефоне.
+# context: Under Your word for deleted; %1$s is the word typed in
+Kept messages say %1$s next to their time. Tap to change it.	Сохранённые сообщения показывают %1$s рядом со временем. Нажмите, чтобы изменить.
+# context: Under Your word for deleted while no word is typed in; deleted is the label a kept message carries
+Type what a kept message says next to its time in place of deleted.	Введите, что сохранённое сообщение показывает рядом со временем вместо «удалено».
+# context: Hint in the empty box of the editors for both words
+A word or an emoji	Слово или эмодзи
+# context: In the editor of Your word for edited, above the box
+Shown next to the time of a message Telegram marks as edited. Only this phone shows it, and it works with Keep deleted messages off too. Leave it empty to keep Telegram's word. A chat that's open changes once you open it again.	Показывается рядом со временем сообщения, которое Telegram отмечает как изменённое. Это видно только на этом телефоне и работает и при выключенном «Сохранять удалённые сообщения». Оставьте поле пустым, чтобы осталось слово Telegram. Открытый чат изменится, когда вы откроете его снова.
+# context: In the editor of Your word for deleted, above the box
+Shown next to the time of a message Keep deleted messages kept. Leave it empty to say deleted. A chat that's open changes once you open it again.	Показывается рядом со временем сообщения, которое оставила функция «Сохранять удалённые сообщения». Оставьте поле пустым, чтобы было «удалено». Открытый чат изменится, когда вы откроете его снова.
+# context: Short message when either word couldn't be saved
+Couldn't save the word. Try again in a moment.	Слово не сохранилось. Повторите позже.
+# context: Part of a list in the patch report: what this build is missing
+kept messages drawn faded	приглушённые сохранённые сообщения
+# context: Part of a list in the patch report: what this build is missing
+your own word for edited	своё слово вместо «изменено»
+# context: Part of a list in the patch report: what this build is missing
+leaving bot messages out	пропуск сообщений ботов

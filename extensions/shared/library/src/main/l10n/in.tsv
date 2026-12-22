@@ -3435,3 +3435,37 @@ Your phone's monospace	Font monospace ponsel Anda
 Telegram's Roboto Mono	Roboto Mono milik Telegram
 # context: Code font choice: a fixed-width font with serifs, like an old typewriter
 Typewriter	Mesin tik
+# context: Switch title on the Conversations page, under Show deleted in red
+Fade deleted messages	Pudarkan pesan yang dihapus
+# context: Under the Fade deleted messages switch: the bubble is drawn half transparent
+A kept message's whole bubble shows at half strength, so you can tell it apart at a glance. A chat that's open changes once you open it again. Works with Keep deleted messages on.	Seluruh gelembung pesan yang disimpan tampil setengah transparan, jadi mudah dikenali sekilas. Obrolan yang sedang terbuka berubah setelah Anda membukanya lagi. Berfungsi saat Simpan pesan yang dihapus aktif.
+# context: Switch title under Keep my messages too: deleted messages that a bot sent aren't kept
+Leave out messages from bots	Lewati pesan dari bot
+# context: Under the Leave out messages from bots switch
+A message a bot sent goes when it's deleted, the way Telegram does it. Bots often clean up after themselves, so this keeps those out of your chats. Messages already kept stay. Works with Keep deleted messages on.	Pesan yang dikirim bot hilang saat dihapus, seperti cara Telegram. Bot sering membersihkan pesannya sendiri, jadi pesan itu tidak tertinggal di obrolan Anda. Pesan yang sudah disimpan tetap ada. Berfungsi saat Simpan pesan yang dihapus aktif.
+# context: Row title: the word a kept message shows next to its time in place of deleted
+Your word for deleted	Kata Anda untuk dihapus
+# context: Row title: the word an edited message shows next to its time in place of Telegram's own (EditedMessage)
+Your word for edited	Kata Anda untuk diedit
+# context: Under Your word for edited; %1$s is the word typed in
+Edited messages say %1$s next to their time, on this phone only. Tap to change it.	Pesan yang diedit menampilkan %1$s di samping waktunya, hanya di ponsel ini. Ketuk untuk mengubahnya.
+# context: Under Your word for edited while no word is typed in
+Type what an edited message says next to its time in place of Telegram's word. Only this phone shows it.	Ketik apa yang ditampilkan pesan yang diedit di samping waktunya sebagai ganti kata dari Telegram. Hanya ponsel ini yang menampilkannya.
+# context: Under Your word for deleted; %1$s is the word typed in
+Kept messages say %1$s next to their time. Tap to change it.	Pesan yang disimpan menampilkan %1$s di samping waktunya. Ketuk untuk mengubahnya.
+# context: Under Your word for deleted while no word is typed in; deleted is the label a kept message carries
+Type what a kept message says next to its time in place of deleted.	Ketik apa yang ditampilkan pesan yang disimpan di samping waktunya sebagai ganti dihapus.
+# context: Hint in the empty box of the editors for both words
+A word or an emoji	Kata atau emoji
+# context: In the editor of Your word for edited, above the box
+Shown next to the time of a message Telegram marks as edited. Only this phone shows it, and it works with Keep deleted messages off too. Leave it empty to keep Telegram's word. A chat that's open changes once you open it again.	Tampil di samping waktu pesan yang ditandai Telegram sebagai diedit. Hanya ponsel ini yang menampilkannya, dan tetap berfungsi saat Simpan pesan yang dihapus nonaktif. Kosongkan untuk tetap memakai kata dari Telegram. Obrolan yang sedang terbuka berubah setelah Anda membukanya lagi.
+# context: In the editor of Your word for deleted, above the box
+Shown next to the time of a message Keep deleted messages kept. Leave it empty to say deleted. A chat that's open changes once you open it again.	Tampil di samping waktu pesan yang disimpan oleh Simpan pesan yang dihapus. Kosongkan agar tertulis dihapus. Obrolan yang sedang terbuka berubah setelah Anda membukanya lagi.
+# context: Short message when either word couldn't be saved
+Couldn't save the word. Try again in a moment.	Kata tidak tersimpan. Coba lagi sebentar lagi.
+# context: Part of a list in the patch report: what this build is missing
+kept messages drawn faded	pesan yang disimpan tampil pudar
+# context: Part of a list in the patch report: what this build is missing
+your own word for edited	kata Anda sendiri untuk diedit
+# context: Part of a list in the patch report: what this build is missing
+leaving bot messages out	melewati pesan dari bot

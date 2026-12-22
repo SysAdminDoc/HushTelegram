@@ -3435,3 +3435,37 @@ Your phone's monospace	Telefonunuzun eş aralıklı yazı tipi
 Telegram's Roboto Mono	Telegram'ın Roboto Mono'su
 # context: Code font choice: a fixed-width font with serifs, like an old typewriter
 Typewriter	Daktilo
+# context: Switch title on the Conversations page, under Show deleted in red
+Fade deleted messages	Silinen mesajları soluklaştır
+# context: Under the Fade deleted messages switch: the bubble is drawn half transparent
+A kept message's whole bubble shows at half strength, so you can tell it apart at a glance. A chat that's open changes once you open it again. Works with Keep deleted messages on.	Saklanan bir mesajın balonunun tamamı yarı saydam görünür, böylece bir bakışta ayırt edersiniz. Açık olan bir sohbet, yeniden açtığınızda değişir. Silinen mesajları sakla açıkken çalışır.
+# context: Switch title under Keep my messages too: deleted messages that a bot sent aren't kept
+Leave out messages from bots	Bot mesajlarını dışarıda bırak
+# context: Under the Leave out messages from bots switch
+A message a bot sent goes when it's deleted, the way Telegram does it. Bots often clean up after themselves, so this keeps those out of your chats. Messages already kept stay. Works with Keep deleted messages on.	Bir botun gönderdiği mesaj, Telegram'ın yaptığı gibi silindiğinde gider. Botlar çoğu zaman kendi mesajlarını temizler, böylece bunlar sohbetlerinizde kalmaz. Zaten saklanan mesajlar kalır. Silinen mesajları sakla açıkken çalışır.
+# context: Row title: the word a kept message shows next to its time in place of deleted
+Your word for deleted	Silindi için kendi kelimeniz
+# context: Row title: the word an edited message shows next to its time in place of Telegram's own (EditedMessage)
+Your word for edited	Düzenlendi için kendi kelimeniz
+# context: Under Your word for edited; %1$s is the word typed in
+Edited messages say %1$s next to their time, on this phone only. Tap to change it.	Düzenlenen mesajlar saatlerinin yanında %1$s gösterir, yalnızca bu telefonda. Değiştirmek için dokunun.
+# context: Under Your word for edited while no word is typed in
+Type what an edited message says next to its time in place of Telegram's word. Only this phone shows it.	Düzenlenen bir mesajın saatinin yanında Telegram'ın kelimesi yerine ne göstereceğini yazın. Bunu yalnızca bu telefon gösterir.
+# context: Under Your word for deleted; %1$s is the word typed in
+Kept messages say %1$s next to their time. Tap to change it.	Saklanan mesajlar saatlerinin yanında %1$s gösterir. Değiştirmek için dokunun.
+# context: Under Your word for deleted while no word is typed in; deleted is the label a kept message carries
+Type what a kept message says next to its time in place of deleted.	Saklanan bir mesajın saatinin yanında silindi yerine ne göstereceğini yazın.
+# context: Hint in the empty box of the editors for both words
+A word or an emoji	Bir kelime ya da emoji
+# context: In the editor of Your word for edited, above the box
+Shown next to the time of a message Telegram marks as edited. Only this phone shows it, and it works with Keep deleted messages off too. Leave it empty to keep Telegram's word. A chat that's open changes once you open it again.	Telegram'ın düzenlendi olarak işaretlediği bir mesajın saatinin yanında görünür. Bunu yalnızca bu telefon gösterir ve Silinen mesajları sakla kapalıyken de çalışır. Telegram'ın kelimesi kalsın istiyorsanız boş bırakın. Açık olan bir sohbet, yeniden açtığınızda değişir.
+# context: In the editor of Your word for deleted, above the box
+Shown next to the time of a message Keep deleted messages kept. Leave it empty to say deleted. A chat that's open changes once you open it again.	Silinen mesajları sakla ile saklanan bir mesajın saatinin yanında görünür. Silindi yazması için boş bırakın. Açık olan bir sohbet, yeniden açtığınızda değişir.
+# context: Short message when either word couldn't be saved
+Couldn't save the word. Try again in a moment.	Kelime kaydedilemedi. Birazdan tekrar deneyin.
+# context: Part of a list in the patch report: what this build is missing
+kept messages drawn faded	saklanan mesajların soluk görünmesi
+# context: Part of a list in the patch report: what this build is missing
+your own word for edited	düzenlendi için kendi kelimeniz
+# context: Part of a list in the patch report: what this build is missing
+leaving bot messages out	bot mesajlarını dışarıda bırakma

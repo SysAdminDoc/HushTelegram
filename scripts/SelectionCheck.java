@@ -533,6 +533,8 @@ public final class SelectionCheck {
         hook(calls, flags, "messageMenuRepeat", "misc/MessageMenu", "fill");
         hook(calls, flags, "keepDeleted", "misc/KeepDeleted", "userUpdate", "channelUpdate", "push|pushIdsLast", "measuring");
         hook(calls, flags, "redDeletedLabel", "misc/KeepDeleted", "painted");
+        hook(calls, flags, "fadeKept", "misc/KeptLook", "showing", "faded");
+        hook(calls, flags, "editedMark", "misc/KeptLook", "editedMark");
         hook(calls, flags, "editHistoryBar", "misc/EditBar", "offered", "count", "label", "pressed");
         hook(calls, flags, "askBeforeSending", "misc/SendConfirm", "sticker", "gif", "voice", "call");
         hook(calls, flags, "askBeforeText", "misc/SendConfirm", "text|textReordered");

@@ -3431,3 +3431,37 @@ Your phone's monospace	Моноширинният шрифт на телефон
 Telegram's Roboto Mono	Roboto Mono на Telegram
 # context: Code font choice: a fixed-width font with serifs, like an old typewriter
 Typewriter	Пишеща машина
+# context: Switch title on the Conversations page, under Show deleted in red
+Fade deleted messages	Избледняване на изтритите съобщения
+# context: Under the Fade deleted messages switch: the bubble is drawn half transparent
+A kept message's whole bubble shows at half strength, so you can tell it apart at a glance. A chat that's open changes once you open it again. Works with Keep deleted messages on.	Цялото балонче на запазено съобщение се показва наполовина прозрачно, за да го различавате от пръв поглед. Отворен чат се променя, когато го отворите отново. Работи при включено „Запазване на изтритите съобщения“.
+# context: Switch title under Keep my messages too: deleted messages that a bot sent aren't kept
+Leave out messages from bots	Без съобщения от ботове
+# context: Under the Leave out messages from bots switch
+A message a bot sent goes when it's deleted, the way Telegram does it. Bots often clean up after themselves, so this keeps those out of your chats. Messages already kept stay. Works with Keep deleted messages on.	Съобщение от бот изчезва, когато бъде изтрито, както го прави Telegram. Ботовете често чистят след себе си и така тези съобщения не остават в чатовете ви. Вече запазените съобщения остават. Работи при включено „Запазване на изтритите съобщения“.
+# context: Row title: the word a kept message shows next to its time in place of deleted
+Your word for deleted	Ваша дума за „изтрито“
+# context: Row title: the word an edited message shows next to its time in place of Telegram's own (EditedMessage)
+Your word for edited	Ваша дума за „редактирано“
+# context: Under Your word for edited; %1$s is the word typed in
+Edited messages say %1$s next to their time, on this phone only. Tap to change it.	Редактираните съобщения показват %1$s до часа си, само на този телефон. Докоснете, за да промените.
+# context: Under Your word for edited while no word is typed in
+Type what an edited message says next to its time in place of Telegram's word. Only this phone shows it.	Въведете какво да показва редактирано съобщение до часа си вместо думата на Telegram. Вижда се само на този телефон.
+# context: Under Your word for deleted; %1$s is the word typed in
+Kept messages say %1$s next to their time. Tap to change it.	Запазените съобщения показват %1$s до часа си. Докоснете, за да промените.
+# context: Under Your word for deleted while no word is typed in; deleted is the label a kept message carries
+Type what a kept message says next to its time in place of deleted.	Въведете какво да показва запазено съобщение до часа си вместо „изтрито“.
+# context: Hint in the empty box of the editors for both words
+A word or an emoji	Дума или емоджи
+# context: In the editor of Your word for edited, above the box
+Shown next to the time of a message Telegram marks as edited. Only this phone shows it, and it works with Keep deleted messages off too. Leave it empty to keep Telegram's word. A chat that's open changes once you open it again.	Показва се до часа на съобщение, което Telegram отбелязва като редактирано. Вижда се само на този телефон и работи и при изключено „Запазване на изтритите съобщения“. Оставете полето празно, за да остане думата на Telegram. Отворен чат се променя, когато го отворите отново.
+# context: In the editor of Your word for deleted, above the box
+Shown next to the time of a message Keep deleted messages kept. Leave it empty to say deleted. A chat that's open changes once you open it again.	Показва се до часа на съобщение, запазено от „Запазване на изтритите съобщения“. Оставете полето празно, за да пише „изтрито“. Отворен чат се променя, когато го отворите отново.
+# context: Short message when either word couldn't be saved
+Couldn't save the word. Try again in a moment.	Думата не се запази. Опитайте пак след малко.
+# context: Part of a list in the patch report: what this build is missing
+kept messages drawn faded	избледняване на запазените съобщения
+# context: Part of a list in the patch report: what this build is missing
+your own word for edited	ваша дума за „редактирано“
+# context: Part of a list in the patch report: what this build is missing
+leaving bot messages out	пропускане на съобщенията от ботове

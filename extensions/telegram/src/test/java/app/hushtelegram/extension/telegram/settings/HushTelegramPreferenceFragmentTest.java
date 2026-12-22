@@ -1176,6 +1176,17 @@ public class HushTelegramPreferenceFragmentTest {
             // The label keeps the time's color until the switch is turned on.
             assertFalse(Settings.RED_DELETED_LABEL.key,
                     ((SwitchPreference) page.findPreference(Settings.RED_DELETED_LABEL.key)).isChecked());
+            assertEquals("Fade deleted messages", String.valueOf(page.findPreference(Settings.FADE_DELETED.key).getTitle()));
+            assertEquals("A kept message's whole bubble shows at half strength, so you can tell it apart at a glance. "
+                    + "A chat that's open changes once you open it again. Works with Keep deleted messages on.",
+                    String.valueOf(page.findPreference(Settings.FADE_DELETED.key).getSummary()));
+            assertFalse(Settings.FADE_DELETED.key, ((SwitchPreference) page.findPreference(Settings.FADE_DELETED.key)).isChecked());
+            assertEquals("Leave out messages from bots", String.valueOf(page.findPreference(Settings.KEEP_DELETED_SKIP_BOTS.key).getTitle()));
+            assertEquals("A message a bot sent goes when it's deleted, the way Telegram does it. Bots often clean up after "
+                    + "themselves, so this keeps those out of your chats. Messages already kept stay. Works with Keep deleted "
+                    + "messages on.", String.valueOf(page.findPreference(Settings.KEEP_DELETED_SKIP_BOTS.key).getSummary()));
+            assertFalse(Settings.KEEP_DELETED_SKIP_BOTS.key,
+                    ((SwitchPreference) page.findPreference(Settings.KEEP_DELETED_SKIP_BOTS.key)).isChecked());
             assertEquals("Keep my messages too", String.valueOf(page.findPreference(Settings.KEEP_OWN_DELETED.key).getTitle()));
             assertEquals("When someone deletes a whole chat for both of you, your own messages stay here along with theirs. "
                     + "So do messages you delete on another of your devices. Works with Keep deleted messages on.",
@@ -1462,13 +1473,16 @@ public class HushTelegramPreferenceFragmentTest {
             assertNull(pageOf(controller).findPreference(HushTelegramPreferenceFragment.CLEAR_KEPT));
         }
         PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.KEEP_DELETED_MESSAGES);
-        // A build whose label can't go red has no switch for it, and Clear sits right under Keep deleted messages.
+        // A build where the bubble's look can't change has no row for that, only the kept word's, which needs nothing more.
         PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
             List<Preference> rows = new ArrayList<>();
             collect(pageOf(controller).getPreferenceScreen(), rows);
-            assertEquals(-1, indexOfKey(rows, Settings.RED_DELETED_LABEL.key));
-            assertEquals(HushTelegramPreferenceFragment.CLEAR_KEPT, rows.get(indexOfKey(rows, Settings.KEEP_DELETED_MESSAGES.key) + 1).getKey());
+            for (String missing : Arrays.asList(Settings.RED_DELETED_LABEL.key, Settings.FADE_DELETED.key, MarkEditor.EDITED_KEY,
+                    Settings.KEEP_DELETED_SKIP_BOTS.key)) assertEquals(missing, -1, indexOfKey(rows, missing));
+            int keep = indexOfKey(rows, Settings.KEEP_DELETED_MESSAGES.key);
+            assertEquals(MarkEditor.DELETED_KEY, rows.get(keep + 1).getKey());
+            assertEquals(HushTelegramPreferenceFragment.CLEAR_KEPT, rows.get(keep + 2).getKey());
         }
         PatchFamily.capabilitiesForTests = null;
         ShadowToast.reset();
@@ -1477,7 +1491,10 @@ public class HushTelegramPreferenceFragmentTest {
             collect(pageOf(controller).getPreferenceScreen(), rows);
             int keep = indexOfKey(rows, Settings.KEEP_DELETED_MESSAGES.key);
             assertEquals("the red switch sits under its family's", Settings.RED_DELETED_LABEL.key, rows.get(keep + 1).getKey());
-            Preference clear = rows.get(keep + 2);
+            assertEquals(Settings.FADE_DELETED.key, rows.get(keep + 2).getKey());
+            assertEquals(MarkEditor.DELETED_KEY, rows.get(keep + 3).getKey());
+            assertEquals(MarkEditor.EDITED_KEY, rows.get(keep + 4).getKey());
+            Preference clear = rows.get(keep + 5);
             assertEquals(HushTelegramPreferenceFragment.CLEAR_KEPT, clear.getKey());
             assertEquals("Clear kept messages", String.valueOf(clear.getTitle()));
             assertEquals("Deletes the messages this phone kept after others deleted them, in every account, the way "
@@ -5204,6 +5221,82 @@ public class HushTelegramPreferenceFragmentTest {
             Settings.CHAT_LIST_TITLE_TEXT.resetToDefault();
             app.hushtelegram.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending
                     .remove(Settings.CHAT_LIST_TITLE_TEXT.key);
+        }
+    }
+
+    /** The two words a message can carry next to its time: saved cleaned, refused when long, kept apart, and no restart. */
+    @Test
+    public void theWordsForDeletedAndEditedAreTypedInTheirOwnEditors() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.KEEP_DELETED_MESSAGES);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            Preference deleted = page.findPreference(MarkEditor.DELETED_KEY);
+            Preference edited = page.findPreference(MarkEditor.EDITED_KEY);
+            assertEquals("Your word for deleted", String.valueOf(deleted.getTitle()));
+            assertEquals("Your word for edited", String.valueOf(edited.getTitle()));
+            assertEquals("Type what a kept message says next to its time in place of deleted.", String.valueOf(deleted.getSummary()));
+            String invitation = "Type what an edited message says next to its time in place of Telegram's word. Only this phone shows it.";
+            assertEquals(invitation, String.valueOf(edited.getSummary()));
+            assertFalse("it stores nothing itself", deleted.isPersistent() || edited.isPersistent());
+
+            assertTrue(edited.getOnPreferenceClickListener().onPreferenceClick(edited));
+            ShadowLooper.idleMainLooper();
+            AlertDialog editor = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertEquals("Your word for edited", String.valueOf(shadowOf(editor).getTitle()));
+            assertEquals(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
+                    editor.getWindow().getAttributes().softInputMode & android.view.WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST);
+            EditText field = editor.findViewById(android.R.id.edit);
+            assertEquals("", field.getText().toString());
+            assertEquals("A word or an emoji", String.valueOf(field.getHint()));
+            field.setText("seventeen letters");
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertTrue("too long keeps the dialog", editor.isShowing());
+            assertEquals("That's too long. Try an emoji or two, or a short word.", ShadowToast.getTextOfLatestToast());
+            field.setText("  changed\n");
+            try (FailingStore ignored = FailingStore.install(FailingStore.Fault.COMMIT_FALSE)) {
+                editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                settle();
+            }
+            assertTrue("a save that fails keeps the dialog", editor.isShowing());
+            assertEquals("Couldn't save the word. Try again in a moment.", ShadowToast.getTextOfLatestToast());
+            assertEquals("", Settings.EDITED_MARK.savedValue());
+
+            field.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+            settle();
+            assertFalse("the keyboard's Done saves", editor.isShowing());
+            assertEquals("saved cleaned", "changed", Settings.EDITED_MARK.savedValue());
+            assertEquals("the other word is its own", "", Settings.DELETED_MARK.savedValue());
+            assertEquals("Edited messages say " + app.hushtelegram.extension.shared.L10n.isolate("changed")
+                    + " next to their time, on this phone only. Tap to change it.", String.valueOf(edited.getSummary()));
+            assertFalse("no restart", app.hushtelegram.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending
+                    .contains(Settings.EDITED_MARK.key));
+
+            assertTrue(deleted.getOnPreferenceClickListener().onPreferenceClick(deleted));
+            ShadowLooper.idleMainLooper();
+            editor = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            field = editor.findViewById(android.R.id.edit);
+            field.setText("gone");
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("gone", Settings.DELETED_MARK.savedValue());
+            assertEquals("Kept messages say " + app.hushtelegram.extension.shared.L10n.isolate("gone")
+                    + " next to their time. Tap to change it.", String.valueOf(deleted.getSummary()));
+
+            // Emptied again, the row invites a word and Telegram's own comes back.
+            assertTrue(edited.getOnPreferenceClickListener().onPreferenceClick(edited));
+            ShadowLooper.idleMainLooper();
+            editor = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            field = editor.findViewById(android.R.id.edit);
+            assertEquals("changed", field.getText().toString());
+            field.setText("");
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("", Settings.EDITED_MARK.savedValue());
+            assertEquals(invitation, String.valueOf(edited.getSummary()));
+        } finally {
+            Settings.EDITED_MARK.resetToDefault();
+            Settings.DELETED_MARK.resetToDefault();
         }
     }
 

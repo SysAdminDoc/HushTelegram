@@ -897,11 +897,30 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_red_deleted_label", FALSE);
 
     /**
+     * A kept message's whole bubble shows at half strength
+     * ({@link app.hushtelegram.extension.telegram.misc.KeptLook}).
+     */
+    public static final BooleanSetting FADE_DELETED =
+            new BooleanSetting("hushtelegram_fade_deleted", FALSE);
+
+    /** The word a kept message carries next to its time. Empty keeps "deleted". */
+    public static final StringSetting DELETED_MARK =
+            new StringSetting("hushtelegram_deleted_mark", "");
+
+    /** The word an edited message carries next to its time, on this phone only. Empty keeps Telegram's. */
+    public static final StringSetting EDITED_MARK =
+            new StringSetting("hushtelegram_edited_mark", "");
+
+    /**
      * With {@link #KEEP_DELETED_MESSAGES} on, your own messages stay too when their deletion comes from
      * the server, such as the other person deleting the whole chat for both of you (#82).
      */
     public static final BooleanSetting KEEP_OWN_DELETED =
             new BooleanSetting("hushtelegram_keep_own_deleted", FALSE);
+
+    /** With {@link #KEEP_DELETED_MESSAGES} on, a message a bot sent still goes when it's deleted. */
+    public static final BooleanSetting KEEP_DELETED_SKIP_BOTS =
+            new BooleanSetting("hushtelegram_keep_deleted_skip_bots", FALSE);
 
     /**
      * Days a kept deleted message stays before it goes to Telegram's own deletion, 0 to keep them

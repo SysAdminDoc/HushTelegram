@@ -101,6 +101,7 @@ final class Sketches {
         put(sketches, Settings.CHAT_MEDIA_BUTTON, Sketches::mediaButton);
         put(sketches, Settings.KEEP_DELETED_MESSAGES, Sketches::deletedMessages);
         put(sketches, Settings.RED_DELETED_LABEL, Sketches::redDeleted);
+        put(sketches, Settings.FADE_DELETED, Sketches::fadedDeleted);
         put(sketches, Settings.HIDE_RECORD_BUTTON, Sketches::recordButton);
         put(sketches, Settings.MESSAGE_MENU_GROUP, Sketches::menuGroup);
         put(sketches, Settings.MESSAGE_MENU_READ_AS_TEXT, Sketches::readAsText);
@@ -1221,6 +1222,16 @@ final class Sketches {
         bubble(p, 0.14f, 0.7f, 2, false, p.palette.quiet);
         bubble(p, 0.32f, 0.6f, 2, false, p.palette.quiet);
         p.text(0.4f, 0.392f, 0.2f, on ? p.palette.changed : p.palette.quiet);
+        bubble(p, 0.48f, 0.5f, 1, true, p.palette.quiet);
+        composer(p);
+    }
+
+    /** A kept message with its deleted mark: at full strength like its neighbors, or the whole bubble faded. */
+    private static void fadedDeleted(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        bubble(p, 0.14f, 0.7f, 2, false, p.palette.quiet);
+        bubble(p, 0.32f, 0.6f, 2, false, on ? p.palette.quieter : p.palette.quiet);
+        p.text(0.4f, 0.392f, 0.2f, on ? p.palette.quieter : p.palette.changed);
         bubble(p, 0.48f, 0.5f, 1, true, p.palette.quiet);
         composer(p);
     }

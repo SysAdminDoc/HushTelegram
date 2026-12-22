@@ -320,10 +320,14 @@ public class SettingsNavigationTest {
         assertEquals(position(Settings.HIDE_BY_KEYWORD.key) + 1, position(FilterEditor.GROUPS));
         assertEquals(position(FilterEditor.GROUPS) + 1, position(FilterEditor.CHANNELS));
         assertEquals(position(Settings.KEEP_DELETED_MESSAGES.key) + 1, position(Settings.RED_DELETED_LABEL.key));
-        assertEquals(position(Settings.RED_DELETED_LABEL.key) + 1, position(HushTelegramPreferenceFragment.CLEAR_KEPT));
+        assertEquals(position(Settings.RED_DELETED_LABEL.key) + 1, position(Settings.FADE_DELETED.key));
+        assertEquals(position(Settings.FADE_DELETED.key) + 1, position(MarkEditor.DELETED_KEY));
+        assertEquals(position(MarkEditor.DELETED_KEY) + 1, position(MarkEditor.EDITED_KEY));
+        assertEquals(position(MarkEditor.EDITED_KEY) + 1, position(HushTelegramPreferenceFragment.CLEAR_KEPT));
         assertEquals(position(HushTelegramPreferenceFragment.CLEAR_KEPT) + 1, position(HushTelegramPreferenceFragment.KEPT_DAYS_ROW));
         assertEquals(position(HushTelegramPreferenceFragment.KEPT_DAYS_ROW) + 1, position(Settings.KEEP_OWN_DELETED.key));
-        assertEquals(position(Settings.KEEP_OWN_DELETED.key) + 1, position(Settings.KEEP_EDIT_HISTORY.key));
+        assertEquals(position(Settings.KEEP_OWN_DELETED.key) + 1, position(Settings.KEEP_DELETED_SKIP_BOTS.key));
+        assertEquals(position(Settings.KEEP_DELETED_SKIP_BOTS.key) + 1, position(Settings.KEEP_EDIT_HISTORY.key));
         assertEquals(position(Settings.KEEP_EDIT_HISTORY.key) + 1, position(HushTelegramPreferenceFragment.EDIT_MEDIA_ROW));
         assertEquals(position(HushTelegramPreferenceFragment.EDIT_MEDIA_ROW) + 1, position(HushTelegramPreferenceFragment.EDIT_KINDS_ROW));
         assertEquals(position(HushTelegramPreferenceFragment.EDIT_KINDS_ROW) + 1, position(HushTelegramPreferenceFragment.EDITS_KEPT_ROW));

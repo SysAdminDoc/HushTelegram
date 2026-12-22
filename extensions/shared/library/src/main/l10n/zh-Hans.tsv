@@ -3435,3 +3435,37 @@ Your phone's monospace	手机的等宽字体
 Telegram's Roboto Mono	Telegram 自带的 Roboto Mono
 # context: Code font choice: a fixed-width font with serifs, like an old typewriter
 Typewriter	打字机
+# context: Switch title on the Conversations page, under Show deleted in red
+Fade deleted messages	淡化已删除消息
+# context: Under the Fade deleted messages switch: the bubble is drawn half transparent
+A kept message's whole bubble shows at half strength, so you can tell it apart at a glance. A chat that's open changes once you open it again. Works with Keep deleted messages on.	保留消息的整个气泡以半透明显示，一眼就能分辨。已打开的聊天会在重新打开后变化。在“保留已删除消息”开启时生效.
+# context: Switch title under Keep my messages too: deleted messages that a bot sent aren't kept
+Leave out messages from bots	不保留机器人的消息
+# context: Under the Leave out messages from bots switch
+A message a bot sent goes when it's deleted, the way Telegram does it. Bots often clean up after themselves, so this keeps those out of your chats. Messages already kept stay. Works with Keep deleted messages on.	机器人发送的消息被删除后会消失，与 Telegram 的做法一致。机器人常会清理自己的消息，这样它们就不会留在你的聊天中。已保留的消息不受影响。在“保留已删除消息”开启时生效.
+# context: Row title: the word a kept message shows next to its time in place of deleted
+Your word for deleted	自定义“已删除”文字
+# context: Row title: the word an edited message shows next to its time in place of Telegram's own (EditedMessage)
+Your word for edited	自定义“已编辑”文字
+# context: Under Your word for edited; %1$s is the word typed in
+Edited messages say %1$s next to their time, on this phone only. Tap to change it.	编辑过的消息会在时间旁显示 %1$s，仅在这部手机上显示。点按以更改.
+# context: Under Your word for edited while no word is typed in
+Type what an edited message says next to its time in place of Telegram's word. Only this phone shows it.	输入编辑过的消息在时间旁显示的文字，代替 Telegram 的用词。只有这部手机会显示.
+# context: Under Your word for deleted; %1$s is the word typed in
+Kept messages say %1$s next to their time. Tap to change it.	保留的消息会在时间旁显示 %1$s。点按以更改.
+# context: Under Your word for deleted while no word is typed in; deleted is the label a kept message carries
+Type what a kept message says next to its time in place of deleted.	输入保留的消息在时间旁显示的文字，代替“已删除”.
+# context: Hint in the empty box of the editors for both words
+A word or an emoji	一个词或表情
+# context: In the editor of Your word for edited, above the box
+Shown next to the time of a message Telegram marks as edited. Only this phone shows it, and it works with Keep deleted messages off too. Leave it empty to keep Telegram's word. A chat that's open changes once you open it again.	显示在 Telegram 标记为已编辑的消息的时间旁。只有这部手机会显示，“保留已删除消息”关闭时也有效。留空则保留 Telegram 的用词。已打开的聊天会在重新打开后变化.
+# context: In the editor of Your word for deleted, above the box
+Shown next to the time of a message Keep deleted messages kept. Leave it empty to say deleted. A chat that's open changes once you open it again.	显示在“保留已删除消息”所保留的消息的时间旁。留空则显示“已删除”。已打开的聊天会在重新打开后变化.
+# context: Short message when either word couldn't be saved
+Couldn't save the word. Try again in a moment.	无法保存文字。请稍后再试.
+# context: Part of a list in the patch report: what this build is missing
+kept messages drawn faded	淡化显示保留的消息
+# context: Part of a list in the patch report: what this build is missing
+your own word for edited	自定义的“已编辑”文字
+# context: Part of a list in the patch report: what this build is missing
+leaving bot messages out	不保留机器人的消息
