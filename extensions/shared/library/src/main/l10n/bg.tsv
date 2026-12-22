@@ -3511,3 +3511,5 @@ Hide Telegram from screenshots	Скриване на Telegram от екранн�
 Screenshots are blocked, and screen recordings, casts, shared screens and the recent apps list show a blank screen instead of Telegram. It overrides Allow screenshots. Notifications and the keyboard aren't covered.	Екранните снимки са блокирани, а записите на екрана, предаването към друг екран, споделеният екран и списъкът със скорошни приложения показват празен екран вместо Telegram. Има предимство пред разрешаването на екранни снимки. Известията и клавиатурата не се скриват.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding Telegram from screenshots	скриване на Telegram от екранни снимки
+# context: Hide messages by keyword, in the list editor's help text. @username is a Telegram account name written alone on a filter line
+A line that's only an @username also hides messages with a link or button that opens it.	Ред, който е само @потребителско име, скрива и съобщенията с връзка или бутон, който го отваря.

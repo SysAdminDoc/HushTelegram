@@ -89,10 +89,7 @@ final class FilterFromMessage {
             ArrayList<Integer> ids = new ArrayList<>();
             for (Object each : batch) {
                 // A live location stays: the deleted notice would end its sharing on this screen.
-                if (HiddenMessages.hideable(each) && MessageFilters.hides(MessageFilters.chat(each), MessageFilters.out(each),
-                        MessageFilters.post(each), MessageFilters.text(each))) {
-                    ids.add(MessageMenu.id(each));
-                }
+                if (HiddenMessages.hideable(each) && MessageFilters.hidesMessage(each)) ids.add(MessageMenu.id(each));
             }
             if (!ids.isEmpty()) HiddenMessages.vanish(message, ids);
         } catch (Throwable failure) {

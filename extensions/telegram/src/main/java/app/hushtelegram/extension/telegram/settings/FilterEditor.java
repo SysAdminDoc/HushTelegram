@@ -128,6 +128,7 @@ final class FilterEditor {
         field.setText(list.savedValue());
         EditorForm form = new EditorForm(field.getContext(), L10n.t("Text on a line matches wherever it appears in a message. A line in slashes, like "
                 + "/crypto|airdrop/, is a regular expression. Case doesn't matter.") + " "
+                + L10n.t("A line that's only an @username also hides messages with a link or button that opens it.") + " "
                 + L10n.t("Try a message below to see which line would hide it. It isn't saved anywhere."));
         form.add(field, L10n.t("One filter a line"));
 

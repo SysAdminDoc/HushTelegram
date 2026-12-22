@@ -3512,3 +3512,5 @@ Hide Telegram from screenshots	Ocultar o Telegram das capturas de tela
 Screenshots are blocked, and screen recordings, casts, shared screens and the recent apps list show a blank screen instead of Telegram. It overrides Allow screenshots. Notifications and the keyboard aren't covered.	As capturas são bloqueadas, e gravações, transmissões, telas compartilhadas e a lista de apps recentes mostram uma tela vazia no lugar do Telegram. Tem prioridade sobre Permitir capturas de tela. As notificações e o teclado não são ocultados.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding Telegram from screenshots	ocultar o Telegram das capturas de tela
+# context: Hide messages by keyword, in the list editor's help text. @username is a Telegram account name written alone on a filter line
+A line that's only an @username also hides messages with a link or button that opens it.	Uma linha só com um @usuário também oculta mensagens com um link ou botão que o abre.

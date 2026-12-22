@@ -383,7 +383,7 @@ public final class PickedFilters {
     }
 
     @Nullable
-    private static Object get(Object owner, String name) throws IllegalAccessException {
+    static Object get(Object owner, String name) throws IllegalAccessException {
         Field field = field(owner.getClass(), name);
         return field == null ? null : field.get(owner);
     }

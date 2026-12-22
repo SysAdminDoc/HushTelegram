@@ -3515,3 +3515,5 @@ Hide Telegram from screenshots	在截屏中隐藏 Telegram
 Screenshots are blocked, and screen recordings, casts, shared screens and the recent apps list show a blank screen instead of Telegram. It overrides Allow screenshots. Notifications and the keyboard aren't covered.	截屏会被阻止，录屏、投屏、共享屏幕和最近应用列表中只显示空白画面，不显示 Telegram。此开关优先于“允许截屏”。通知和键盘不受影响.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding Telegram from screenshots	在截屏中隐藏 Telegram
+# context: Hide messages by keyword, in the list editor's help text. @username is a Telegram account name written alone on a filter line
+A line that's only an @username also hides messages with a link or button that opens it.	只写一个 @用户名 的行，也会隐藏带有打开该用户名的链接或按钮的消息.
