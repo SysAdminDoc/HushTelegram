@@ -135,7 +135,8 @@ val disableAnalyticsPatch = bytecodePatch(
         " tap on Premium screens, and keeps the camera from reporting your phone's maker and model. " +
         "Messages, calls and notifications work as before. On by default. Turn it off in " +
         "HushTelegram settings > Privacy, where Receive only mode, Power off accounts, Instant lock, Don't notify " +
-        "contacts and Duress passcode also live, all off by default.",
+        "contacts and Duress passcode also live, all off by default. Telegram can see most of these, and those " +
+        "have a red ! in settings.",
     default = true,
 ) {
     category("Privacy")
