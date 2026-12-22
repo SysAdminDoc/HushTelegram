@@ -3755,3 +3755,29 @@ Add Combine to the selection bar	Seçim çubuğuna Birleştir ekle
 Puts the text of the messages you select in the message box as one draft, oldest first and each on its own line, after anything you typed. Nothing is sent or deleted. Not in secret chats.	Seçtiğin mesajların metnini, en eskisi önce ve her biri kendi satırında olacak şekilde, yazdıklarının ardına tek bir taslak olarak mesaj kutusuna koyar. Hiçbir şey gönderilmez veya silinmez. Gizli sohbetlerde çalışmaz.
 # context: names a part of the patch in a list of what this build has or is missing
 combining messages in the message box	mesajları birleştirme
+# context: Item in the message box's text menu, next to Cut and Copy. %1$s is the service's name, such as Google.
+Translate with %1$s	%1$s ile çevir
+# context: Item in the same menu and a button after a translation took the typed text's place: the first text comes back
+Put back my text	Metnimi geri getir
+# context: Title of the sheet that shows the translation of what was typed
+Your text, translated	Metnin, çevrilmiş hali
+# context: Under that title. %1$s is the service's name. Use this is the button below.
+From %1$s. Your text changes only if you tap Use this.	Kaynak: %1$s. Metnin yalnızca Bunu kullan'a dokunursan değişir.
+# context: Line in that sheet that opens the language list. %1$s is a language.
+Into %1$s. Tap to change.	Dil: %1$s. Değiştirmek için dokun.
+# context: Button in that sheet: the translation takes the typed text's place
+Use this	Bunu kullan
+Some of your formatting didn't come through.	Biçimlendirmenin bir kısmı korunamadı.
+The translation is the same as your text.	Çeviri metninle aynı.
+The spoiler in your text can't be kept private, so nothing was sent.	Metnindeki spoiler gizli tutulamıyor, bu yüzden hiçbir şey gönderilmedi.
+The service changed words that have to stay as they are. Try again.	Hizmet, aynı kalması gereken kelimeleri değiştirdi. Tekrar dene.
+Your text changed, so it stays as it is.	Metnin değişti, olduğu gibi kalıyor.
+That's too much text. Shorten it and try again.	Metin çok uzun. Kısaltıp tekrar dene.
+Stopped. Your text is as you left it.	Durduruldu. Metnin olduğu gibi.
+Translate what I type	Yazdıklarımı çevir
+Adds Translate to the message box's text menu while Translate with an outside service is on. Tap the cursor or hold a word to find it. You see the translation before it replaces anything. Not in secret chats.	Harici bir hizmetle çevir açıkken mesaj kutusunun metin menüsüne Çevir ekler. Bulmak için imlece dokun veya bir kelimeyi basılı tut. Çeviriyi, hiçbir şeyin yerini almadan önce görürsün. Gizli sohbetlerde çalışmaz.
+Translate what I type into	Yazdıklarımın çeviri dili
+# context: In a backup's preview, where a language would be: nobody has picked one
+Not picked yet	Henüz seçilmedi
+# context: names a part of the patch in a list of what this build has or is missing
+translating typed text	yazılan metni çevirme

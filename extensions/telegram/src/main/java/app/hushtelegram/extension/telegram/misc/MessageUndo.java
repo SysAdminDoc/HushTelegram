@@ -223,7 +223,7 @@ final class MessageUndo implements TextWatcher, ActionMode.Callback {
     }
 
     /** Part of [text] with its formatting, without the marks a keyboard puts on the word it's still working on. */
-    private static CharSequence copy(CharSequence text, int start, int end) {
+    static CharSequence copy(CharSequence text, int start, int end) {
         if (start == end) return "";
         SpannableStringBuilder part = new SpannableStringBuilder(text, start, end);
         for (Object span : part.getSpans(0, part.length(), Object.class)) {
@@ -266,6 +266,8 @@ final class MessageUndo implements TextWatcher, ActionMode.Callback {
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.NORMAL_PASTE, "undo menu", failure);
         }
+        // A box takes one callback for each of its two menus, so the translation's items come in here too.
+        TranslateTyped.addItems(box, menu, (selecting ? LAST : FIRST) + 2);
         return true;
     }
 
@@ -277,6 +279,10 @@ final class MessageUndo implements TextWatcher, ActionMode.Callback {
     @Override
     public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
         int id = item.getItemId();
+        if (TranslateTyped.clicked(box, id)) {
+            mode.finish();
+            return true;
+        }
         if (id != UNDO && id != REDO) return false;
         try {
             // An item left in an open menu after the switch went off is still ours, and does nothing.

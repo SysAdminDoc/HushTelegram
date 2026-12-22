@@ -1650,6 +1650,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     L10n.t("Puts a small Translated under each message shown in another language. "
                             + "Show original in the message's menu brings the first text back either way. "
                             + "A message already on screen changes the next time you open its chat.")));
+            if (PatchFamily.Capability.TRANSLATE_TYPED.installed()) {
+                on(pages, PatchFamily.OUTSIDE_TRANSLATE).addPreference(toggle(context, Settings.TRANSLATE_TYPED, L10n.t("Translate what I type"),
+                        L10n.t("Adds Translate to the message box's text menu while Translate with an outside service is on. "
+                                + "Tap the cursor or hold a word to find it. You see the translation before it replaces anything. "
+                                + "Not in secret chats.")));
+            }
         }
     }
 

@@ -674,6 +674,13 @@ public final class OutsideTranslate {
 
     // The service: Google's web translate, or an AI service with the person's own key.
 
+    /** Another number once the service is saved again or the switch goes off, so a request can tell it's not wanted any more. */
+    static int generation() {
+        synchronized (LOCK) {
+            return generation;
+        }
+    }
+
     /** The saved service. Read once, then kept until it's saved again. */
     public static AiTranslate.Service service() {
         synchronized (LOCK) {

@@ -11,13 +11,16 @@ import app.morphe.util.names.addInstructions
 import app.morphe.util.names.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.telegram.misc.extension.EXTENSION_PACKAGE
+import app.morphe.patches.telegram.misc.extension.enableCapability
 import app.morphe.patches.telegram.misc.extension.enableStatus
+import app.morphe.patches.telegram.misc.extension.patchLog
 import app.morphe.patches.telegram.misc.extension.requireParameterIntact
 import app.morphe.patches.telegram.misc.extension.requireStatusMethod
 import app.morphe.patches.telegram.misc.extension.requireThisIntact
@@ -141,6 +144,7 @@ val outsideTranslatePatch = bytecodePatch(
     description = "Adds Translate here to a message's menu and Translate this chat to a chat's menu. Text you turn on goes " +
         "to Google's web translate, or to an AI service with your own key if you set one, one message at a time, and " +
         "nothing is sent before that. With an AI service, a How to translate box lets you say how you want it done. " +
+        "Translate what I type adds the same service to the message box's text menu and shows you the translation before it replaces your text. " +
         "Telegram's own translation and its Premium checks stay as they are. Starts off. " +
         "Turn it on in HushTelegram settings > Conversations.",
     default = true,
@@ -149,7 +153,14 @@ val outsideTranslatePatch = bytecodePatch(
     dependsOn(settingsPatch, telegramExtensionPatch)
     compatibleWith(*AppCompatibilities.telegram())
     execute {
+        requireStatusMethod("translateTyped")
         val site = resolveOutsideTranslate()
+        val typed = try {
+            resolveTranslateTyped()
+        } catch (unfit: PatchException) {
+            patchLog.warning("$NAME: ${unfit.message}. Translate what I type is left out.")
+            null
+        }
         // Assembled on copies first, so a refusal leaves the app untouched.
         site.insertShow(MutableMethod(ImmutableMethod.of(site.update)))
         site.insertFill(MutableMethod(ImmutableMethod.of(site.fill)))
@@ -162,6 +173,10 @@ val outsideTranslatePatch = bytecodePatch(
         site.insertChosen(site.choose)
         site.insertHeaderMenu(site.visibility)
         site.insertHeaderClick(site.delegate)
+        typed?.let {
+            it.insert(this)
+            enableCapability("translateTyped")
+        }
         enableStatus("outsideTranslate")
     }
 }

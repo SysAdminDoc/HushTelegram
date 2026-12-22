@@ -3755,3 +3755,29 @@ Add Combine to the selection bar	在选择栏中添加合并
 Puts the text of the messages you select in the message box as one draft, oldest first and each on its own line, after anything you typed. Nothing is sent or deleted. Not in secret chats.	把你选中的消息文字作为一条草稿放进消息框,从最早的开始,每条一行,接在你已输入的内容后面。不会发送或删除任何内容。不适用于私密聊天.
 # context: names a part of the patch in a list of what this build has or is missing
 combining messages in the message box	合并消息
+# context: Item in the message box's text menu, next to Cut and Copy. %1$s is the service's name, such as Google.
+Translate with %1$s	用 %1$s 翻译
+# context: Item in the same menu and a button after a translation took the typed text's place: the first text comes back
+Put back my text	恢复我的文字
+# context: Title of the sheet that shows the translation of what was typed
+Your text, translated	你的文字译文
+# context: Under that title. %1$s is the service's name. Use this is the button below.
+From %1$s. Your text changes only if you tap Use this.	来自 %1$s。只有点按“使用”才会更改你的文字.
+# context: Line in that sheet that opens the language list. %1$s is a language.
+Into %1$s. Tap to change.	语言:%1$s。点按可更改.
+# context: Button in that sheet: the translation takes the typed text's place
+Use this	使用
+Some of your formatting didn't come through.	部分格式未能保留.
+The translation is the same as your text.	译文和你的文字一样.
+The spoiler in your text can't be kept private, so nothing was sent.	你文字中的剧透内容无法保密,因此没有发送任何内容.
+The service changed words that have to stay as they are. Try again.	服务更改了必须保持原样的文字。请重试.
+Your text changed, so it stays as it is.	你的文字已改动,因此保持原样.
+That's too much text. Shorten it and try again.	文字太长。请缩短后重试.
+Stopped. Your text is as you left it.	已停止。你的文字没有变化.
+Translate what I type	翻译我输入的内容
+Adds Translate to the message box's text menu while Translate with an outside service is on. Tap the cursor or hold a word to find it. You see the translation before it replaces anything. Not in secret chats.	开启“使用外部服务翻译”时,在消息框的文字菜单中加入翻译。点按光标或长按一个词即可看到。译文会先显示给你看,再替换内容。不适用于私密聊天.
+Translate what I type into	我输入的内容翻译为
+# context: In a backup's preview, where a language would be: nobody has picked one
+Not picked yet	尚未选择
+# context: names a part of the patch in a list of what this build has or is missing
+translating typed text	翻译输入的文字

@@ -54,6 +54,12 @@ internal fun messageBoxHosts(build: File): List<ClassDef> = MESSAGE_BOX_HOSTS.ho
     (FixtureDex.classes(build, boxes + editors + fields + built + setOf(BOLD_CURSOR)).values + makers).distinctBy { it.type }
 }
 
+/** The two editors that paste HTML; the message box's own is one level further down. */
+internal fun pasteHosts(build: File): List<ClassDef> {
+    val have = messageBoxHosts(build).map { it.type }.toSet()
+    return FixtureDex.classesWhere(build, { true }) { it.origName == "onTextContextMenuItem" }.filter { it.type !in have }
+}
+
 /** Where Telegram makes its text editor, and how the patch tells a caption's field from a name's. */
 class MessageBoxFixtureTest {
     private fun Method.code() = controlBody().filter { it.opcode != Opcode.NOP }.map { listOf(it.opcode, it.namedRegisters(), it.controlRef()) }
@@ -106,12 +112,6 @@ class MessageBoxFixtureTest {
                 assertEquals("${build.name}: plain paste is", true, context.answers("normalPaste"))
             }
         }
-    }
-
-    /** The two editors that paste HTML; the message box's own is one level further down. */
-    private fun pasteHosts(build: File): List<ClassDef> {
-        val have = messageBoxHosts(build).map { it.type }.toSet()
-        return FixtureDex.classesWhere(build, { true }) { it.origName == "onTextContextMenuItem" }.filter { it.type !in have }
     }
 
     private fun BytecodePatchContext.kind() = tgMutableClassDefBy(MESSAGE_BOX).methods.single { it.origName == "holderKind" }

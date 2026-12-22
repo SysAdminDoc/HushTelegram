@@ -54,6 +54,7 @@ public final class AiTranslate {
 
     /** The service as saved. An empty key means Google's web translate is used instead. */
     public static final class Service {
+        private static final String GOOGLE_NAME = "Google";
         static final Service GOOGLE = new Service(DEFAULT_ADDRESS, DEFAULT_MODEL, "", "");
 
         public final String address;
@@ -76,6 +77,11 @@ public final class AiTranslate {
 
         public boolean enabled() {
             return !key.isEmpty();
+        }
+
+        /** Whose translation it is, for the places that name the service before a text goes there. */
+        public String name() {
+            return enabled() ? host() : GOOGLE_NAME;
         }
 
         /** The service's host name, for the settings row. Never the key. */

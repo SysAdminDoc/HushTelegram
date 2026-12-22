@@ -2551,6 +2551,23 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Translating what's typed has its own switch under the translation service, off at first. */
+    @Test
+    public void theTranslateWhatITypeRowIsOffAndOnlyOnBuildsThatCanFillTheMessageBox() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.OUTSIDE_TRANSLATE);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.TRANSLATE_TYPED);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference row = (SwitchPreference) pageOf(controller).findPreference(Settings.TRANSLATE_TYPED.key);
+            assertEquals("Translate what I type", String.valueOf(row.getTitle()));
+            assertTrue(String.valueOf(row.getSummary()).contains("You see the translation before it replaces anything."));
+            assertFalse(row.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(Settings.TRANSLATE_TYPED.key));
+        }
+    }
+
     /** Combine into my message box has its own switch, off at first, on builds that wrote its stubs. */
     @Test
     public void theCombineRowIsOffAndOnlyOnBuildsThatCanFillTheMessageBox() throws Exception {

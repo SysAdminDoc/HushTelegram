@@ -214,6 +214,7 @@ public final class SettingsStatus {
     public static boolean sendSilently() { return false; }
     public static boolean askBeforeCommand() { return false; }
     public static boolean outsideTranslate() { return false; }
+    public static boolean translateTyped() { return false; }
     public static boolean hideChannelButtons() { return false; }
     public static boolean hideChannelMute() { return false; }
     public static boolean hideChannelShare() { return false; }

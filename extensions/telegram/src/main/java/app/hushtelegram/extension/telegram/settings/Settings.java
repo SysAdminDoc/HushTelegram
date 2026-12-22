@@ -1204,6 +1204,18 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting TRANSLATE_MARK =
             new BooleanSetting("hushtelegram_translate_mark", TRUE);
 
+    /** The message box's text menu translates what's typed, shown first and swapped in on a tap. Off by default. */
+    public static final BooleanSetting TRANSLATE_TYPED =
+            new BooleanSetting("hushtelegram_translate_typed", FALSE);
+
+    /**
+     * The language what's typed is translated into, one of
+     * {@link app.hushtelegram.extension.telegram.misc.TranslateTarget#LANGUAGES}. Empty until the
+     * person picks one, which the first use asks for.
+     */
+    public static final StringSetting TRANSLATE_TYPED_TARGET =
+            new StringSetting("hushtelegram_translate_typed_target", "");
+
     /** Search, Direct messages and Info leave the bar at the bottom of a channel. Mute and Join stay. */
     public static final BooleanSetting HIDE_CHANNEL_BUTTONS =
             new BooleanSetting("hushtelegram_hide_channel_buttons", FALSE);

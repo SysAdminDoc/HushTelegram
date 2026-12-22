@@ -49,28 +49,7 @@ public final class AssistantSheet {
     public static AlertDialog show(Activity activity, Assistant.Question question) {
         Context themed = HushTelegramPreferenceFragment.themed(activity);
         ScreenColors colors = ScreenColors.DEFAULT;
-        LinearLayout column = new LinearLayout(themed);
-        column.setOrientation(LinearLayout.VERTICAL);
-        column.setPaddingRelative(dp(themed, 24), dp(themed, 10), dp(themed, 24), dp(themed, 20));
-        column.setAccessibilityPaneTitle(question.title());
-
-        // The grip that says it's a sheet. Decoration only.
-        View grip = new View(themed);
-        GradientDrawable bar = new GradientDrawable();
-        bar.setColor(colors.divider);
-        bar.setCornerRadius(dp(themed, 2));
-        grip.setBackground(bar);
-        grip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams gripSize = new LinearLayout.LayoutParams(dp(themed, 36), dp(themed, 4));
-        gripSize.gravity = Gravity.CENTER_HORIZONTAL;
-        gripSize.bottomMargin = dp(themed, 18);
-        column.addView(grip, gripSize);
-
-        TextView heading = line(themed, TITLE, 20, colors.title);
-        heading.setText(question.title());
-        heading.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        heading.setAccessibilityHeading(true);
-        column.addView(heading, wide(themed, 0));
+        LinearLayout column = column(themed, question.title(), colors);
 
         TextView from = line(themed, FROM, 14, colors.summary);
         from.setText(L10n.f("From %1$s. Only you can see this.", L10n.isolate(question.serviceName())));
@@ -145,35 +124,7 @@ public final class AssistantSheet {
             if (question.draft(activity, answer[0])) dialog.dismiss();
         });
 
-        // A dialog that goes with its screen never says it was dismissed, so its view leaving counts too.
-        dialog.setOnDismissListener(gone -> question.cancel());
-        column.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override public void onViewAttachedToWindow(View view) {}
-
-            @Override public void onViewDetachedFromWindow(View view) {
-                question.cancel();
-            }
-        });
-        dialog.setCanceledOnTouchOutside(true);
-        dialog.show();
-        ScreenColors.dialog(dialog);
-        Window window = dialog.getWindow();
-        if (window != null) {
-            GradientDrawable sheet = new GradientDrawable();
-            sheet.setColor(colors.dialog);
-            float round = dp(themed, 20);
-            sheet.setCornerRadii(new float[]{round, round, round, round, 0, 0, 0, 0});
-            window.setBackgroundDrawable(sheet);
-            window.setGravity(Gravity.BOTTOM);
-            window.setLayout(ScreenColors.sheetWidth(themed), ViewGroup.LayoutParams.WRAP_CONTENT);
-            window.setWindowAnimations(android.R.style.Animation_InputMethod);
-            // A chat that can't be screenshotted stays that way under its answer.
-            if ((activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) != 0) {
-                window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            }
-        }
-        // The dialog's own frame keeps a margin round a custom view; the sheet's text has its own.
-        if (column.getParent() instanceof ViewGroup) ((ViewGroup) column.getParent()).setPadding(0, 0, 0, 0);
+        dock(activity, dialog, column, colors, question::cancel);
         from.setTextColor(colors.summary);
 
         if (question.needsNotice()) {
@@ -191,14 +142,75 @@ public final class AssistantSheet {
         return dialog;
     }
 
-    private static void say(TextView status, String what, int color) {
+    /** A sheet's column, with the grip and [title] at its top. */
+    static LinearLayout column(Context themed, String title, ScreenColors colors) {
+        LinearLayout column = new LinearLayout(themed);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setPaddingRelative(dp(themed, 24), dp(themed, 10), dp(themed, 24), dp(themed, 20));
+        column.setAccessibilityPaneTitle(title);
+
+        // The grip that says it's a sheet. Decoration only.
+        View grip = new View(themed);
+        GradientDrawable bar = new GradientDrawable();
+        bar.setColor(colors.divider);
+        bar.setCornerRadius(dp(themed, 2));
+        grip.setBackground(bar);
+        grip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams gripSize = new LinearLayout.LayoutParams(dp(themed, 36), dp(themed, 4));
+        gripSize.gravity = Gravity.CENTER_HORIZONTAL;
+        gripSize.bottomMargin = dp(themed, 18);
+        column.addView(grip, gripSize);
+
+        TextView heading = line(themed, TITLE, 20, colors.title);
+        heading.setText(title);
+        heading.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        heading.setAccessibilityHeading(true);
+        column.addView(heading, wide(themed, 0));
+        return column;
+    }
+
+    /** Shows [dialog], whose view is [column], along the bottom of [activity]. [gone] runs once it's gone, however it went. */
+    static void dock(Activity activity, AlertDialog dialog, View column, ScreenColors colors, Runnable gone) {
+        // A dialog that goes with its screen never says it was dismissed, so its view leaving counts too.
+        dialog.setOnDismissListener(dismissed -> gone.run());
+        column.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View view) {}
+
+            @Override public void onViewDetachedFromWindow(View view) {
+                gone.run();
+            }
+        });
+        dialog.setCanceledOnTouchOutside(true);
+        dialog.show();
+        ScreenColors.dialog(dialog);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            Context themed = column.getContext();
+            GradientDrawable sheet = new GradientDrawable();
+            sheet.setColor(colors.dialog);
+            float round = dp(themed, 20);
+            sheet.setCornerRadii(new float[]{round, round, round, round, 0, 0, 0, 0});
+            window.setBackgroundDrawable(sheet);
+            window.setGravity(Gravity.BOTTOM);
+            window.setLayout(ScreenColors.sheetWidth(themed), ViewGroup.LayoutParams.WRAP_CONTENT);
+            window.setWindowAnimations(android.R.style.Animation_InputMethod);
+            // A chat that can't be screenshotted stays that way under its answer.
+            if ((activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) != 0) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+        }
+        // The dialog's own frame keeps a margin round a custom view; the sheet's text has its own.
+        if (column.getParent() instanceof ViewGroup) ((ViewGroup) column.getParent()).setPadding(0, 0, 0, 0);
+    }
+
+    static void say(TextView status, String what, int color) {
         status.setTextColor(color);
         status.setText(what);
         status.setVisibility(what.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     /** Shows [shown] of [all] and nothing else. */
-    private static void only(View[] all, View... shown) {
+    static void only(View[] all, View... shown) {
         for (View each : all) {
             boolean show = false;
             for (View one : shown) show |= one == each;
@@ -206,7 +218,7 @@ public final class AssistantSheet {
         }
     }
 
-    private static TextView line(Context context, String tag, int size, int color) {
+    static TextView line(Context context, String tag, int size, int color) {
         TextView line = new TextView(context);
         line.setTag(tag);
         line.setTextColor(color);
@@ -214,7 +226,7 @@ public final class AssistantSheet {
         return line;
     }
 
-    private static TextView pill(Context context, String tag, String label, ScreenColors colors) {
+    static TextView pill(Context context, String tag, String label, ScreenColors colors) {
         TextView pill = line(context, tag, 16, colors.onAccent);
         pill.setText(label);
         pill.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -227,25 +239,30 @@ public final class AssistantSheet {
         shape.setCornerRadius(dp(context, 24));
         shape.setStroke(dp(context, 2), colors.interactionOutline(colors.accent));
         pill.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.onAccent), shape, null).mutate());
-        pill.setFocusable(true);
-        pill.setClickable(true);
-        pill.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+        button(pill);
+        return pill;
+    }
+
+    /** Text that's tapped, read out as the button it is. */
+    static void button(TextView text) {
+        text.setFocusable(true);
+        text.setClickable(true);
+        text.setAccessibilityDelegate(new View.AccessibilityDelegate() {
             @Override
             public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(host, info);
                 info.setClassName(Button.class.getName());
             }
         });
-        return pill;
     }
 
-    private static LinearLayout.LayoutParams wide(Context context, int above) {
+    static LinearLayout.LayoutParams wide(Context context, int above) {
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         size.topMargin = dp(context, above);
         return size;
     }
 
-    private static int dp(Context context, int value) {
+    static int dp(Context context, int value) {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value,
                 context.getResources().getDisplayMetrics()));
     }

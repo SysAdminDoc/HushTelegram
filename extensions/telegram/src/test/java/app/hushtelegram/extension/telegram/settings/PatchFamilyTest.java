@@ -193,6 +193,7 @@ public class PatchFamilyTest {
         Settings.ASK_BEFORE_STICKER.resetToDefault();
         Settings.OUTSIDE_TRANSLATE.resetToDefault();
         Settings.TRANSLATE_MARK.resetToDefault();
+        Settings.TRANSLATE_TYPED.resetToDefault();
         Settings.HIDE_CHANNEL_BUTTONS.resetToDefault();
         Settings.HIDE_CHANNEL_MUTE.resetToDefault();
         Settings.HIDE_CHANNEL_SHARE.resetToDefault();
@@ -291,12 +292,15 @@ public class PatchFamilyTest {
     public void outsideTranslateHasItsOwnOffByDefaultSwitchThatAppliesAtOnce() {
         PatchFamily family = PatchFamily.OUTSIDE_TRANSLATE;
         assertEquals("Translate with an outside service", family.patchName);
-        assertEquals(Arrays.asList(Settings.OUTSIDE_TRANSLATE, Settings.TRANSLATE_MARK), family.switches);
+        assertEquals(Arrays.asList(Settings.OUTSIDE_TRANSLATE, Settings.TRANSLATE_MARK, Settings.TRANSLATE_TYPED), family.switches);
         assertTrue("a translation says it's one unless the note is switched off", Settings.TRANSLATE_MARK.defaultValue);
         assertFalse(Settings.TRANSLATE_MARK.rebootApp);
         assertFalse(Settings.OUTSIDE_TRANSLATE.defaultValue);
         assertFalse(Settings.OUTSIDE_TRANSLATE.rebootApp);
-        assertTrue(family.expectedCapabilities().isEmpty());
+        assertFalse(Settings.TRANSLATE_TYPED.defaultValue);
+        assertFalse(Settings.TRANSLATE_TYPED.rebootApp);
+        assertEquals("", Settings.TRANSLATE_TYPED_TARGET.defaultValue);
+        assertEquals(EnumSet.of(PatchFamily.Capability.TRANSLATE_TYPED), family.expectedCapabilities());
         assertOnItsPage(family);
     }
 

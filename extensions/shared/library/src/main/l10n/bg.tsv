@@ -3751,3 +3751,29 @@ Add Combine to the selection bar	Добави „Събери“ в лентат
 Puts the text of the messages you select in the message box as one draft, oldest first and each on its own line, after anything you typed. Nothing is sent or deleted. Not in secret chats.	Слага текста на избраните съобщения в полето за съобщение като една чернова, най-старото първо и всяко на свой ред, след вече написаното. Нищо не се изпраща и не се изтрива. Не работи в тайни чатове.
 # context: names a part of the patch in a list of what this build has or is missing
 combining messages in the message box	събиране на съобщения
+# context: Item in the message box's text menu, next to Cut and Copy. %1$s is the service's name, such as Google.
+Translate with %1$s	Превод с %1$s
+# context: Item in the same menu and a button after a translation took the typed text's place: the first text comes back
+Put back my text	Върни моя текст
+# context: Title of the sheet that shows the translation of what was typed
+Your text, translated	Вашият текст, преведен
+# context: Under that title. %1$s is the service's name. Use this is the button below.
+From %1$s. Your text changes only if you tap Use this.	От %1$s. Вашият текст се променя само ако докоснете „Използвай това“.
+# context: Line in that sheet that opens the language list. %1$s is a language.
+Into %1$s. Tap to change.	Език: %1$s. Докоснете, за да го смените.
+# context: Button in that sheet: the translation takes the typed text's place
+Use this	Използвай това
+Some of your formatting didn't come through.	Част от форматирането ви не се запази.
+The translation is the same as your text.	Преводът е същият като текста ви.
+The spoiler in your text can't be kept private, so nothing was sent.	Спойлерът в текста ви не може да остане скрит, затова нищо не беше изпратено.
+The service changed words that have to stay as they are. Try again.	Услугата промени думи, които трябва да останат същите. Опитайте отново.
+Your text changed, so it stays as it is.	Текстът ви се промени и остава както е.
+That's too much text. Shorten it and try again.	Текстът е твърде дълъг. Съкратете го и опитайте.
+Stopped. Your text is as you left it.	Спряно. Текстът ви е непроменен.
+Translate what I type	Превод на това, което пиша
+Adds Translate to the message box's text menu while Translate with an outside service is on. Tap the cursor or hold a word to find it. You see the translation before it replaces anything. Not in secret chats.	Добавя превод в менюто за текст на полето за съобщение, докато „Превод с външна услуга“ е включен. Докоснете курсора или задръжте дума, за да го намерите. Виждате превода, преди да замени каквото и да е. Не работи в тайни чатове.
+Translate what I type into	Превеждане на това, което пиша, на
+# context: In a backup's preview, where a language would be: nobody has picked one
+Not picked yet	Още не е избран
+# context: names a part of the patch in a list of what this build has or is missing
+translating typed text	превод на въведен текст

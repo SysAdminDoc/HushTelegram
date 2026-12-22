@@ -29,6 +29,7 @@ import java.util.Map;
 
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.Utils;
+import app.hushtelegram.extension.shared.settings.StringSetting;
 import app.hushtelegram.extension.telegram.misc.TranslateTarget;
 
 /**
@@ -56,7 +57,7 @@ public final class TranslateTargetPicker {
      * then its name in the app's language when that's different. Anything that isn't one of the
      * codes reads as Telegram's language.
      */
-    static String label(String code) {
+    public static String label(String code) {
         if (!TranslateTarget.LANGUAGES.containsKey(code)) return L10n.t("Telegram's language");
         String own = TranslateTarget.nativeName(code);
         String app = TranslateTarget.nameIn(code, L10n.locale());
@@ -84,18 +85,24 @@ public final class TranslateTargetPicker {
 
     /** Telegram's language first, then every code in the app language's alphabetical order of its label. */
     static List<String> choices() {
+        List<String> codes = languages();
+        codes.add(0, TranslateTarget.TELEGRAM);
+        return codes;
+    }
+
+    private static List<String> languages() {
         List<String> codes = new ArrayList<>(TranslateTarget.LANGUAGES.keySet());
         Map<String, String> labels = new LinkedHashMap<>();
         for (String code : codes) labels.put(code, label(code));
         Collator order = Collator.getInstance(L10n.locale());
         codes.sort((a, b) -> order.compare(labels.get(a), labels.get(b)));
-        codes.add(0, TranslateTarget.TELEGRAM);
         return codes;
     }
 
     /** Opens the list over the settings page, with the saved language checked. The row's summary follows what's saved. */
     static AlertDialog open(Activity activity, Preference row) {
-        return show(activity, () -> row.setSummary(summary(Settings.TRANSLATE_TARGET.savedValue())));
+        return show(activity, Settings.TRANSLATE_TARGET, choices(),
+                () -> row.setSummary(summary(Settings.TRANSLATE_TARGET.savedValue())));
     }
 
     /**
@@ -103,12 +110,24 @@ public final class TranslateTargetPicker {
      * before the list closes; nothing runs when the list is closed without one.
      */
     public static AlertDialog openInChat(Activity activity, Runnable saved) {
-        return show(activity, saved);
+        return show(activity, Settings.TRANSLATE_TARGET, choices(), saved);
     }
 
-    private static AlertDialog show(Activity activity, Runnable landedThen) {
+    /**
+     * Opens the list for what's typed, which is written in the other person's language. Telegram's own
+     * is rarely that, so there's no such choice.
+     */
+    public static AlertDialog openForTyped(Activity activity, Runnable saved) {
+        return show(activity, Settings.TRANSLATE_TYPED_TARGET, languages(), saved);
+    }
+
+    /** The language what's typed is written in, or that none is picked yet. */
+    static String typedLabel(String code) {
+        return code.isEmpty() ? L10n.t("Not picked yet") : label(code);
+    }
+
+    private static AlertDialog show(Activity activity, StringSetting setting, List<String> all, Runnable landedThen) {
         Context context = HushTelegramPreferenceFragment.themed(activity);
-        List<String> all = choices();
         List<String> shown = new ArrayList<>(all);
         List<String> labels = new ArrayList<>();
         for (String code : all) labels.add(label(code));
@@ -158,12 +177,12 @@ public final class TranslateTargetPicker {
         if (dialog.getWindow() != null) dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         Runnable checkSaved = () -> {
             list.clearChoices();
-            int at = shown.indexOf(saved());
+            int at = shown.indexOf(saved(setting));
             if (at >= 0) list.setItemChecked(at, true);
         };
         checkSaved.run();
         // The saved language opens in view, not a hundred rows down.
-        list.setSelection(Math.max(0, shown.indexOf(saved())));
+        list.setSelection(Math.max(0, shown.indexOf(saved(setting))));
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence text, int start, int before, int count) { }
@@ -185,7 +204,7 @@ public final class TranslateTargetPicker {
             // The dialog's own dimming doesn't reach a list it didn't build, so a second tap can't
             // move the check while the first pick saves.
             list.setEnabled(false);
-            boolean started = HushTelegramPreferenceFragment.save(dialog, () -> Settings.TRANSLATE_TARGET.saveCommitted(code), landed -> {
+            boolean started = HushTelegramPreferenceFragment.save(dialog, () -> setting.saveCommitted(code), landed -> {
                 if (landed) {
                     landedThen.run();
                     dialog.dismiss();
@@ -204,8 +223,8 @@ public final class TranslateTargetPicker {
     }
 
     /** The saved choice, with anything that isn't one read as Telegram's language. */
-    private static String saved() {
-        String saved = Settings.TRANSLATE_TARGET.savedValue();
+    private static String saved(StringSetting setting) {
+        String saved = setting.savedValue();
         return TranslateTarget.LANGUAGES.containsKey(saved) ? saved : TranslateTarget.TELEGRAM;
     }
 }

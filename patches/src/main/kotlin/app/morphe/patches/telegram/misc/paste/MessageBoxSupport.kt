@@ -46,7 +46,8 @@ internal class MessageBoxSite(
         target.addInstructionsAtControlFlowLabel(at, "invoke-static {v$self}, $MESSAGE_BOX_MADE")
 
     fun insert(context: BytecodePatchContext) {
-        insert(made)
+        // Use normal paste and Translate with an outside service both need the editor, and either can be left out.
+        if (made.controlBody().none { it.controlRef() == MESSAGE_BOX_MADE }) insert(made)
         context.writeKind(install = true)
     }
 

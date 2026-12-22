@@ -103,9 +103,8 @@ internal data class NormalPasteSite(val method: MutableMethod, val capability: S
         "invoke-static {p0, p1}, $NORMAL_PASTE->contextMenuAction(Landroid/view/View;I)I\nmove-result p1")
 }
 
-internal fun BytecodePatchContext.resolveNormalPaste(): List<NormalPasteSite> {
-    listOf("normalPaste", "composePlainPaste", "captionPlainPaste").forEach(::requireStatusMethod)
-    controlHook(NORMAL_PASTE, "contextMenuAction", listOf("Landroid/view/View;", "I"), "I")
+/** The chat's own text editor's text menu choice, then the one of the editor its message bar and captions share. */
+internal fun BytecodePatchContext.plainPasteEditors(): Pair<Method, Method> {
     val found = mutableListOf<Method>()
     forEachClassMentioning(Mention.reference(HTML)) { cls -> cls.methods.filterTo(found) { method ->
         method.origName == "onTextContextMenuItem" && method.controlBody().any { it.controlRef() == HTML }
@@ -114,7 +113,13 @@ internal fun BytecodePatchContext.resolveNormalPaste(): List<NormalPasteSite> {
     val compose = found.filter { it.controlBody().any { instruction -> instruction.call()?.let {
         it.origDefiningClass == "Lorg/telegram/messenger/MessagesController;" && it.origName == "richEditorAvailable"
     } == true } }.controlSingle("compose HTML editor")
-    val caption = found.filter { it != compose }.controlSingle("caption HTML editor")
+    return compose to found.filter { it != compose }.controlSingle("caption HTML editor")
+}
+
+internal fun BytecodePatchContext.resolveNormalPaste(): List<NormalPasteSite> {
+    listOf("normalPaste", "composePlainPaste", "captionPlainPaste").forEach(::requireStatusMethod)
+    controlHook(NORMAL_PASTE, "contextMenuAction", listOf("Landroid/view/View;", "I"), "I")
+    val (compose, caption) = plainPasteEditors()
     val sites = listOf(compose to "composePlainPaste", caption to "captionPlainPaste").map { (foundMethod, capability) ->
         val method = tgMutableClassDefBy(foundMethod.definingClass).methods.filter { it.toString() == foundMethod.toString() }.controlSingle(capability)
         controlShape(method.controlShape(listOf("I"), "Z") && method.controlCallable(false), "$capability editor changed")

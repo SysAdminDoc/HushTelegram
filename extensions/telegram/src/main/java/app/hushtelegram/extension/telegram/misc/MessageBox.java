@@ -44,6 +44,14 @@ public final class MessageBox {
         default Object placeOf(Object bar) {
             return Arrays.asList(barDialog(bar), barAccount(bar), barEdited(bar));
         }
+
+        default long dialogOf(Object bar) {
+            return barDialog(bar);
+        }
+
+        default int accountOf(Object bar) {
+            return barAccount(bar);
+        }
     }
 
     static volatile Holders holders = MessageBox::holderKind;
@@ -88,6 +96,18 @@ public final class MessageBox {
     static Object place(View editor, int kind) {
         ViewParent holder = kind == MESSAGE ? holder(editor) : null;
         return holder == null ? (Object) kind : holders.placeOf(holder);
+    }
+
+    /** The chat the message box [editor] is for, or 0. */
+    static long dialog(View editor) {
+        ViewParent holder = holder(editor);
+        return holder == null ? 0 : holders.dialogOf(holder);
+    }
+
+    /** The slot of the account the message box [editor] is for. */
+    static int account(View editor) {
+        ViewParent holder = holder(editor);
+        return holder == null ? 0 : holders.accountOf(holder);
     }
 
     /**

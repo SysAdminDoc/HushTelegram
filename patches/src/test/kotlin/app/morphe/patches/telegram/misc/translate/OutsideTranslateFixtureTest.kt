@@ -119,7 +119,7 @@ class OutsideTranslateFixtureTest {
             bases += loaded
             next = loaded.mapNotNull { it.superclass }.filter { it.inTelegramPackage("Lorg/telegram/") }.toSet() - bases.map { it.type }.toSet()
         }
-        val base = (FixtureDex.classes(build, types).values + found + bases).distinctBy { it.type }.map(ImmutableClassDef::of)
+        val base = (FixtureDex.classes(build, types).values + found + bases + typedTextHosts(build)).distinctBy { it.type }.map(ImmutableClassDef::of)
         // The message menu reads its tools' classes too, so the neighbours take its whole slice.
         return if (neighbours) (base + MessageMenuFixtureTest().hosts(build)).distinctBy { it.type } else base
     }

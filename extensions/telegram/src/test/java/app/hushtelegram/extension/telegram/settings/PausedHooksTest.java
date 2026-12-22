@@ -458,8 +458,9 @@ public class PausedHooksTest {
                 () -> app.hushtelegram.extension.telegram.misc.SendConfirmForTests.joinOn(),
                 () -> app.hushtelegram.extension.telegram.misc.SilentSendForTests.quiets()));
         // Translation only works while the switch is on.
-        probes.put(PatchFamily.OUTSIDE_TRANSLATE, Collections.singletonList(
-                () -> app.hushtelegram.extension.telegram.misc.OutsideTranslateForTests.active()));
+        probes.put(PatchFamily.OUTSIDE_TRANSLATE, Arrays.asList(
+                () -> app.hushtelegram.extension.telegram.misc.OutsideTranslateForTests.active(),
+                () -> app.hushtelegram.extension.telegram.misc.TranslateTypedForTests.on()));
         // A channel's bar keeps Search, Direct messages and Info, and its posts keep their share button.
         probes.put(PatchFamily.HIDE_CHANNEL_BUTTONS, Arrays.asList(
                 () -> app.hushtelegram.extension.telegram.misc.ChannelButtonsForTests.on(),

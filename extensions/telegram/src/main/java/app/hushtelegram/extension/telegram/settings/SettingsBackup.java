@@ -267,6 +267,7 @@ public final class SettingsBackup {
             Settings.ASK_BEFORE_STICKER,
             Settings.OUTSIDE_TRANSLATE,
             Settings.TRANSLATE_MARK,
+            Settings.TRANSLATE_TYPED,
             Settings.HIDE_CHANNEL_BUTTONS,
             Settings.HIDE_CHANNEL_MUTE,
             Settings.HIDE_CHANNEL_SHARE,
@@ -450,7 +451,7 @@ public final class SettingsBackup {
      * counts the name as unknown and leaves it out.
      */
     static final List<StringSetting> TEXTS = Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER,
-            Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME, Settings.SAVE_KINDS_LEFT_OUT,
+            Settings.TRANSLATE_TARGET, Settings.TRANSLATE_TYPED_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME, Settings.SAVE_KINDS_LEFT_OUT,
             Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.TEXT_REPLACEMENT_LIST,
             Settings.KEPT_REMOVED_CHATS,
             Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS,
@@ -993,7 +994,7 @@ public final class SettingsBackup {
     /** Whether a short text is one its setting's row would save: clean and short enough, or one of the choices. */
     static boolean allowed(StringSetting setting, String value) {
         if (setting == Settings.GALLERY_FOLDER) return GalleryFolder.allowed(value);
-        if (setting == Settings.TRANSLATE_TARGET) return TranslateTarget.allowed(value);
+        if (setting == Settings.TRANSLATE_TARGET || setting == Settings.TRANSLATE_TYPED_TARGET) return TranslateTarget.allowed(value);
         if (setting == Settings.READ_AS_TEXT_LANGUAGE) return VoiceText.languageAllowed(value);
         if (setting == Settings.STORAGE_FOLDER_NAME) return StorageFolder.allowedName(value);
         if (setting == Settings.FOLDER_ICON_PACK) return FolderIcons.allowed(value);

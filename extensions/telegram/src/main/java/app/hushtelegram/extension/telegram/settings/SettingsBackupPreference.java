@@ -500,6 +500,10 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Translate into"),
                         TranslateTargetPicker.label(Settings.TRANSLATE_TARGET.savedValue()),
                         TranslateTargetPicker.label((String) change.getValue())));
+            } else if (change.getKey() == Settings.TRANSLATE_TYPED_TARGET) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Translate what I type into"),
+                        TranslateTargetPicker.typedLabel(Settings.TRANSLATE_TYPED_TARGET.savedValue()),
+                        TranslateTargetPicker.typedLabel((String) change.getValue())));
             } else if (change.getKey() == Settings.READ_AS_TEXT_LANGUAGE) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Read as text language"),
                         VoiceText.languageLabel(Settings.READ_AS_TEXT_LANGUAGE.savedValue()),
