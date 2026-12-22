@@ -153,6 +153,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting DISABLE_TOPIC_PULL =
             new BooleanSetting("hushtelegram_disable_topic_pull", FALSE);
 
+    /** After the pinned bar jumps a chat, Back goes to where the reader was once, and so does the down button. */
+    public static final BooleanSetting PINNED_RETURN =
+            new BooleanSetting("hushtelegram_pinned_return", FALSE);
+
     public static final BooleanSetting NORMAL_PASTE =
             new BooleanSetting("hushtelegram_normal_paste", FALSE);
 
@@ -837,6 +841,10 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting IGNORE_LIST =
             new BooleanSetting("hushtelegram_ignore_list", FALSE);
+
+    /** What others write in a group in answer to someone left out of it is left out too. */
+    public static final BooleanSetting HIDE_BLOCKED_REPLIES =
+            new BooleanSetting("hushtelegram_hide_blocked_replies", FALSE);
 
     /** The ignore list's user IDs, comma separated, in the order they were added, the same on every account. */
     public static final StringSetting IGNORED_USERS =

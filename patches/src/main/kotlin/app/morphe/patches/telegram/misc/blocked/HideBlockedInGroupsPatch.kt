@@ -89,7 +89,8 @@ private const val NEXT_SKIP = 8
 val hideBlockedInGroupsPatch = bytecodePatch(
     name = "Hide blocked users in groups",
     description = "Leaves messages from people you've blocked out of groups and supergroups you open, and keeps them " +
-        "from notifying you. Nothing is deleted. Starts off. Turn it on in HushTelegram settings > Conversations.",
+        "from notifying you. A second switch leaves out other people's replies to them too. Nothing is deleted. Starts off. " +
+        "Turn it on in HushTelegram settings > Conversations.",
     default = true,
 ) {
     category("Conversations")
@@ -164,6 +165,7 @@ val hideBlockedInGroupsPatch = bytecodePatch(
         insertReplyCheck(reply.method, reply)
         // The ignore list's own places, each one left out with a warning where this build doesn't fit it.
         applyIgnoreListPlaces()
+        applyHiddenReplies()
         enableStatus("hideBlockedInGroups")
     }
 }

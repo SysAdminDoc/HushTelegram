@@ -233,7 +233,9 @@ public class PausedHooksTest {
                 app.hushtelegram.extension.telegram.misc.ChannelPull::stopBottomPull,
                 app.hushtelegram.extension.telegram.misc.ChannelPull::keepChannelStill,
                 app.hushtelegram.extension.telegram.misc.ForumTopicPull::stopTopicPull,
-                app.hushtelegram.extension.telegram.misc.ForumTopicPull::keepTopicStill));
+                app.hushtelegram.extension.telegram.misc.ForumTopicPull::keepTopicStill,
+                // Back from a pinned message is Telegram's own again.
+                app.hushtelegram.extension.telegram.misc.PinnedReturnForTests::on));
         probes.put(PatchFamily.NORMAL_PASTE, Collections.singletonList(() -> {
             android.content.ClipboardManager clipboard = (android.content.ClipboardManager) RuntimeEnvironment.getApplication()
                     .getSystemService(android.content.Context.CLIPBOARD_SERVICE);
@@ -422,7 +424,8 @@ public class PausedHooksTest {
         // A blocked person's group messages are left out, and so are an ignored person's.
         probes.put(PatchFamily.HIDE_BLOCKED_IN_GROUPS, Arrays.asList(
                 () -> app.hushtelegram.extension.telegram.misc.BlockedSendersForTests.on(),
-                () -> app.hushtelegram.extension.telegram.misc.BlockedSendersForTests.ignoreListOn()));
+                () -> app.hushtelegram.extension.telegram.misc.BlockedSendersForTests.ignoreListOn(),
+                () -> app.hushtelegram.extension.telegram.misc.BlockedSendersForTests.repliesOn()));
         // Messages that match a filter are left out.
         probes.put(PatchFamily.HIDE_BY_KEYWORD, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.MessageFiltersForTests.on()));

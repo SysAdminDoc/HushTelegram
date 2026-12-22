@@ -472,6 +472,12 @@ public class HushTelegramPreferenceFragmentTest {
             // Topic pulls keep Telegram's behavior until someone turns their own switch on.
             assertFalse(Settings.DISABLE_TOPIC_PULL.key,
                     ((SwitchPreference) page.findPreference(Settings.DISABLE_TOPIC_PULL.key)).isChecked());
+            assertEquals("Go back after a pinned message", String.valueOf(page.findPreference(Settings.PINNED_RETURN.key).getTitle()));
+            assertEquals("After a tap on the pinned message bar moves the chat, Back takes you to where you were, once. "
+                    + "The down button does too.",
+                    String.valueOf(page.findPreference(Settings.PINNED_RETURN.key).getSummary()));
+            // Back leaves the chat until the switch is turned on.
+            assertFalse(Settings.PINNED_RETURN.key, ((SwitchPreference) page.findPreference(Settings.PINNED_RETURN.key)).isChecked());
             assertEquals("Show where a profile photo is stored", String.valueOf(page.findPreference(Settings.PROFILE_DATA_CENTER.key).getTitle()));
             assertEquals("A profile's menu also shows which of Telegram's five data centers (its server locations) "
                     + "stores the profile photo. No photo, no number.",
@@ -1137,6 +1143,13 @@ public class HushTelegramPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.IGNORE_LIST.key).getSummary()));
             // Nobody is ignored until the switch is turned on.
             assertFalse(Settings.IGNORE_LIST.key, ((SwitchPreference) page.findPreference(Settings.IGNORE_LIST.key)).isChecked());
+            assertEquals("Hide replies to hidden people", String.valueOf(page.findPreference(Settings.HIDE_BLOCKED_REPLIES.key).getTitle()));
+            assertEquals("What others in a group write in reply to someone left out is left out too, and doesn't notify you. "
+                    + "Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.",
+                    String.valueOf(page.findPreference(Settings.HIDE_BLOCKED_REPLIES.key).getSummary()));
+            // Replies to them show until the switch is turned on.
+            assertFalse(Settings.HIDE_BLOCKED_REPLIES.key,
+                    ((SwitchPreference) page.findPreference(Settings.HIDE_BLOCKED_REPLIES.key)).isChecked());
             assertEquals("Ignored users", String.valueOf(page.findPreference(HushTelegramPreferenceFragment.IGNORED_USERS_ROW).getTitle()));
             assertEquals("Nobody ignored yet", String.valueOf(page.findPreference(HushTelegramPreferenceFragment.IGNORED_USERS_ROW).getSummary()));
             assertEquals("Messages in groups and channels that match one of your filters are left out when you open "

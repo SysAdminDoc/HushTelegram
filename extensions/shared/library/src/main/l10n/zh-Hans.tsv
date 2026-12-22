@@ -3497,3 +3497,15 @@ Hide AI buttons	隐藏 AI 按钮
 Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating and sending stays the same. A chat picks this up the next time you open it.	Telegram 的 AI 按钮会从消息框、媒体说明和格式编辑器中消失，发送按钮上的 AI 改写以及语音录制和听写中的润色也会消失。书写、听写和发送的其他功能保持不变。下次打开聊天时生效.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding Telegram's AI buttons	隐藏 Telegram 的 AI 按钮
+# context: a switch on the Conversations page, under Stop pull to next topic. The pinned message bar is the bar under a chat's top bar (Telegram's PinnedMessage strings)
+Go back after a pinned message	查看置顶消息后返回原位
+# context: under Go back after a pinned message. Back is the phone's back button or gesture. The down button is Telegram's round button with an arrow at the bottom right of a chat
+After a tap on the pinned message bar moves the chat, Back takes you to where you were, once. The down button does too.	点按置顶消息栏使聊天跳转后，按一次返回键会回到你原来的位置。向下箭头按钮也是如此.
+# context: names a part of the patch in a list of what this build has or is missing
+going back after a pinned message	查看置顶消息后返回原位
+# context: a switch under Hide blocked users in groups and Ignore list for groups. Hidden people are the ones those two leave out of a group
+Hide replies to hidden people	隐藏对已隐藏的人的回复
+# context: under Hide replies to hidden people. Someone left out is a person hidden by one of the two switches above it
+What others in a group write in reply to someone left out is left out too, and doesn't notify you. Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.	群组中其他人回复被隐藏的人的消息也会被隐藏，并且不会通知你。你自己的消息会保留。如果这部手机还没有加载被回复的消息，该回复仍可能显示.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding replies to hidden people	隐藏对已隐藏的人的回复

@@ -63,8 +63,8 @@ private const val ONE = 0x3f800000 // 1f
 val disableChannelPullPatch = bytecodePatch(
     name = PATCH,
     description = "Stops pulling up at the bottom of a channel from jumping to the next channel. A second switch does " +
-        "the same for forum topics. The channel switch starts on and the topic switch starts off. Find them " +
-        "in HushTelegram settings > Conversations.",
+        "the same for forum topics, and a third lets Back return to where you were after a tap on the pinned message. " +
+        "The channel switch starts on and the others start off. Find them in HushTelegram settings > Conversations.",
     default = true,
 ) {
     category("Conversations")
@@ -77,6 +77,8 @@ val disableChannelPullPatch = bytecodePatch(
         sites.insert(MutableMethod(ImmutableMethod.of(sites.scroll)), MutableMethod(ImmutableMethod.of(sites.touch)))
         sites.insert(sites.scroll, sites.touch)
         enableStatus("disableChannelPull")
+        // A switch of its own that a build may not fit, which leaves the pulls alone.
+        applyPinnedReturn(sites.chat.definingClass, sites.chat)
     }
 }
 
@@ -100,6 +102,8 @@ internal class ChannelPullSites(
     val drawable: FieldReference,
     val list: FieldReference,
     val transition: MethodReference,
+    /** The open chat's group or channel, on the chat screen. */
+    val chat: FieldReference,
 ) {
     fun insert(scrollMethod: MutableMethod, touchMethod: MutableMethod) {
         guard(scrollMethod, scrollGate, scrollExit, scrollActivity, "stopBottomPull", "stopTopicPull")
@@ -298,7 +302,7 @@ internal fun BytecodePatchContext.resolveChannelPullSites(): ChannelPullSites {
         opener.any { it.reference() == "chat_id" } && opener.any { it.call()?.origName == "presentFragment" },
         "release opener no longer binds this drawable and topic state")
     return ChannelPullSites(scroll, scrollGate, channelCall, topicEntry, commonEntry, scrollExit, offsetWrite, holder,
-        touch, releaseGate, retract, transitionCall, activity, topic, offset, drawable, list, transition)
+        touch, releaseGate, retract, transitionCall, activity, topic, offset, drawable, list, transition, currentChat)
 }
 
 private fun BytecodePatchContext.requireRuntimeHooks() {

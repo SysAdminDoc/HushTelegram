@@ -3493,3 +3493,15 @@ Hide AI buttons	Скриване на бутоните за ИИ
 Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating and sending stays the same. A chat picks this up the next time you open it.	Бутоните за ИИ на Telegram изчезват от полето за съобщение, надписите и редактора за форматиране, както и пренаписването с ИИ от бутона за изпращане и подобряването при гласови записи и диктуване. Всичко останало при писане, диктуване и изпращане е същото. Чатът го отчита при следващото отваряне.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding Telegram's AI buttons	скриване на бутоните за ИИ на Telegram
+# context: a switch on the Conversations page, under Stop pull to next topic. The pinned message bar is the bar under a chat's top bar (Telegram's PinnedMessage strings)
+Go back after a pinned message	Връщане след закачено съобщение
+# context: under Go back after a pinned message. Back is the phone's back button or gesture. The down button is Telegram's round button with an arrow at the bottom right of a chat
+After a tap on the pinned message bar moves the chat, Back takes you to where you were, once. The down button does too.	След като докосване на лентата със закачени съобщения премести чата, Назад ви връща веднъж там, където бяхте. Бутонът със стрелка надолу прави същото.
+# context: names a part of the patch in a list of what this build has or is missing
+going back after a pinned message	връщане след закачено съобщение
+# context: a switch under Hide blocked users in groups and Ignore list for groups. Hidden people are the ones those two leave out of a group
+Hide replies to hidden people	Скриване на отговорите до скрити хора
+# context: under Hide replies to hidden people. Someone left out is a person hidden by one of the two switches above it
+What others in a group write in reply to someone left out is left out too, and doesn't notify you. Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.	Това, което другите в групата пишат в отговор на скрит човек, също се пропуска и не ви известява. Вашите съобщения остават. Отговор все пак може да се покаже, докато телефонът не е заредил съобщението, на което отговаря.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding replies to hidden people	скриване на отговорите до скрити хора

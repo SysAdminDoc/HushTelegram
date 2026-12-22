@@ -3497,3 +3497,15 @@ Hide AI buttons	Sembunyikan tombol AI
 Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating and sending stays the same. A chat picks this up the next time you open it.	Tombol AI Telegram hilang dari kotak pesan, keterangan, dan editor format, begitu juga tulis ulang dengan AI pada tombol kirim serta penyempurnaan pada rekaman suara dan dikte. Hal lain saat menulis, mendikte, dan mengirim tetap sama. Obrolan akan menerapkannya saat Anda membukanya lagi.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding Telegram's AI buttons	menyembunyikan tombol AI Telegram
+# context: a switch on the Conversations page, under Stop pull to next topic. The pinned message bar is the bar under a chat's top bar (Telegram's PinnedMessage strings)
+Go back after a pinned message	Kembali setelah pesan yang disematkan
+# context: under Go back after a pinned message. Back is the phone's back button or gesture. The down button is Telegram's round button with an arrow at the bottom right of a chat
+After a tap on the pinned message bar moves the chat, Back takes you to where you were, once. The down button does too.	Setelah ketukan pada bilah pesan yang disematkan memindahkan obrolan, Kembali membawa Anda sekali ke tempat semula. Tombol panah ke bawah juga begitu.
+# context: names a part of the patch in a list of what this build has or is missing
+going back after a pinned message	kembali setelah pesan yang disematkan
+# context: a switch under Hide blocked users in groups and Ignore list for groups. Hidden people are the ones those two leave out of a group
+Hide replies to hidden people	Sembunyikan balasan ke orang yang disembunyikan
+# context: under Hide replies to hidden people. Someone left out is a person hidden by one of the two switches above it
+What others in a group write in reply to someone left out is left out too, and doesn't notify you. Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.	Yang ditulis orang lain di grup sebagai balasan ke orang yang dilewati juga dilewati dan tidak memberi notifikasi. Pesan Anda sendiri tetap ada. Balasan masih bisa muncul selama ponsel ini belum memuat pesan yang dibalas.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding replies to hidden people	menyembunyikan balasan ke orang yang disembunyikan

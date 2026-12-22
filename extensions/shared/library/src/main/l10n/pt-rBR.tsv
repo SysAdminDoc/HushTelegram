@@ -3494,3 +3494,15 @@ Hide AI buttons	Ocultar os botões de IA
 Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating and sending stays the same. A chat picks this up the next time you open it.	Os botões de IA do Telegram somem da caixa de mensagem, das legendas e do editor de formatação, assim como a opção de reescrever com IA no botão de enviar e a de melhorar em gravações de voz e no ditado. Todo o resto ao escrever, ditar e enviar continua igual. Um chat aplica isso na próxima vez que você abri-lo.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding Telegram's AI buttons	ocultar os botões de IA do Telegram
+# context: a switch on the Conversations page, under Stop pull to next topic. The pinned message bar is the bar under a chat's top bar (Telegram's PinnedMessage strings)
+Go back after a pinned message	Voltar depois de uma mensagem fixada
+# context: under Go back after a pinned message. Back is the phone's back button or gesture. The down button is Telegram's round button with an arrow at the bottom right of a chat
+After a tap on the pinned message bar moves the chat, Back takes you to where you were, once. The down button does too.	Quando um toque na barra de mensagens fixadas move a conversa, Voltar leva você uma vez para onde estava. O botão com a seta para baixo faz o mesmo.
+# context: names a part of the patch in a list of what this build has or is missing
+going back after a pinned message	voltar depois de uma mensagem fixada
+# context: a switch under Hide blocked users in groups and Ignore list for groups. Hidden people are the ones those two leave out of a group
+Hide replies to hidden people	Ocultar respostas a pessoas ocultas
+# context: under Hide replies to hidden people. Someone left out is a person hidden by one of the two switches above it
+What others in a group write in reply to someone left out is left out too, and doesn't notify you. Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.	O que os outros escrevem em um grupo em resposta a alguém que ficou de fora também fica de fora e não gera notificações. Suas próprias mensagens continuam. Uma resposta ainda pode aparecer enquanto este celular não tiver carregado a mensagem respondida.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding replies to hidden people	ocultar respostas a pessoas ocultas

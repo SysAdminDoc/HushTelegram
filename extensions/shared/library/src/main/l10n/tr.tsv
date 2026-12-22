@@ -3497,3 +3497,15 @@ Hide AI buttons	Yapay zekâ düğmelerini gizle
 Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating and sending stays the same. A chat picks this up the next time you open it.	Telegram'ın yapay zekâ düğmeleri mesaj kutusundan, açıklamalardan ve biçim düzenleyiciden kalkar. Gönder düğmesindeki yapay zekâyla yeniden yazma ile ses kayıtlarındaki ve diktedeki iyileştirme de kalkar. Yazma, dikte etme ve göndermeyle ilgili diğer her şey aynı kalır. Bir sohbet bunu bir sonraki açışınızda uygular.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding Telegram's AI buttons	Telegram'ın yapay zekâ düğmelerini gizleme
+# context: a switch on the Conversations page, under Stop pull to next topic. The pinned message bar is the bar under a chat's top bar (Telegram's PinnedMessage strings)
+Go back after a pinned message	Sabitlenmiş mesajdan sonra geri dön
+# context: under Go back after a pinned message. Back is the phone's back button or gesture. The down button is Telegram's round button with an arrow at the bottom right of a chat
+After a tap on the pinned message bar moves the chat, Back takes you to where you were, once. The down button does too.	Sabitlenmiş mesaj çubuğuna dokunmak sohbeti kaydırdığında Geri seni bir kez bulunduğun yere götürür. Aşağı ok düğmesi de aynısını yapar.
+# context: names a part of the patch in a list of what this build has or is missing
+going back after a pinned message	sabitlenmiş mesajdan sonra geri dönme
+# context: a switch under Hide blocked users in groups and Ignore list for groups. Hidden people are the ones those two leave out of a group
+Hide replies to hidden people	Gizlenen kişilere verilen yanıtları gizle
+# context: under Hide replies to hidden people. Someone left out is a person hidden by one of the two switches above it
+What others in a group write in reply to someone left out is left out too, and doesn't notify you. Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.	Bir grupta başkalarının gizlenen birine yanıt olarak yazdıkları da gösterilmez ve bildirim gelmez. Kendi mesajların kalır. Bu telefon yanıtlanan mesajı henüz yüklemediyse yanıt yine de görünebilir.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding replies to hidden people	gizlenen kişilere verilen yanıtları gizleme

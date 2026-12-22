@@ -8,6 +8,7 @@ import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.telegram.misc.extension.EXTENSION_PACKAGE
+import app.morphe.patches.telegram.misc.extension.enableCapability
 import app.morphe.patches.telegram.misc.extension.localRegisterCount
 import app.morphe.patches.telegram.misc.extension.patchLog
 import app.morphe.patches.telegram.misc.extension.requireThisIntact
@@ -100,6 +101,17 @@ internal fun BytecodePatchContext.applyIgnoreListPlaces() {
     ignoreListPlace("chat list preview") { applyPreview(resolvePreview()) }
     ignoreListPlace("picture long press") { applyAvatar(resolveAvatar()) }
     ignoreListPlace("voice messages") { resolveVoices(); writeVoiceStubs(install = true) }
+}
+
+/** Hide replies to hidden people has a switch of its own, and a build it doesn't fit shows no row for it. */
+internal fun BytecodePatchContext.applyHiddenReplies() {
+    try {
+        resolveHiddenReplies()
+        writeHiddenReplyStubs(install = true)
+        enableCapability("hiddenReplies")
+    } catch (unfit: PatchException) {
+        patchLog.warning("Hide blocked users in groups: ${unfit.message}. The patch goes on without hiding replies to hidden people.")
+    }
 }
 
 private inline fun ignoreListPlace(what: String, place: () -> Unit) {
@@ -382,18 +394,23 @@ private fun previewCasts(method: Method, body: List<Instruction>): List<Int> {
 
 internal fun BytecodePatchContext.applyPreview(site: ChatPreviewSite) {
     insertPreview(MutableMethod(ImmutableMethod.of(site.method)), site.casts)
+    writeMessageKeyStubs(install = true)
+    insertPreview(site.method, site.casts)
+}
+
+/** What tells one message from another: its account and its ID. The preview and hidden replies both ask. */
+internal fun BytecodePatchContext.writeMessageKeyStubs(install: Boolean) {
     writeStub(BLOCKED_SENDERS, "account", 2, """
         check-cast p0, $MESSAGE_OBJECT
         iget v0, p0, $MESSAGE_OBJECT->currentAccount:I
         return v0
-    """)
+    """, install)
     writeStub(BLOCKED_SENDERS, "messageId", 2, """
         check-cast p0, $MESSAGE_OBJECT
         invoke-virtual {p0}, $MESSAGE_OBJECT->getId()I
         move-result v0
         return v0
-    """)
-    insertPreview(site.method, site.casts)
+    """, install)
 }
 
 private fun insertPreview(target: MutableMethod, casts: List<Int>) {

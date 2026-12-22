@@ -3497,3 +3497,15 @@ Hide AI buttons	KI-Tasten ausblenden
 Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating and sending stays the same. A chat picks this up the next time you open it.	Die KI-Tasten von Telegram verschwinden aus dem Nachrichtenfeld, den Bildunterschriften und dem Formateditor, ebenso das Umschreiben mit KI an der Sendetaste und das Verbessern bei Sprachaufnahmen und beim Diktieren. Sonst bleibt beim Schreiben, Diktieren und Senden alles gleich. Ein Chat übernimmt das beim nächsten Öffnen.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding Telegram's AI buttons	Ausblenden der KI-Tasten von Telegram
+# context: a switch on the Conversations page, under Stop pull to next topic. The pinned message bar is the bar under a chat's top bar (Telegram's PinnedMessage strings)
+Go back after a pinned message	Nach angehefteter Nachricht zurück
+# context: under Go back after a pinned message. Back is the phone's back button or gesture. The down button is Telegram's round button with an arrow at the bottom right of a chat
+After a tap on the pinned message bar moves the chat, Back takes you to where you were, once. The down button does too.	Wenn ein Tipp auf die Leiste für angeheftete Nachrichten den Chat verschiebt, bringt dich Zurück einmal dorthin, wo du warst. Die Taste mit dem Pfeil nach unten macht das auch.
+# context: names a part of the patch in a list of what this build has or is missing
+going back after a pinned message	Zurückkehren nach einer angehefteten Nachricht
+# context: a switch under Hide blocked users in groups and Ignore list for groups. Hidden people are the ones those two leave out of a group
+Hide replies to hidden people	Antworten an ausgeblendete Personen ausblenden
+# context: under Hide replies to hidden people. Someone left out is a person hidden by one of the two switches above it
+What others in a group write in reply to someone left out is left out too, and doesn't notify you. Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.	Was andere in einer Gruppe als Antwort an eine ausgeblendete Person schreiben, wird auch ausgelassen und benachrichtigt dich nicht. Deine eigenen Nachrichten bleiben. Eine Antwort kann trotzdem erscheinen, solange dieses Telefon die beantwortete Nachricht nicht geladen hat.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding replies to hidden people	Ausblenden von Antworten an ausgeblendete Personen

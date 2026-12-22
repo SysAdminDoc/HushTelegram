@@ -166,6 +166,7 @@ public class PatchFamilyTest {
         Settings.IGNORE_MUTED_MENTIONS.resetToDefault();
         Settings.HIDE_BLOCKED_IN_GROUPS.resetToDefault();
         Settings.IGNORE_LIST.resetToDefault();
+        Settings.HIDE_BLOCKED_REPLIES.resetToDefault();
         Settings.IGNORED_USERS.resetToDefault();
         Settings.IGNORED_IN_GROUPS.resetToDefault();
         Settings.HIDDEN_VOICES.resetToDefault();
@@ -622,12 +623,14 @@ public class PatchFamilyTest {
     public void hideBlockedInGroupsHasItsOwnOffByDefaultSwitchThatAppliesAtOnce() {
         PatchFamily family = PatchFamily.HIDE_BLOCKED_IN_GROUPS;
         assertEquals("Hide blocked users in groups", family.patchName);
-        assertEquals(Arrays.asList(Settings.HIDE_BLOCKED_IN_GROUPS, Settings.IGNORE_LIST), family.switches);
+        assertEquals(Arrays.asList(Settings.HIDE_BLOCKED_IN_GROUPS, Settings.IGNORE_LIST, Settings.HIDE_BLOCKED_REPLIES), family.switches);
+        assertFalse(Settings.HIDE_BLOCKED_REPLIES.defaultValue);
+        assertFalse(Settings.HIDE_BLOCKED_REPLIES.rebootApp);
         assertFalse(Settings.IGNORE_LIST.defaultValue);
         assertFalse(Settings.IGNORE_LIST.rebootApp);
         assertFalse(Settings.HIDE_BLOCKED_IN_GROUPS.defaultValue);
         assertFalse(Settings.HIDE_BLOCKED_IN_GROUPS.rebootApp);
-        assertTrue(family.expectedCapabilities().isEmpty());
+        assertEquals(EnumSet.of(PatchFamily.Capability.HIDDEN_REPLIES), family.expectedCapabilities());
         assertOnItsPage(family);
     }
 

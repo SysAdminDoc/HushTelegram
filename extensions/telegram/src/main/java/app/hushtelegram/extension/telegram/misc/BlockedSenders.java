@@ -38,6 +38,9 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  * (#177) is left out of the same places as an ignored person's message: the open chat, its
  * notification, a reply's quote of it and the chat list's preview. The rest of what they write
  * stays, and so do their reactions and typing.
+ *
+ * <p>One more switch leaves out what others write in answer to a message these leave out, in the
+ * same places ({@link HiddenReplies}). Your own messages always stay.
  */
 public final class BlockedSenders {
     private BlockedSenders() {}
@@ -56,7 +59,8 @@ public final class BlockedSenders {
      *
      * @param message Telegram's message
      * @param type the message's own type
-     * @return the same type, or {@link #HIDDEN} for a blocked person's message in a group
+     * @return the same type, or {@link #HIDDEN} for a blocked person's message in a group, or an
+     *     answer to one while those are hidden too
      */
     public static int type(Object message, int type) {
         if (type < 0 || message == null) return type;
@@ -67,20 +71,25 @@ public final class BlockedSenders {
             long chat = chat(message);
             boolean post = post(message);
             long sender = sender(message);
-            if (ignoring && chat < 0 && !post && !leftOut(chat, sender, message)) seen(message, chat);
-            if (!listedInGroup(chat, post, sender)) return type;
-            if (ignoring && IgnoredUsers.listed(chat, sender)) {
-                HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "ignored person's message hidden");
-                return HIDDEN;
+            if (ignoring && chat < 0 && !post && !unpreviewed(chat, sender, message)) seen(message, chat);
+            if (listedInGroup(chat, post, sender)) {
+                String why = null;
+                if (ignoring && IgnoredUsers.listed(chat, sender)) {
+                    why = "ignored person's message hidden";
+                } else if (ignoring && hiddenVoice(chat, sender, message)) {
+                    why = "hidden voice message left out";
+                } else if (blocking) {
+                    topUp(message);
+                    if (blocked(message, sender)) why = "message hidden";
+                }
+                if (why != null) {
+                    remember(message, chat, sender);
+                    HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, why);
+                    return HIDDEN;
+                }
             }
-            if (ignoring && hiddenVoice(chat, sender, message)) {
-                HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "hidden voice message left out");
-                return HIDDEN;
-            }
-            if (!blocking) return type;
-            topUp(message);
-            if (!blocked(message, sender)) return type;
-            HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "message hidden");
+            if (!answersHidden(message, chat, post, blocking, ignoring)) return type;
+            HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "reply to a hidden person left out");
             return HIDDEN;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "message", failure);
@@ -90,7 +99,8 @@ public final class BlockedSenders {
 
     /**
      * Asked where Telegram decides a new message doesn't notify, right after its first reason
-     * (an imported forward), so a blocked person's message in a group is skipped the same way.
+     * (an imported forward), so a blocked person's message in a group is skipped the same way, and
+     * so is an answer to one while those are hidden too.
      *
      * @param message Telegram's message
      * @param skipped whether Telegram skips it already
@@ -103,16 +113,24 @@ public final class BlockedSenders {
         if (!blocking && !ignoring) return false;
         try {
             long chat = chat(message);
+            boolean post = post(message);
             long sender = sender(message);
-            if (!listedInGroup(chat, post(message), sender)) return false;
-            if (ignoring && leftOut(chat, sender, message)) {
-                HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "ignored person's notification skipped");
-                return true;
+            if (listedInGroup(chat, post, sender)) {
+                String why = null;
+                if (ignoring && leftOut(chat, sender, message)) {
+                    why = "ignored person's notification skipped";
+                } else if (blocking) {
+                    topUp(message);
+                    if (blocked(message, sender)) why = "notification skipped";
+                }
+                if (why != null) {
+                    remember(message, chat, sender);
+                    HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, why);
+                    return true;
+                }
             }
-            if (!blocking) return false;
-            topUp(message);
-            if (!blocked(message, sender)) return false;
-            HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "notification skipped");
+            if (!answersHidden(message, chat, post, blocking, ignoring)) return false;
+            HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "notification of a reply to a hidden person skipped");
             return true;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "notification", failure);
@@ -136,16 +154,48 @@ public final class BlockedSenders {
         if (!blocking && !ignoring) return false;
         try {
             Object quoted = quoted(message);
-            if (quoted == null) return false;
-            long chat = chat(quoted);
-            long sender = sender(quoted);
-            if (!listedInGroup(chat, post(quoted), sender)) return false;
-            if (!(ignoring && leftOut(chat, sender, quoted)) && !(blocking && blocked(quoted, sender))) return false;
+            if (quoted == null || !hiddenPersons(quoted, blocking, ignoring)) return false;
             HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "reply quote hidden");
             return true;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "reply quote", failure);
             return false;
+        }
+    }
+
+    /** Whether [quoted] is a message in a group from someone the group leaves out. */
+    private static boolean hiddenPersons(Object quoted, boolean blocking, boolean ignoring) {
+        long chat = chat(quoted);
+        long sender = sender(quoted);
+        if (!listedInGroup(chat, post(quoted), sender)) return false;
+        return ignoring && leftOut(chat, sender, quoted) || blocking && blocked(quoted, sender);
+    }
+
+    // ---- Answers to a hidden person -----------------------------------------------------------
+
+    /**
+     * Whether [message], in [chat], answers what a hidden person wrote while those answers are
+     * hidden too. Your own messages stay. A service line never counts as what's answered, since
+     * every message in a topic answers the line that opened it. Telegram fills in the answered
+     * message for a page it loads and looks it up later for one that has just come in, which is
+     * when the ones already left out are asked.
+     */
+    static boolean answersHidden(Object message, long chat, boolean post, boolean blocking, boolean ignoring) {
+        if (chat >= 0 || post || !HiddenReplies.on() || own(message)) return false;
+        Object quoted = quoted(message);
+        if (quoted != null) return wrote(quoted) && hiddenPersons(quoted, blocking, ignoring);
+        int answered = answeredId(message);
+        if (answered <= 0) return false;
+        HiddenReplies.Author author = HiddenReplies.author(account(message), chat, answered);
+        if (author == null) return false;
+        return ignoring && (IgnoredUsers.listed(chat, author.sender) || author.voice && IgnoredUsers.voiceHidden(chat, author.sender))
+                || blocking && blocked(message, author.sender);
+    }
+
+    /** Remembers a hidden person's message that was left out, while answers to them are hidden too. */
+    private static void remember(Object message, long chat, long sender) {
+        if (HiddenReplies.on() && wrote(message)) {
+            HiddenReplies.leftOut(account(message), chat, messageId(message), sender, voiceOrRound(message));
         }
     }
 
@@ -251,8 +301,9 @@ public final class BlockedSenders {
 
     /**
      * Asked with the messages a chat list row is about to preview, the newest first. When that's an
-     * ignored person's in a group, the row previews the newest message loaded from anyone else, or
-     * nothing when none is loaded, so Telegram shows its own text for a chat without one.
+     * ignored person's in a group, or an answer to one while those are hidden too, the row previews
+     * the newest message loaded from anyone else, or nothing when none is loaded, so Telegram shows
+     * its own text for a chat without one.
      *
      * @return the same list, a list of the stand-in, or null
      */
@@ -264,7 +315,7 @@ public final class BlockedSenders {
             if (top == null) return messages;
             long chat = chat(top);
             if (chat >= 0 || post(top)) return messages;
-            if (!leftOut(chat, sender(top), top)) {
+            if (!unpreviewed(chat, sender(top), top)) {
                 seen(top, chat);
                 return messages;
             }
@@ -300,8 +351,13 @@ public final class BlockedSenders {
         synchronized (PREVIEWS) {
             kept = PREVIEWS.get(account(top) + ":" + chat);
         }
-        if (kept == null || kept == top || messageId(kept) == messageId(top) || leftOut(chat, sender(kept), kept)) return null;
+        if (kept == null || kept == top || messageId(kept) == messageId(top) || unpreviewed(chat, sender(kept), kept)) return null;
         return kept;
+    }
+
+    /** Whether the ignore list keeps [message] out of its group's preview: it's left out, or it answers one that is. */
+    private static boolean unpreviewed(long chat, long sender, Object message) {
+        return leftOut(chat, sender, message) || answersHidden(message, chat, false, false, true);
     }
 
     /**
@@ -326,6 +382,7 @@ public final class BlockedSenders {
             PREVIEWS.clear();
         }
         reacting = new WeakReference<>(null);
+        HiddenReplies.resetForTests();
     }
 
     /**
@@ -413,6 +470,15 @@ public final class BlockedSenders {
 
     /** Whether the message is a voice message or a round video. Replaced when patching. */
     public static boolean voiceOrRound(Object message) { return false; }
+
+    /** Whether the message is the reader's own. Replaced when patching. */
+    public static boolean own(Object message) { return false; }
+
+    /** Whether someone wrote the message, so it isn't a service line. Replaced when patching. */
+    public static boolean wrote(Object message) { return false; }
+
+    /** The ID of the message this one answers in the same chat, or 0. Replaced when patching. */
+    public static int answeredId(Object message) { return 0; }
 
     /** Whether this build tells voice messages apart, so they can be hidden. Replaced when patching. */
     public static boolean voicesKnown() { return false; }

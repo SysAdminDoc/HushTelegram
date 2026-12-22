@@ -21,7 +21,7 @@ final class L10nTranslationsPt_rBR {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4238);
+        Map<String, String> table = new HashMap<>(4250);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -505,6 +505,8 @@ final class L10nTranslationsPt_rBR {
                 "An\u00fancios na busca");
         table.put("After Telegram restarts, every switch except Debug logging acts as if it were off. Your choices stay saved. Edits made when you patched stay in.",
                 "Depois que o Telegram reinicia, todas as op\u00e7\u00f5es, menos Registro de depura\u00e7\u00e3o, funcionam como se estivessem desligadas. Suas escolhas continuam salvas. As altera\u00e7\u00f5es feitas ao aplicar o patch continuam valendo.");
+        table.put("After a tap on the pinned message bar moves the chat, Back takes you to where you were, once. The down button does too.",
+                "Quando um toque na barra de mensagens fixadas move a conversa, Voltar leva voc\u00ea uma vez para onde estava. O bot\u00e3o com a seta para baixo faz o mesmo.");
         table.put("After you say no to contacts access, the Contacts tab stops asking again and its warning badge goes away.",
                 "Depois que voc\u00ea nega o acesso aos contatos, a aba Contatos deixa de pedir de novo e o aviso dela some.");
         table.put("After you tap full screen, a video follows your phone to either landscape side, even with auto-rotate off. Turning your phone upright doesn't end full screen. Tap the button to leave it.",
@@ -549,11 +551,11 @@ final class L10nTranslationsPt_rBR {
                 "Salvar tamb\u00e9m de chats que n\u00e3o permitem salvar");
         table.put("Also save from secret chats",
                 "Salvar tamb\u00e9m de chats secretos");
-        table.put("Also save view-once and timed media",
-                "Salvar tamb\u00e9m m\u00eddias de visualiza\u00e7\u00e3o \u00fanica e tempor\u00e1rias");
     }
 
     private static void fill4(Map<String, String> table) {
+        table.put("Also save view-once and timed media",
+                "Salvar tamb\u00e9m m\u00eddias de visualiza\u00e7\u00e3o \u00fanica e tempor\u00e1rias");
         table.put("Always keep edits in",
                 "Sempre manter edi\u00e7\u00f5es em");
         table.put("Always show Downloads button",
@@ -672,11 +674,11 @@ final class L10nTranslationsPt_rBR {
                 "Imagem de fundo salva.");
         table.put("Background removed.",
                 "Fundo removido.");
-        table.put("Background use: %1$s",
-                "Uso em segundo plano: %1$s");
     }
 
     private static void fill5(Map<String, String> table) {
+        table.put("Background use: %1$s",
+                "Uso em segundo plano: %1$s");
         table.put("Ban Users",
                 "Banir Usu\u00e1rios");
         table.put("Banner opacity",
@@ -795,11 +797,11 @@ final class L10nTranslationsPt_rBR {
                 "Canais e chats que bloqueiam o encaminhamento e o salvamento permitem encaminhar mensagens e salvar m\u00eddia.");
         table.put("Channels and groups you haven't joined, like one you only opened from a link, stay out of the story bar above your chats. Their profiles still show their stories.",
                 "Canais e grupos em que voc\u00ea n\u00e3o entrou, como um que voc\u00ea s\u00f3 abriu por um link, ficam fora da barra de stories acima dos seus chats. Os perfis deles ainda mostram os stories.");
-        table.put("Channels, groups and messages Telegram says are unavailable for copyright or local law open anyway, as long as Telegram still sends them.",
-                "Canais, grupos e mensagens que o Telegram diz estarem indispon\u00edveis por direitos autorais ou leis locais abrem mesmo assim, desde que o Telegram ainda os envie.");
     }
 
     private static void fill6(Map<String, String> table) {
+        table.put("Channels, groups and messages Telegram says are unavailable for copyright or local law open anyway, as long as Telegram still sends them.",
+                "Canais, grupos e mensagens que o Telegram diz estarem indispon\u00edveis por direitos autorais ou leis locais abrem mesmo assim, desde que o Telegram ainda os envie.");
         table.put("Chat ID %1$s",
                 "ID de chat %1$s");
         table.put("Chat ID: %1$s",
@@ -918,11 +920,11 @@ final class L10nTranslationsPt_rBR {
                 "Copiar ID de usu\u00e1rio %1$s");
         table.put("Couldn't change the lock. Try again in a moment.",
                 "N\u00e3o foi poss\u00edvel mudar o bloqueio. Tente de novo em instantes.");
-        table.put("Couldn't change the text.",
-                "N\u00e3o foi poss\u00edvel alterar o texto.");
     }
 
     private static void fill7(Map<String, String> table) {
+        table.put("Couldn't change the text.",
+                "N\u00e3o foi poss\u00edvel alterar o texto.");
         table.put("Couldn't change your folders. Try again in a moment.",
                 "N\u00e3o foi poss\u00edvel alterar suas pastas. Tente de novo em um instante.");
         table.put("Couldn't clean this photo, so it wasn't sent.",
@@ -1041,11 +1043,11 @@ final class L10nTranslationsPt_rBR {
                 "N\u00e3o foi poss\u00edvel salvar o arquivo de configura\u00e7\u00f5es. Tente de novo.");
         table.put("Couldn't save the size. Try again in a moment.",
                 "N\u00e3o foi poss\u00edvel salvar o tamanho. Tente de novo em instantes.");
-        table.put("Couldn't save the title. Try again in a moment.",
-                "O t\u00edtulo n\u00e3o foi salvo. Tente de novo em instantes.");
     }
 
     private static void fill8(Map<String, String> table) {
+        table.put("Couldn't save the title. Try again in a moment.",
+                "O t\u00edtulo n\u00e3o foi salvo. Tente de novo em instantes.");
         table.put("Couldn't save the translation service. Try again in a moment.",
                 "N\u00e3o foi poss\u00edvel salvar o servi\u00e7o de tradu\u00e7\u00e3o. Tente de novo em instantes.");
         table.put("Couldn't save the word. Try again in a moment.",
@@ -1164,11 +1166,11 @@ final class L10nTranslationsPt_rBR {
                 "Tocar duas vezes em uma mensagem n\u00e3o adiciona mais uma rea\u00e7\u00e3o. Rolar, toques normais, selecionar e o menu de rea\u00e7\u00f5es funcionam como antes.");
         table.put("Double-tapping the left or right side of a playing video skips back or ahead %1$s.",
                 "Tocar duas vezes no lado esquerdo ou direito de um v\u00eddeo em reprodu\u00e7\u00e3o volta ou avan\u00e7a %1$s.");
-        table.put("Download manager",
-                "Gerenciador de downloads");
     }
 
     private static void fill9(Map<String, String> table) {
+        table.put("Download manager",
+                "Gerenciador de downloads");
         table.put("Downloading",
                 "Baixando");
         table.put("Downloading it first. It'll send when it's done.",
@@ -1287,11 +1289,11 @@ final class L10nTranslationsPt_rBR {
                 "Conversas com exce\u00e7\u00e3o");
         table.put("Expand all quotes",
                 "Expandir todas as cita\u00e7\u00f5es");
-        table.put("Expanded",
-                "Expandido");
     }
 
     private static void fill10(Map<String, String> table) {
+        table.put("Expanded",
+                "Expandido");
         table.put("Explain",
                 "Explicar");
         table.put("Explain what these messages mean in plain words, including any slang, jargon or references.",
@@ -1410,11 +1412,11 @@ final class L10nTranslationsPt_rBR {
                 "Encaminhar mensagens novas de");
         table.put("Forward them to",
                 "Encaminhar para");
-        table.put("Forward to",
-                "Encaminhar para");
     }
 
     private static void fill11(Map<String, String> table) {
+        table.put("Forward to",
+                "Encaminhar para");
         table.put("Forward to Saved Messages",
                 "Encaminhar para Mensagens salvas");
         table.put("Forwarded from: %1$s",
@@ -1459,6 +1461,8 @@ final class L10nTranslationsPt_rBR {
                 "O GitHub est\u00e1 bloqueando verifica\u00e7\u00f5es desta rede por enquanto. Tente de novo mais tarde.");
         table.put("GitHub sent a reply HushTelegram couldn't read. Try again later.",
                 "O GitHub enviou uma resposta que o HushTelegram n\u00e3o conseguiu ler. Tente de novo mais tarde.");
+        table.put("Go back after a pinned message",
+                "Voltar depois de uma mensagem fixada");
         table.put("Go straight to one group of settings. Back returns to where you were.",
                 "V\u00e1 diretamente para um grupo de configura\u00e7\u00f5es. Voltar leva voc\u00ea de volta ao ponto em que estava.");
         table.put("Google sign-in failed. Type your email above.",
@@ -1531,13 +1535,13 @@ final class L10nTranslationsPt_rBR {
                 "Ocultar da lista de conversas");
         table.put("Hide gallery camera tile",
                 "Ocultar o bloco da c\u00e2mera na galeria");
+    }
+
+    private static void fill12(Map<String, String> table) {
         table.put("Hide gift button",
                 "Ocultar o bot\u00e3o de presente");
         table.put("Hide greeting stickers",
                 "Ocultar figurinhas de sauda\u00e7\u00e3o");
-    }
-
-    private static void fill12(Map<String, String> table) {
         table.put("Hide keyboard on scroll",
                 "Ocultar teclado ao rolar");
         table.put("Hide messages by keyword",
@@ -1562,6 +1566,8 @@ final class L10nTranslationsPt_rBR {
                 "Ocultar rea\u00e7\u00f5es abaixo das mensagens");
         table.put("Hide recommendations",
                 "Ocultar recomenda\u00e7\u00f5es");
+        table.put("Hide replies to hidden people",
+                "Ocultar respostas a pessoas ocultas");
         table.put("Hide selected messages",
                 "Ocultar mensagens selecionadas");
         table.put("Hide sender names when forwarding",
@@ -1652,15 +1658,15 @@ final class L10nTranslationsPt_rBR {
                 "Se voc\u00ea n\u00e3o consegue entrar, siga os passos na tela de login do Telegram e escreva para o suporte do Telegram por l\u00e1.");
         table.put("If your account gets suspended",
                 "Se sua conta for suspensa");
+    }
+
+    private static void fill13(Map<String, String> table) {
         table.put("Ignore in all groups",
                 "Ignorar em todos os grupos");
         table.put("Ignore in groups",
                 "Ignorar em grupos");
         table.put("Ignore in this group",
                 "Ignorar neste grupo");
-    }
-
-    private static void fill13(Map<String, String> table) {
         table.put("Ignore list for groups",
                 "Lista de ignorados para grupos");
         table.put("Ignore mentions in muted chats",
@@ -1775,15 +1781,15 @@ final class L10nTranslationsPt_rBR {
                 "Mant\u00e9m curto o menu de uma mensagem. Os itens que o HushTelegram adiciona v\u00e3o para uma segunda p\u00e1gina, aberta pela linha Mais. Os itens do pr\u00f3prio Telegram ficam onde est\u00e3o, e um \u00fanico item adicionado continua no menu.");
         table.put("Keeps the text and photo a message had before someone else edited it, on this phone only. Edit history in Message details shows them.",
                 "Mant\u00e9m o texto e a foto que uma mensagem tinha antes de outra pessoa edit\u00e1-la, s\u00f3 neste celular. Hist\u00f3rico de edi\u00e7\u00f5es em Detalhes da mensagem mostra os dois.");
+    }
+
+    private static void fill14(Map<String, String> table) {
         table.put("Kept messages are removed %1$d day after they were deleted.",
                 "As mensagens mantidas s\u00e3o removidas %1$d dia depois de serem apagadas.");
         table.put("Kept messages are removed %1$d days after they were deleted.",
                 "As mensagens mantidas s\u00e3o removidas %1$d dias depois de serem apagadas.");
         table.put("Kept messages say %1$s next to their time. Tap to change it.",
                 "As mensagens mantidas mostram %1$s ao lado da hora. Toque para mudar.");
-    }
-
-    private static void fill14(Map<String, String> table) {
         table.put("Kept messages stay until you clear them.",
                 "As mensagens mantidas ficam at\u00e9 voc\u00ea limp\u00e1-las.");
         table.put("Language",
@@ -1898,15 +1904,15 @@ final class L10nTranslationsPt_rBR {
                 "Deixa cada configura\u00e7\u00e3o aqui somente leitura. Um toque em at\u00e9 %1$d min desbloqueia de novo. Depois disso, o desbloqueio leva 24 horas.");
         table.put("Man",
                 "Homem");
+    }
+
+    private static void fill15(Map<String, String> table) {
         table.put("Manage Direct Messages",
                 "Gerenciar Mensagens Diretas");
         table.put("Manage Live Streams",
                 "Gerenciar Transmiss\u00f5es Ao Vivo");
         table.put("Manage topics",
                 "Gerenciar t\u00f3picos");
-    }
-
-    private static void fill15(Map<String, String> table) {
         table.put("Mark as opened",
                 "Marcar como aberto");
         table.put("Mark translated messages",
@@ -2021,15 +2027,15 @@ final class L10nTranslationsPt_rBR {
                 "Ainda n\u00e3o h\u00e1 nenhuma vers\u00e3o do HushTelegram.");
         table.put("No V2Ray-style links found in your links or proxy lists.",
                 "Nenhum link no estilo V2Ray foi encontrado nos seus links ou listas de proxies.");
+    }
+
+    private static void fill16(Map<String, String> table) {
         table.put("No accounts hidden yet.",
                 "Nenhuma conta oculta ainda.");
         table.put("No admin rights are turned on.",
                 "Nenhuma permiss\u00e3o de admin ativada.");
         table.put("No administrators to show.",
                 "Nenhum administrador para mostrar.");
-    }
-
-    private static void fill16(Map<String, String> table) {
         table.put("No album art to save",
                 "Nenhuma capa de \u00e1lbum para salvar");
         table.put("No answer came back. Try again.",
@@ -2144,15 +2150,15 @@ final class L10nTranslationsPt_rBR {
                 "Notifica\u00e7\u00f5es");
         table.put("Notify when a call is saved",
                 "Avisar quando uma chamada for salva");
+    }
+
+    private static void fill17(Map<String, String> table) {
         table.put("Now ignored in this group",
                 "Agora ignorado neste grupo");
         table.put("OK",
                 "OK");
         table.put("Ocean",
                 "Oceano");
-    }
-
-    private static void fill17(Map<String, String> table) {
         table.put("Off",
                 "Desativado");
         table.put("Oldest chats first",
@@ -2267,15 +2273,15 @@ final class L10nTranslationsPt_rBR {
                 "Os outros na chamada ouvem sua voz modificada");
         table.put("Others in this call hear your own voice",
                 "Os outros na chamada ouvem sua pr\u00f3pria voz");
+    }
+
+    private static void fill18(Map<String, String> table) {
         table.put("Outline the bottom bar",
                 "Contorno na barra inferior");
         table.put("Owner",
                 "Dono");
         table.put("Pack creator",
                 "Criador do pacote");
-    }
-
-    private static void fill18(Map<String, String> table) {
         table.put("Passcode for hidden accounts",
                 "Senha para contas ocultas");
         table.put("Passcode for hidden chats",
@@ -2390,15 +2396,15 @@ final class L10nTranslationsPt_rBR {
                 "aceita\u00e7\u00f5es de promo\u00e7\u00f5es do Premium");
         table.put("Premium promo failures",
                 "falhas de promo\u00e7\u00f5es do Premium");
+    }
+
+    private static void fill19(Map<String, String> table) {
         table.put("Premium promo taps",
                 "toques em promo\u00e7\u00f5es do Premium");
         table.put("Premium promo views",
                 "visualiza\u00e7\u00f5es de promo\u00e7\u00f5es do Premium");
         table.put("Premium sticker effects",
                 "efeitos dos stickers Premium");
-    }
-
-    private static void fill19(Map<String, String> table) {
         table.put("Premium stickers in the keyboard and packs",
                 "stickers Premium do teclado e dos pacotes");
         table.put("Preparing the diagnostic report",
@@ -2513,15 +2519,15 @@ final class L10nTranslationsPt_rBR {
                 "Grava\u00e7\u00e3o pausada");
         table.put("Recording resumed",
                 "Grava\u00e7\u00e3o retomada");
+    }
+
+    private static void fill20(Map<String, String> table) {
         table.put("Recording stopped",
                 "Grava\u00e7\u00e3o parada");
         table.put("Recording this call",
                 "Gravando esta chamada");
         table.put("Recordings folder",
                 "Pasta das grava\u00e7\u00f5es");
-    }
-
-    private static void fill20(Map<String, String> table) {
         table.put("Recordings go to %1$s. The usual folder is %2$s.",
                 "As grava\u00e7\u00f5es v\u00e3o para %1$s. A pasta padr\u00e3o \u00e9 %2$s.");
         table.put("Recordings older than %1$d day are deleted when the next one is saved.",
@@ -2636,15 +2642,15 @@ final class L10nTranslationsPt_rBR {
                 "Restrito");
         table.put("Resume",
                 "Retomar");
+    }
+
+    private static void fill21(Map<String, String> table) {
         table.put("Resume recording",
                 "Retomar grava\u00e7\u00e3o");
         table.put("Retry",
                 "Tentar novamente");
         table.put("Reveal spoilers",
                 "Revelar spoilers");
-    }
-
-    private static void fill21(Map<String, String> table) {
         table.put("Right to left",
                 "Da direita para a esquerda");
         table.put("Right-to-left isolate",
@@ -2759,15 +2765,15 @@ final class L10nTranslationsPt_rBR {
                 "Enviar mensagem");
         table.put("Send photo",
                 "Enviar foto");
+    }
+
+    private static void fill22(Map<String, String> table) {
         table.put("Send photos and videos in the best quality",
                 "Enviar fotos e v\u00eddeos na melhor qualidade");
         table.put("Send read receipt",
                 "Enviar confirma\u00e7\u00e3o de leitura");
         table.put("Send read receipts",
                 "Enviar confirma\u00e7\u00f5es de leitura");
-    }
-
-    private static void fill22(Map<String, String> table) {
         table.put("Send sticker",
                 "Enviar sticker");
         table.put("Send this GIF to this chat?",
@@ -2882,15 +2888,15 @@ final class L10nTranslationsPt_rBR {
                 "Mostrar quando o encaminhado foi enviado");
         table.put("Show when members joined",
                 "Mostrar quando os membros entraram");
+    }
+
+    private static void fill23(Map<String, String> table) {
         table.put("Show where a profile photo is stored",
                 "Mostrar onde uma foto de perfil est\u00e1 guardada");
         table.put("Show who made a sticker pack",
                 "Mostrar quem criou um pacote de stickers");
         table.put("Showing all chats.",
                 "Mostrando todas as conversas.");
-    }
-
-    private static void fill23(Map<String, String> table) {
         table.put("Showing chats you manage.",
                 "Mostrando conversas que voc\u00ea administra.");
         table.put("Showing the first %1$s of %2$s characters. Save keeps all of it, and Copy keeps what fits, leaving out the oldest events first.",
@@ -3005,15 +3011,15 @@ final class L10nTranslationsPt_rBR {
                 "Pacote de stickers %1$s");
         table.put("Sticker panel size",
                 "Tamanho no painel de figurinhas");
+    }
+
+    private static void fill24(Map<String, String> table) {
         table.put("Sticker size",
                 "Tamanho das figurinhas");
         table.put("Stickers and big animated emoji no longer show the time and read checks in their corner. Other messages keep their time.",
                 "Figurinhas e emojis animados grandes n\u00e3o mostram mais a hora e as marcas de leitura no canto. As outras mensagens mant\u00eam a hora.");
         table.put("Stickers in chats show at the size you pick below. Animated emoji and dice keep Telegram's size. A chat picks this up the next time you open it.",
                 "As figurinhas nas conversas aparecem no tamanho que voc\u00ea escolher abaixo. Emojis animados e dados mant\u00eam o tamanho do Telegram. Uma conversa aplica isso na pr\u00f3xima vez que voc\u00ea abrir.");
-    }
-
-    private static void fill24(Map<String, String> table) {
         table.put("Stop",
                 "Parar");
         table.put("Stop call diagnostics",
@@ -3128,15 +3134,15 @@ final class L10nTranslationsPt_rBR {
                 "O Telegram n\u00e3o excluiu a conta.");
         table.put("Telegram didn't make the folder. Try again later.",
                 "O Telegram n\u00e3o criou a pasta. Tente de novo mais tarde.");
+    }
+
+    private static void fill25(Map<String, String> table) {
         table.put("Telegram didn't remove the folders. Try again in a moment.",
                 "O Telegram n\u00e3o removeu as pastas. Tente de novo em um instante.");
         table.put("Telegram didn't sign the bot in.",
                 "O Telegram n\u00e3o conectou o bot.");
         table.put("Telegram didn't take the proxies last time.",
                 "O Telegram n\u00e3o aceitou os proxies da \u00faltima vez.");
-    }
-
-    private static void fill25(Map<String, String> table) {
         table.put("Telegram does less, as on a slow phone. Animated stickers and emoji play at 30 frames a second, the camera uses a lower resolution, and Power saving starts from its low preset until you change it. Allow chat blur on slower phones still keeps the blur. Restart Telegram to see the change.",
                 "O Telegram faz menos, como em um celular lento. Figurinhas e emojis animados rodam a 30 quadros por segundo, a c\u00e2mera usa uma resolu\u00e7\u00e3o menor e Economia de energia come\u00e7a no perfil baixo at\u00e9 voc\u00ea mudar. Permitir desfoque do chat em celulares mais lentos ainda mant\u00e9m o desfoque. Reinicie o Telegram para ver a mudan\u00e7a.");
         table.put("Telegram doesn't list this admin's rights.",
@@ -3251,15 +3257,15 @@ final class L10nTranslationsPt_rBR {
                 "Esse token de bot foi revogado.");
         table.put("That can't be used as a filter. Take off the slashes.",
                 "Isso n\u00e3o pode ser usado como filtro. Tire as barras.");
+    }
+
+    private static void fill26(Map<String, String> table) {
         table.put("That chat isn't on this phone anymore.",
                 "Essa conversa n\u00e3o est\u00e1 mais neste celular.");
         table.put("That file is damaged. Download it again. Nothing was changed.",
                 "Esse arquivo est\u00e1 danificado. Baixe de novo. Nada foi alterado.");
         table.put("That file is too big for a settings file. Nothing was changed.",
                 "Esse arquivo \u00e9 grande demais para configura\u00e7\u00f5es. Nada foi alterado.");
-    }
-
-    private static void fill26(Map<String, String> table) {
         table.put("That file isn't a ClearURLs rules list.",
                 "Esse arquivo n\u00e3o \u00e9 uma lista de regras do ClearURLs.");
         table.put("That file isn't a font.",
@@ -3374,15 +3380,15 @@ final class L10nTranslationsPt_rBR {
                 "O menu no topo da lista de conversas sempre tem Proxy, assim seus proxies ficam a um toque mesmo onde o Telegram n\u00e3o \u00e9 bloqueado.");
         table.put("The message box's text menu gets Right to left and Left to right for the lines you selected, and Control character for invisible marks like RLM or ZWJ.",
                 "O menu de texto da caixa de mensagem ganha Da direita para a esquerda e Da esquerda para a direita para as linhas selecionadas, e Caractere de controle para marcas invis\u00edveis como RLM ou ZWJ.");
+    }
+
+    private static void fill27(Map<String, String> table) {
         table.put("The microphone and camera button in a chat's message box goes away, so no voice or round video message starts by accident. Typing still brings up Send, and attachments work as before.",
                 "O bot\u00e3o de microfone e c\u00e2mera na caixa de mensagem de um chat some, ent\u00e3o nenhuma mensagem de voz ou de v\u00eddeo redonda come\u00e7a sem querer. Ao digitar, o Enviar continua aparecendo, e os anexos funcionam como antes.");
         table.put("The music player's menu gets Lyrics. They come from lrclib.net, and timed ones follow along with the song.",
                 "O menu do player de m\u00fasica ganha Letra. As letras v\u00eam do lrclib.net, e as sincronizadas acompanham a m\u00fasica.");
         table.put("The name shows in the message menu. The prompt goes to your service with the messages you picked.",
                 "O nome aparece no menu da mensagem. O prompt vai para o seu servi\u00e7o com as mensagens que voc\u00ea escolheu.");
-    }
-
-    private static void fill27(Map<String, String> table) {
         table.put("The newest HushTelegram release is %1$s.",
                 "A vers\u00e3o mais nova do HushTelegram \u00e9 %1$s.");
         table.put("The number from a profile's ID row, or a chat ID the way bots write it.",
@@ -3497,15 +3503,15 @@ final class L10nTranslationsPt_rBR {
                 "Este celular s\u00f3 reconhece fala online. Nada foi enviado.");
         table.put("This phone won't list its languages. Try again.",
                 "O celular n\u00e3o listou os idiomas. Tente de novo.");
+    }
+
+    private static void fill28(Map<String, String> table) {
         table.put("This song is instrumental.",
                 "Esta m\u00fasica \u00e9 instrumental.");
         table.put("Those chats already have a rule.",
                 "Essas conversas j\u00e1 t\u00eam uma regra.");
         table.put("Those messages aren't all loaded",
                 "Nem todas est\u00e3o carregadas");
-    }
-
-    private static void fill28(Map<String, String> table) {
         table.put("Tick at least one folder.",
                 "Marque pelo menos uma pasta.");
         table.put("Tick at least one kind of chat.",
@@ -3620,15 +3626,15 @@ final class L10nTranslationsPt_rBR {
                 "Digitando");
         table.put("Typing @ and a user ID, or tg://user?id= and the ID, turns into a real mention. It only works for people this app has already seen, such as in a chat or group. Anyone else is sent as typed.",
                 "Digitar @ e um ID de usu\u00e1rio, ou tg://user?id= e o ID, vira uma men\u00e7\u00e3o de verdade. S\u00f3 funciona com pessoas que este app j\u00e1 viu, como em um chat ou grupo. As outras s\u00e3o enviadas como foram digitadas.");
+    }
+
+    private static void fill29(Map<String, String> table) {
         table.put("Typing in %1$s",
                 "Digitando em %1$s");
         table.put("Typing in these chats for 10 minutes.",
                 "Digitando nestas conversas por 10 minutos.");
         table.put("Typing the duress passcode on Telegram's lock screen logs out or deletes accounts, as picked below, and clears what HushTelegram kept, like deleted messages, edit history and call recordings. It needs a Telegram passcode and starts off.",
                 "Digitar a senha de coa\u00e7\u00e3o na tela de bloqueio do Telegram sai das contas ou as exclui, conforme escolhido abaixo, e apaga o que o HushTelegram guardou, como mensagens apagadas, hist\u00f3rico de edi\u00e7\u00f5es e grava\u00e7\u00f5es de chamadas. Precisa de uma senha no Telegram e come\u00e7a desligado.");
-    }
-
-    private static void fill29(Map<String, String> table) {
         table.put("Typing this on Telegram's lock screen logs out every account on this phone. Pick one that's different from your Telegram passcode.",
                 "Digitar esta senha na tela de bloqueio do Telegram sai de todas as contas deste telefone. Escolha uma diferente da sua senha do Telegram.");
         table.put("Typing this on Telegram's lock screen logs out the open account. Pick one that's different from your Telegram passcode.",
@@ -3743,15 +3749,15 @@ final class L10nTranslationsPt_rBR {
                 "V\u00eddeos");
         table.put("Videos, voice messages and music pick up where you left off, even short ones. Telegram only does that for long ones.",
                 "V\u00eddeos, mensagens de voz e m\u00fasicas continuam de onde voc\u00ea parou, at\u00e9 os curtos. O Telegram s\u00f3 faz isso com os longos.");
+    }
+
+    private static void fill30(Map<String, String> table) {
         table.put("View %1$d edit",
                 "Ver %1$d edi\u00e7\u00e3o");
         table.put("View %1$d edits",
                 "Ver %1$d edi\u00e7\u00f5es");
         table.put("View JSON",
                 "Ver JSON");
-    }
-
-    private static void fill30(Map<String, String> table) {
         table.put("View Thread in groups without a linked channel",
                 "Ver T\u00f3pico em grupos sem canal vinculado");
         table.put("View as topics",
@@ -3806,6 +3812,8 @@ final class L10nTranslationsPt_rBR {
                 "Ficou offline");
         table.put("Went offline, last seen %1$s",
                 "Ficou offline, \u00faltima vez online %1$s");
+        table.put("What others in a group write in reply to someone left out is left out too, and doesn't notify you. Your own messages stay. A reply can still show while this phone hasn't loaded the message it answers.",
+                "O que os outros escrevem em um grupo em resposta a algu\u00e9m que ficou de fora tamb\u00e9m fica de fora e n\u00e3o gera notifica\u00e7\u00f5es. Suas pr\u00f3prias mensagens continuam. Uma resposta ainda pode aparecer enquanto este celular n\u00e3o tiver carregado a mensagem respondida.");
         table.put("What the duress passcode does",
                 "O que a senha de coa\u00e7\u00e3o faz");
         table.put("What to copy",
@@ -3864,6 +3872,9 @@ final class L10nTranslationsPt_rBR {
                 "Enquanto Manter as buscas neste celular estiver ativado, a busca principal continua sem encontrar mensagens.");
         table.put("While Telegram's connection goes through a VPN, the proxy in use is turned off, and the same proxy comes back on once the VPN is gone. If you change the proxy yourself in between, it stays the way you left it.",
                 "Enquanto a conex\u00e3o do Telegram passar por uma VPN, o proxy em uso \u00e9 desligado, e o mesmo proxy volta a ser ligado assim que a VPN sai. Se voc\u00ea mudar o proxy por conta pr\u00f3pria nesse meio-tempo, ele fica do jeito que voc\u00ea deixou.");
+    }
+
+    private static void fill31(Map<String, String> table) {
         table.put("While a voice message plays, tapping the bar above the chat opens the full music player, where you can drag to skip around, instead of jumping to the message.",
                 "Enquanto uma mensagem de voz toca, tocar na barra acima da conversa abre o player de m\u00fasica completo, onde voc\u00ea pode arrastar para avan\u00e7ar ou voltar, em vez de ir at\u00e9 a mensagem.");
         table.put("While your phone is locked, voice and round video messages don't start, resume or skip to the next one, whether from headphones, a car, the notification or the lock screen. One that's already playing finishes. Music and other videos play as usual.",
@@ -3872,9 +3883,6 @@ final class L10nTranslationsPt_rBR {
                 "Com Manter mensagens apagadas ligado, uma mensagem que a outra pessoa apaga em um chat secreto tamb\u00e9m fica, marcada como apagada.");
         table.put("With Save downloaded files on, files from chats whose owner turned off saving get copied too. Only use it where the owner is fine with you keeping a copy, since it goes past their setting. Secret chats need Also save from secret chats too.",
                 "Com Salvar arquivos baixados ligado, arquivos de chats cujo dono desativou o salvamento tamb\u00e9m s\u00e3o copiados. Use s\u00f3 onde o dono n\u00e3o se importa que voc\u00ea guarde uma c\u00f3pia, porque isso passa por cima da configura\u00e7\u00e3o dele. Chats secretos precisam tamb\u00e9m de Salvar tamb\u00e9m de chats secretos.");
-    }
-
-    private static void fill31(Map<String, String> table) {
         table.put("With Save downloaded files on, view-once and self-destructing photos, videos, voice and video messages get copied to Download/Telegram when they download. The message menu's Save to Downloads shows up on them too. The sender meant them to disappear, so only use it where they're fine with you keeping a copy. Secret chats need Also save from secret chats too.",
                 "Com Salvar arquivos baixados ligado, fotos, v\u00eddeos, mensagens de voz e de v\u00eddeo de visualiza\u00e7\u00e3o \u00fanica ou autodestrutivas tamb\u00e9m s\u00e3o copiadas para Download/Telegram quando baixam. Salvar em Downloads no menu da mensagem tamb\u00e9m aparece para elas. Quem enviou queria que elas sumissem, ent\u00e3o use s\u00f3 onde a pessoa n\u00e3o se importa que voc\u00ea guarde uma c\u00f3pia. Chats secretos precisam tamb\u00e9m de Salvar tamb\u00e9m de chats secretos.");
         table.put("With Sort chats by date on, the chat with the oldest last message comes first instead of the newest.",
@@ -3987,6 +3995,9 @@ final class L10nTranslationsPt_rBR {
                 "Sua palavra para editada");
         table.put("Zero width joiner",
                 "Jun\u00e7\u00e3o de largura zero");
+    }
+
+    private static void fill32(Map<String, String> table) {
         table.put("Zero width non-joiner",
                 "N\u00e3o jun\u00e7\u00e3o de largura zero");
         table.put("Zero width space",
@@ -3995,9 +4006,6 @@ final class L10nTranslationsPt_rBR {
                 "um arquivo de fonte pr\u00f3prio");
         table.put("a picture behind the lists",
                 "uma imagem atr\u00e1s das listas");
-    }
-
-    private static void fill32(Map<String, String> table) {
         table.put("account deletion",
                 "exclus\u00e3o de conta");
         table.put("account registration dates",
@@ -4110,6 +4118,9 @@ final class L10nTranslationsPt_rBR {
                 "o texto anterior de mensagens editadas");
         table.put("editing a copy of a photo",
                 "editar uma c\u00f3pia de uma foto");
+    }
+
+    private static void fill33(Map<String, String> table) {
         table.put("emoji next to the chat list title",
                 "o emoji ao lado do t\u00edtulo da lista de conversas");
         table.put("emoji statuses next to names",
@@ -4118,9 +4129,6 @@ final class L10nTranslationsPt_rBR {
                 "abertura em navegador externo");
         table.put("file icons and thumbnails in Shared media",
                 "\u00edcones e miniaturas de arquivos na m\u00eddia compartilhada");
-    }
-
-    private static void fill33(Map<String, String> table) {
         table.put("file icons and thumbnails in chats",
                 "\u00edcones e miniaturas de arquivos nas conversas");
         table.put("file sizes on media",
@@ -4139,6 +4147,8 @@ final class L10nTranslationsPt_rBR {
                 "giro de v\u00eddeo em tela cheia para os dois lados");
         table.put("gallery folder for saved photos and videos",
                 "pasta da galeria para fotos e v\u00eddeos salvos");
+        table.put("going back after a pinned message",
+                "voltar depois de uma mensagem fixada");
         table.put("grouping message menu items under More",
                 "o agrupamento dos itens do menu de mensagens em Mais");
         table.put("hidden chats in the unread counts",
@@ -4151,6 +4161,8 @@ final class L10nTranslationsPt_rBR {
                 "ocultar mensagens s\u00f3 para voc\u00ea");
         table.put("hiding names in those screenshots",
                 "ocultar os nomes nessas capturas");
+        table.put("hiding replies to hidden people",
+                "ocultar respostas a pessoas ocultas");
         table.put("hiding selected messages at once",
                 "ocultar as mensagens selecionadas de uma vez");
         table.put("hiding the record button",
@@ -4229,6 +4241,9 @@ final class L10nTranslationsPt_rBR {
                 "IDs locais do perfil");
         table.put("profile menu Send Gram item",
                 "item Enviar Gram do menu do perfil");
+    }
+
+    private static void fill34(Map<String, String> table) {
         table.put("profile menu Send a Gift item",
                 "item Enviar um Presente do menu do perfil");
         table.put("promotional suggestions",
@@ -4241,9 +4256,6 @@ final class L10nTranslationsPt_rBR {
                 "cadastro silencioso");
         table.put("quotes opened on search hits",
                 "cita\u00e7\u00f5es abertas nos resultados da busca");
-    }
-
-    private static void fill34(Map<String, String> table) {
         table.put("reaction notifications without push",
                 "as notifica\u00e7\u00f5es de rea\u00e7\u00f5es sem push");
         table.put("reaction rows under messages",
@@ -4352,6 +4364,9 @@ final class L10nTranslationsPt_rBR {
                 "a linha do pacote de emojis no menu da mensagem");
         table.put("the fitted folder tabs",
                 "as abas de pastas ajustadas");
+    }
+
+    private static void fill35(Map<String, String> table) {
         table.put("the folder tab icons",
                 "os \u00edcones das abas de pastas");
         table.put("the folder tabs at the bottom",
@@ -4364,9 +4379,6 @@ final class L10nTranslationsPt_rBR {
                 "a bolha de rea\u00e7\u00f5es sobre as mensagens selecionadas");
         table.put("the reaction picker in the message menu",
                 "o seletor de rea\u00e7\u00f5es no menu da mensagem");
-    }
-
-    private static void fill35(Map<String, String> table) {
         table.put("the record button recording round video only",
                 "o bot\u00e3o de gravar gravando s\u00f3 v\u00eddeo redondo");
         table.put("the record button recording voice only",

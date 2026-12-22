@@ -1071,6 +1071,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             on(pages, PatchFamily.DISABLE_CHANNEL_PULL).addPreference(toggle(context, Settings.DISABLE_TOPIC_PULL, L10n.t("Stop pull to next topic"),
                     L10n.t("Pulling up at the bottom of a forum topic only scrolls. Open the next topic from"
                             + " the topic list.")));
+            if (PatchFamily.Capability.PINNED_RETURN.installed()) {
+                on(pages, PatchFamily.DISABLE_CHANNEL_PULL).addPreference(toggle(context, Settings.PINNED_RETURN, L10n.t("Go back after a pinned message"),
+                        L10n.t("After a tap on the pinned message bar moves the chat, Back takes you to where you were, "
+                                + "once. The down button does too.")));
+            }
         }
         if (build.contains(PatchFamily.NORMAL_PASTE)) {
             on(pages, PatchFamily.NORMAL_PASTE).addPreference(toggle(context, Settings.NORMAL_PASTE, L10n.t("Use normal paste"),
@@ -1202,6 +1207,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "supergroups is left out, with their media, joins, quotes in replies, reactions and typing, and it "
                                 + "doesn't notify you. Nobody is blocked or told, and the list stays on this phone."))));
                 page.addPreference(ignoredUsersRow(context));
+            }
+            if (PatchFamily.Capability.HIDDEN_REPLIES.installed()) {
+                page.addPreference(toggle(context, Settings.HIDE_BLOCKED_REPLIES, L10n.t("Hide replies to hidden people"),
+                        L10n.t("What others in a group write in reply to someone left out is left out too, and doesn't "
+                                + "notify you. Your own messages stay. A reply can still show while this phone hasn't "
+                                + "loaded the message it answers.")));
             }
         }
         if (build.contains(PatchFamily.HIDE_BY_KEYWORD)) {

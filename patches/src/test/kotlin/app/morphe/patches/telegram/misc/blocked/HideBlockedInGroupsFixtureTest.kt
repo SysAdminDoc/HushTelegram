@@ -8,6 +8,7 @@ import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
+import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patches.telegram.misc.extension.PatchLogCapture
 import app.morphe.patches.telegram.misc.extension.SETTINGS_STATUS
 import app.morphe.patches.telegram.misc.localcontrols.controlBody
@@ -20,6 +21,7 @@ import app.morphe.util.branchTarget
 import app.morphe.util.namedRegisters
 import app.morphe.util.writesReaching
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
@@ -28,6 +30,7 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import app.morphe.util.names.origRef
 import app.morphe.util.names.origDefiningClass
 import app.morphe.util.names.origDescriptor
@@ -36,16 +39,21 @@ import app.morphe.util.names.tgMutableClassDefBy
 
 /** The open chat's three type tests, the new-message notification skip, the reply header check, the stubs and the runtime. */
 class HideBlockedInGroupsFixtureTest {
-    private val hostTypes = setOf(MESSAGE_OBJECT, "Lorg/telegram/messenger/MessagesController;", PEERS, "Lorg/telegram/tgnet/TLRPC\$Message;", NOTIFICATIONS)
+    private val hostTypes = setOf(MESSAGE_OBJECT, "Lorg/telegram/messenger/MessagesController;", PEERS, "Lorg/telegram/tgnet/TLRPC\$Message;", REPLY_HEADER,
+        NOTIFICATIONS)
+
+    private fun hosts(build: File): List<ClassDef> {
+        val hosts = FixtureDex.classesWhere(build, { true }) { m ->
+            m.origDefiningClass in hostTypes || m.runsNotificationsLambda() || m.controlBody().any { it.opcode == Opcode.INSTANCE_OF && it.controlRef() == MIGRATE_TO }
+        }.map(ImmutableClassDef::of)
+        // The ignore list's own places too, or the patch goes on without them and logs it.
+        return (hosts + IgnoreListFixtureTest.ignoreHosts(build)).distinctBy { it.type }
+    }
 
     @Test fun `the extension answers each type test before the open chat skips a message`() {
         for (build in Fixtures.declaredBuilds()) {
             val name = build.name
-            val hosts = FixtureDex.classesWhere(build, { true }) { m ->
-                m.origDefiningClass in hostTypes || m.runsNotificationsLambda() || m.controlBody().any { it.opcode == Opcode.INSTANCE_OF && it.controlRef() == MIGRATE_TO }
-            }.map(ImmutableClassDef::of)
-            // The ignore list's own places too, or the patch goes on without them and logs it.
-            val context = PatchContexts.of(ExtensionDex.classes() + (hosts + IgnoreListFixtureTest.ignoreHosts(build)).distinctBy { it.type })
+            val context = PatchContexts.of(ExtensionDex.classes() + hosts(build))
             val sites = context.resolveHideBlockedInGroups()
             assertEquals("$name: a page load and a new-message method", 2, sites.size)
             assertEquals("$name: one load test, two new-message tests", listOf(1, 2), sites.map { it.second.size }.sorted())
@@ -140,6 +148,40 @@ class HideBlockedInGroupsFixtureTest {
                 stub("loadMoreBlocked").filter { it in setOf(BLOCKED_END, BLOCKED_LOADING, BLOCKED_PAGE) })
             val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "hideBlockedInGroups" }.controlBody()
             assertEquals(1L, (status.first() as WideLiteralInstruction).wideLiteral)
+
+            // Replies to hidden people: whose message it is, whether someone wrote it, and what it answers.
+            assertEquals("$name: the message's own answer", listOf("$MESSAGE_OBJECT->isOut()Z"), stub("own").filter { it?.startsWith("$MESSAGE_OBJECT->") == true })
+            assertTrue("$name: a service line has an action", ACTION in stub("wrote"))
+            assertEquals("$name: an answer to another chat's message has no ID here", listOf(REPLY_TO, REPLY_ELSEWHERE, "$MESSAGE_OBJECT->getReplyMsgId()I"),
+                stub("answeredId").filter { it in setOf(REPLY_TO, REPLY_ELSEWHERE, "$MESSAGE_OBJECT->getReplyMsgId()I") })
+            assertTrue("$name: a message's account and ID", "$MESSAGE_OBJECT->currentAccount:I" in stub("account") && "$MESSAGE_OBJECT->getId()I" in stub("messageId"))
+            assertEquals("$name: the replies' switch shows", 1L, context.repliesFlag())
         }
+    }
+
+    @Test fun `a build whose reply header changed keeps everything but the replies' switch`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = PatchContexts.of(ExtensionDex.classes() + hosts(build))
+            context.tgMutableClassDefBy(REPLY_HEADER).fields.removeAll { it.origName == "reply_to_peer_id" }
+            val warned = PatchLogCapture.warnings { hideBlockedInGroupsPatch.execute(context) }
+            assertTrue("$name: $warned", warned.single().endsWith("The patch goes on without hiding replies to hidden people."))
+            assertEquals(name, 0L, context.repliesFlag())
+            val stubs = context.tgMutableClassDefBy(BLOCKED_SENDERS).methods
+            for (stub in listOf("own", "wrote", "answeredId")) {
+                assertTrue("$name: $stub is the extension's own", stubs.single { it.origName == stub }.controlBody().none { it.opcode == Opcode.CHECK_CAST })
+            }
+            assertTrue("$name: blocked people still go", stubs.single { it.origName == "blocked" }.controlBody().any { it.controlRef() == BLOCKED_PEERS })
+        }
+    }
+
+    private fun BytecodePatchContext.repliesFlag() =
+        (tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "hiddenReplies" }.controlBody().first() as WideLiteralInstruction).wideLiteral
+
+    private companion object {
+        const val REPLY_HEADER = "Lorg/telegram/tgnet/TLRPC\$MessageReplyHeader;"
+        const val ACTION = "Lorg/telegram/tgnet/TLRPC\$Message;->action:Lorg/telegram/tgnet/TLRPC\$MessageAction;"
+        const val REPLY_TO = "Lorg/telegram/tgnet/TLRPC\$Message;->reply_to:$REPLY_HEADER"
+        const val REPLY_ELSEWHERE = "$REPLY_HEADER->reply_to_peer_id:Lorg/telegram/tgnet/TLRPC\$Peer;"
     }
 }

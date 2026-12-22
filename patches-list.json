@@ -1312,7 +1312,7 @@
     },
     {
       "name": "Disable pull to next channel",
-      "description": "Stops pulling up at the bottom of a channel from jumping to the next channel. A second switch does the same for forum topics. The channel switch starts on and the topic switch starts off. Find them in HushTelegram settings > Conversations.",
+      "description": "Stops pulling up at the bottom of a channel from jumping to the next channel. A second switch does the same for forum topics, and a third lets Back return to where you were after a tap on the pinned message. The channel switch starts on and the others start off. Find them in HushTelegram settings > Conversations.",
       "category": "Conversations",
       "use": true,
       "dependencies": [
@@ -2383,7 +2383,7 @@
     },
     {
       "name": "Hide blocked users in groups",
-      "description": "Leaves messages from people you've blocked out of groups and supergroups you open, and keeps them from notifying you. Nothing is deleted. Starts off. Turn it on in HushTelegram settings > Conversations.",
+      "description": "Leaves messages from people you've blocked out of groups and supergroups you open, and keeps them from notifying you. A second switch leaves out other people's replies to them too. Nothing is deleted. Starts off. Turn it on in HushTelegram settings > Conversations.",
       "category": "Conversations",
       "use": true,
       "dependencies": [
