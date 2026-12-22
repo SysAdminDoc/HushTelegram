@@ -34,8 +34,9 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  * message a rule already sent into its chat or its destination, so rules pointing at each other
  * don't loop, on one account or across two, channels included. A message that comes in twice goes
  * out once, and each account sends at most {@link #PER_MINUTE} forwards a minute. Notifications built from a push
- * aren't forwarded: Telegram hands the same messages over again once it connects. Telegram hands
- * over only unread messages, so one already read on another device before this one connects stays.
+ * aren't forwarded: Telegram hands the same messages over again once it connects. Notifications get
+ * only what's still unread, so the messages a chat is handed are looked at too, and one already read
+ * on another device before this one connects goes out as well.
  */
 public final class AutoForwarding {
     /** The most forwards one account sends in a minute. Past it, new matches aren't forwarded. */
@@ -321,14 +322,46 @@ public final class AutoForwarding {
         try {
             List<Rule> rules = rules();
             if (rules.isEmpty()) return;
-            Map<String, Batch> batches = matches(new ArrayList<>((List<?>) messages), rules);
-            if (batches.isEmpty()) return;
-            Utils.runOnMainThreadNowOrLater(() -> {
-                for (Batch batch : batches.values()) send(batch);
-            });
+            follow(new ArrayList<>((List<?>) messages), rules);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.AUTO_FORWARDING, "rules", failure);
         }
+    }
+
+    /**
+     * MessagesController.updateInterfaceWithMessages(dialog, messages, mode) hands over every new
+     * message of one chat, from the connection or while Telegram catches up, whether it's still
+     * unread or not. [mode] is 0 for the chat itself; scheduled messages and quick replies have their
+     * own. A chat you've left still gets its new messages while you look at it, and those stay, as
+     * they do in {@link #onNewMessages}. What that one forwarded already isn't sent again.
+     */
+    public static void onChatMessages(Object messages, int mode) {
+        if (mode != 0) return;
+        try {
+            if (!Utils.settingsReady() || !Settings.AUTO_FORWARDING.get() || !(messages instanceof List)) return;
+            List<Rule> rules = rules();
+            if (rules.isEmpty()) return;
+            List<Object> arrived = new ArrayList<>((List<?>) messages);
+            arrived.removeAll(Collections.singleton(null));
+            if (arrived.isEmpty()) return;
+            long dialog = telegram.dialog(arrived.get(0));
+            boolean watched = false;
+            for (Rule rule : rules) watched |= rule.source == dialog;
+            if (!watched || !telegram.joined(telegram.account(arrived.get(0)), dialog)) return;
+            HookStatus.counted(FamilyNames.AUTO_FORWARDING, "watched chats handed new messages");
+            follow(arrived, rules);
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.AUTO_FORWARDING, "rules for a chat's messages", failure);
+        }
+    }
+
+    /** Sends what the rules match. Not named forward: the patch finds that one by its name alone. */
+    private static void follow(List<Object> messages, List<Rule> rules) {
+        Map<String, Batch> batches = matches(messages, rules);
+        if (batches.isEmpty()) return;
+        Utils.runOnMainThreadNowOrLater(() -> {
+            for (Batch batch : batches.values()) send(batch);
+        });
     }
 
     /** One account's messages for one destination, sent one way, in the order they came. */
@@ -369,7 +402,7 @@ public final class AutoForwarding {
             int id = telegram.id(message);
             for (Rule rule : rules) {
                 if (rule.user != user || rule.source != dialog || id <= 0) continue;
-                // Telegram hands over your own messages only when a scheduled one goes out, so none go.
+                // Your own messages stay, the ones a rule sent and scheduled ones that went out among them.
                 if (telegram.out(message)) continue;
                 // A rule's forward landing on another account you're signed in to, or a channel's post
                 // its discussion group got, would go back where it came from and round again.
@@ -609,6 +642,8 @@ public final class AutoForwarding {
 
         boolean canPost(int account, long id);
 
+        boolean joined(int account, long id);
+
         @Nullable
         String peerName(int account, long id);
 
@@ -656,6 +691,7 @@ public final class AutoForwarding {
         @Override public boolean secret(long dialog) { return AutoForwarding.secret(dialog); }
         @Override public boolean folder(long dialog) { return AutoForwarding.folder(dialog); }
         @Override public boolean canPost(int account, long id) { return AutoForwarding.canPost(account, id); }
+        @Override public boolean joined(int account, long id) { return AutoForwarding.joined(account, id); }
         @Override public String peerName(int account, long id) { return AutoForwarding.peerName(account, id); }
         @Override public int forward(int account, ArrayList<Object> messages, long destination, boolean hideSender, boolean hideCaption) {
             return AutoForwarding.forward(account, messages, destination, hideSender, hideCaption);
@@ -790,6 +826,9 @@ public final class AutoForwarding {
      * direct messages and {@code ChatObject.canSendMessages} says so.
      */
     public static boolean canPost(int account, long id) { return true; }
+
+    /** Whether the chat is one you're in, as Telegram asks before it notifies: a user's chat always is. */
+    public static boolean joined(int account, long id) { return false; }
 
     /** {@code MessagesController.getInstance(account).getPeerName(id)}. */
     @Nullable

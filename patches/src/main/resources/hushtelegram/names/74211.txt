@@ -21034,3 +21034,5 @@ f Lorg/telegram/messenger/MessagePreviewParams; forwardMessages Lorg/telegram/me
 f Lorg/telegram/messenger/MessagePreviewParams; hideForwardSendersName Z Lw07; k Z
 f Lorg/telegram/messenger/MessageObject$GroupedMessages; messages Ljava/util/ArrayList; Ln07; d Ljava/util/ArrayList;
 f Lorg/telegram/messenger/MediaDataController; enabledReactionsList Ljava/util/ArrayList; Leo6; n Ljava/util/ArrayList;
+# added by hand: updateInterfaceWithMessages, every new message of a chat, kept with the mode first (mode, dialog, messages)
+m Lorg/telegram/messenger/MessagesController; updateInterfaceWithMessages (JLjava/util/ArrayList;I)Z Lx87; B5 (IJLjava/util/ArrayList;)Z

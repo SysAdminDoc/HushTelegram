@@ -20910,3 +20910,5 @@ f Lorg/telegram/messenger/MessageObject$GroupedMessages; messages Ljava/util/Arr
 f Lorg/telegram/messenger/MediaDataController; enabledReactionsList Ljava/util/ArrayList; Lwy7; n Ljava/util/ArrayList;
 m Lorg/telegram/messenger/MessagesController; addFilter (Lorg/telegram/messenger/MessagesController$DialogFilter;Z)V Lhl8; u5 (Lnk8;Z)V
 m Lorg/telegram/messenger/MessagesController$DialogFilter; includesDialog (Lorg/telegram/messenger/AccountInstance;JLorg/telegram/tgnet/TLRPC$Dialog;)Z Lnk8; b (Ln6;JLorg/telegram/tgnet/TLRPC$Dialog;Z)Z
+# added by hand: updateInterfaceWithMessages, every new message of a chat, kept with the mode first (mode, dialog, messages)
+m Lorg/telegram/messenger/MessagesController; updateInterfaceWithMessages (JLjava/util/ArrayList;I)Z Lhl8; Y5 (IJLjava/util/ArrayList;)Z

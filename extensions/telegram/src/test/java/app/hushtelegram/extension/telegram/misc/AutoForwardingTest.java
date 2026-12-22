@@ -63,6 +63,11 @@ public class AutoForwardingTest {
         AutoForwarding.onNewMessages(new ArrayList<>(Arrays.asList(messages)), 0);
     }
 
+    /** One chat's new messages, read or not, as Telegram hands them to the chat. */
+    private static void handed(int mode, Object... messages) {
+        AutoForwarding.onChatMessages(new ArrayList<>(Arrays.asList(messages)), mode);
+    }
+
     private static String report() {
         return String.join("\n", HookStatus.report());
     }
@@ -77,6 +82,49 @@ public class AutoForwardingTest {
         // The same message handed over again, as Telegram does on a reconnect, isn't sent twice.
         arrive(first);
         assertEquals(1, telegram.sent.size());
+    }
+
+    @Test public void aMessageReadOnAnotherDeviceGoesOnce() {
+        Settings.AUTO_FORWARDING.save(true);
+        assertTrue(AutoForwarding.add(new AutoForwarding.Rule(1000, A, B, false)));
+        // Read on another device before this one connected, so it never reaches the notifications.
+        AutoForwardingForTests.Message read = message(A, 7);
+        handed(0, read);
+        assertEquals(Collections.singletonList("0: [11/7] to 12"), telegram.sent);
+        handed(0, read);
+        assertEquals("handed over again", 1, telegram.sent.size());
+        // Still unread: the notifications and the chat both get it, in either order.
+        AutoForwardingForTests.Message unread = message(A, 8);
+        arrive(unread);
+        handed(0, read, null, unread);
+        AutoForwardingForTests.Message next = message(A, 9);
+        handed(0, next);
+        arrive(next);
+        assertEquals(Arrays.asList("0: [11/7] to 12", "0: [11/8] to 12", "0: [11/9] to 12"), telegram.sent);
+    }
+
+    @Test public void aChatsOtherMessagesStay() {
+        Settings.AUTO_FORWARDING.save(true);
+        assertTrue(AutoForwarding.add(new AutoForwarding.Rule(1000, A, B, false)));
+        handed(1, message(A, 1));
+        handed(5, message(A, 2));
+        handed(0, message(C, 3));
+        AutoForwardingForTests.Message mine = message(A, 4);
+        mine.out = true;
+        handed(0, mine);
+        // A chat you left still gets its new messages while you look at it.
+        telegram.left.add(A);
+        handed(0, message(A, 5));
+        handed(0);
+        AutoForwarding.onChatMessages(null, 0);
+        assertEquals("scheduled, quick replies, another chat, your own, a chat you left", Collections.emptyList(), telegram.sent);
+        telegram.left.clear();
+        PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+        handed(0, message(A, 6));
+        PauseForTests.resume();
+        Settings.AUTO_FORWARDING.save(false);
+        handed(0, message(A, 7));
+        assertEquals("paused or off", Collections.emptyList(), telegram.sent);
     }
 
     @Test public void offOrPausedNothingGoes() {
