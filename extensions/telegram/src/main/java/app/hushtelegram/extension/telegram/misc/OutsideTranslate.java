@@ -304,8 +304,10 @@ public final class OutsideTranslate {
                 APPLIED.remove(key);
                 return false;
             }
-            String shown = restored.text + "\n\n" + L10n.t("(Translated. Open the message menu for the original.)");
+            String note = Settings.TRANSLATE_MARK.get() ? L10n.t("Translated") : "";
+            String shown = note.isEmpty() ? restored.text : restored.text + "\n\n" + note;
             if (shown.equals(APPLIED.get(key)) && message.translated()) return true;
+            if (!note.isEmpty()) italicize(restored.entities, shown.length() - note.length(), note.length());
             message.apply(shown, restored.entities, target);
             APPLIED.put(key, shown);
             HookStatus.counted(FamilyNames.OUTSIDE_TRANSLATE, "message translated");
@@ -314,6 +316,15 @@ public final class OutsideTranslate {
             APPLIED.remove(key);
             HookStatus.threw(FamilyNames.OUTSIDE_TRANSLATE, "translated message", failure);
             return false;
+        }
+    }
+
+    /** Sets the note under a translation in italics, or leaves it plain on a Telegram whose italics can't be made. */
+    private static void italicize(ArrayList<Object> entities, int offset, int length) {
+        try {
+            entities.add(ENTITIES.italic(offset, length));
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.OUTSIDE_TRANSLATE, "translated note's italics", failure);
         }
     }
 

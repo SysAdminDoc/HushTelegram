@@ -1155,6 +1155,8 @@ public class HushTelegramPreferenceFragmentTest {
                             + "you turn a chat or message on. A chat or message you turn on stays on only in the "
                             + "account you turned it on in.",
                     String.valueOf(page.findPreference(Settings.OUTSIDE_TRANSLATE.key).getSummary()));
+            assertEquals("Mark translated messages", String.valueOf(page.findPreference(Settings.TRANSLATE_MARK.key).getTitle()));
+            assertTrue(((SwitchPreference) page.findPreference(Settings.TRANSLATE_MARK.key)).isChecked());
             // Messages stay as sent until a chat or message is turned on.
             assertFalse(Settings.OUTSIDE_TRANSLATE.key,
                     ((SwitchPreference) page.findPreference(Settings.OUTSIDE_TRANSLATE.key)).isChecked());

@@ -1021,7 +1021,12 @@ This field is too long. Use %1$d characters or fewer.	Questo campo è troppo lun
 Couldn't copy that. Try again.	Impossibile copiare. Riprova.
 Couldn't complete that action. Try again.	Impossibile completare l'azione. Riprova.
 Stop translating this chat	Smetti di tradurre questa chat
-(Translated. Open the message menu for the original.)	(Tradotto. Apri il menu del messaggio per vedere l'originale.)
+# context: A one-word note in italics under a message the outside service translated. As short as it can be.
+Translated	Tradotto
+# context: A switch under Translate into, on the outside translation rows.
+Mark translated messages	Segna i messaggi tradotti
+# context: That switch's summary. Translated is the note above; Show original is the message menu's item.
+Puts a small Translated under each message shown in another language. Show original in the message's menu brings the first text back either way. A message already on screen changes the next time you open its chat.	Mette un piccolo «Tradotto» sotto ogni messaggio mostrato in un'altra lingua. «Mostra originale» nel menu del messaggio riporta il primo testo in ogni caso. Un messaggio già sullo schermo cambia la prossima volta che apri la sua chat.
 Adds Repeat under Forward in a message's menu. It sends the same message again to the chat. Not shown in protected or secret chats.	Aggiunge Ripeti sotto Inoltra nel menu di un messaggio. Invia di nuovo lo stesso messaggio alla chat. Non compare nelle chat protette o segrete.
 Adds Copy photo to a downloaded photo's menu, so you can paste the picture into another app. Not shown in protected or secret chats.	Aggiunge Copia foto al menu di una foto scaricata, così puoi incollare l'immagine in un'altra app. Non compare nelle chat protette o segrete.
 Adds Message details to a message's menu. It shows IDs, send and edit times, where it was forwarded from, and file info.	Aggiunge Dettagli messaggio al menu di un messaggio. Mostra gli ID, gli orari di invio e di modifica, da dove è stato inoltrato e le informazioni sul file.

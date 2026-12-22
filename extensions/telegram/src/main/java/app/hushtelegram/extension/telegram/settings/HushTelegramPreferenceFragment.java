@@ -1430,6 +1430,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             on(pages, PatchFamily.OUTSIDE_TRANSLATE).addPreference(outside);
             on(pages, PatchFamily.OUTSIDE_TRANSLATE).addPreference(translateServiceRow(context));
             on(pages, PatchFamily.OUTSIDE_TRANSLATE).addPreference(translateTargetRow(context));
+            on(pages, PatchFamily.OUTSIDE_TRANSLATE).addPreference(toggle(context, Settings.TRANSLATE_MARK, L10n.t("Mark translated messages"),
+                    L10n.t("Puts a small Translated under each message shown in another language. "
+                            + "Show original in the message's menu brings the first text back either way. "
+                            + "A message already on screen changes the next time you open its chat.")));
         }
     }
 

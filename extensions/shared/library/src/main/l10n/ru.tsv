@@ -1051,7 +1051,12 @@ This field is too long. Use %1$d characters or fewer.	Поле слишком д
 Couldn't copy that. Try again.	Не удалось скопировать. Попробуйте ещё раз.
 Couldn't complete that action. Try again.	Не получилось. Попробуйте ещё раз.
 Stop translating this chat	Перестать переводить этот чат
-(Translated. Open the message menu for the original.)	(Переведено. Оригинал в меню сообщения.)
+# context: A one-word note in italics under a message the outside service translated. As short as it can be.
+Translated	Переведено
+# context: A switch under Translate into, on the outside translation rows.
+Mark translated messages	Отмечать переведённые сообщения
+# context: That switch's summary. Translated is the note above; Show original is the message menu's item.
+Puts a small Translated under each message shown in another language. Show original in the message's menu brings the first text back either way. A message already on screen changes the next time you open its chat.	Под каждым сообщением, показанным на другом языке, появляется небольшая пометка «Переведено». «Показать оригинал» в меню сообщения вернёт исходный текст в любом случае. Сообщение, которое уже на экране, изменится, когда вы снова откроете его чат.
 Adds Repeat under Forward in a message's menu. It sends the same message again to the chat. Not shown in protected or secret chats.	Добавляет «Повторить» под «Переслать» в меню сообщения. Оно снова отправляет то же сообщение в чат. Не показывается в защищённых и секретных чатах.
 Adds Copy photo to a downloaded photo's menu, so you can paste the picture into another app. Not shown in protected or secret chats.	Добавляет «Копировать фото» в меню загруженного фото, чтобы вставить картинку в другое приложение. Не показывается в защищённых и секретных чатах.
 Adds Message details to a message's menu. It shows IDs, send and edit times, where it was forwarded from, and file info.	Добавляет «Сведения о сообщении» в меню сообщения. Там видны ID, время отправки и правки, откуда оно переслано, и сведения о файле.

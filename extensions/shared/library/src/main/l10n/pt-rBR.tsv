@@ -1018,7 +1018,12 @@ This field is too long. Use %1$d characters or fewer.	Este campo é muito longo.
 Couldn't copy that. Try again.	Não foi possível copiar. Tente de novo.
 Couldn't complete that action. Try again.	Não foi possível concluir a ação. Tente de novo.
 Stop translating this chat	Parar de traduzir esta conversa
-(Translated. Open the message menu for the original.)	(Traduzido. Abra o menu da mensagem para ver o original.)
+# context: A one-word note in italics under a message the outside service translated. As short as it can be.
+Translated	Traduzido
+# context: A switch under Translate into, on the outside translation rows.
+Mark translated messages	Marcar mensagens traduzidas
+# context: That switch's summary. Translated is the note above; Show original is the message menu's item.
+Puts a small Translated under each message shown in another language. Show original in the message's menu brings the first text back either way. A message already on screen changes the next time you open its chat.	Coloca um pequeno “Traduzido” embaixo de cada mensagem mostrada em outro idioma. “Mostrar original” no menu da mensagem traz o primeiro texto de volta nos dois casos. Uma mensagem que já está na tela muda na próxima vez que você abrir o chat dela.
 Adds Repeat under Forward in a message's menu. It sends the same message again to the chat. Not shown in protected or secret chats.	Adiciona Repetir abaixo de Encaminhar no menu da mensagem. Envia a mesma mensagem de novo na conversa. Não aparece em conversas protegidas ou secretas.
 Adds Copy photo to a downloaded photo's menu, so you can paste the picture into another app. Not shown in protected or secret chats.	Adiciona Copiar foto ao menu de uma foto baixada para colar a imagem em outro app. Não aparece em conversas protegidas ou secretas.
 Adds Message details to a message's menu. It shows IDs, send and edit times, where it was forwarded from, and file info.	Adiciona Detalhes da mensagem ao menu da mensagem. Mostra IDs, horários de envio e edição, a origem do encaminhamento e os dados do arquivo.

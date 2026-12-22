@@ -1021,7 +1021,12 @@ This field is too long. Use %1$d characters or fewer.	Bu alan çok uzun. En fazl
 Couldn't copy that. Try again.	Kopyalanamadı. Tekrar dene.
 Couldn't complete that action. Try again.	İşlem tamamlanamadı. Tekrar dene.
 Stop translating this chat	Bu sohbeti çevirmeyi durdur
-(Translated. Open the message menu for the original.)	(Çevrildi. Orijinali için mesaj menüsünü aç.)
+# context: A one-word note in italics under a message the outside service translated. As short as it can be.
+Translated	Çevrildi
+# context: A switch under Translate into, on the outside translation rows.
+Mark translated messages	Çevrilen mesajları işaretle
+# context: That switch's summary. Translated is the note above; Show original is the message menu's item.
+Puts a small Translated under each message shown in another language. Show original in the message's menu brings the first text back either way. A message already on screen changes the next time you open its chat.	Başka bir dilde gösterilen her mesajın altına küçük bir “Çevrildi” yazar. Mesaj menüsündeki “Orijinali göster” her durumda ilk metni geri getirir. Zaten ekranda olan bir mesaj, sohbetini bir sonraki açışınızda değişir.
 Adds Repeat under Forward in a message's menu. It sends the same message again to the chat. Not shown in protected or secret chats.	Mesaj menüsünde İlet seçeneğinin altına Tekrarla ekler. Aynı mesajı sohbete yeniden gönderir. Korumalı veya gizli sohbetlerde görünmez.
 Adds Copy photo to a downloaded photo's menu, so you can paste the picture into another app. Not shown in protected or secret chats.	İndirilen fotoğrafın menüsüne Fotoğrafı kopyala ekler. Fotoğrafı başka bir uygulamaya yapıştırabilirsin. Korumalı veya gizli sohbetlerde görünmez.
 Adds Message details to a message's menu. It shows IDs, send and edit times, where it was forwarded from, and file info.	Mesaj menüsüne Mesaj ayrıntıları ekler. Kimlikleri, gönderim ve düzenleme zamanlarını, iletildiği yeri ve dosya bilgilerini gösterir.

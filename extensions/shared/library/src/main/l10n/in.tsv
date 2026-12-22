@@ -1021,7 +1021,12 @@ This field is too long. Use %1$d characters or fewer.	Kolom ini terlalu panjang.
 Couldn't copy that. Try again.	Tidak bisa disalin. Coba lagi.
 Couldn't complete that action. Try again.	Tindakan tidak bisa diselesaikan. Coba lagi.
 Stop translating this chat	Berhenti menerjemahkan chat ini
-(Translated. Open the message menu for the original.)	(Diterjemahkan. Buka menu pesan untuk melihat aslinya.)
+# context: A one-word note in italics under a message the outside service translated. As short as it can be.
+Translated	Diterjemahkan
+# context: A switch under Translate into, on the outside translation rows.
+Mark translated messages	Tandai pesan yang diterjemahkan
+# context: That switch's summary. Translated is the note above; Show original is the message menu's item.
+Puts a small Translated under each message shown in another language. Show original in the message's menu brings the first text back either way. A message already on screen changes the next time you open its chat.	Menaruh tulisan kecil Diterjemahkan di bawah setiap pesan yang ditampilkan dalam bahasa lain. Tampilkan asli di menu pesan tetap mengembalikan teks awalnya. Pesan yang sudah ada di layar berubah saat Anda membuka obrolannya lagi.
 Adds Repeat under Forward in a message's menu. It sends the same message again to the chat. Not shown in protected or secret chats.	Menambahkan Ulangi di bawah Teruskan pada menu pesan. Mengirim pesan yang sama lagi ke chat. Tidak muncul di chat terlindungi atau rahasia.
 Adds Copy photo to a downloaded photo's menu, so you can paste the picture into another app. Not shown in protected or secret chats.	Menambahkan Salin foto ke menu foto yang sudah diunduh agar bisa ditempel ke aplikasi lain. Tidak muncul di chat terlindungi atau rahasia.
 Adds Message details to a message's menu. It shows IDs, send and edit times, where it was forwarded from, and file info.	Menambahkan Detail pesan ke menu pesan. Menampilkan ID, waktu kirim dan edit, asal penerusan, serta info file.

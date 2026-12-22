@@ -1017,7 +1017,12 @@ This field is too long. Use %1$d characters or fewer.	Полето е твърд
 Couldn't copy that. Try again.	Не можа да се копира. Опитайте отново.
 Couldn't complete that action. Try again.	Действието не можа да се изпълни. Опитайте отново.
 Stop translating this chat	Спиране на превода на този чат
-(Translated. Open the message menu for the original.)	(Преведено. Отворете менюто на съобщението за оригинала.)
+# context: A one-word note in italics under a message the outside service translated. As short as it can be.
+Translated	Преведено
+# context: A switch under Translate into, on the outside translation rows.
+Mark translated messages	Отбелязване на преведените съобщения
+# context: That switch's summary. Translated is the note above; Show original is the message menu's item.
+Puts a small Translated under each message shown in another language. Show original in the message's menu brings the first text back either way. A message already on screen changes the next time you open its chat.	Поставя малко „Преведено“ под всяко съобщение, показано на друг език. „Показване на оригинала“ в менюто на съобщението връща първоначалния текст и в двата случая. Съобщение, което вече е на екрана, се променя, когато отворите чата му отново.
 Adds Repeat under Forward in a message's menu. It sends the same message again to the chat. Not shown in protected or secret chats.	Добавя „Повтаряне“ под „Препрати“ в менюто на съобщението. Изпраща същото съобщение отново в чата. Не се показва в защитени и тайни чатове.
 Adds Copy photo to a downloaded photo's menu, so you can paste the picture into another app. Not shown in protected or secret chats.	Добавя „Копиране на снимката“ в менюто на изтеглена снимка, за да я поставите в друго приложение. Не се показва в защитени и тайни чатове.
 Adds Message details to a message's menu. It shows IDs, send and edit times, where it was forwarded from, and file info.	Добавя „Подробности за съобщението“ в менюто на съобщението. Показва ID, часове на изпращане и редактиране, откъде е препратено и данни за файла.

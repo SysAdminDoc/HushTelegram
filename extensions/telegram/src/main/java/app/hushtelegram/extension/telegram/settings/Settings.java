@@ -1041,6 +1041,10 @@ public class Settings extends BaseSettings {
     public static final StringSetting TRANSLATE_TARGET =
             new StringSetting("hushtelegram_translate_target", "");
 
+    /** A short "Translated" in italics under each message the outside translate shows. On by default (#8). */
+    public static final BooleanSetting TRANSLATE_MARK =
+            new BooleanSetting("hushtelegram_translate_mark", TRUE);
+
     /** Search, Direct messages and Info leave the bar at the bottom of a channel. Mute and Join stay. */
     public static final BooleanSetting HIDE_CHANNEL_BUTTONS =
             new BooleanSetting("hushtelegram_hide_channel_buttons", FALSE);

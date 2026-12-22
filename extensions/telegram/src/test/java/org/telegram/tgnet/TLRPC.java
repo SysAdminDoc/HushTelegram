@@ -8,6 +8,14 @@ package org.telegram.tgnet;
 public final class TLRPC {
     private TLRPC() { }
 
+    /** Formatting over part of a message's text. */
+    public static class MessageEntity {
+        public int offset;
+        public int length;
+    }
+
+    public static class TL_messageEntityItalic extends MessageEntity { }
+
     /** A group, as Telegram keeps a basic one. */
     public static class Chat {
         public long id;

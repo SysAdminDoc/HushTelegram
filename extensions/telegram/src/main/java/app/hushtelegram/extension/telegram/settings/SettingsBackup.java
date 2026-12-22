@@ -240,6 +240,7 @@ public final class SettingsBackup {
             Settings.KEEP_REMOVED_CHATS,
             Settings.ASK_BEFORE_STICKER,
             Settings.OUTSIDE_TRANSLATE,
+            Settings.TRANSLATE_MARK,
             Settings.HIDE_CHANNEL_BUTTONS,
             Settings.HIDE_CHANNEL_MUTE,
             Settings.HIDE_CHANNEL_SHARE,

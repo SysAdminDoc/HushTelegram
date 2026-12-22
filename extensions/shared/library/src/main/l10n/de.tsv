@@ -1021,7 +1021,12 @@ This field is too long. Use %1$d characters or fewer.	Dieses Feld ist zu lang. V
 Couldn't copy that. Try again.	Kopieren fehlgeschlagen. Versuch es noch einmal.
 Couldn't complete that action. Try again.	Das hat nicht geklappt. Versuch es noch einmal.
 Stop translating this chat	Diesen Chat nicht mehr übersetzen
-(Translated. Open the message menu for the original.)	(Übersetzt. Öffne das Nachrichtenmenü für das Original.)
+# context: A one-word note in italics under a message the outside service translated. As short as it can be.
+Translated	Übersetzt
+# context: A switch under Translate into, on the outside translation rows.
+Mark translated messages	Übersetzte Nachrichten kennzeichnen
+# context: That switch's summary. Translated is the note above; Show original is the message menu's item.
+Puts a small Translated under each message shown in another language. Show original in the message's menu brings the first text back either way. A message already on screen changes the next time you open its chat.	Setzt ein kleines „Übersetzt“ unter jede Nachricht, die in einer anderen Sprache angezeigt wird. „Original anzeigen“ im Nachrichtenmenü bringt den ursprünglichen Text so oder so zurück. Eine Nachricht, die schon zu sehen ist, ändert sich, wenn du ihren Chat das nächste Mal öffnest.
 Adds Repeat under Forward in a message's menu. It sends the same message again to the chat. Not shown in protected or secret chats.	Fügt Wiederholen unter Weiterleiten im Nachrichtenmenü hinzu. Sendet dieselbe Nachricht erneut in den Chat. Wird in geschützten und geheimen Chats nicht angezeigt.
 Adds Copy photo to a downloaded photo's menu, so you can paste the picture into another app. Not shown in protected or secret chats.	Fügt Foto kopieren zum Menü eines heruntergeladenen Fotos hinzu, damit du es in eine andere App einfügen kannst. Wird in geschützten und geheimen Chats nicht angezeigt.
 Adds Message details to a message's menu. It shows IDs, send and edit times, where it was forwarded from, and file info.	Fügt Nachrichtendetails zum Nachrichtenmenü hinzu. Zeigt IDs, Sende- und Bearbeitungszeiten, die Herkunft weitergeleiteter Nachrichten und Dateiinformationen.

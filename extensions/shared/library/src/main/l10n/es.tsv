@@ -1021,7 +1021,12 @@ This field is too long. Use %1$d characters or fewer.	Este campo es demasiado la
 Couldn't copy that. Try again.	No se pudo copiar. Inténtalo de nuevo.
 Couldn't complete that action. Try again.	No se pudo completar la acción. Inténtalo de nuevo.
 Stop translating this chat	Dejar de traducir este chat
-(Translated. Open the message menu for the original.)	(Traducido. Abre el menú del mensaje para ver el original.)
+# context: A one-word note in italics under a message the outside service translated. As short as it can be.
+Translated	Traducido
+# context: A switch under Translate into, on the outside translation rows.
+Mark translated messages	Marcar los mensajes traducidos
+# context: That switch's summary. Translated is the note above; Show original is the message menu's item.
+Puts a small Translated under each message shown in another language. Show original in the message's menu brings the first text back either way. A message already on screen changes the next time you open its chat.	Pone un pequeño «Traducido» debajo de cada mensaje que se muestra en otro idioma. «Mostrar original» en el menú del mensaje recupera el primer texto en ambos casos. Un mensaje que ya está en pantalla cambia la próxima vez que abras su chat.
 Adds Repeat under Forward in a message's menu. It sends the same message again to the chat. Not shown in protected or secret chats.	Añade Repetir debajo de Reenviar en el menú de un mensaje. Envía de nuevo el mismo mensaje al chat. No aparece en chats protegidos ni secretos.
 Adds Copy photo to a downloaded photo's menu, so you can paste the picture into another app. Not shown in protected or secret chats.	Añade Copiar foto al menú de una foto descargada para que puedas pegarla en otra aplicación. No aparece en chats protegidos ni secretos.
 Adds Message details to a message's menu. It shows IDs, send and edit times, where it was forwarded from, and file info.	Añade Detalles del mensaje al menú de un mensaje. Muestra los identificadores, las horas de envío y edición, el origen del reenvío y los datos del archivo.

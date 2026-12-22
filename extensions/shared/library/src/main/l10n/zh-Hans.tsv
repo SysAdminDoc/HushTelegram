@@ -989,7 +989,12 @@ This field is too long. Use %1$d characters or fewer.	此字段太长。请使�
 Couldn't copy that. Try again.	无法复制。请重试.
 Couldn't complete that action. Try again.	无法完成该操作。请重试.
 Stop translating this chat	停止翻译此聊天
-(Translated. Open the message menu for the original.)	（已翻译。打开消息菜单查看原文。）
+# context: A one-word note in italics under a message the outside service translated. As short as it can be.
+Translated	已翻译
+# context: A switch under Translate into, on the outside translation rows.
+Mark translated messages	标记已翻译的消息
+# context: That switch's summary. Translated is the note above; Show original is the message menu's item.
+Puts a small Translated under each message shown in another language. Show original in the message's menu brings the first text back either way. A message already on screen changes the next time you open its chat.	在每条以其他语言显示的消息下方加上小小的“已翻译”。无论是否开启，消息菜单中的“显示原文”都能恢复最初的文字。已在屏幕上的消息会在你下次打开该聊天时改变.
 Adds Repeat under Forward in a message's menu. It sends the same message again to the chat. Not shown in protected or secret chats.	在消息菜单的“转发”下方添加“重复发送”，它会把同一条消息再次发送到该聊天。在受保护的聊天和私密聊天中不显示.
 Adds Copy photo to a downloaded photo's menu, so you can paste the picture into another app. Not shown in protected or secret chats.	在已下载照片的菜单中添加“复制照片”，方便你把图片粘贴到其他应用。在受保护的聊天和私密聊天中不显示.
 Adds Message details to a message's menu. It shows IDs, send and edit times, where it was forwarded from, and file info.	在消息菜单中添加“消息详情”，显示 ID、发送和编辑时间、转发来源以及文件信息.
