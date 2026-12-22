@@ -529,7 +529,7 @@ public final class SelectionCheck {
         hook(calls, flags, "recentStickers", "misc/RecentStickers", "kind", "shown", "kept");
         hook(calls, flags, "cacheSizeLimit", "misc/CacheLimit", "cleanupCode", "cleanupBytes", "sliderLabels", "sliderIndex", "sliderPicked");
         hook(calls, flags, "ignoreMutedMentions", "misc/MutedMentions", "notifyDialog");
-        hook(calls, flags, "hideBlockedInGroups", "misc/BlockedSenders", "type", "hideReply");
+        hook(calls, flags, "hideBlockedInGroups", "misc/BlockedSenders", "type", "hideReply", "quotedText");
         hook(calls, flags, "hideBlockedInGroups", "misc/ListedMessages", "blockedListChanged");
         hook(calls, flags, "hiddenReplies", "misc/BlockedSenders", "type", "skipNotification");
         hook(calls, flags, "hideFeaturesAndInvite", "misc/FeaturesInvite", "addFeaturesRow", "listShown");

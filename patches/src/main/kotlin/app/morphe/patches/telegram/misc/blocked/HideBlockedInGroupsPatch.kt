@@ -167,6 +167,7 @@ val hideBlockedInGroupsPatch = bytecodePatch(
         applyIgnoreListPlaces()
         applyHiddenReplies()
         applyListedMessages(sites.first().first.definingClass)
+        applyQuotedText()
         enableStatus("hideBlockedInGroups")
     }
 }

@@ -333,7 +333,7 @@ class IgnoreListFixtureTest {
             val types = parameterTypes.map(CharSequence::toString)
             if (AccessFlags.STATIC.isSet(accessFlags) && types.size == 3 && types[0] == USER && types[1] == "I" &&
                 types[2].startsWith("[") && returnType == definingClass) return true
-            if (isPress()) return true
+            if (isPress() || name == LAYS_OUT) return true
             if (isFillIn() && (this as? DexBackedMethod)?.classDef?.fields?.any { it.type == POPUP } == true) return true
             return controlBody().any { it.controlRef().let { ref -> ref == RECENT || ref == ROWS || ref == PRINTING_STRING } }
         }

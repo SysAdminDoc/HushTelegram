@@ -9,6 +9,7 @@ import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patches.telegram.misc.deleted.FORCE_UPDATE
 import app.morphe.patches.telegram.misc.deleted.NOTIFICATION_CENTER
 import app.morphe.patches.telegram.misc.extension.PatchLogCapture
 import app.morphe.patches.telegram.misc.extension.SETTINGS_STATUS
@@ -207,6 +208,55 @@ class HideBlockedInGroupsFixtureTest {
             assertTrue("$name: the type tests are in", context.tgMutableClassDefBy(chat).methods.any { m -> m.controlBody().any { it.controlRef() == BLOCKED_TYPE } })
         }
     }
+
+    @Test fun `the part a reply quotes goes to the extension before it alone earns a header`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = PatchContexts.of(ExtensionDex.classes() + hosts(build))
+            val (layout, read, message) = context.resolveQuotedText()
+            val before = ImmutableMethod.of(layout).controlBody()
+            val (text) = before[read].namedRegisters()
+            assertEquals("$name: the first read of the part", read, before.indexOfFirst { it.controlRef() == QUOTE_TEXT })
+            assertEquals(emptyList<String>(), PatchLogCapture.warnings { hideBlockedInGroupsPatch.execute(context) })
+
+            val after = layout.controlBody()
+            assertEquals("$name: one call", listOf(read + 1), after.indices.filter { after[it].controlRef() == QUOTED_TEXT })
+            assertEquals("$name: the message and the part", listOf(Opcode.INVOKE_STATIC, listOf(message, text)), listOf(after[read + 1].opcode, after[read + 1].namedRegisters()))
+            assertEquals("$name: the answer takes the part's place", listOf(Opcode.MOVE_RESULT_OBJECT, listOf(text)), listOf(after[read + 2].opcode, after[read + 2].namedRegisters()))
+            assertEquals("$name: Telegram then asks whether there's any", listOf("Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z", listOf(text)),
+                listOf(after[read + 3].controlRef(), after[read + 3].namedRegisters()))
+            val kept = after.filterIndexed { i, it -> i != read + 1 && i != read + 2 && it.opcode != Opcode.NOP }
+            assertEquals("$name: Telegram's own layout stays", before.filter { it.opcode != Opcode.NOP }.map { listOf(kind(it.opcode), it.controlRef(), it.namedRegisters()) },
+                kept.map { listOf(kind(it.opcode), it.controlRef(), it.namedRegisters()) })
+
+            // A bubble asks the reply header's check before it asks whether it has to be built again, so the check can ask for that.
+            assertTrue("$name: the message's own mark", FORCE_UPDATE in context.tgMutableClassDefBy(BLOCKED_SENDERS).methods.single { it.origName == "rebuild" }.controlBody().map { it.controlRef() })
+            val binds = context.tgMutableClassDefBy(layout.definingClass).methods.filter { m ->
+                val refs = m.controlBody().map { it.controlRef() }
+                FORCE_UPDATE in refs && "$MESSAGE_OBJECT->$VALID_REPLY" in refs && refs.any { it?.contains("->$LAYS_OUT(") == true }
+            }
+            assertEquals("$name: one method binds a message", 1, binds.size)
+            val refs = binds.single().controlBody().map { it.controlRef() }
+            assertTrue("$name: the check comes first", refs.indexOf("$MESSAGE_OBJECT->$VALID_REPLY") < refs.indexOf(FORCE_UPDATE))
+        }
+    }
+
+    @Test fun `a build whose bubble no longer tests the quoted part keeps the rest`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = PatchContexts.of(ExtensionDex.classes() + hosts(build))
+            val (layout, read, _) = context.resolveQuotedText()
+            layout.replaceInstruction(read, "const/4 v${layout.controlBody()[read].namedRegisters().first()}, 0x0")
+            val warned = PatchLogCapture.warnings { hideBlockedInGroupsPatch.execute(context) }
+            assertTrue("$name: $warned", warned.single().endsWith("a reply that quotes a part of a hidden person's message still shows that part."))
+            val stubs = context.tgMutableClassDefBy(BLOCKED_SENDERS).methods
+            assertTrue("$name: nothing is built again", stubs.single { it.origName == "rebuild" }.controlBody().none { it.opcode == Opcode.CHECK_CAST })
+            assertTrue("$name: a reply still drops a whole quote", context.resolveBlockedReplyQuoteHook())
+        }
+    }
+
+    private fun BytecodePatchContext.resolveBlockedReplyQuoteHook() =
+        tgMutableClassDefBy(MESSAGE_OBJECT).methods.any { m -> m.controlBody().any { it.controlRef() == HIDE_REPLY } }
 
     /** A plain jump, whichever reach it needs. */
     private fun kind(opcode: Opcode) = if (opcode == Opcode.GOTO_16 || opcode == Opcode.GOTO_32) Opcode.GOTO else opcode

@@ -8,6 +8,7 @@ import android.os.SystemClock;
 import androidx.annotation.Nullable;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -22,8 +23,8 @@ import app.hushtelegram.extension.telegram.settings.Settings;
 /**
  * Telegram still shows what someone you've blocked writes in a group you share. With the switch
  * on, an open group or supergroup leaves their messages out of its list, the way Telegram leaves
- * out a message it can't show, someone else's reply drops its quote of one the way a reply to a
- * deleted message does, and a new one from them doesn't notify. Nothing is deleted or
+ * out a message it can't show, someone else's reply drops its quote of one, or of a part of one,
+ * the way a reply to a deleted message does, and a new one from them doesn't notify. Nothing is deleted or
  * reported, and private chats and a channel's own posts stay as they are. Telegram loads only
  * the first 20 people you've blocked until its Blocked users page scrolls, so while the switch
  * is on, group messages also ask Telegram for the rest of the list a page at a time.
@@ -161,12 +162,73 @@ public final class BlockedSenders {
         try {
             Object quoted = quoted(message);
             if (quoted == null || !hiddenPersons(quoted, blocking, ignoring)) return false;
+            if (awaited(message)) rebuild(message);
             HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "reply quote hidden");
             return true;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "reply quote", failure);
             return false;
         }
+    }
+
+    /** How many replies are kept whose quoted part went up before the message it's from came in. */
+    static final int AWAITED_KEPT = 64;
+
+    /** Replies in a group that show a part of a message this phone hasn't loaded yet, the oldest first. */
+    private static final ArrayDeque<WeakReference<Object>> AWAITED = new ArrayDeque<>();
+
+    /**
+     * Asked with the part of a message a reply quotes, where the reply's bubble decides whether that
+     * part alone gets it a header. Telegram asks that apart from {@link #hideReply}, since the part
+     * travels with the reply and shows even when the message it's from is gone.
+     *
+     * <p>That message can come in after the bubble is built. The bubble then compares no reply with
+     * no reply and stays as it is, so a reply that quotes one not loaded yet is remembered, and
+     * {@link #hideReply} has its bubble built again.
+     *
+     * @param message Telegram's message, the reply
+     * @param text the part it quotes, or null
+     * @return the same text, or null when it's a hidden person's
+     */
+    @Nullable
+    public static String quotedText(Object message, @Nullable String text) {
+        if (message == null || text == null || text.isEmpty()) return text;
+        boolean blocking = on();
+        boolean ignoring = IgnoredUsers.on();
+        if (!blocking && !ignoring) return text;
+        try {
+            Object quoted = quoted(message);
+            if (quoted == null) {
+                if (chat(message) < 0 && !post(message)) await(message);
+                return text;
+            }
+            if (!hiddenPersons(quoted, blocking, ignoring)) return text;
+            HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "quoted part hidden");
+            return null;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "quoted part", failure);
+            return text;
+        }
+    }
+
+    private static void await(Object message) {
+        synchronized (AWAITED) {
+            for (WeakReference<Object> kept : AWAITED) if (kept.get() == message) return;
+            AWAITED.addLast(new WeakReference<>(message));
+            if (AWAITED.size() > AWAITED_KEPT) AWAITED.removeFirst();
+        }
+    }
+
+    /** Whether [message] was waiting for the message it quotes. It isn't after this. */
+    private static boolean awaited(Object message) {
+        synchronized (AWAITED) {
+            for (Iterator<WeakReference<Object>> kept = AWAITED.iterator(); kept.hasNext(); ) {
+                if (kept.next().get() != message) continue;
+                kept.remove();
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether [quoted] is a message in a group from someone the group leaves out. */
@@ -394,6 +456,9 @@ public final class BlockedSenders {
         synchronized (PREVIEWS) {
             PREVIEWS.clear();
         }
+        synchronized (AWAITED) {
+            AWAITED.clear();
+        }
         reacting = new WeakReference<>(null);
         HiddenReplies.resetForTests();
         ListedMessages.resetForTests();
@@ -452,6 +517,9 @@ public final class BlockedSenders {
 
     /** The message this one replies to, or null before it's loaded. Replaced when patching. */
     public static Object quoted(Object message) { return null; }
+
+    /** Has the message's bubble built again the next time the chat updates it. Replaced when patching. */
+    public static void rebuild(Object message) {}
 
     /**
      * Asks the message's account for the next page of its blocked list unless the list is
