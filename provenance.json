@@ -676,9 +676,11 @@
       "origin": "ported",
       "upstream": "https://gitlab.com/ClearURLs/rules",
       "commit": "7c30a16c37c13526bd43eead3135459e79975585",
-      "via": [],
+      "via": [
+        "https://github.com/LinkSheet/ClearURLs-Rules"
+      ],
       "license": "LGPL-3.0-only",
-      "changes": "The ClearURLs rule list, data.min.json unchanged, written into Java string pieces by scripts/gen-clearurls.py so the patched app carries it without a download. Only the provider names, URL patterns, exceptions, rules, referral marketing rules, raw rules and redirections are read; completeProvider blocking is not used."
+      "changes": "The ClearURLs rule list, data.min.json unchanged, written into Java string pieces by scripts/gen-clearurls.py so the patched app carries it without a download. Only the provider names, URL patterns, exceptions, rules, referral marketing rules, raw rules and redirections are read; completeProvider blocking is not used. A provider named instagram (LinkSheet) follows the list (#142), from extensions/instagram.json of https://github.com/LinkSheet/ClearURLs-Rules (LGPL-3.0-only) at 771adb4d48491726488c80c2a8c50b71bb95b9cf, rewritten in the same format as linksheet-instagram.json: igsi, and LinkSheet's condition for a four-letter tag with a 16 to 20 character value as two raw rules. Its igsh, igshid and redirect rules are left out because the ClearURLs list has the same ones."
     },
     {
       "paths": [
