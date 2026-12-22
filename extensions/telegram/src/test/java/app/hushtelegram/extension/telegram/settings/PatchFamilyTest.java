@@ -152,6 +152,7 @@ public class PatchFamilyTest {
         Settings.IGNORE_LIST.resetToDefault();
         Settings.IGNORED_USERS.resetToDefault();
         Settings.IGNORED_IN_GROUPS.resetToDefault();
+        Settings.HIDDEN_VOICES.resetToDefault();
         Settings.HIDE_BY_KEYWORD.resetToDefault();
         Settings.HIDE_FEATURES_AND_INVITE.resetToDefault();
         Settings.MESSAGE_MENU_REPEAT.resetToDefault();

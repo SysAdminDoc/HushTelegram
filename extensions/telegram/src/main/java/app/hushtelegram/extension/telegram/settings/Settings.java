@@ -750,6 +750,14 @@ public class Settings extends BaseSettings {
             new StringSetting("hushtelegram_ignored_in_groups", "");
 
     /**
+     * People whose voice messages and round videos are hidden in one group, the rest of what they
+     * write staying (#177), as group:person pairs like {@link #IGNORED_IN_GROUPS}, in the order they
+     * were added.
+     */
+    public static final StringSetting HIDDEN_VOICES =
+            new StringSetting("hushtelegram_hidden_voices", "");
+
+    /**
      * Messages that match one of your filters are left out of the groups and channels you open
      * ({@link app.hushtelegram.extension.telegram.misc.MessageFilters}).
      */

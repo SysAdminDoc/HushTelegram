@@ -26,6 +26,7 @@ import java.util.WeakHashMap;
 import java.util.function.IntSupplier;
 import java.util.function.LongPredicate;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.Utils;
@@ -51,6 +52,11 @@ import app.hushtelegram.extension.telegram.settings.SettingsEntry;
  * and Ignore in all groups. Ignoring someone in one group keeps them in a second list of
  * group:person pairs, at most {@link #LIMIT} of them, and the group's menu at the top gets
  * Ignored in this group, which lists them so a tap can take them off again.
+ *
+ * <p>The same press offers Hide their voice messages here (#177): a third list of group:person
+ * pairs whose voice messages and round videos that group leaves out the way it leaves out an
+ * ignored person's messages, while the rest of what they write stays. Both lists show them, marked
+ * as voice messages only.
  */
 public final class IgnoredUsers {
     private IgnoredUsers() {}
@@ -91,6 +97,7 @@ public final class IgnoredUsers {
 
     private static volatile Parsed parsed = new Parsed("", Collections.emptySet());
     private static volatile Pairs pairs = new Pairs("", Collections.emptyList());
+    private static volatile Pairs voicePairs = new Pairs("", Collections.emptyList());
 
     /** Whether the switch is on and HushTelegram isn't paused. */
     static boolean on() {
@@ -119,6 +126,13 @@ public final class IgnoredUsers {
         return people != null && people.contains(user);
     }
 
+    /** Whether [user]'s voice messages and round videos are hidden in the group [chat]. The switch isn't read. */
+    static boolean voiceHidden(long chat, long user) {
+        if (chat >= 0 || user <= 0) return false;
+        Set<Long> people = voices().byGroup.get(chat);
+        return people != null && people.contains(user);
+    }
+
     /** The list's IDs in the order they were added. */
     static Set<Long> ids() {
         String saved = Settings.IGNORED_USERS.get();
@@ -139,6 +153,18 @@ public final class IgnoredUsers {
         if (!cached.source.equals(text)) {
             cached = new Pairs(text, parsePairs(text));
             pairs = cached;
+        }
+        return cached;
+    }
+
+    /** The people whose voice messages are hidden in one group, read from their setting. */
+    static Pairs voices() {
+        String saved = Settings.HIDDEN_VOICES.get();
+        String text = saved == null ? "" : saved;
+        Pairs cached = voicePairs;
+        if (!cached.source.equals(text)) {
+            cached = new Pairs(text, parsePairs(text));
+            voicePairs = cached;
         }
         return cached;
     }
@@ -274,18 +300,30 @@ public final class IgnoredUsers {
     /** Ignores [user] in the group [chat] alone, or stops. Answers whether the list was saved. */
     static synchronized boolean setIn(long chat, long user, boolean ignore) {
         if (chat >= 0 || user <= 0) return false;
-        LinkedHashSet<String> next = new LinkedHashSet<>(groups().keys);
-        String key = chat + ":" + user;
-        next.remove(key);
-        if (ignore) next.add(key);
-        while (next.size() > LIMIT) next.remove(next.iterator().next());
-        return Settings.IGNORED_IN_GROUPS.save(String.join(",", next));
+        return Settings.IGNORED_IN_GROUPS.save(withPair(groups().keys, chat, user, ignore));
     }
 
-    /** How many people are ignored, in all groups or in one. */
+    /** Hides [user]'s voice messages in the group [chat], or shows them again. Answers whether the list was saved. */
+    static synchronized boolean setVoice(long chat, long user, boolean hide) {
+        if (chat >= 0 || user <= 0) return false;
+        return Settings.HIDDEN_VOICES.save(withPair(voices().keys, chat, user, hide));
+    }
+
+    /** [keys] with chat:user moved to the end, or taken out, the earliest going past {@link #LIMIT}, as saved. */
+    private static String withPair(List<String> keys, long chat, long user, boolean add) {
+        LinkedHashSet<String> next = new LinkedHashSet<>(keys);
+        String key = chat + ":" + user;
+        next.remove(key);
+        if (add) next.add(key);
+        while (next.size() > LIMIT) next.remove(next.iterator().next());
+        return String.join(",", next);
+    }
+
+    /** How many people are ignored, in all groups or in one, or have their voice messages hidden in one. */
     public static int count() {
         Set<Long> people = new HashSet<>(ids());
         people.addAll(groups().people);
+        people.addAll(voices().people);
         return people.size();
     }
 
@@ -302,17 +340,25 @@ public final class IgnoredUsers {
         public final long chat;
         public final long id;
         public final String label;
+        /** Whether only their voice messages and round videos are hidden, in [chat]. */
+        public final boolean voice;
 
         Entry(long chat, long id, String label) {
+            this(chat, id, label, false);
+        }
+
+        Entry(long chat, long id, String label, boolean voice) {
             this.chat = chat;
             this.id = id;
             this.label = label;
+            this.voice = voice;
         }
     }
 
     /**
      * Everyone on the list, the most recently added first, each by name when Telegram knows it,
-     * then the people ignored in one group, the most recently added first, each with the group.
+     * then the people ignored in one group, the most recently added first, each with the group,
+     * then the people whose voice messages are hidden in one group, marked so.
      */
     public static List<Entry> entries() {
         List<Entry> entries = new ArrayList<>();
@@ -324,12 +370,20 @@ public final class IgnoredUsers {
             if (pair != null) inGroups.add(0, new Entry(pair[0], pair[1], label(shown, pair[1]) + "\n" + where(shown, pair[0])));
         }
         entries.addAll(inGroups);
+        List<Entry> voiceOnly = new ArrayList<>();
+        for (String key : voices().keys) {
+            long[] pair = pair(key);
+            if (pair != null) voiceOnly.add(0, new Entry(pair[0], pair[1],
+                    label(shown, pair[1]) + "\n" + L10n.t("Voice messages only") + "\n" + where(shown, pair[0]), true));
+        }
+        entries.addAll(voiceOnly);
         return entries;
     }
 
     /**
      * The people left out of the group [chat]: the ones ignored there alone, the most recently
-     * added first, then the ones ignored in all groups, each marked so.
+     * added first, then the ones whose voice messages alone are hidden there, then the ones
+     * ignored in all groups, each marked so.
      */
     static List<Entry> groupEntries(long chat) {
         List<Entry> entries = new ArrayList<>();
@@ -339,6 +393,13 @@ public final class IgnoredUsers {
             long[] pair = pair(key);
             if (pair != null && pair[0] == chat) entries.add(0, new Entry(chat, pair[1], label(shown, pair[1])));
         }
+        List<Entry> voiceOnly = new ArrayList<>();
+        for (String key : voices().keys) {
+            long[] pair = pair(key);
+            if (pair != null && pair[0] == chat) voiceOnly.add(0, new Entry(chat, pair[1],
+                    label(shown, pair[1]) + "\n" + L10n.t("Voice messages only"), true));
+        }
+        entries.addAll(voiceOnly);
         List<Entry> everywhere = new ArrayList<>();
         for (long id : ids()) everywhere.add(0, new Entry(0, id, label(shown, id) + "\n" + L10n.t("In all groups")));
         entries.addAll(everywhere);
@@ -396,8 +457,11 @@ public final class IgnoredUsers {
         return set(user, false) ? L10n.t("No longer ignored") : L10n.t("Couldn't save that. Try again.");
     }
 
-    /** Takes [entry] off the list it's on, all groups or its one group. Answers the toast to show. */
+    /** Takes [entry] off the list it's on, all groups, its one group or its group's voice messages. Answers the toast to show. */
     public static String remove(Entry entry) {
+        if (entry.voice) {
+            return setVoice(entry.chat, entry.id, false) ? L10n.t("Voice messages show again") : L10n.t("Couldn't save that. Try again.");
+        }
         if (entry.chat == 0) return unignore(entry.id);
         return setIn(entry.chat, entry.id, false) ? L10n.t("No longer ignored") : L10n.t("Couldn't save that. Try again.");
     }
@@ -527,8 +591,17 @@ public final class IgnoredUsers {
 
     /** Telegram's block icon, or none where it has none. */
     static int icon() {
+        return drawable("msg_block");
+    }
+
+    /** Telegram's crossed out microphone, or none where it has none. */
+    static int voiceIcon() {
+        return drawable("msg_voice_muted");
+    }
+
+    private static int drawable(String name) {
         Context context = Utils.getContext();
-        return context == null ? 0 : context.getResources().getIdentifier("msg_block", "drawable", context.getPackageName());
+        return context == null ? 0 : context.getResources().getIdentifier(name, "drawable", context.getPackageName());
     }
 
     // ---- A long press on a person's picture in a group --------------------------------------
@@ -598,27 +671,37 @@ public final class IgnoredUsers {
         try {
             long[] bound = PREVIEWS.get(layout);
             if (bound == null || !on() || listed(bound[0], bound[1])) return;
+            boolean voices = offersVoices(bound);
             Object here = addPreviewRow(layout, icon(), L10n.t("Ignore in this group"), false);
-            Object everywhere = addPreviewRow(layout, icon(), L10n.t("Ignore in all groups"), true);
-            bindPreviewRow(here, layout, bound, true);
-            bindPreviewRow(everywhere, layout, bound, false);
+            Object everywhere = addPreviewRow(layout, icon(), L10n.t("Ignore in all groups"), !voices);
+            bindPreviewRow(here, layout, () -> ignore(bound, true));
+            bindPreviewRow(everywhere, layout, () -> ignore(bound, false));
+            if (voices) {
+                bindPreviewRow(addPreviewRow(layout, voiceIcon(), L10n.t("Hide their voice messages here"), true), layout,
+                        () -> hideVoices(bound));
+            }
             HookStatus.counted(FAMILY, "picture preview rows added");
         } catch (Throwable failure) {
             HookStatus.threw(FAMILY, "picture preview rows", failure);
         }
     }
 
-    private static void bindPreviewRow(@Nullable Object row, Object layout, long[] press, boolean here) {
+    private static void bindPreviewRow(@Nullable Object row, Object layout, Supplier<String> choice) {
         if (!(row instanceof View)) return;
         ((View) row).setOnClickListener(clicked -> {
             try {
                 closePreview(layout);
                 PREVIEWS.remove(layout);
-                Utils.showToastShort(ignore(press, here));
+                Utils.showToastShort(choice.get());
             } catch (Throwable failure) {
                 HookStatus.threw(FAMILY, "picture preview choice", failure);
             }
         });
+    }
+
+    /** Whether a press's person can have their voice messages hidden in its group: the build reads them, and they aren't yet. */
+    private static boolean offersVoices(long[] press) {
+        return BlockedSenders.voicesKnown() && !voiceHidden(press[0], press[1]);
     }
 
     /** Called when the picture's own menu, where there's no preview, is about to show. */
@@ -630,6 +713,9 @@ public final class IgnoredUsers {
             if (!on() || listed(press[0], press[1])) return;
             addOption(options, icon(), L10n.t("Ignore in this group"), () -> Utils.showToastShort(ignore(press, true)));
             addOption(options, icon(), L10n.t("Ignore in all groups"), () -> Utils.showToastShort(ignore(press, false)));
+            if (offersVoices(press)) {
+                addOption(options, voiceIcon(), L10n.t("Hide their voice messages here"), () -> Utils.showToastShort(hideVoices(press)));
+            }
             HookStatus.counted(FAMILY, "picture menu rows added");
         } catch (Throwable failure) {
             HookStatus.threw(FAMILY, "picture menu rows", failure);
@@ -643,6 +729,13 @@ public final class IgnoredUsers {
         if (!saved) return L10n.t("Couldn't save that. Try again.");
         HookStatus.counted(FAMILY, here ? "person ignored in one group" : "person ignored");
         return here ? L10n.t("Now ignored in this group") : L10n.t("Ignored in groups");
+    }
+
+    /** Hides the press's person's voice messages and round videos in its group; answers the toast to show. */
+    static String hideVoices(long[] press) {
+        if (!on() || !setVoice(press[0], press[1], true)) return L10n.t("Couldn't save that. Try again.");
+        HookStatus.counted(FAMILY, "voice messages hidden in one group");
+        return L10n.t("Voice messages hidden here");
     }
 
     static void resetForTests() {

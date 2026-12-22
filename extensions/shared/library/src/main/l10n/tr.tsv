@@ -502,6 +502,16 @@ Ignore in all groups	Tüm gruplarda yok say
 Now ignored in this group	Artık bu grupta yok sayılıyor
 # context: a line in the settings import preview, how many people are ignored in one group only before and after the import
 Ignored in one group	Bir grupta yok sayılanlar
+# context: a row in the menu that opens on a long press of someone's picture in a group, under Ignore in this group (#177). Hides that person's voice and round video messages in this group only, the rest of their messages still show
+Hide their voice messages here	Sesli mesajlarını burada gizle
+# context: Toast after tapping Hide their voice messages here
+Voice messages hidden here	Sesli mesajlar burada gizlendi
+# context: A line under a person's name on the Ignored users list, for someone whose voice and round video messages are hidden in one group while their other messages show
+Voice messages only	Yalnızca sesli mesajlar
+# context: Toast after removing a voice messages only entry from the Ignored users list
+Voice messages show again	Sesli mesajlar yeniden gösteriliyor
+# context: a line in the settings import preview, how many people have their voice messages hidden in a group before and after the import
+Voice messages hidden in groups	Gruplarda gizlenen sesli mesajlar
 # context: Count of people on the ignore list in the settings import preview, one person
 %1$d person	%1$d kişi
 # context: Count of people on the ignore list in the settings import preview, more than one

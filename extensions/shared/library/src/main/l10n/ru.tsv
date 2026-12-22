@@ -516,6 +516,16 @@ Ignore in all groups	Игнорировать во всех группах
 Now ignored in this group	Теперь игнорируется в этой группе
 # context: a line in the settings import preview, how many people are ignored in one group only before and after the import
 Ignored in one group	Игнорируемые в одной группе
+# context: a row in the menu that opens on a long press of someone's picture in a group, under Ignore in this group (#177). Hides that person's voice and round video messages in this group only, the rest of their messages still show
+Hide their voice messages here	Скрыть голосовые сообщения здесь
+# context: Toast after tapping Hide their voice messages here
+Voice messages hidden here	Голосовые сообщения здесь скрыты
+# context: A line under a person's name on the Ignored users list, for someone whose voice and round video messages are hidden in one group while their other messages show
+Voice messages only	Только голосовые сообщения
+# context: Toast after removing a voice messages only entry from the Ignored users list
+Voice messages show again	Голосовые сообщения снова видны
+# context: a line in the settings import preview, how many people have their voice messages hidden in a group before and after the import
+Voice messages hidden in groups	Скрытые голосовые сообщения в группах
 # context: Count of people on the ignore list in the settings import preview, one person
 %1$d person	%1$d человек
 # context: Count of people on the ignore list in the settings import preview, more than one

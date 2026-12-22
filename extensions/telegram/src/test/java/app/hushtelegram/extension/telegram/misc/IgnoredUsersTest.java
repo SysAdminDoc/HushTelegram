@@ -84,6 +84,10 @@ public class IgnoredUsersTest {
         @Implementation protected static long peerUser(Object row) { return row instanceof Long ? (Long) row : 0L; }
         @Implementation protected static long typingUser(Object typing) { return typing instanceof Long ? (Long) typing : 0L; }
         @Implementation protected static Object reactedMessage(Object list) { return ((Reactions) list).message; }
+        /** Whether this build tells voice messages apart; a build that can't offers no voice row. */
+        static boolean voicesKnown = true;
+        @Implementation protected static boolean voiceOrRound(Object message) { return ((Message) message).voice; }
+        @Implementation protected static boolean voicesKnown() { return voicesKnown; }
     }
 
     /** My messages' stubs for a group's menu at the top, which the ignore list's item uses too. */
@@ -128,6 +132,10 @@ public class IgnoredUsersTest {
         final Message quoted;
         int id;
         int account;
+        /** A voice message or a round video. */
+        boolean voice;
+        /** Who first sent it, for a forward; nothing in the patch reads it, as Telegram's sender is who posted it here. */
+        long forwardedFrom;
 
         Message(long chat, long sender, boolean post, Message quoted) {
             this.chat = chat;
@@ -187,6 +195,7 @@ public class IgnoredUsersTest {
         restoreSettings();
         NativeMenu.dismisses = 0;
         Pictures.closed = 0;
+        Messages.voicesKnown = true;
     }
 
     private static void restoreSettings() {
@@ -194,10 +203,12 @@ public class IgnoredUsersTest {
         SettingReadsForTests.mend(Settings.IGNORE_LIST);
         SettingReadsForTests.mend(Settings.IGNORED_USERS);
         SettingReadsForTests.mend(Settings.IGNORED_IN_GROUPS);
+        SettingReadsForTests.mend(Settings.HIDDEN_VOICES);
         SettingReadsForTests.mend(Settings.HIDE_BLOCKED_IN_GROUPS);
         Settings.IGNORE_LIST.resetToDefault();
         Settings.IGNORED_USERS.resetToDefault();
         Settings.IGNORED_IN_GROUPS.resetToDefault();
+        Settings.HIDDEN_VOICES.resetToDefault();
         Settings.HIDE_BLOCKED_IN_GROUPS.resetToDefault();
         HookStatus.clear();
         BlockedSenders.resetPaging();
@@ -563,13 +574,13 @@ public class IgnoredUsersTest {
         IgnoredUsers.avatarPressed(GROUP, new Object(), ANN);
         IgnoredUsers.avatarPreview(preview, ANN);
         IgnoredUsers.avatarRows(preview);
-        assertEquals(Arrays.asList("Ignore in this group", "Ignore in all groups"), texts(preview));
+        assertEquals(Arrays.asList("Ignore in this group", "Ignore in all groups", "Hide their voice messages here"), texts(preview));
         // Telegram fills the preview in again once it has the full profile, and its rows go first.
         preview.removeAllViews();
         now[0] += 3000;
         IgnoredUsers.avatarPreview(preview, ANN);
         IgnoredUsers.avatarRows(preview);
-        assertEquals(Arrays.asList("Ignore in this group", "Ignore in all groups"), texts(preview));
+        assertEquals(Arrays.asList("Ignore in this group", "Ignore in all groups", "Hide their voice messages here"), texts(preview));
 
         assertTrue(preview.getChildAt(0).performClick());
         ShadowLooper.idleMainLooper();
@@ -632,7 +643,7 @@ public class IgnoredUsersTest {
         IgnoredUsers.avatarPressed(null, null, null);
         IgnoredUsers.avatarPreview(null, null);
         IgnoredUsers.avatarRows(null);
-        assertEquals(2, pressed(GROUP, ANN, ANN));
+        assertEquals(3, pressed(GROUP, ANN, ANN));
     }
 
     @Test public void wherePictureHasNoPreviewItsOwnMenuGetsTheRows() {
@@ -640,9 +651,10 @@ public class IgnoredUsersTest {
         List<Object[]> options = new ArrayList<>();
         IgnoredUsers.avatarPressed(GROUP, new Object(), BOB);
         IgnoredUsers.avatarOptions(options);
-        assertEquals(2, options.size());
+        assertEquals(3, options.size());
         assertEquals("Ignore in this group", options.get(0)[0]);
         assertEquals("Ignore in all groups", options.get(1)[0]);
+        assertEquals("Hide their voice messages here", options.get(2)[0]);
         ((Runnable) options.get(0)[1]).run();
         ShadowLooper.idleMainLooper();
         assertEquals("Now ignored in this group", ShadowToast.getTextOfLatestToast());
@@ -774,11 +786,192 @@ public class IgnoredUsersTest {
         }
     }
 
+    // ---- Voice messages hidden in one group (#177) ------------------------------------------------
+
+    @Test public void theirVoiceMessagesAndRoundVideosAreLeftOutOfThatGroupAlone() {
+        Settings.IGNORE_LIST.save(true);
+        assertTrue(IgnoredUsers.setVoice(GROUP, ANN, true));
+        assertEquals(GROUP + ":" + ANN, Settings.HIDDEN_VOICES.get());
+        assertEquals("the ignore lists are left as they were", "", Settings.IGNORED_IN_GROUPS.get());
+        assertEquals("", Settings.IGNORED_USERS.get());
+
+        // The patch's stub answers yes for a voice message and for a round video alike.
+        assertEquals("a voice message", BlockedSenders.HIDDEN, BlockedSenders.type(voiced(GROUP, ANN), 2));
+        assertEquals("a round video", BlockedSenders.HIDDEN, BlockedSenders.type(voiced(GROUP, ANN), 5));
+        assertEquals("their text stays", 0, BlockedSenders.type(said(GROUP, ANN), 0));
+        assertEquals("their photo stays", 1, BlockedSenders.type(said(GROUP, ANN), 1));
+        assertEquals("their voice message in another group stays", 2, BlockedSenders.type(voiced(SUPERGROUP, ANN), 2));
+        assertEquals("someone else's voice message stays", 2, BlockedSenders.type(voiced(GROUP, BOB), 2));
+        assertEquals("a private chat with them", 2, BlockedSenders.type(voiced(ANN, ANN), 2));
+        // A forward's sender is whoever posted it in the group, not whoever first recorded it.
+        Message forwardedByThem = voiced(GROUP, ANN);
+        forwardedByThem.forwardedFrom = BOB;
+        assertEquals("a voice message they forwarded", BlockedSenders.HIDDEN, BlockedSenders.type(forwardedByThem, 2));
+        Message forwardedOfTheirs = voiced(GROUP, BOB);
+        forwardedOfTheirs.forwardedFrom = ANN;
+        assertEquals("theirs, forwarded by someone else", 2, BlockedSenders.type(forwardedOfTheirs, 2));
+
+        assertTrue(BlockedSenders.skipNotification(voiced(GROUP, ANN), false));
+        assertFalse(BlockedSenders.skipNotification(said(GROUP, ANN), false));
+        assertFalse(BlockedSenders.skipNotification(voiced(SUPERGROUP, ANN), false));
+        assertTrue("a reply drops its quote of one", BlockedSenders.hideReply(reply(GROUP, BOB, voiced(GROUP, ANN))));
+        assertFalse("and keeps its quote of their text", BlockedSenders.hideReply(reply(GROUP, BOB, said(GROUP, ANN))));
+
+        BlockedSenders.reactionsOf(said(GROUP, ME));
+        ArrayList<Object> pictures = people(ANN, BOB);
+        assertSame("their reactions stay", pictures, BlockedSenders.reactors(pictures));
+        ArrayList<Object> typing = people(ANN);
+        assertSame("their typing stays", typing, BlockedSenders.typing(GROUP, typing));
+        assertEquals("they aren't ignored", 0, IgnoredUsers.groupEntries(GROUP).stream().filter(entry -> !entry.voice).count());
+        assertEquals("1 person ignored", IgnoredUsers.summary());
+        String report = String.join("\n", HookStatus.report());
+        assertTrue(report, report.contains("hidden voice message left out") && report.contains("reply quote hidden"));
+
+        Settings.IGNORE_LIST.save(false);
+        assertEquals("the switch off", 2, BlockedSenders.type(voiced(GROUP, ANN), 2));
+        assertFalse(BlockedSenders.skipNotification(voiced(GROUP, ANN), false));
+        assertFalse(BlockedSenders.hideReply(reply(GROUP, BOB, voiced(GROUP, ANN))));
+        Settings.IGNORE_LIST.save(true);
+        for (HushTelegramPause.Reason reason : HushTelegramPause.Reason.values()) {
+            if (reason == HushTelegramPause.Reason.NONE) continue;
+            PauseForTests.pause(reason);
+            assertEquals(reason.name(), 2, BlockedSenders.type(voiced(GROUP, ANN), 2));
+            PauseForTests.resume();
+        }
+        SettingReadsForTests.breakReads(Settings.HIDDEN_VOICES);
+        assertEquals("an unreadable list", 2, BlockedSenders.type(voiced(GROUP, ANN), 2));
+    }
+
+    @Test public void theVoiceListKeepsEachPairOnceAndTheLastTwoHundred() {
+        assertFalse("a private chat isn't a group", IgnoredUsers.setVoice(BOB, ANN, true));
+        assertFalse("nobody", IgnoredUsers.setVoice(GROUP, 0, true));
+        assertTrue(IgnoredUsers.setVoice(GROUP, ANN, true));
+        assertTrue(IgnoredUsers.setVoice(SUPERGROUP, BOB, true));
+        assertTrue(IgnoredUsers.setVoice(GROUP, ANN, true));
+        assertEquals(SUPERGROUP + ":" + BOB + "," + GROUP + ":" + ANN, Settings.HIDDEN_VOICES.get());
+        assertTrue(IgnoredUsers.voiceHidden(GROUP, ANN));
+        assertFalse(IgnoredUsers.voiceHidden(SUPERGROUP, ANN));
+        assertFalse("hiding voice messages isn't ignoring", IgnoredUsers.listed(GROUP, ANN));
+        assertTrue(IgnoredUsers.setVoice(GROUP, ANN, false));
+        assertEquals(SUPERGROUP + ":" + BOB, Settings.HIDDEN_VOICES.get());
+
+        StringBuilder many = new StringBuilder();
+        for (long id = 1; id <= IgnoredUsers.LIMIT + 5; id++) many.append("-1:").append(id).append(',');
+        Settings.HIDDEN_VOICES.save(many.toString());
+        assertTrue(IgnoredUsers.setVoice(GROUP, ANN, true));
+        assertEquals(IgnoredUsers.LIMIT, IgnoredUsers.parsePairs(Settings.HIDDEN_VOICES.get()).size());
+        assertTrue(IgnoredUsers.voiceHidden(GROUP, ANN));
+    }
+
+    @Test public void aGroupsPreviewSkipsTheirVoiceMessageButNotTheirText() {
+        Settings.IGNORE_LIST.save(true);
+        Settings.HIDDEN_VOICES.save(GROUP + ":" + ANN);
+        Message text = said(GROUP, ANN, 5);
+        Message voice = voiced(GROUP, ANN, 6);
+        assertEquals(0, BlockedSenders.type(text, 0));
+        assertEquals("a hidden voice message is never kept as the stand-in", BlockedSenders.HIDDEN, BlockedSenders.type(voice, 2));
+        assertEquals("their older text stands in", people(text), BlockedSenders.preview(people(voice)));
+
+        ArrayList<Object> others = people(voiced(GROUP, BOB, 7));
+        assertSame("someone else's voice message stays on top", others, BlockedSenders.preview(others));
+        Settings.HIDDEN_VOICES.save(GROUP + ":" + ANN + "," + GROUP + ":" + BOB);
+        assertNull("the one kept got hidden since", BlockedSenders.preview(people(voiced(GROUP, ANN, 8))));
+        ArrayList<Object> theirText = people(said(GROUP, ANN, 9));
+        assertSame("their text on top stays", theirText, BlockedSenders.preview(theirText));
+    }
+
+    @Test public void bothListsMarkTheEntryVoiceMessagesOnlyAndATapShowsThemAgain() {
+        Settings.IGNORED_IN_GROUPS.save(GROUP + ":" + BOB);
+        Settings.HIDDEN_VOICES.save(SUPERGROUP + ":" + ANN + "," + GROUP + ":" + ANN);
+        IgnoredUsers.titles = (shown, group) -> group == SUPERGROUP ? "Book club" : null;
+        assertEquals("2 people ignored", IgnoredUsers.summary());
+
+        List<IgnoredUsers.Entry> entries = IgnoredUsers.entries();
+        assertEquals(3, entries.size());
+        assertFalse(entries.get(0).voice);
+        assertEquals("User ID 43\nOnly in one group", entries.get(0).label);
+        assertTrue(entries.get(1).voice);
+        assertEquals(GROUP, entries.get(1).chat);
+        assertEquals(ANN, entries.get(1).id);
+        assertEquals("newest first", "User ID 42\nVoice messages only\nOnly in one group", entries.get(1).label);
+        assertTrue(entries.get(2).voice);
+        assertEquals("User ID 42\nVoice messages only\nOnly in Book club", entries.get(2).label);
+
+        Settings.IGNORED_USERS.save(Long.toString(7L));
+        List<IgnoredUsers.Entry> here = IgnoredUsers.groupEntries(GROUP);
+        String[] labels = new String[here.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = here.get(i).label;
+        assertArrayEquals("ignored here, voice messages hidden here, then everyone's",
+                new String[]{"User ID 43", "User ID 42\nVoice messages only", "User ID 7\nIn all groups"}, labels);
+
+        assertEquals("Voice messages show again", IgnoredUsers.remove(here.get(1)));
+        assertEquals("Book club's stays", SUPERGROUP + ":" + ANN, Settings.HIDDEN_VOICES.get());
+        assertEquals(GROUP + ":" + BOB, Settings.IGNORED_IN_GROUPS.get());
+        assertEquals("No longer ignored", IgnoredUsers.remove(here.get(0)));
+        assertEquals(SUPERGROUP + ":" + ANN, Settings.HIDDEN_VOICES.get());
+        assertEquals("Voice messages show again", IgnoredUsers.remove(IgnoredUsers.entries().get(1)));
+        assertEquals("", Settings.HIDDEN_VOICES.get());
+        assertEquals("7", Settings.IGNORED_USERS.get());
+    }
+
+    @Test public void theLongPressRowHidesTheirVoiceMessagesThereAndThenGoes() {
+        Settings.IGNORE_LIST.save(true);
+        FrameLayout preview = preview();
+        IgnoredUsers.avatarPressed(GROUP, new Object(), ANN);
+        IgnoredUsers.avatarPreview(preview, ANN);
+        IgnoredUsers.avatarRows(preview);
+        assertTrue(preview.getChildAt(2).performClick());
+        ShadowLooper.idleMainLooper();
+        assertEquals(1, Pictures.closed);
+        assertEquals("Voice messages hidden here", ShadowToast.getTextOfLatestToast());
+        assertEquals(GROUP + ":" + ANN, Settings.HIDDEN_VOICES.get());
+        assertEquals("they aren't ignored", "", Settings.IGNORED_IN_GROUPS.get());
+        assertEquals(BlockedSenders.HIDDEN, BlockedSenders.type(voiced(GROUP, ANN), 2));
+        assertEquals(0, BlockedSenders.type(said(GROUP, ANN), 0));
+        assertTrue(String.join("\n", HookStatus.report()).contains("voice messages hidden in one group"));
+
+        FrameLayout again = preview();
+        IgnoredUsers.avatarPressed(GROUP, new Object(), ANN);
+        IgnoredUsers.avatarPreview(again, ANN);
+        IgnoredUsers.avatarRows(again);
+        assertEquals("hidden there already", Arrays.asList("Ignore in this group", "Ignore in all groups"), texts(again));
+        assertEquals("and another group offers all three", 3, pressed(SUPERGROUP, ANN, ANN));
+
+        List<Object[]> options = new ArrayList<>();
+        IgnoredUsers.avatarPressed(SUPERGROUP, new Object(), BOB);
+        IgnoredUsers.avatarOptions(options);
+        assertEquals("Hide their voice messages here", options.get(2)[0]);
+        ((Runnable) options.get(2)[1]).run();
+        ShadowLooper.idleMainLooper();
+        assertEquals("Voice messages hidden here", ShadowToast.getTextOfLatestToast());
+        assertEquals(GROUP + ":" + ANN + "," + SUPERGROUP + ":" + BOB, Settings.HIDDEN_VOICES.get());
+
+        Settings.IGNORE_LIST.save(false);
+        assertEquals("a row left open after the switch went off saves nothing", "Couldn't save that. Try again.",
+                IgnoredUsers.hideVoices(new long[]{GROUP, BOB}));
+        assertEquals(GROUP + ":" + ANN + "," + SUPERGROUP + ":" + BOB, Settings.HIDDEN_VOICES.get());
+    }
+
+    @Test public void aBuildThatCantTellVoiceMessagesApartOffersNoVoiceRow() {
+        Settings.IGNORE_LIST.save(true);
+        Messages.voicesKnown = false;
+        FrameLayout layout = preview();
+        IgnoredUsers.avatarPressed(GROUP, new Object(), ANN);
+        IgnoredUsers.avatarPreview(layout, ANN);
+        IgnoredUsers.avatarRows(layout);
+        assertEquals(Arrays.asList("Ignore in this group", "Ignore in all groups"), texts(layout));
+        List<Object[]> options = new ArrayList<>();
+        IgnoredUsers.avatarPressed(GROUP, new Object(), BOB);
+        IgnoredUsers.avatarOptions(options);
+        assertEquals(2, options.size());
+    }
+
     // ---- Words ------------------------------------------------------------------------------------
 
     @Test public void theToastsFitTwoLinesInEveryLanguage() {
         String[] toasts = {"Ignored in groups", "No longer ignored", "Nobody ignored yet", "Couldn't save that. Try again.",
-                "Now ignored in this group", "Nobody is ignored in this group", "Couldn't open that. Try again."};
+                "Now ignored in this group", "Nobody is ignored in this group", "Couldn't open that. Try again.",
+                "Voice messages hidden here", "Voice messages show again"};
         for (String toast : toasts) {
             assertTrue(toast, toast.length() <= 64);
             assertFitsATwoLineToast("en", toast);
@@ -806,6 +999,19 @@ public class IgnoredUsersTest {
 
     private static Message said(long chat, long sender, int id) {
         Message message = said(chat, sender);
+        message.id = id;
+        return message;
+    }
+
+    /** A voice message or round video [sender] posted in [chat]. */
+    private static Message voiced(long chat, long sender) {
+        Message message = said(chat, sender);
+        message.voice = true;
+        return message;
+    }
+
+    private static Message voiced(long chat, long sender, int id) {
+        Message message = voiced(chat, sender);
         message.id = id;
         return message;
     }

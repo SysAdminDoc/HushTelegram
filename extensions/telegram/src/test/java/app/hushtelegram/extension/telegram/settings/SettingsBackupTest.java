@@ -242,7 +242,7 @@ public class SettingsBackupTest {
                 Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS), SettingsBackup.NUMBERS);
         assertEquals(Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS), SettingsBackup.TEXTS);
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES), SettingsBackup.TEXTS);
         assertEquals(Arrays.asList(Settings.HIDE_ADS, Settings.HIDE_STORIES, Settings.STORIES_JOINED_ONLY, Settings.HIDE_RECOMMENDATIONS, Settings.HIDE_KEYBOARD_FEATURED, Settings.HIDE_COMMERCE, Settings.HIDE_EMOJI_STATUS, Settings.MOVING_EMOJI_STATUS,
                         Settings.HIDE_PROMOTIONAL_BANNERS, Settings.HIDE_SPONSORED_PROXY, Settings.HIDE_POPULAR_APPS, Settings.SEARCH_ONLY_MY_CHATS, Settings.SEARCH_STYLED_NAMES, Settings.BLOCK_NEW_CHATS, Settings.DISABLE_SECRET_CHATS, Settings.HIDE_CONTACTS_BLOCK,
                         Settings.HIDE_GREETING_STICKERS, Settings.DISABLE_CHAT_SWIPE, Settings.CHAT_PREVIEW_BUTTONS, Settings.DISABLE_CHANNEL_PULL, Settings.DISABLE_TOPIC_PULL, Settings.NORMAL_PASTE, Settings.MENTION_BY_ID, Settings.SHOW_LOCAL_IDS, Settings.PROFILE_DATA_CENTER, Settings.REGISTRATION_DATE, Settings.MEMBER_JOIN_DATES, Settings.FORWARD_DATES,
@@ -937,7 +937,7 @@ public class SettingsBackupTest {
         state.getBundle("texts").putString(Settings.TITLE_EMOJI.key, tooLong.toString());
         Set<StringSetting> others = new java.util.HashSet<>(Arrays.asList(Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.STORAGE_FOLDER_NAME, Settings.FOLDER_ICON_PACK,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS));
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES));
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
         state.getBundle("texts").putInt(Settings.TITLE_EMOJI.key, 1);
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
@@ -2043,6 +2043,49 @@ public class SettingsBackupTest {
         } finally {
             Settings.IGNORED_USERS.resetToDefault();
             Settings.IGNORED_IN_GROUPS.resetToDefault();
+        }
+    }
+
+    /**
+     * The groups where someone's voice messages are hidden (#177) are a third list, written as the
+     * one-group list's pairs and held to the same rules, so a file from before it leaves it alone
+     * and the preview counts people, never names a group.
+     */
+    @Test
+    public void theVoiceListRoundTripsAndAnOlderFileLeavesItOut() throws Exception {
+        // A full list travels too.
+        Settings.HIDDEN_VOICES.save(fullPairs());
+        assertEquals(fullPairs(), SettingsBackup.parse(SettingsBackup.create()).texts.get(Settings.HIDDEN_VOICES));
+
+        Settings.HIDDEN_VOICES.save("-5:42,-1001234567890:43,-7:42");
+        String file = SettingsBackup.create();
+        assertEquals("-5:42,-1001234567890:43,-7:42",
+                new JSONObject(file).getJSONObject("settings").get(Settings.HIDDEN_VOICES.key));
+        for (Object bad : new Object[]{"-5:42,-5:42", "5:42", "-5:0", "-5", "42", "-5:42,", " -5:42", 42, true}) {
+            JSONObject wrong = new JSONObject(file);
+            wrong.getJSONObject("settings").put(Settings.HIDDEN_VOICES.key, bad);
+            assertEquals(String.valueOf(bad), SettingsBackup.Reason.VALUE, reasonFor(wrong.toString()));
+        }
+        JSONObject older = new JSONObject(file);
+        older.getJSONObject("settings").remove(Settings.HIDDEN_VOICES.key);
+        assertFalse(SettingsBackup.parse(older.toString()).texts.containsKey(Settings.HIDDEN_VOICES));
+
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            Settings.HIDDEN_VOICES.resetToDefault();
+            deliver(activity, tap(activity, page, IMPORT_ROW), file);
+            AlertDialog preview = shownPreview();
+            // Three pairs, two people: Ann in two groups and Bob in one.
+            assertEquals("Voice messages hidden in groups: 0 people to 2 people", String.valueOf(shadowOf(preview).getMessage()));
+            preview.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("Settings imported.", ShadowToast.getTextOfLatestToast());
+            assertEquals("-5:42,-1001234567890:43,-7:42", Settings.HIDDEN_VOICES.savedValue());
+            assertEquals("the ignore lists stay", "", Settings.IGNORED_IN_GROUPS.savedValue());
+            assertTrue(AbstractPreferenceFragment.restartPending.isEmpty());
+        } finally {
+            Settings.HIDDEN_VOICES.resetToDefault();
         }
     }
 

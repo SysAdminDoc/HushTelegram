@@ -499,6 +499,16 @@ Ignore in all groups	Ignorar em todos os grupos
 Now ignored in this group	Agora ignorado neste grupo
 # context: a line in the settings import preview, how many people are ignored in one group only before and after the import
 Ignored in one group	Ignorados em um grupo
+# context: a row in the menu that opens on a long press of someone's picture in a group, under Ignore in this group (#177). Hides that person's voice and round video messages in this group only, the rest of their messages still show
+Hide their voice messages here	Ocultar mensagens de voz aqui
+# context: Toast after tapping Hide their voice messages here
+Voice messages hidden here	Mensagens de voz ocultas aqui
+# context: A line under a person's name on the Ignored users list, for someone whose voice and round video messages are hidden in one group while their other messages show
+Voice messages only	Apenas mensagens de voz
+# context: Toast after removing a voice messages only entry from the Ignored users list
+Voice messages show again	As mensagens de voz voltam a aparecer
+# context: a line in the settings import preview, how many people have their voice messages hidden in a group before and after the import
+Voice messages hidden in groups	Mensagens de voz ocultas em grupos
 # context: Count of people on the ignore list in the settings import preview, one person
 %1$d person	%1$d pessoa
 # context: Count of people on the ignore list in the settings import preview, more than one

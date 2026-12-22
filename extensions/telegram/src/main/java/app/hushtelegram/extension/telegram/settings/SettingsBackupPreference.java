@@ -498,6 +498,11 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Ignored in one group"),
                         ignoredCount(IgnoredUsers.countInGroups(Settings.IGNORED_IN_GROUPS.savedValue())),
                         ignoredCount(IgnoredUsers.countInGroups((String) change.getValue()))));
+            } else if (change.getKey() == Settings.HIDDEN_VOICES) {
+                // How many, not who or where.
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Voice messages hidden in groups"),
+                        ignoredCount(IgnoredUsers.countInGroups(Settings.HIDDEN_VOICES.savedValue())),
+                        ignoredCount(IgnoredUsers.countInGroups((String) change.getValue()))));
             } else if (change.getKey() == Settings.PICKED_FILTERS) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Hidden stickers and sources"),
                         PickedFilters.quantity(PickedFilters.count(Settings.PICKED_FILTERS.savedValue())),

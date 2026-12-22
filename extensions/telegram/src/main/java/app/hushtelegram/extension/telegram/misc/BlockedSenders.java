@@ -33,6 +33,11 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  * switch on, a group also keeps an ignored person's picture off its reaction chips and out of the
  * list of who reacted, their typing out of its header and the chat list, and their message out of
  * its preview in the chat list. A count stays the one Telegram's server sent.
+ *
+ * <p>A voice message or round video from someone whose voice messages are hidden in that group
+ * (#177) is left out of the same places as an ignored person's message: the open chat, its
+ * notification, a reply's quote of it and the chat list's preview. The rest of what they write
+ * stays, and so do their reactions and typing.
  */
 public final class BlockedSenders {
     private BlockedSenders() {}
@@ -62,10 +67,14 @@ public final class BlockedSenders {
             long chat = chat(message);
             boolean post = post(message);
             long sender = sender(message);
-            if (ignoring && chat < 0 && !post && !IgnoredUsers.listed(chat, sender)) seen(message, chat);
+            if (ignoring && chat < 0 && !post && !leftOut(chat, sender, message)) seen(message, chat);
             if (!listedInGroup(chat, post, sender)) return type;
             if (ignoring && IgnoredUsers.listed(chat, sender)) {
                 HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "ignored person's message hidden");
+                return HIDDEN;
+            }
+            if (ignoring && hiddenVoice(chat, sender, message)) {
+                HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "hidden voice message left out");
                 return HIDDEN;
             }
             if (!blocking) return type;
@@ -96,7 +105,7 @@ public final class BlockedSenders {
             long chat = chat(message);
             long sender = sender(message);
             if (!listedInGroup(chat, post(message), sender)) return false;
-            if (ignoring && IgnoredUsers.listed(chat, sender)) {
+            if (ignoring && leftOut(chat, sender, message)) {
                 HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "ignored person's notification skipped");
                 return true;
             }
@@ -131,7 +140,7 @@ public final class BlockedSenders {
             long chat = chat(quoted);
             long sender = sender(quoted);
             if (!listedInGroup(chat, post(quoted), sender)) return false;
-            if (!(ignoring && IgnoredUsers.listed(chat, sender)) && !(blocking && blocked(quoted, sender))) return false;
+            if (!(ignoring && leftOut(chat, sender, quoted)) && !(blocking && blocked(quoted, sender))) return false;
             HookStatus.counted(FamilyNames.HIDE_BLOCKED_IN_GROUPS, "reply quote hidden");
             return true;
         } catch (Throwable failure) {
@@ -255,7 +264,7 @@ public final class BlockedSenders {
             if (top == null) return messages;
             long chat = chat(top);
             if (chat >= 0 || post(top)) return messages;
-            if (!IgnoredUsers.listed(chat, sender(top))) {
+            if (!leftOut(chat, sender(top), top)) {
                 seen(top, chat);
                 return messages;
             }
@@ -284,15 +293,32 @@ public final class BlockedSenders {
         }
     }
 
-    /** The kept stand-in for [top]'s group, unless it's [top] itself or its sender is ignored now. */
+    /** The kept stand-in for [top]'s group, unless it's [top] itself or the group leaves it out now. */
     @Nullable
     static Object standIn(Object top, long chat) {
         Object kept;
         synchronized (PREVIEWS) {
             kept = PREVIEWS.get(account(top) + ":" + chat);
         }
-        if (kept == null || kept == top || messageId(kept) == messageId(top) || IgnoredUsers.listed(chat, sender(kept))) return null;
+        if (kept == null || kept == top || messageId(kept) == messageId(top) || leftOut(chat, sender(kept), kept)) return null;
         return kept;
+    }
+
+    /**
+     * Whether a group leaves [message], from [sender] in [chat], out for the ignore list: they're
+     * ignored there, or it's a voice message or round video and theirs are hidden there. The switch
+     * isn't read.
+     */
+    static boolean leftOut(long chat, long sender, Object message) {
+        return IgnoredUsers.listed(chat, sender) || hiddenVoice(chat, sender, message);
+    }
+
+    /**
+     * Whether [message] is a voice message or round video [sender] sent in [chat], where theirs are
+     * hidden. A message they forwarded counts as theirs; one of theirs someone else forwarded doesn't.
+     */
+    static boolean hiddenVoice(long chat, long sender, Object message) {
+        return IgnoredUsers.voiceHidden(chat, sender) && voiceOrRound(message);
     }
 
     static void resetForTests() {
@@ -384,4 +410,10 @@ public final class BlockedSenders {
 
     /** The message's ID. Replaced when patching. */
     public static int messageId(Object message) { return 0; }
+
+    /** Whether the message is a voice message or a round video. Replaced when patching. */
+    public static boolean voiceOrRound(Object message) { return false; }
+
+    /** Whether this build tells voice messages apart, so they can be hidden. Replaced when patching. */
+    public static boolean voicesKnown() { return false; }
 }

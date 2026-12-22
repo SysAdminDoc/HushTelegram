@@ -473,7 +473,8 @@ public final class DuressWipe {
         });
         step("duress saved lists", () -> {
             for (Setting<?> list : new Setting<?>[]{Settings.KEPT_REMOVED_CHATS, Settings.AUTO_FORWARDING_RULES,
-                    Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS}) {
+                    Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS,
+                    Settings.HIDDEN_VOICES}) {
                 list.resetToDefault();
             }
             // Pin chats on this phone is gone, but a phone that used it still holds the chats it pinned and their order.

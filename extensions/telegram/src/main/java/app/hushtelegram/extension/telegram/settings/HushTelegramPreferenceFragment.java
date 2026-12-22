@@ -3655,7 +3655,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
 
     /**
      * Everyone on the ignore list, the most recently added first, then the people ignored in one
-     * group only, each with the group. A tap takes that entry off at once and says so.
+     * group only, each with the group, then the people whose voice messages alone are hidden in one
+     * group, marked so. A tap takes that entry off at once and says so.
      */
     void showIgnoredUsers(Context context, Preference row) {
         if (SettingsLock.refuses()) return;

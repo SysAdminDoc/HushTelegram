@@ -46,8 +46,9 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 
 /*
  * The ignore list's places past the three it shares with Hide blocked users in groups (#127): the
- * pictures on reaction chips and the list of who reacted, typing, the chat list's preview, and the
- * long press on a person's picture in a group. Each one is found and put in on its own, so a build
+ * pictures on reaction chips and the list of who reacted, typing, the chat list's preview, the
+ * long press on a person's picture in a group, and telling the voice messages a group hides apart
+ * (#177). Each one is found and put in on its own, so a build
  * one of them doesn't fit keeps the rest and the patch itself.
  */
 
@@ -89,6 +90,8 @@ internal const val AVATAR_PRESSED = "$IGNORED_USERS->avatarPressed(Ljava/lang/Ob
 internal const val AVATAR_PREVIEW = "$IGNORED_USERS->avatarPreview(Ljava/lang/Object;Ljava/lang/Object;)V"
 internal const val AVATAR_ROWS = "$IGNORED_USERS->avatarRows(Ljava/lang/Object;)V"
 internal const val AVATAR_OPTIONS = "$IGNORED_USERS->avatarOptions(Ljava/lang/Object;)V"
+internal const val IS_VOICE = "$MESSAGE_OBJECT->isVoice()Z"
+internal const val IS_ROUND_VIDEO = "$MESSAGE_OBJECT->isRoundVideo()Z"
 
 /** Puts in each of the ignore list's other places, warning about any this build doesn't fit. */
 internal fun BytecodePatchContext.applyIgnoreListPlaces() {
@@ -96,6 +99,7 @@ internal fun BytecodePatchContext.applyIgnoreListPlaces() {
     ignoreListPlace("typing") { applyTyping(resolveTyping()) }
     ignoreListPlace("chat list preview") { applyPreview(resolvePreview()) }
     ignoreListPlace("picture long press") { applyAvatar(resolveAvatar()) }
+    ignoreListPlace("voice messages") { resolveVoices(); writeVoiceStubs(install = true) }
 }
 
 private inline fun ignoreListPlace(what: String, place: () -> Unit) {
@@ -401,6 +405,39 @@ private fun insertPreview(target: MutableMethod, casts: List<Int>) {
             move-result-object v$messages
         """)
     }
+}
+
+// ---- Voice messages (#177) ----------------------------------------------------------------------
+
+/**
+ * A group's hidden voice messages ride the same hooks as an ignored person's messages and only need
+ * to tell a voice message or a round video apart, which MessageObject's own isVoice() and
+ * isRoundVideo() do for its bubbles and player. Until the stubs are written the extension knows no
+ * voice message, and the picture's long press doesn't offer to hide them.
+ */
+internal fun BytecodePatchContext.resolveVoices() {
+    controlHook(BLOCKED_SENDERS, "voiceOrRound", listOf(IGNORE_OBJECT), "Z")
+    controlHook(BLOCKED_SENDERS, "voicesKnown", emptyList(), "Z")
+    requireReachable(IS_VOICE, false)
+    requireReachable(IS_ROUND_VIDEO, false)
+    writeVoiceStubs(install = false)
+}
+
+internal fun BytecodePatchContext.writeVoiceStubs(install: Boolean) {
+    writeStub(BLOCKED_SENDERS, "voiceOrRound", 2, """
+        check-cast p0, $MESSAGE_OBJECT
+        invoke-virtual {p0}, $IS_VOICE
+        move-result v0
+        if-nez v0, :hush_yes
+        invoke-virtual {p0}, $IS_ROUND_VIDEO
+        move-result v0
+        :hush_yes
+        return v0
+    """, install)
+    writeStub(BLOCKED_SENDERS, "voicesKnown", 1, """
+        const/4 v0, 0x1
+        return v0
+    """, install)
 }
 
 // ---- A long press on a person's picture --------------------------------------------------------

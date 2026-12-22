@@ -35,6 +35,7 @@ public class BlockedSendersTest {
         Settings.IGNORE_LIST.resetToDefault();
         Settings.IGNORED_USERS.resetToDefault();
         Settings.IGNORED_IN_GROUPS.resetToDefault();
+        Settings.HIDDEN_VOICES.resetToDefault();
         HookStatus.clear();
         BlockedSenders.resetPaging();
         BlockedSenders.resetForTests();

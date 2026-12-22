@@ -26,6 +26,7 @@ import com.android.tools.smali.dexlib2.dexbacked.DexBackedMethod
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
@@ -173,6 +174,28 @@ class IgnoreListFixtureTest {
             val option = avatar.addOption
             if (option == null) assertEquals("$name: no menu, no row", listOf(Opcode.RETURN_VOID), stub(IGNORED_USERS, "addOption").map { it.opcode })
             else assertTrue("$name: the menu's own row adder", option.toString() in built(IGNORED_USERS, "addOption"))
+
+            // Hidden voice messages (#177): the message's own answers, and the press may offer them.
+            assertEquals("$name: a voice message or a round video", listOf(IS_VOICE, IS_ROUND_VIDEO),
+                source(BLOCKED_SENDERS, "voiceOrRound").filter { it == IS_VOICE || it == IS_ROUND_VIDEO })
+            assertEquals("$name: voice messages are told apart", listOf(1), stub(BLOCKED_SENDERS, "voicesKnown")
+                .filterIsInstance<NarrowLiteralInstruction>().map { it.narrowLiteral })
+        }
+    }
+
+    @Test fun `a build whose messages can't say they're voice keeps every other place and never hides one`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = PatchContexts.of(ExtensionDex.classes() + ignoreHosts(build))
+            context.tgMutableClassDefBy(MESSAGE_OBJECT).methods.removeAll { it.origName == "isRoundVideo" && it.parameterTypes.isEmpty() }
+            val warnings = PatchLogCapture.warnings { context.applyIgnoreListPlaces() }
+            assertEquals("$name: only the voice messages go", listOf("voice messages."),
+                warnings.map { it.substringAfter("without the ignore list's ") })
+            fun stub(stub: String) = context.tgMutableClassDefBy(BLOCKED_SENDERS).methods.single { it.origName == stub }.controlBody()
+            assertTrue("$name: no message is a voice message", stub("voiceOrRound").none { it.controlRef() == IS_VOICE })
+            assertEquals("$name: and none is offered", listOf(0), stub("voicesKnown").filterIsInstance<NarrowLiteralInstruction>().map { it.narrowLiteral })
+            assertTrue("$name: the picture's press still goes in", context.tgMutableClassDefBy(IGNORED_USERS).methods
+                .single { it.origName == "avatarGroup" }.controlBody().any { it.opcode == Opcode.NEG_LONG })
         }
     }
 
