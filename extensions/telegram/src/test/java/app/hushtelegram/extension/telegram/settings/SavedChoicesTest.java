@@ -130,6 +130,8 @@ public class SavedChoicesTest {
         Settings.CHAT_LIST_TITLE_TEXT.save("Chats");
         Settings.STORAGE_FOLDER_NAME.save("Mine");
         Settings.LINK_PREVIEW_RULE_LIST.save("x.com -> fixupx.com");
+        Settings.TEXT_REPLACEMENT_LIST.save("omw -> On my way");
+        Settings.TRANSLATE_TYPED_TARGET.save("de");
         Settings.LOCAL_NAME_LIST.save("5\tSam");
         Settings.KEPT_REMOVED_CHATS.save("-1001234567890,-42");
         Settings.READ_AS_TEXT_LANGUAGE.save("de-DE");

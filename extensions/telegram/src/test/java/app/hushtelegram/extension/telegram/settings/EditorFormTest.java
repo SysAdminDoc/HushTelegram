@@ -97,6 +97,21 @@ public class EditorFormTest {
         }
     }
 
+    @Test public void aReplacementListOutlastsATapBesideItAndOneBack() {
+        try (ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup()) {
+            AlertDialog dialog = TextReplacementsEditor.open(activity.get(), new Preference(activity.get()));
+            field(dialog).setText("omw -> On my way");
+            tapBeside(dialog);
+            assertTrue(dialog.isShowing());
+            back(dialog);
+            assertTrue(dialog.isShowing());
+            assertEquals(ASKED, ShadowToast.getTextOfLatestToast());
+            back(dialog);
+            assertFalse(dialog.isShowing());
+            assertEquals("nothing was saved", "", Settings.TEXT_REPLACEMENT_LIST.savedValue());
+        }
+    }
+
     @Test public void aMessageTriedAgainstTheFiltersIsNothingToKeep() {
         try (ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup()) {
             AlertDialog dialog = FilterEditor.open(activity.get(), new Preference(activity.get()), Settings.MESSAGE_FILTERS_GROUPS, "Filters");
