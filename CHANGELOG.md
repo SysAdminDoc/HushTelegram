@@ -4,6 +4,13 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** New **Text replacements** switch on the Conversations page, off by default. Keep a list of short texts, and typing one in the message box or a caption turns it into the longer one. Backspace right after puts back what you typed.
+* **Telegram:** **Count characters from the start** shows how much of a message or caption you've used from the first letter, instead of only when you're almost out. It's on the Conversations page and starts off.
+* **Telegram:** New **Undo and redo in the text menu** switch on the Conversations page, off by default. They keep formatting and custom emoji, and can even bring back a message you just sent or cleared.
+* **Telegram:** Select several messages and tap Combine to put their text in your message box as one draft. Nothing is sent or deleted. Turn on **Add Combine to the selection bar** on the Conversations page. It starts off.
+* **Telegram:** **Translate what I type** translates your draft before you send it, with the translation service you already picked. You see the translation first, and your own text stays one tap away. It starts off.
+* **Telegram:** Translate with an outside service can use the free Translator app on your phone instead of a service on the internet. You install it yourself and pick it under Translation service. Talking to it takes a few interface files from DavidVentura/offline-translator (MIT).
+* **Telegram:** Cancelling after a crop that couldn't finish now shows the photo the way it'll be sent, and the photo keeps its drawing and filter.
 * **Telegram:** New **Sleep timer in the music player** on the Playback page, off by default. The player's menu gets a timer from 5 to 60 minutes, or for the end of the track that's playing. It pauses music and voice messages when it runs out, shows how long is left, and can be canceled from the same menu.
 * **Telegram:** The message menu can have **Remind me**, off by default. Pick a time and Telegram sends the message to your Saved Messages then, with a notification. A chat that doesn't allow saving gets you a link to the message instead.
 * **Telegram:** Two cleanup buttons, both off by default. **Delete my messages here** in a group's menu deletes everything you sent there, for everyone. **Unblock all** on Telegram's list of blocked users clears the list. Each counts first, asks, shows how far it is and stops when you tap Stop or when Telegram asks it to wait.
