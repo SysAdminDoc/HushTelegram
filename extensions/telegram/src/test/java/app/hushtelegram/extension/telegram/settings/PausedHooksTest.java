@@ -618,7 +618,7 @@ public class PausedHooksTest {
 
     /** A JPEG with nothing but a comment to take out of it. */
     private static boolean photoCleaned() {
-        java.io.File photo = new java.io.File(app.hushtelegram.extension.shared.Utils.getContext().getCacheDir(), "paused.jpg");
+        java.io.File photo = new java.io.File(RuntimeEnvironment.getApplication().getCacheDir(), "paused.jpg");
         try {
             java.nio.file.Files.write(photo.toPath(), new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xFE, 0, 3, 'x',
                     (byte) 0xFF, (byte) 0xDA, 0, 2, 1, (byte) 0xFF, (byte) 0xD9});
