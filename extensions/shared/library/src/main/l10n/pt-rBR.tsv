@@ -586,12 +586,67 @@ Kept messages are removed %1$d days after they were deleted.	As mensagens mantid
 Never	Nunca
 # context: a third switch under Keep deleted messages. Turned on, the text a message had before someone else edited it is kept on the phone.
 Keep edit history	Manter histórico de edições
-# context: that switch's summary. "Message details" is HushTelegram's own message menu item, translated the same as that row.
-Keeps the text a message had before someone else edited it, on this phone only. Message details in the message's menu shows it.	Mantém o texto que uma mensagem tinha antes de outra pessoa editá-la, só neste celular. Detalhes da mensagem no menu da mensagem mostra esse texto.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep deleted messages that keeps the text from before an edit.
 earlier text of edited messages	o texto anterior de mensagens editadas
 # context: an action row under Keep edit history; a tap forgets every earlier text that switch kept
 Clear edit history	Limpar histórico de edições
+# context: the summary of that row. An amount like "3 messages now, 2.1 MB." can follow it.
+Forgets the earlier text and media this phone kept for edited messages, in every account.	Esquece o texto e a mídia anteriores que este celular manteve de mensagens editadas, em todas as contas.
+# context: added after that summary: how many messages have a history and the space it takes, such as 2.1 MB
+%1$d message now, %2$s.	Agora: %1$d mensagem, %2$s.
+%1$d messages now, %2$s.	Agora: %1$d mensagens, %2$s.
+# context: the summary of the Keep edit history switch. Edit history is a button in the Message details dialog.
+Keeps the text and photo a message had before someone else edited it, on this phone only. Edit history in Message details shows them.	Mantém o texto e a foto que uma mensagem tinha antes de outra pessoa editá-la, só neste celular. Histórico de edições em Detalhes da mensagem mostra os dois.
+# context: a sentence added after that summary, on builds that can show the bar. The bar is under an edited message and says View 2 edits.
+So does the View edits bar under the message.	A barra de edições sob a mensagem também mostra.
+# context: the title of the dialog that lists what a message was before each edit, and the button that opens it
+Edit history	Histórico de edições
+# context: a bar under an edited message, in the place Telegram shows View 2 replies. A tap opens the edit history.
+View %1$d edit	Ver %1$d edição
+View %1$d edits	Ver %1$d edições
+# context: a line above each earlier version in the edit history. %1$s is a date and time.
+Before the edit at %1$s	Antes da edição (%1$s)
+# context: a line in Message details. %1$s is a date and time, %2$s is Photo, Video, File or a file name: the media an edit replaced.
+Replaced at %1$s: %2$s	Substituído (%1$s): %2$s
+# context: the edit history of a message that has none any more
+There's no edit history to show.	Não há histórico de edições para mostrar.
+# context: a photo, video or file in the edit history whose copy isn't there. %1$s is Photo, Video, File or a file name.
+%1$s (no copy on this phone)	%1$s (sem cópia neste celular)
+# context: one file, where Photo or Video would stand
+File	Arquivo
+# context: a row under Keep edit history: which photos, videos and files are kept when an edit replaces them
+Replaced media to keep	Mídia substituída a manter
+# context: a choice of that row
+Photos only	Só fotos
+# context: a choice of that row: photos, videos and files, each no larger than this
+All media up to %1$d MB	Toda a mídia até %1$d MB
+# context: that row's summary
+Photos only. Videos and files aren't kept.	Só fotos. Vídeos e arquivos não são mantidos.
+# context: that row's summary
+Photos, and videos and files up to %1$d MB each.	Fotos, além de vídeos e arquivos de até %1$d MB cada.
+# context: a row under Keep edit history that lists kinds of chats to tick
+Where to keep edits	Onde manter as edições
+# context: that row's summary with every kind ticked
+All chats	Todas as conversas
+# context: that row's summary with no kind ticked. The chats are picked in the row Always keep edits in.
+Only chats you pick	Só as conversas que você escolher
+# context: a row that lists the chats to tick; a ticked chat keeps edits whatever kind it is
+Always keep edits in	Sempre manter edições em
+# context: a row that lists the chats to tick; a ticked chat keeps no edits
+Never keep edits in	Nunca manter edições em
+# context: a row whose choices are Never, 24 hours, 7 days and 30 days
+Remove edit history after	Remover histórico de edições após
+# context: a row that lists the chats to tick; the row Remove edit history after skips a ticked chat
+Never remove edits from	Nunca remover edições de
+# context: a length of time in a list of choices, and in "Edit history is removed after %1$s."
+%1$d hour	%1$d hora
+%1$d hours	%1$d horas
+# context: the summary of Remove edit history after, on Never
+Edit history stays until you clear it.	O histórico de edições fica até você limpá-lo.
+# context: the summary of Remove edit history after. %1$s is a length of time, such as 24 hours or 7 days.
+Edit history is removed after %1$s.	O histórico de edições é removido após %1$s.
+# context: Noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the bar under an edited message that says View 2 edits.
+View edits bar under edited messages	a barra de edições sob mensagens editadas
 # context: a fourth switch under Keep deleted messages (#9). Turned on, view-once and self-destructing (timed) media someone sends you stays in the chat after it's opened, with no timer. Secret chats stay excluded. Same terms as Also save view-once and timed media.
 Keep view-once and timed media	Manter mídias de visualização única e temporárias
 # context: that switch's summary. "The sender doesn't see them opened" means the sender's app never shows the media as opened or played.
@@ -618,7 +673,6 @@ chats you're removed from	os chats dos quais você é removido
 You were removed. This is what's saved on this phone.	Você foi removido. Isto é o que está salvo neste celular.
 # context: Name of the list Keep chats you're removed from keeps, in the import preview line "%1$s: %2$s to %3$s", where the counts follow
 Chats you were removed from	Chats dos quais você foi removido
-Forgets the earlier text this phone kept for edited messages, in every account.	Esquece o texto anterior que este celular manteve de mensagens editadas, em todas as contas.
 # context: the notice after that tap when nothing was kept. A toast: two short lines at most.
 There's no edit history to clear.	Não há histórico de edições para limpar.
 # context: the notice after that tap, with how many messages had earlier text. A toast: two short lines at most.

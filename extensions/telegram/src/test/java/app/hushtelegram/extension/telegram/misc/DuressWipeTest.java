@@ -113,7 +113,7 @@ public class DuressWipeTest {
             "hushtelegram_ghost_exceptions", "hushtelegram_record_chats", "hushtelegram_read_notice_chats", "hushtelegram_saved_downloads",
             "hushtelegram_song_dates", "hushtelegram_local_emoji_status", "hushtelegram_launch_folders",
             "hushtelegram_all_chats_place", "hushtelegram_admin_folder", "hushtelegram_chat_type_folders",
-            "hushtelegram_kept_favorites"};
+            "hushtelegram_kept_favorites", "hushtelegram_picked_chats"};
 
     /** The settings keys the removed Pin chats on this phone kept its chats and their order under. */
     private static final String[] OLD_PIN_KEYS = {"hushtelegram_local_pinned_chats", "hushtelegram_local_pins_order"};
@@ -248,6 +248,7 @@ public class DuressWipeTest {
         VoiceTextStore.keep(new VoiceTextStore.Key(42, 1, 2), "what it said", false);
         Utils.awaitBackgroundTasksForTests();
         assertTrue(context.getDatabasePath(VoiceTextStore.NAME).exists());
+        File replaced = file(context.getNoBackupFilesDir(), EditMedia.FOLDER + "/99_5_7_100_p1.jpg");
 
         assertTrue("the lock screen opens", hooked.passcodeMatches(DURESS));
 
@@ -278,6 +279,7 @@ public class DuressWipeTest {
         assertFalse(cleaned.exists());
         assertFalse(scratch.exists());
         assertFalse("what voice messages said", context.getDatabasePath(VoiceTextStore.NAME).exists());
+        assertFalse("a photo an edit replaced", replaced.exists());
 
         // The switches, the translation service and the duress passcode itself stay.
         assertTrue(Settings.GHOST_MODE.get());
@@ -419,7 +421,8 @@ public class DuressWipeTest {
         assertFalse(prefs("hushtelegram_outside_translate").contains("owner_chats"));
         // The lists that hide or arrange the other account's chats stay, and it stays receive-only.
         for (String name : new String[]{"hushtelegram_hidden_chats", "hushtelegram_hidden_messages", "hushtelegram_hidden_accounts",
-                "hushtelegram_ghost_exceptions", "hushtelegram_record_chats", "hushtelegram_read_notice_chats", "hushtelegram_launch_folders"}) {
+                "hushtelegram_ghost_exceptions", "hushtelegram_record_chats", "hushtelegram_read_notice_chats", "hushtelegram_launch_folders",
+                "hushtelegram_picked_chats"}) {
             assertEquals(name + " stays", "kept", prefs(name).getString("kept", ""));
         }
         assertEquals(Collections.singleton(42L), GhostChats.chats());

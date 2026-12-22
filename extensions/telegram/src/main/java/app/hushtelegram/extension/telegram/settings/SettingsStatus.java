@@ -189,6 +189,7 @@ public final class SettingsStatus {
     public static boolean keepDeleted() { return false; }
     public static boolean redDeletedLabel() { return false; }
     public static boolean keepEditHistory() { return false; }
+    public static boolean editHistoryBar() { return false; }
     public static boolean keepTimedMedia() { return false; }
     public static boolean keepSecretTimed() { return false; }
     public static boolean keepSecretDeletes() { return false; }

@@ -244,10 +244,12 @@ public class SettingsBackupTest {
         assertEquals(Arrays.asList(Settings.MESSAGE_FILTERS_GROUPS, Settings.MESSAGE_FILTERS_CHANNELS), SettingsBackup.FILTER_LISTS);
         assertEquals(Arrays.asList(Settings.STICKER_SIZE, Settings.RECORD_CALLS_KEEP_DAYS, Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM,
                 Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE, Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM,
-                Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS, Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH), SettingsBackup.NUMBERS);
+                Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS, Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH, Settings.KEEP_EDIT_FILES_MB,
+                Settings.KEEP_EDIT_HOURS), SettingsBackup.NUMBERS);
         assertEquals(Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT), SettingsBackup.TEXTS);
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT,
+                Settings.KEEP_EDIT_KINDS_LEFT_OUT), SettingsBackup.TEXTS);
         assertEquals(Arrays.asList(Settings.HIDE_ADS, Settings.HIDE_STORIES, Settings.STORIES_JOINED_ONLY, Settings.HIDE_RECOMMENDATIONS, Settings.HIDE_KEYBOARD_FEATURED, Settings.HIDE_COMMERCE, Settings.HIDE_EMOJI_STATUS, Settings.MOVING_EMOJI_STATUS,
                         Settings.HIDE_PROMOTIONAL_BANNERS, Settings.HIDE_SPONSORED_PROXY, Settings.HIDE_POPULAR_APPS, Settings.SEARCH_ONLY_MY_CHATS, Settings.SEARCH_STYLED_NAMES, Settings.BLOCK_NEW_CHATS, Settings.DISABLE_SECRET_CHATS, Settings.HIDE_CONTACTS_BLOCK,
                         Settings.HIDE_GREETING_STICKERS, Settings.DISABLE_CHAT_SWIPE, Settings.CHAT_PREVIEW_BUTTONS, Settings.DISABLE_CHANNEL_PULL, Settings.DISABLE_TOPIC_PULL, Settings.NORMAL_PASTE, Settings.MENTION_BY_ID, Settings.SHOW_LOCAL_IDS, Settings.PROFILE_DATA_CENTER, Settings.REGISTRATION_DATE, Settings.MEMBER_JOIN_DATES, Settings.FORWARD_DATES, Settings.MEDIA_SIZES, Settings.STICKER_SIZES,
@@ -776,11 +778,12 @@ public class SettingsBackupTest {
         // A saved state is read back as strictly: a size that isn't a choice is left out, and only the
         // days recordings stay, the avatar size, the background's dim, the days kept messages stay, the
         // sticker panel's size, the banner's opacity and zoom, the double tap skip, the recent
-        // stickers count, the cache size limit and the pitch in calls come back.
+
+        // stickers count, the cache size limit, the pitch in calls and the edit history's file size and hours come back.
         Set<Object> others = new HashSet<>(Arrays.asList(Settings.RECORD_CALLS_KEEP_DAYS, Settings.CHAT_LIST_AVATAR_SIZE,
                 Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE,
                 Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM, Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS,
-                Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH));
+                Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH, Settings.KEEP_EDIT_FILES_MB, Settings.KEEP_EDIT_HOURS));
         Bundle state = snapshot.toBundle();
         state.getBundle("numbers").putInt(Settings.STICKER_SIZE.key, 100);
         assertEquals(others, new HashSet<Object>(SettingsBackup.Snapshot.fromBundle(state).numbers.keySet()));
@@ -943,7 +946,8 @@ public class SettingsBackupTest {
         state.getBundle("texts").putString(Settings.TITLE_EMOJI.key, tooLong.toString());
         Set<StringSetting> others = new java.util.HashSet<>(Arrays.asList(Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.STORAGE_FOLDER_NAME, Settings.FOLDER_ICON_PACK,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT));
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT,
+                Settings.KEEP_EDIT_KINDS_LEFT_OUT));
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
         state.getBundle("texts").putInt(Settings.TITLE_EMOJI.key, 1);
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
@@ -1669,6 +1673,54 @@ public class SettingsBackupTest {
         } finally {
             Settings.RECORD_CALLS_WHICH.resetToDefault();
             Settings.RECORD_CALLS_KEEP_DAYS.resetToDefault();
+        }
+    }
+
+    /**
+     * Keep edit history's file size, hours and kinds of chats go out with the switches, come back
+     * only as something their rows offer, and show in the preview by name (#137).
+     */
+    @Test
+    public void theEditHistoryChoicesRoundTripAsWhatTheirRowsOfferAndShowInThePreview() throws Exception {
+        Settings.KEEP_EDIT_FILES_MB.save(20);
+        Settings.KEEP_EDIT_HOURS.save(168);
+        Settings.KEEP_EDIT_KINDS_LEFT_OUT.save("GROUPS,BOTS");
+        String file = SettingsBackup.create();
+        JSONObject written = new JSONObject(file).getJSONObject("settings");
+        assertEquals(20, written.get(Settings.KEEP_EDIT_FILES_MB.key));
+        assertEquals(168, written.get(Settings.KEEP_EDIT_HOURS.key));
+        assertEquals("GROUPS,BOTS", written.get(Settings.KEEP_EDIT_KINDS_LEFT_OUT.key));
+        Object[][] wrong = {{Settings.KEEP_EDIT_FILES_MB.key, 21}, {Settings.KEEP_EDIT_FILES_MB.key, "20"},
+                {Settings.KEEP_EDIT_HOURS.key, 48}, {Settings.KEEP_EDIT_HOURS.key, -1},
+                {Settings.KEEP_EDIT_KINDS_LEFT_OUT.key, "GROUPS,EVERYONE"}, {Settings.KEEP_EDIT_KINDS_LEFT_OUT.key, "groups"}};
+        for (Object[] bad : wrong) {
+            JSONObject changed = new JSONObject(file);
+            changed.getJSONObject("settings").put((String) bad[0], bad[1]);
+            assertEquals(Arrays.toString(bad), SettingsBackup.Reason.VALUE, reasonFor(changed.toString()));
+        }
+
+        Settings.KEEP_EDIT_FILES_MB.resetToDefault();
+        Settings.KEEP_EDIT_HOURS.resetToDefault();
+        Settings.KEEP_EDIT_KINDS_LEFT_OUT.resetToDefault();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            deliver(activity, tap(activity, page, IMPORT_ROW), file);
+            AlertDialog preview = shownPreview();
+            assertEquals(new HashSet<>(Arrays.asList("Replaced media to keep: Photos only to All media up to 20 MB",
+                            "Remove edit history after: Never to 7 days", "Where to keep edits: All chats to Private chats and Channels")),
+                    new HashSet<>(Arrays.asList(String.valueOf(shadowOf(preview).getMessage()).split("\n"))));
+            preview.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("Settings imported.", ShadowToast.getTextOfLatestToast());
+            assertEquals(20, (int) Settings.KEEP_EDIT_FILES_MB.savedValue());
+            assertEquals(168, (int) Settings.KEEP_EDIT_HOURS.savedValue());
+            assertEquals("GROUPS,BOTS", Settings.KEEP_EDIT_KINDS_LEFT_OUT.savedValue());
+            assertTrue(AbstractPreferenceFragment.restartPending.isEmpty());
+        } finally {
+            Settings.KEEP_EDIT_FILES_MB.resetToDefault();
+            Settings.KEEP_EDIT_HOURS.resetToDefault();
+            Settings.KEEP_EDIT_KINDS_LEFT_OUT.resetToDefault();
         }
     }
 

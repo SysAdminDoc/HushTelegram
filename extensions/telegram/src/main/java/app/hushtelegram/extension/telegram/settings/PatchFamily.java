@@ -536,6 +536,7 @@ public enum PatchFamily {
         ALWAYS_TRANSLATE_BAR(HIDE_TRANSLATE_BAR, "alwaysTranslateBar", "translate bar in every chat", true),
         RED_DELETED_LABEL(KEEP_DELETED_MESSAGES, "redDeletedLabel", "red deleted label", true),
         EDIT_HISTORY(KEEP_DELETED_MESSAGES, "keepEditHistory", "earlier text of edited messages", true),
+        EDIT_BAR(KEEP_DELETED_MESSAGES, "editHistoryBar", "View edits bar under edited messages", true),
         TIMED_MEDIA(KEEP_DELETED_MESSAGES, "keepTimedMedia", "view-once and timed media", true),
         SECRET_TIMED(KEEP_DELETED_MESSAGES, "keepSecretTimed", "self-destructing secret chat messages", true),
         SECRET_DELETES(KEEP_DELETED_MESSAGES, "keepSecretDeletes", "secret chat messages the other person deletes", true),

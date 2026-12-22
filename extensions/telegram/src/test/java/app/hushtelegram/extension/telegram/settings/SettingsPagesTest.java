@@ -357,6 +357,9 @@ public class SettingsPagesTest {
     @Test public void resetToDefaultsReachesEveryChoiceAndLeavesTheRest() throws Exception {
         Map<Setting<?>, Runnable> picks = new java.util.LinkedHashMap<>();
         picks.put(Settings.KEEP_DELETED_DAYS, () -> Settings.KEEP_DELETED_DAYS.save(7));
+        picks.put(Settings.KEEP_EDIT_FILES_MB, () -> Settings.KEEP_EDIT_FILES_MB.save(20));
+        picks.put(Settings.KEEP_EDIT_KINDS_LEFT_OUT, () -> Settings.KEEP_EDIT_KINDS_LEFT_OUT.save("GROUPS"));
+        picks.put(Settings.KEEP_EDIT_HOURS, () -> Settings.KEEP_EDIT_HOURS.save(24));
         picks.put(Settings.STICKER_SIZE, () -> Settings.STICKER_SIZE.save(125));
         picks.put(Settings.STICKER_PANEL_SIZE, () -> Settings.STICKER_PANEL_SIZE.save(96));
         picks.put(Settings.RECENT_STICKERS, () -> Settings.RECENT_STICKERS.save(50));

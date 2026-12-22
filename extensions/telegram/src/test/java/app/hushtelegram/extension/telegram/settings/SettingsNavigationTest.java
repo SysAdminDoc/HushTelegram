@@ -324,7 +324,13 @@ public class SettingsNavigationTest {
         assertEquals(position(HushTelegramPreferenceFragment.CLEAR_KEPT) + 1, position(HushTelegramPreferenceFragment.KEPT_DAYS_ROW));
         assertEquals(position(HushTelegramPreferenceFragment.KEPT_DAYS_ROW) + 1, position(Settings.KEEP_OWN_DELETED.key));
         assertEquals(position(Settings.KEEP_OWN_DELETED.key) + 1, position(Settings.KEEP_EDIT_HISTORY.key));
-        assertEquals(position(Settings.KEEP_EDIT_HISTORY.key) + 1, position(HushTelegramPreferenceFragment.CLEAR_EDITS));
+        assertEquals(position(Settings.KEEP_EDIT_HISTORY.key) + 1, position(HushTelegramPreferenceFragment.EDIT_MEDIA_ROW));
+        assertEquals(position(HushTelegramPreferenceFragment.EDIT_MEDIA_ROW) + 1, position(HushTelegramPreferenceFragment.EDIT_KINDS_ROW));
+        assertEquals(position(HushTelegramPreferenceFragment.EDIT_KINDS_ROW) + 1, position(HushTelegramPreferenceFragment.EDITS_KEPT_ROW));
+        assertEquals(position(HushTelegramPreferenceFragment.EDITS_KEPT_ROW) + 1, position(HushTelegramPreferenceFragment.EDITS_LEFT_OUT_ROW));
+        assertEquals(position(HushTelegramPreferenceFragment.EDITS_LEFT_OUT_ROW) + 1, position(HushTelegramPreferenceFragment.EDIT_HOURS_ROW));
+        assertEquals(position(HushTelegramPreferenceFragment.EDIT_HOURS_ROW) + 1, position(HushTelegramPreferenceFragment.EDITS_FOREVER_ROW));
+        assertEquals(position(HushTelegramPreferenceFragment.EDITS_FOREVER_ROW) + 1, position(HushTelegramPreferenceFragment.CLEAR_EDITS));
         assertEquals(position(HushTelegramPreferenceFragment.CLEAR_EDITS) + 1, position(Settings.KEEP_TIMED_MEDIA.key));
         assertEquals(position(Settings.KEEP_TIMED_MEDIA.key) + 1, position(Settings.KEEP_SECRET_TIMED.key));
         assertEquals(position(Settings.KEEP_SECRET_TIMED.key) + 1, position(Settings.KEEP_REMOVED_CHATS.key));

@@ -911,10 +911,30 @@ public class Settings extends BaseSettings {
             new IntegerSetting("hushtelegram_keep_deleted_days", 0).withRange(0, 365);
 
     /**
-     * When someone else edits a message, this phone keeps the text it had before, shown in Message details.
+     * When someone else edits a message, this phone keeps the text and the photo it had before, shown
+     * from a bar under the message and in Message details (#137).
      */
     public static final BooleanSetting KEEP_EDIT_HISTORY =
             new BooleanSetting("hushtelegram_keep_edit_history", FALSE);
+
+    /**
+     * With {@link #KEEP_EDIT_HISTORY} on, the biggest replaced video or file this phone keeps a copy
+     * of, in megabytes, 0 for photos only (#137).
+     */
+    public static final IntegerSetting KEEP_EDIT_FILES_MB =
+            new IntegerSetting("hushtelegram_keep_edit_files_mb", 0).withRange(0, 100);
+
+    /**
+     * With {@link #KEEP_EDIT_HISTORY} on, the kinds of chats it leaves out, as comma-separated
+     * {@link app.hushtelegram.extension.telegram.misc.KeepEdits.Kind} names (#137). Empty covers every
+     * chat, and a chat picked to always keep or to leave out goes by its pick.
+     */
+    public static final StringSetting KEEP_EDIT_KINDS_LEFT_OUT =
+            new StringSetting("hushtelegram_keep_edit_kinds_left_out", "");
+
+    /** Hours an earlier version stays after the edit that replaced it, 0 to keep it until Clear edit history (#137). */
+    public static final IntegerSetting KEEP_EDIT_HOURS =
+            new IntegerSetting("hushtelegram_keep_edit_hours", 0).withRange(0, 720);
 
     /**
      * View-once and timed media someone sends you in an ordinary chat stays after you open it, with no

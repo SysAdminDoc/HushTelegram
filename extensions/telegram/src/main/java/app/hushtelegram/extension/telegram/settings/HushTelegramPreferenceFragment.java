@@ -66,9 +66,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntFunction;
+import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
@@ -121,6 +124,7 @@ import app.hushtelegram.extension.telegram.misc.KeepEdits;
 import app.hushtelegram.extension.telegram.misc.LaunchFolder;
 import app.hushtelegram.extension.telegram.misc.ListBackground;
 import app.hushtelegram.extension.telegram.misc.OutsideTranslate;
+import app.hushtelegram.extension.telegram.misc.PickedChats;
 import app.hushtelegram.extension.telegram.misc.PickedFilters;
 import app.hushtelegram.extension.telegram.misc.ProxyOrder;
 import app.hushtelegram.extension.telegram.misc.RecentStickers;
@@ -180,6 +184,16 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String SHOW_HIDDEN = "action_show_hidden_messages";
     /** The Clear edit history row's key, which stores nothing. */
     static final String CLEAR_EDITS = "action_clear_edit_history";
+    /** The Replaced media to keep row's key. The size is saved under {@link Settings#KEEP_EDIT_FILES_MB}. */
+    static final String EDIT_MEDIA_ROW = "action_keep_edit_media";
+    /** The Where to keep edits row's key. The kinds left out are saved under {@link Settings#KEEP_EDIT_KINDS_LEFT_OUT}. */
+    static final String EDIT_KINDS_ROW = "action_keep_edit_kinds";
+    /** The Remove edit history after row's key. The hours are saved under {@link Settings#KEEP_EDIT_HOURS}. */
+    static final String EDIT_HOURS_ROW = "action_keep_edit_hours";
+    /** The keys of the three rows that list chats for Keep edit history. The chats are {@link PickedChats}'s. */
+    static final String EDITS_KEPT_ROW = "action_edit_chats_kept";
+    static final String EDITS_LEFT_OUT_ROW = "action_edit_chats_left_out";
+    static final String EDITS_FOREVER_ROW = "action_edit_chats_forever";
     /** The Sticker size row's key. The size itself is saved under {@link Settings#STICKER_SIZE}. */
     static final String STICKER_SIZE_ROW = "action_sticker_size";
     /** The Sticker panel size row's key. The size itself is saved under {@link Settings#STICKER_PANEL_SIZE}. */
@@ -510,6 +524,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (keptDays != null) keptDays.setSummary(keptDaysLabel(Settings.KEEP_DELETED_DAYS.get()));
         Preference reactionChats = findPreference(REACTION_CHATS_ROW);
         if (reactionChats != null) reactionChats.setSummary(reactionChatsSummary());
+        Preference editMedia = findPreference(EDIT_MEDIA_ROW);
+        if (editMedia != null) editMedia.setSummary(editMediaSummary());
+        Preference editKinds = findPreference(EDIT_KINDS_ROW);
+        if (editKinds != null) editKinds.setSummary(editKindsSummary());
+        Preference editHours = findPreference(EDIT_HOURS_ROW);
+        if (editHours != null) editHours.setSummary(editHoursSummary());
+        Preference editsKept = findPreference(CLEAR_EDITS);
+        if (editsKept != null) showEditsKept(editsKept);
         Preference kinds = findPreference(SAVE_KINDS_ROW);
         if (kinds != null) kinds.setSummary(saveKindsSummary());
         Preference storageName = findPreference(StorageFolderEditor.KEY);
@@ -1387,8 +1409,24 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             // The earlier text shows in Message details, which the message menu patch adds.
             if (PatchFamily.Capability.EDIT_HISTORY.installed()) {
                 on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(toggle(context, Settings.KEEP_EDIT_HISTORY,
-                        L10n.t("Keep edit history"), L10n.t("Keeps the text a message had before someone else edited it, on this"
-                                + " phone only. Message details in the message's menu shows it.")));
+                        L10n.t("Keep edit history"), editHistoryHelp()));
+                on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(choiceRow(context, EDIT_MEDIA_ROW,
+                        L10n.t("Replaced media to keep"), editMediaSummary(), this::showEditMedia));
+                on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(choiceRow(context, EDIT_KINDS_ROW,
+                        L10n.t("Where to keep edits"), editKindsSummary(), this::showEditKinds));
+                boolean chats = PatchFamily.Capability.HIDDEN_CHATS.installed();
+                if (chats) {
+                    on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(chatsRow(context, EDITS_KEPT_ROW,
+                            L10n.t("Always keep edits in"), PickedChats.EDITS_KEPT));
+                    on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(chatsRow(context, EDITS_LEFT_OUT_ROW,
+                            L10n.t("Never keep edits in"), PickedChats.EDITS_LEFT_OUT));
+                }
+                on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(choiceRow(context, EDIT_HOURS_ROW,
+                        L10n.t("Remove edit history after"), editHoursSummary(), this::showEditHours));
+                if (chats) {
+                    on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(chatsRow(context, EDITS_FOREVER_ROW,
+                            L10n.t("Never remove edits from"), PickedChats.EDITS_FOREVER));
+                }
                 on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(clearEditsRow(context));
             }
             if (PatchFamily.Capability.TIMED_MEDIA.installed()) {
@@ -2799,6 +2837,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static Map<String, Setting<?>> resettableChoices() {
         Map<String, Setting<?>> choices = new HashMap<>();
         choices.put(KEPT_DAYS_ROW, Settings.KEEP_DELETED_DAYS);
+        choices.put(EDIT_MEDIA_ROW, Settings.KEEP_EDIT_FILES_MB);
+        choices.put(EDIT_KINDS_ROW, Settings.KEEP_EDIT_KINDS_LEFT_OUT);
+        choices.put(EDIT_HOURS_ROW, Settings.KEEP_EDIT_HOURS);
         choices.put(STICKER_SIZE_ROW, Settings.STICKER_SIZE);
         choices.put(STICKER_PANEL_ROW, Settings.STICKER_PANEL_SIZE);
         choices.put(RECENT_STICKERS_ROW, Settings.RECENT_STICKERS);
@@ -3281,19 +3322,188 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         return row;
     }
 
-    /** Forgets every earlier text Keep edit history kept, in every account, and says how many messages had some. */
+    /** A row that names a choice and lists the others on a tap. */
+    private Preference choiceRow(Context context, String key, String title, String summary, BiConsumer<Context, Preference> list) {
+        Row row = new Row(context);
+        row.setKey(key);
+        row.setTitle(title);
+        row.setPersistent(false);
+        row.setSummary(summary);
+        row.setOnPreferenceClickListener(p -> {
+            list.accept(context, p);
+            return true;
+        });
+        return row;
+    }
+
+    /** A row that names the chats [picked] holds and lists the account's chats to tick on a tap. */
+    private Preference chatsRow(Context context, String key, String title, PickedChats picked) {
+        return choiceRow(context, key, title, ghostChatsSummary(HiddenChats.shown(), picked.chats(), passcodeOn()),
+                (within, row) -> showPickedChats(within, row, title, picked::chats, picked::save));
+    }
+
+    /**
+     * One of [setting]'s [choices] as [labels], under [title]. A pick that saves closes the list,
+     * puts [summary] on the row and runs [after].
+     */
+    private void showNumbers(Context context, Preference row, String title, IntegerSetting setting, List<Integer> choices,
+            IntFunction<String> labels, Supplier<String> summary, Runnable after) {
+        if (SettingsLock.refuses()) return;
+        CharSequence[] shown = new CharSequence[choices.size()];
+        for (int i = 0; i < shown.length; i++) shown[i] = labels.apply(choices.get(i));
+        // A number that isn't one of the choices reads as the first.
+        IntSupplier saved = () -> Math.max(0, choices.indexOf(setting.get()));
+        show(new AlertDialog.Builder(context)
+                .setTitle(title)
+                .setSingleChoiceItems(shown, saved.getAsInt(), (dialog, which) -> {
+                    boolean started = save((AlertDialog) dialog, () -> setting.saveCommitted(choices.get(which)), landed -> {
+                        if (landed) {
+                            row.setSummary(summary.get());
+                            dialog.dismiss();
+                            after.run();
+                        } else {
+                            checkSaved((AlertDialog) dialog, saved.getAsInt());
+                            Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+                        }
+                    });
+                    if (!started) checkSaved((AlertDialog) dialog, saved.getAsInt());
+                })
+                .setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    /** What Keep edit history says it does. A build without the bar under edited messages doesn't name it. */
+    static String editHistoryHelp() {
+        String help = L10n.t("Keeps the text and photo a message had before someone else edited it, on this phone only. Edit"
+                + " history in Message details shows them.");
+        return PatchFamily.Capability.EDIT_BAR.installed()
+                ? help + " " + L10n.t("So does the View edits bar under the message.") : help;
+    }
+
+    /** Which files Keep edit history keeps besides photos (#137), by the largest one it takes. */
+    void showEditMedia(Context context, Preference row) {
+        showNumbers(context, row, L10n.t("Replaced media to keep"), Settings.KEEP_EDIT_FILES_MB, KeepEdits.FILES_MB,
+                HushTelegramPreferenceFragment::editMediaLabel, HushTelegramPreferenceFragment::editMediaSummary, () -> { });
+    }
+
+    /** The size as a choice in the list and in a settings file's preview. */
+    static String editMediaLabel(int megabytes) {
+        if (megabytes <= 0 || !KeepEdits.FILES_MB.contains(megabytes)) return L10n.t("Photos only");
+        return L10n.f("All media up to %1$d MB", megabytes);
+    }
+
+    static String editMediaSummary() {
+        int megabytes = Settings.KEEP_EDIT_FILES_MB.get();
+        if (megabytes <= 0 || !KeepEdits.FILES_MB.contains(megabytes)) return L10n.t("Photos only. Videos and files aren't kept.");
+        return L10n.f("Photos, and videos and files up to %1$d MB each.", megabytes);
+    }
+
+    static String editKindLabel(KeepEdits.Kind kind) {
+        switch (kind) {
+            case PRIVATE: return L10n.t("Private chats");
+            case GROUPS: return L10n.t("Groups");
+            case CHANNELS: return L10n.t("Channels");
+            default: return L10n.t("Bots");
+        }
+    }
+
+    /** The kinds of chats a Where to keep edits value still keeps edits in, by name. */
+    static String editKindsLabel(String leftOut) {
+        Set<KeepEdits.Kind> out = KeepEdits.leftOut(leftOut);
+        if (out.isEmpty()) return L10n.t("All chats");
+        List<String> ticked = new ArrayList<>();
+        for (KeepEdits.Kind kind : KeepEdits.Kind.values()) if (!out.contains(kind)) ticked.add(editKindLabel(kind));
+        return ticked.isEmpty() ? L10n.t("Only chats you pick") : L10n.join(ticked);
+    }
+
+    static String editKindsSummary() {
+        return editKindsLabel(Settings.KEEP_EDIT_KINDS_LEFT_OUT.savedValue());
+    }
+
+    /** The kinds of chats with the kept ones ticked (#137). None ticked leaves the chats picked by hand. */
+    void showEditKinds(Context context, Preference row) {
+        if (SettingsLock.refuses()) return;
+        KeepEdits.Kind[] kinds = KeepEdits.Kind.values();
+        Set<KeepEdits.Kind> out = KeepEdits.leftOut(Settings.KEEP_EDIT_KINDS_LEFT_OUT.savedValue());
+        CharSequence[] labels = new CharSequence[kinds.length];
+        boolean[] ticked = new boolean[kinds.length];
+        for (int i = 0; i < kinds.length; i++) {
+            labels[i] = editKindLabel(kinds[i]);
+            ticked[i] = !out.contains(kinds[i]);
+        }
+        AlertDialog dialog = show(new AlertDialog.Builder(context)
+                .setTitle(L10n.t("Where to keep edits"))
+                .setMultiChoiceItems(labels, ticked, (d, which, checked) -> ticked[which] = checked)
+                .setPositiveButton(L10n.t("Save"), null)
+                .setNegativeButton(L10n.t("Cancel"), null));
+        if (dialog == null) return;
+        // Set here rather than on the builder, so a tap waits for the save instead of closing the list.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            Set<KeepEdits.Kind> leftOut = EnumSet.noneOf(KeepEdits.Kind.class);
+            for (int i = 0; i < kinds.length; i++) if (!ticked[i]) leftOut.add(kinds[i]);
+            String value = KeepEdits.leftOutValue(leftOut);
+            save(dialog, () -> Settings.KEEP_EDIT_KINDS_LEFT_OUT.saveCommitted(value), landed -> {
+                row.setSummary(editKindsSummary());
+                if (landed) dialog.dismiss();
+                else Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+            });
+        });
+    }
+
+    /** How long the history stays (#137). A pick that saves removes what's already past it at once. */
+    void showEditHours(Context context, Preference row) {
+        showNumbers(context, row, L10n.t("Remove edit history after"), Settings.KEEP_EDIT_HOURS, KeepEdits.HOURS,
+                HushTelegramPreferenceFragment::editHoursLabel, HushTelegramPreferenceFragment::editHoursSummary, () -> {
+                    Preference clear = findPreference(CLEAR_EDITS);
+                    Utils.runOnBackgroundThread(() -> {
+                        KeepEdits.sweep();
+                        if (clear != null) showEditsKept(clear);
+                    });
+                });
+    }
+
+    /** The hours as a choice in the list and in a settings file's preview. */
+    static String editHoursLabel(int hours) {
+        if (hours <= 0 || !KeepEdits.HOURS.contains(hours)) return L10n.t("Never");
+        if (hours <= 24) return L10n.quantity(hours, "%1$d hour", "%1$d hours", hours);
+        return L10n.quantity(hours / 24, "%1$d day", "%1$d days", hours / 24);
+    }
+
+    static String editHoursSummary() {
+        int hours = Settings.KEEP_EDIT_HOURS.get();
+        if (hours <= 0 || !KeepEdits.HOURS.contains(hours)) return L10n.t("Edit history stays until you clear it.");
+        return L10n.f("Edit history is removed after %1$s.", editHoursLabel(hours));
+    }
+
+    /** Forgets everything Keep edit history kept, in every account, and says how many messages had some. */
     private static Preference clearEditsRow(Context context) {
         Row row = new Row(context);
         row.setKey(CLEAR_EDITS);
         row.setPersistent(false);
         row.setTitle(L10n.t("Clear edit history"));
-        row.setSummary(L10n.t("Forgets the earlier text this phone kept for edited messages, in every account."));
+        row.setSummary(L10n.t("Forgets the earlier text and media this phone kept for edited messages, in every account."));
+        showEditsKept(row);
         row.actsAtOnce = true;
         row.setOnPreferenceClickListener(p -> {
             Utils.showToastLong(KeepEdits.clearedMessage(KeepEdits.clear()));
+            showEditsKept(p);
             return true;
         });
         return row;
+    }
+
+    /** Puts how much there is to clear on the row, read off the main thread since the copies are files. */
+    private static void showEditsKept(Preference row) {
+        Utils.runOnBackgroundThread(() -> {
+            String summary = editsKeptSummary(KeepEdits.messages(), KeepEdits.bytes());
+            Utils.runOnMainThread(() -> row.setSummary(summary));
+        });
+    }
+
+    static String editsKeptSummary(int messages, long bytes) {
+        String clears = L10n.t("Forgets the earlier text and media this phone kept for edited messages, in every account.");
+        if (messages == 0) return clears;
+        return clears + " " + L10n.quantity(messages, "%1$d message now, %2$s.", "%1$d messages now, %2$s.", messages,
+                android.text.format.Formatter.formatShortFileSize(Utils.getContext(), bytes));
     }
 
     /** The size stickers show at: the row says the one picked, and a tap lists the others. */

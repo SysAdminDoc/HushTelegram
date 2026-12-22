@@ -74,6 +74,7 @@ import app.hushtelegram.extension.telegram.misc.DuressWipe;
 import app.hushtelegram.extension.telegram.misc.GhostChats;
 import app.hushtelegram.extension.telegram.misc.HiddenChats;
 import app.hushtelegram.extension.telegram.misc.HiddenChatsForTests;
+import app.hushtelegram.extension.telegram.misc.PickedChats;
 import app.hushtelegram.extension.telegram.misc.LaunchFolder;
 import app.hushtelegram.extension.telegram.misc.LaunchFolderForTests;
 import app.hushtelegram.extension.telegram.misc.ListBackground;
@@ -1460,6 +1461,119 @@ public class HushTelegramPreferenceFragmentTest {
             assertTrue(HookStatus.missing(FamilyNames.KEEP_DELETED_MESSAGES).toString().contains("accounts"));
         } finally {
             HookStatus.clear();
+        }
+    }
+
+    /** Every line of a dialog's list, as it reads. */
+    private static List<String> linesOf(AlertDialog list) {
+        List<String> labels = new ArrayList<>();
+        for (int i = 0; i < list.getListView().getCount(); i++) labels.add(String.valueOf(list.getListView().getAdapter().getItem(i)));
+        return labels;
+    }
+
+    /** Keep edit history's own rows (#137): the media, the kinds of chats and the hours, each saving what's picked. */
+    @Test
+    public void keepEditHistorysRowsSaveTheMediaTheKindsAndTheHours() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.KEEP_DELETED_MESSAGES);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = new ArrayList<>();
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            collect(page.getPreferenceScreen(), rows);
+            int first = indexOfKey(rows, Settings.KEEP_EDIT_HISTORY.key);
+            Preference media = rows.get(first + 1);
+            Preference kinds = rows.get(first + 2);
+            Preference hours = rows.get(first + 3);
+            assertEquals("the chat lists come from Hide picked chats' hooks", HushTelegramPreferenceFragment.CLEAR_EDITS, rows.get(first + 4).getKey());
+            assertNull(page.findPreference(HushTelegramPreferenceFragment.EDITS_KEPT_ROW));
+            for (Preference row : Arrays.asList(media, kinds, hours)) assertFalse(row.getKey(), row.isPersistent());
+
+            assertEquals("Replaced media to keep", String.valueOf(media.getTitle()));
+            assertEquals("Photos only. Videos and files aren't kept.", String.valueOf(media.getSummary()));
+            AlertDialog list = dialogOf(media);
+            assertEquals("Replaced media to keep", String.valueOf(shadowOf(list).getTitle()));
+            assertEquals(Arrays.asList("Photos only", "All media up to 20 MB", "All media up to 100 MB"), linesOf(list));
+            assertEquals(0, list.getListView().getCheckedItemPosition());
+            shadowOf(list).clickOnItem(1);
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals(20, (int) Settings.KEEP_EDIT_FILES_MB.get());
+            assertEquals("Photos, and videos and files up to 20 MB each.", String.valueOf(media.getSummary()));
+            assertEquals("a size the list doesn't offer reads as photos only", "Photos only", HushTelegramPreferenceFragment.editMediaLabel(50));
+
+            assertEquals("Where to keep edits", String.valueOf(kinds.getTitle()));
+            assertEquals("All chats", String.valueOf(kinds.getSummary()));
+            list = dialogOf(kinds);
+            assertEquals(Arrays.asList("Private chats", "Groups", "Channels", "Bots"), linesOf(list));
+            for (int i = 0; i < 4; i++) assertTrue("every kind starts ticked", list.getListView().isItemChecked(i));
+            shadowOf(list).clickOnItem(2);
+            shadowOf(list).clickOnItem(3);
+            assertEquals("a tick alone saves nothing", "", Settings.KEEP_EDIT_KINDS_LEFT_OUT.savedValue());
+            list.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals("CHANNELS,BOTS", Settings.KEEP_EDIT_KINDS_LEFT_OUT.savedValue());
+            assertEquals("Private chats and Groups", String.valueOf(kinds.getSummary()));
+            list = dialogOf(kinds);
+            shadowOf(list).clickOnItem(0);
+            shadowOf(list).clickOnItem(1);
+            list.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("none ticked leaves the picked chats", "Only chats you pick", String.valueOf(kinds.getSummary()));
+
+            assertEquals("Remove edit history after", String.valueOf(hours.getTitle()));
+            assertEquals("Edit history stays until you clear it.", String.valueOf(hours.getSummary()));
+            list = dialogOf(hours);
+            assertEquals(Arrays.asList("Never", "24 hours", "7 days", "30 days"), linesOf(list));
+            shadowOf(list).clickOnItem(1);
+            settle();
+            assertEquals(24, (int) Settings.KEEP_EDIT_HOURS.get());
+            assertEquals("Edit history is removed after 24 hours.", String.valueOf(hours.getSummary()));
+            assertFalse("picking leaves the switch alone", Settings.KEEP_EDIT_HISTORY.savedValue());
+            assertTrue("and owes no restart", AbstractPreferenceFragment.restartPending.isEmpty());
+        } finally {
+            Settings.KEEP_EDIT_FILES_MB.resetToDefault();
+            Settings.KEEP_EDIT_KINDS_LEFT_OUT.resetToDefault();
+            Settings.KEEP_EDIT_HOURS.resetToDefault();
+            HookStatus.clear();
+        }
+        assertEquals("nothing kept says only what the row does",
+                "Forgets the earlier text and media this phone kept for edited messages, in every account.",
+                HushTelegramPreferenceFragment.editsKeptSummary(0, 0));
+        assertTrue(HushTelegramPreferenceFragment.editsKeptSummary(3, 2_000_000).contains("3 messages now, "));
+    }
+
+    /** The three lists of chats for Keep edit history (#137), each its own. */
+    @Test
+    public void keepEditHistorysChatListsAreEachTheirOwn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.KEEP_DELETED_MESSAGES, PatchFamily.HIDE_FOLDER_COUNTERS);
+        HiddenChatsForTests.Fake telegram = HiddenChatsForTests.use(new HiddenChatsForTests.Fake().chats(0, 0, 11, 12));
+        telegram.users.put(0, 1000L);
+        telegram.names.put(11L, "Alice");
+        telegram.names.put(12L, "Book club");
+        String[][] lists = {{HushTelegramPreferenceFragment.EDITS_KEPT_ROW, "Always keep edits in"},
+                {HushTelegramPreferenceFragment.EDITS_LEFT_OUT_ROW, "Never keep edits in"},
+                {HushTelegramPreferenceFragment.EDITS_FOREVER_ROW, "Never remove edits from"}};
+        PickedChats[] picked = {PickedChats.EDITS_KEPT, PickedChats.EDITS_LEFT_OUT, PickedChats.EDITS_FOREVER};
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            for (int i = 0; i < lists.length; i++) {
+                Preference row = page.findPreference(lists[i][0]);
+                assertEquals(lists[i][1], String.valueOf(row.getTitle()));
+                assertEquals("No chats picked yet.", String.valueOf(row.getSummary()));
+                AlertDialog list = dialogOf(row);
+                assertEquals(lists[i][1], String.valueOf(shadowOf(list).getTitle()));
+                shadowOf(list).clickOnItem(i % 2);
+                list.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                settle();
+                assertFalse(list.isShowing());
+                assertEquals(lists[i][1], Collections.singleton(i % 2 == 0 ? 11L : 12L), picked[i].chats());
+                assertEquals(i % 2 == 0 ? "Alice" : "Book club", String.valueOf(row.getSummary()));
+                for (int other = i + 1; other < picked.length; other++) assertTrue(lists[other][1], picked[other].chats().isEmpty());
+            }
+            assertTrue("Ghost mode's exceptions are their own", GhostChats.chats().isEmpty());
+        } finally {
+            HiddenChatsForTests.restore();
+            for (PickedChats list : picked) list.save(Collections.emptySet());
         }
     }
 

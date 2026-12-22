@@ -49,6 +49,7 @@ import app.hushtelegram.extension.telegram.misc.ChatListAvatar;
 import app.hushtelegram.extension.telegram.misc.Bookmarks;
 import app.hushtelegram.extension.telegram.misc.ChatListBanner;
 import app.hushtelegram.extension.telegram.misc.KeepDeleted;
+import app.hushtelegram.extension.telegram.misc.KeepEdits;
 import app.hushtelegram.extension.telegram.misc.DataSaverDownloads;
 import app.hushtelegram.extension.telegram.misc.FolderIcons;
 import app.hushtelegram.extension.telegram.misc.GalleryFolder;
@@ -404,13 +405,14 @@ public final class SettingsBackup {
     static final List<IntegerSetting> NUMBERS = Arrays.asList(Settings.STICKER_SIZE, Settings.RECORD_CALLS_KEEP_DAYS,
             Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE,
             Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM, Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS,
-            Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH);
+            Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH, Settings.KEEP_EDIT_FILES_MB,
+            Settings.KEEP_EDIT_HOURS);
 
     /**
      * The short texts a file carries as they're saved: the emoji beside the chat list's title, the
      * gallery folder choice, the translation language, the folder icon pack, the name of Telegram's
-     * own folder, the kinds What to copy leaves out, which calls Record calls saves, the voice in
-     * calls, the font for code, the text shown in place of Telegram's name, the link preview rules, the chats kept after you were removed
+     * own folder, the kinds What to copy and Where to keep edits leave out, which calls Record calls saves,
+     * the voice in calls, the font for code, the text shown in place of Telegram's name, the link preview rules, the chats kept after you were removed
      * from them, the chat list banner's choice (never its picture) and the names given on this
      * phone, the ignore list and the stickers and sources picked to hide. A build from before them
      * counts the name as unknown and leaves it out.
@@ -421,7 +423,7 @@ public final class SettingsBackup {
             Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS,
             Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT,
             Settings.REACTION_CHATS_LEFT_OUT,
-            Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT);
+            Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT, Settings.KEEP_EDIT_KINDS_LEFT_OUT);
 
     /**
      * The longest text a file may hold. The longest this class writes is a full ignore list for
@@ -939,6 +941,8 @@ public final class SettingsBackup {
     static boolean allowed(IntegerSetting setting, int value) {
         if (setting == Settings.RECORD_CALLS_KEEP_DAYS) return HushTelegramPreferenceFragment.RECORD_KEEP_DAYS.contains(value);
         if (setting == Settings.KEEP_DELETED_DAYS) return KeepDeleted.DAYS.contains(value);
+        if (setting == Settings.KEEP_EDIT_FILES_MB) return KeepEdits.FILES_MB.contains(value);
+        if (setting == Settings.KEEP_EDIT_HOURS) return KeepEdits.HOURS.contains(value);
         if (setting == Settings.CHAT_LIST_AVATAR_SIZE) return ChatListAvatar.percent(value) == value;
         if (setting == Settings.LIST_BACKGROUND_DIM) return ListBackground.dimOffered(value);
         if (setting == Settings.STICKER_PANEL_SIZE) return StickerPanel.choice(value) == value;
@@ -960,6 +964,7 @@ public final class SettingsBackup {
         if (setting == Settings.FOLDER_ICON_PACK) return FolderIcons.allowed(value);
         if (setting == Settings.CODE_FONT) return SystemFont.CODE_FONTS.contains(value);
         if (setting == Settings.SAVE_KINDS_LEFT_OUT) return SaveDownloads.allowedLeftOut(value);
+        if (setting == Settings.KEEP_EDIT_KINDS_LEFT_OUT) return KeepEdits.allowedLeftOut(value);
         if (setting == Settings.STORAGE_KINDS_LEFT_OUT) return StorageFolder.allowedKindsLeftOut(value);
         if (setting == Settings.REACTION_CHATS_LEFT_OUT) return ReactionChats.allowedLeftOut(value);
         if (setting == Settings.RECORD_CALLS_WHICH) return HushTelegramPreferenceFragment.recordScopes().contains(value);

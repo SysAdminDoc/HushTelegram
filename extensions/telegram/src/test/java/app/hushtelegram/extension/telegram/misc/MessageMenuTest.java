@@ -195,6 +195,16 @@ public class MessageMenuTest {
         assertTrue(lines.get(2), lines.get(2).startsWith("Edited: "));
         assertTrue(lines.get(3), lines.get(3).startsWith("Before the edit at ") && lines.get(3).endsWith(": " + L10n.isolate("first try")));
         assertTrue(lines.get(4), lines.get(4).startsWith("Before the edit at ") && lines.get(4).endsWith(": " + L10n.isolate("second try")));
+
+        // A version whose edit replaced its media says what it was, and one without text only that.
+        facts.earlier = Arrays.asList(
+                new KeepEdits.Version("look", 1_790_000_100, new EditMedia.Kept(EditMedia.PHOTO, "99_5_42_1_p1.jpg", "image/jpeg", "")),
+                new KeepEdits.Version("", 1_790_000_200, new EditMedia.Kept(EditMedia.FILE, "99_5_42_2_d1.pdf", "application/pdf", "bill.pdf")));
+        lines = Arrays.asList(MessageMenu.describe(context, facts).split("\n"));
+        assertEquals(lines.toString(), 6, lines.size());
+        assertTrue(lines.get(3), lines.get(3).endsWith(": " + L10n.isolate("look")));
+        assertTrue(lines.get(4), lines.get(4).startsWith("Replaced at ") && lines.get(4).endsWith(": Photo"));
+        assertTrue(lines.get(5), lines.get(5).startsWith("Replaced at ") && lines.get(5).endsWith(": " + L10n.isolate("bill.pdf")));
     }
 
     @Test public void pausingAnEarlyStartOrAnUnreadableSwitchKeepsTheMenu() {

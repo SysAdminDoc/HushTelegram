@@ -547,6 +547,18 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Remove kept messages after"),
                         HushTelegramPreferenceFragment.keptDaysShort(Settings.KEEP_DELETED_DAYS.savedValue()),
                         HushTelegramPreferenceFragment.keptDaysShort((Integer) change.getValue())));
+            } else if (change.getKey() == Settings.KEEP_EDIT_FILES_MB) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Replaced media to keep"),
+                        HushTelegramPreferenceFragment.editMediaLabel(Settings.KEEP_EDIT_FILES_MB.savedValue()),
+                        HushTelegramPreferenceFragment.editMediaLabel((Integer) change.getValue())));
+            } else if (change.getKey() == Settings.KEEP_EDIT_HOURS) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Remove edit history after"),
+                        HushTelegramPreferenceFragment.editHoursLabel(Settings.KEEP_EDIT_HOURS.savedValue()),
+                        HushTelegramPreferenceFragment.editHoursLabel((Integer) change.getValue())));
+            } else if (change.getKey() == Settings.KEEP_EDIT_KINDS_LEFT_OUT) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Where to keep edits"),
+                        HushTelegramPreferenceFragment.editKindsLabel(Settings.KEEP_EDIT_KINDS_LEFT_OUT.savedValue()),
+                        HushTelegramPreferenceFragment.editKindsLabel((String) change.getValue())));
             } else if (change.getKey() == Settings.LINK_PREVIEW_RULE_LIST) {
                 int before = LinkPreviewRules.saved().rules.size();
                 int after = LinkPreviewRules.parse((String) change.getValue()).rules.size();

@@ -38,6 +38,7 @@ import java.io.OutputStream;
 import java.text.DateFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -170,9 +171,12 @@ public final class MessageMenu {
                 }
                 copyPhoto(context, file);
             } else {
-                String text = describe(context, facts(message));
+                Facts facts = facts(message);
+                String text = describe(context, facts);
                 Context target = context;
-                Utils.runOnMainThread(() -> show(target, text));
+                List<long[]> history = facts.earlier.isEmpty() ? null
+                        : Collections.singletonList(new long[] {selfId(account(message)), dialog(message), id(message)});
+                Utils.runOnMainThread(() -> show(target, text, history));
                 HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "message details shown");
             }
         } catch (Throwable failure) {
@@ -608,7 +612,7 @@ public final class MessageMenu {
         return dialog.first;
     }
 
-    private static RippleDrawable destinationBackground(Context context) {
+    static RippleDrawable destinationBackground(Context context) {
         int foreground = Utils.getAppForegroundColor();
         float density = context.getResources().getDisplayMetrics().density;
         StateListDrawable states = new StateListDrawable();
@@ -825,7 +829,9 @@ public final class MessageMenu {
             lines.add(L10n.f(context, "Bitrate: %1$s kbps", NumberFormat.getIntegerInstance(L10n.locale(context)).format(kilobits)));
         }
         for (KeepEdits.Version version : facts.earlier) {
-            lines.add(L10n.f(context, "Before the edit at %1$s: %2$s", time(context, version.replaced), L10n.isolate(version.text)));
+            String when = time(context, version.replaced);
+            if (!version.text.isEmpty()) lines.add(L10n.f(context, "Before the edit at %1$s: %2$s", when, L10n.isolate(version.text)));
+            if (version.media != null) lines.add(L10n.f(context, "Replaced at %1$s: %2$s", when, EditHistory.label(context, version.media)));
         }
         return String.join("\n", lines);
     }
@@ -848,15 +854,18 @@ public final class MessageMenu {
         return Math.round(facts.size * 8 / facts.duration / 1000);
     }
 
-    private static String time(Context context, int seconds) {
+    static String time(Context context, int seconds) {
         return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.MEDIUM, L10n.locale(context))
                 .format(new Date(seconds * 1000L));
     }
 
-    private static void show(Context context, String text) {
+    /** The details to copy, with a button to the message's edit history when it has one. */
+    private static void show(Context context, String text, List<long[]> history) {
         try {
-            Pair<Dialog, LinearLayout> dialog = CustomDialog.create(context, L10n.t(context, "Message details"), text, null, null,
-                    () -> {}, null, L10n.t(context, "Copy"), () -> copy(context, text), true);
+            Pair<Dialog, LinearLayout> dialog = CustomDialog.create(context, L10n.t(context, "Message details"), text, null,
+                    history == null ? null : L10n.t(context, "Edit history"),
+                    history == null ? () -> {} : () -> EditHistory.open(context, history), history == null ? null : () -> {},
+                    L10n.t(context, "Copy"), () -> copy(context, text), true);
             dialog.first.show();
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "message details dialog", failure);
