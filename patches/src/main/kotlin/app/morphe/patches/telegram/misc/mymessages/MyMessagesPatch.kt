@@ -93,6 +93,23 @@ val myMessagesPatch = bytecodePatch(
         } catch (unfit: PatchException) {
             patchLog.warning("My messages: ${unfit.message}. The patch goes on without Admin tools.")
         }
+        // So does the list of a bot's topics, with hooks of its own in the chat list and the topic list.
+        try {
+            val topics = resolveBotTopics(site)
+            // Assembled on copies first, so a refusal leaves the app untouched.
+            insertBotTopicsEntry(MutableMethod(ImmutableMethod.of(topics.entry)), topics.base)
+            insertBotTopicsShown(MutableMethod(ImmutableMethod.of(topics.shown)))
+            insertBotTopicsClick(MutableMethod(ImmutableMethod.of(topics.click)))
+            topics.peers.forEach { replacePeerWrite(MutableMethod(ImmutableMethod.of(it.method)), it.at) }
+            writeBotTopicsStubs(site, topics)
+            topics.peers.forEach { replacePeerWrite(it.method, it.at) }
+            insertBotTopicsEntry(topics.entry, topics.base)
+            insertBotTopicsShown(topics.shown)
+            insertBotTopicsClick(topics.click)
+            enableCapability("botTopics")
+        } catch (unfit: PatchException) {
+            patchLog.warning("My messages: ${unfit.message}. The patch goes on without the list of a bot's topics.")
+        }
     }
 }
 

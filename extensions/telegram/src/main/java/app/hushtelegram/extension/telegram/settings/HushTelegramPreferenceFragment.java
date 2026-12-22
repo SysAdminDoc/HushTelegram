@@ -1090,6 +1090,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("A group or channel you own or manage gets Admin tools in its menu at the top. It opens Recent "
                                 + "Actions, the member lists and Invite Links, as far as your rights there go.")));
             }
+            if (PatchFamily.Capability.BOT_TOPICS.installed()) {
+                on(pages, PatchFamily.MY_MESSAGES).addPreference(toggle(context, Settings.BOT_TOPICS, L10n.t("Open bot topics as a list"),
+                        L10n.t("A bot with topics opens on the full list of them, with unread counts, times and previews. View as "
+                                + "messages in the list's menu keeps that bot as a chat, and View as topics in the chat's menu "
+                                + "brings the list back.")));
+            }
         }
         if (build.contains(PatchFamily.TEXT_DIRECTION)) {
             on(pages, PatchFamily.TEXT_DIRECTION).addPreference(toggle(context, Settings.TEXT_DIRECTION, L10n.t("Text direction"),

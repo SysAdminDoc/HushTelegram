@@ -507,6 +507,7 @@
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/proxymenu/**",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/MyMessages.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/AdminTools.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/BotTopics.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/mymessages/**",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/TextDirection.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/textdirection/**",

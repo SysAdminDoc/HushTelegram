@@ -967,6 +967,18 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_admin_tools", FALSE);
 
     /**
+     * A bot with topics opens on Telegram's full list of them instead of its chat, and the chat's
+     * menu at the top has View as topics (#134). A bot you picked View as messages for in the list
+     * is kept in {@link #BOT_TOPICS_AS_CHAT} and opens as a chat. Off by default.
+     */
+    public static final BooleanSetting BOT_TOPICS =
+            new BooleanSetting("hushtelegram_bot_topics", FALSE);
+
+    /** The bots that open as a chat, by user ID, comma separated, the last pick at the end. It stays on this phone. */
+    public static final StringSetting BOT_TOPICS_AS_CHAT =
+            new StringSetting("hushtelegram_bot_topics_as_chat", "");
+
+    /**
      * An Admin folder with every group and channel you own or administer, made as Telegram's own
      * folder so it's a tab above the chat list and on your other devices (#79). Turning it off
      * removes the folder unless you changed it. Off by default, and it stays out of settings files

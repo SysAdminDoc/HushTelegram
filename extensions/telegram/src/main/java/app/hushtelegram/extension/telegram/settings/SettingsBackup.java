@@ -355,6 +355,7 @@ public final class SettingsBackup {
             Settings.PROXY_CHECK_ALL,
             Settings.MY_MESSAGES,
             Settings.ADMIN_TOOLS,
+            Settings.BOT_TOPICS,
             Settings.TEXT_DIRECTION));
 
     /**
