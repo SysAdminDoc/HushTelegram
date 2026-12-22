@@ -163,6 +163,7 @@ public final class SettingsStatus {
     public static boolean selectionHide() { return false; }
     public static boolean alsoDeleteChecked() { return false; }
     public static boolean bookmarks() { return false; }
+    public static boolean remindMe() { return false; }
     public static boolean photoEdit() { return false; }
     public static boolean readAsText() { return false; }
     public static boolean linkPreviewPhoto() { return false; }

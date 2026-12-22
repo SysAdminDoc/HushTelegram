@@ -2680,6 +2680,18 @@ Banner picture zoom	Zoom gambar banner
 the chat list banner	banner daftar obrolan
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Bookmark in the message menu and the Bookmarks page
 bookmarking messages	menyimpan markah pesan
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Remind me in the message menu
+reminders about messages	pengingat pesan
+# context: Item in a message's long-press menu. It asks for a time, and the message is sent to your Saved Messages then
+Remind me	Ingatkan saya
+# context: Short message once a reminder about a message is scheduled. Saved Messages is Telegram's own chat (use its translation). Must fit two short toast lines
+Reminder set in Saved Messages	Pengingat ada di Pesan Tersimpan
+# context: Short message when the reminder couldn't be scheduled. Must fit two short toast lines
+Couldn't set the reminder. Try again.	Pengingat gagal dibuat. Coba lagi.
+# context: Title of the switch on the Conversations page that adds Remind me to a message's long-press menu. Remind me is the menu item (use its translation)
+Add Remind me to the message menu	Tambahkan Ingatkan saya ke menu pesan
+# context: Summary of the Add Remind me to the message menu switch. Saved Messages is Telegram's own chat (use its translation)
+Pick a time, and Telegram sends the message to your Saved Messages then, as one of its scheduled messages. From a group or channel that doesn't allow saving, only a link is sent. Secret chats don't have it.	Pilih waktu, lalu Telegram mengirim pesan itu ke Pesan Tersimpan Anda pada saat itu, sebagai salah satu pesan terjadwalnya. Dari grup atau channel yang tidak mengizinkan penyimpanan, hanya tautan yang dikirim. Obrolan rahasia tidak memilikinya.
 # context: Item in a message's long-press menu. It saves a bookmark of that message on this phone only, to open again later from the Bookmarks page
 Bookmark	Simpan markah
 # context: Item in a message's long-press menu when that message already has a bookmark. It removes the bookmark from this phone

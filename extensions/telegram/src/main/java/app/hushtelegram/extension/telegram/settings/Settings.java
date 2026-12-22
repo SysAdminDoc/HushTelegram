@@ -1608,6 +1608,10 @@ public class Settings extends BaseSettings {
     public static final StringSetting BOOKMARKS =
             new StringSetting("hushtelegram_bookmarks", "");
 
+    /** Remind me in the message menu: the message comes back in Saved Messages at a time you pick, through Telegram's own scheduled messages ({@link app.hushtelegram.extension.telegram.misc.Reminder}). */
+    public static final BooleanSetting MESSAGE_MENU_REMIND =
+            new BooleanSetting("hushtelegram_message_menu_remind", FALSE);
+
     /** Edit a copy in the message menu (#79): a photo opened in Telegram's photo editor, the edited copy sent to the chat ({@link app.hushtelegram.extension.telegram.misc.PhotoEdit}). */
     public static final BooleanSetting MESSAGE_MENU_EDIT_COPY =
             new BooleanSetting("hushtelegram_message_menu_edit_copy", FALSE);

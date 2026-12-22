@@ -496,6 +496,8 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/Bookmarks.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/BookmarksPage.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/messagemenu/BookmarksSupport.kt",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/Reminder.java",
+        "patches/src/main/kotlin/app/morphe/patches/telegram/misc/messagemenu/ReminderSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/PhotoEdit.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/messagemenu/PhotoEditSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VoiceDecoder.java",

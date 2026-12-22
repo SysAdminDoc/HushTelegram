@@ -2379,6 +2379,26 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Remind me has its own switch, off at first, on builds whose time picker and scheduled sends were found. */
+    @Test
+    public void theRemindMeRowIsOffAndOnlyOnBuildsThatCanSchedule() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.REMIND_ME);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference row = (SwitchPreference) pageOf(controller).findPreference(Settings.MESSAGE_MENU_REMIND.key);
+            assertNotNull(row);
+            assertEquals("Add Remind me to the message menu", String.valueOf(row.getTitle()));
+            assertEquals("Pick a time, and Telegram sends the message to your Saved Messages then, as one of its scheduled "
+                    + "messages. From a group or channel that doesn't allow saving, only a link is sent. Secret chats "
+                    + "don't have it.", String.valueOf(row.getSummary()));
+            assertFalse(row.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(Settings.MESSAGE_MENU_REMIND.key));
+        }
+    }
+
     /** Read as text has its own switch, off at first, on builds that hooked the message row (#124). */
     @Test
     public void theReadAsTextRowIsOffAndOnlyOnBuildsThatCanShowTheText() throws Exception {

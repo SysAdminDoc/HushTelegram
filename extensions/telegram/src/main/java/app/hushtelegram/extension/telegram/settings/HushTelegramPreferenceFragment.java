@@ -1349,6 +1349,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "Tap one on the Bookmarks page to open its chat at that message.")));
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(bookmarksRow(context));
             }
+            if (PatchFamily.Capability.REMIND_ME.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_REMIND,
+                        L10n.t("Add Remind me to the message menu"),
+                        L10n.t("Pick a time, and Telegram sends the message to your Saved Messages then, as one of its scheduled "
+                                + "messages. From a group or channel that doesn't allow saving, only a link is sent. Secret chats "
+                                + "don't have it.")));
+            }
             if (PatchFamily.Capability.PHOTO_EDIT.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_EDIT_COPY,
                         L10n.t("Add Edit a copy to the message menu"),

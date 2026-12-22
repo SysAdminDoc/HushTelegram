@@ -2676,6 +2676,18 @@ Banner picture zoom	Мащаб на картината в банера
 the chat list banner	банера на списъка с чатове
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Bookmark in the message menu and the Bookmarks page
 bookmarking messages	добавянето на отметки към съобщения
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Remind me in the message menu
+reminders about messages	напомнянията за съобщения
+# context: Item in a message's long-press menu. It asks for a time, and the message is sent to your Saved Messages then
+Remind me	Напомни ми
+# context: Short message once a reminder about a message is scheduled. Saved Messages is Telegram's own chat (use its translation). Must fit two short toast lines
+Reminder set in Saved Messages	Напомнянето е в Запазени съобщения
+# context: Short message when the reminder couldn't be scheduled. Must fit two short toast lines
+Couldn't set the reminder. Try again.	Без напомняне. Опитай пак.
+# context: Title of the switch on the Conversations page that adds Remind me to a message's long-press menu. Remind me is the menu item (use its translation)
+Add Remind me to the message menu	Добавяне на Напомни ми в менюто на съобщението
+# context: Summary of the Add Remind me to the message menu switch. Saved Messages is Telegram's own chat (use its translation)
+Pick a time, and Telegram sends the message to your Saved Messages then, as one of its scheduled messages. From a group or channel that doesn't allow saving, only a link is sent. Secret chats don't have it.	Избираш час и тогава Telegram изпраща съобщението в твоите Запазени съобщения като едно от насрочените си съобщения. От група или канал, в които запазването не е позволено, се изпраща само връзка. В тайните чатове го няма.
 # context: Item in a message's long-press menu. It saves a bookmark of that message on this phone only, to open again later from the Bookmarks page
 Bookmark	Отметка
 # context: Item in a message's long-press menu when that message already has a bookmark. It removes the bookmark from this phone

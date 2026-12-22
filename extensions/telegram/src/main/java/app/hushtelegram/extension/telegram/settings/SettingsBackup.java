@@ -333,6 +333,7 @@ public final class SettingsBackup {
             Settings.MESSAGE_MENU_PLAIN_FORWARD,
             Settings.MESSAGE_MENU_DELETE_FOR_THEM,
             Settings.MESSAGE_MENU_BOOKMARKS,
+            Settings.MESSAGE_MENU_REMIND,
             Settings.MESSAGE_MENU_EDIT_COPY,
             Settings.MESSAGE_MENU_READ_AS_TEXT,
             Settings.LINK_PREVIEW_PHOTO,
