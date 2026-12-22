@@ -1229,6 +1229,12 @@ Open links without asking	Abrir links sem perguntar
 A link hidden behind text, or a bot's link button, opens on the first tap without Telegram's Open Link question. An address that could pass for another site still asks first. Open links externally still decides where it opens.	Um link escondido atrás de um texto, ou o botão de link de um bot, abre no primeiro toque sem a pergunta Abrir Link do Telegram. Um endereço que poderia se passar por outro site continua perguntando antes. Abrir links externamente continua decidindo onde ele abre.
 # context: names the switch above in a list of what this build can't do or what failed, lowercase, like 'Mini App and web page location'.
 opening links without asking	abrir links sem perguntar
+# context: Links page switch title, under Open links without asking, off by default. Instant View is Telegram's own name for its reading view (Telegram key OpenLocalInstantView, each language's applied text).
+Open links in Instant View	Abrir links na Leitura Rápida
+# context: that switch's summary. Telegram's own browser is the one inside the app. Open links externally is a switch above it on the same page, so use the same words as its title.
+An article you open in Telegram's own browser turns into an Instant View once its page has loaded. Go back to see the web page. Other pages stay as they are. This and Open links externally can't both be on.	Um artigo que você abre no navegador do Telegram passa para a Leitura Rápida assim que a página carrega. Volte para ver a página da web. As outras páginas ficam como estão. Isto e Abrir links externamente não podem ficar ativados ao mesmo tempo.
+# context: names the switch above in a list of what this build can't do or what failed, lowercase, like 'opening links without asking'.
+opening links in Instant View	abrir links na Leitura Rápida
 # context: Third choice in the Export diagnostic report dialog, after Copy quick report and Save full report, and the title of the preview dialog it opens. Short, like the other two choices
 Preview the report	Ver o relatório antes
 # context: Line under the Preview the report choice. The preview shows the report and lets you untick its parts before Copy or Save

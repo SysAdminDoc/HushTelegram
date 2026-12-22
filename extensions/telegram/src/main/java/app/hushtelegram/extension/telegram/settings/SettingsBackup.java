@@ -382,6 +382,7 @@ public final class SettingsBackup {
             Settings.OPEN_EXTERNAL_LINKS,
             Settings.MINI_APP_LOCATION_OFF,
             Settings.SKIP_LINK_CONFIRM,
+            Settings.INSTANT_VIEW_LINKS,
             Settings.STRIP_LINK_TRACKING,
             Settings.SKIP_AUTOLOGIN,
             Settings.STRIP_LINK_COPY_PASTE,

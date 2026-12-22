@@ -1232,6 +1232,12 @@ Open links without asking	Bağlantıları sormadan aç
 A link hidden behind text, or a bot's link button, opens on the first tap without Telegram's Open Link question. An address that could pass for another site still asks first. Open links externally still decides where it opens.	Bir metnin arkasına gizlenmiş bağlantı ya da bir botun bağlantı düğmesi, Telegram'ın Bağlantıyı Aç sorusu olmadan ilk dokunuşta açılır. Başka bir site gibi görünebilecek bir adres yine önce sorar. Nerede açılacağına yine Bağlantıları harici tarayıcıda aç karar verir.
 # context: names the switch above in a list of what this build can't do or what failed, lowercase, like 'Mini App and web page location'.
 opening links without asking	bağlantıları sormadan açma
+# context: Links page switch title, under Open links without asking, off by default. Instant View is Telegram's own name for its reading view (Telegram key OpenLocalInstantView, each language's applied text).
+Open links in Instant View	Bağlantıları Anlık Görünümde aç
+# context: that switch's summary. Telegram's own browser is the one inside the app. Open links externally is a switch above it on the same page, so use the same words as its title.
+An article you open in Telegram's own browser turns into an Instant View once its page has loaded. Go back to see the web page. Other pages stay as they are. This and Open links externally can't both be on.	Telegram'ın kendi tarayıcısında açtığın bir makale, sayfası yüklenince Anlık Görünüme geçer. Web sayfasını görmek için geri dön. Diğer sayfalar olduğu gibi kalır. Bu ve Bağlantıları harici tarayıcıda aç aynı anda açık olamaz.
+# context: names the switch above in a list of what this build can't do or what failed, lowercase, like 'opening links without asking'.
+opening links in Instant View	bağlantıları Anlık Görünümde açma
 # context: Third choice in the Export diagnostic report dialog, after Copy quick report and Save full report, and the title of the preview dialog it opens. Short, like the other two choices
 Preview the report	Önce raporu gör
 # context: Line under the Preview the report choice. The preview shows the report and lets you untick its parts before Copy or Save

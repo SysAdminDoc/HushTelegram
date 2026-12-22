@@ -552,6 +552,14 @@ public class HushTelegramPreferenceFragmentTest {
                     + "decides where it opens.", String.valueOf(skipQuestion.getSummary()));
             assertFalse(Settings.SKIP_LINK_CONFIRM.key, skipQuestion.isChecked());
             assertEquals(page.findPreference(Settings.MINI_APP_LOCATION_OFF.key).getOrder() + 1, skipQuestion.getOrder());
+            // Open links in Instant View comes next, off until turned on.
+            SwitchPreference instantView = (SwitchPreference) page.findPreference(Settings.INSTANT_VIEW_LINKS.key);
+            assertEquals("Open links in Instant View", String.valueOf(instantView.getTitle()));
+            assertEquals("An article you open in Telegram's own browser turns into an Instant View once its page has loaded. Go back "
+                    + "to see the web page. Other pages stay as they are. This and Open links externally can't both be on.",
+                    String.valueOf(instantView.getSummary()));
+            assertFalse(Settings.INSTANT_VIEW_LINKS.key, instantView.isChecked());
+            assertEquals(skipQuestion.getOrder() + 1, instantView.getOrder());
             assertEquals("No previews before sending", String.valueOf(page.findPreference(Settings.DISABLE_DRAFT_PREVIEWS.key).getTitle()));
             assertEquals("Telegram doesn't look up link previews for messages you haven't sent yet, including shares, "
                     + "polls, story links and bots. Sent messages still get one.",
@@ -2717,6 +2725,37 @@ public class HushTelegramPreferenceFragmentTest {
             assertNotNull(page.findPreference(Settings.OPEN_EXTERNAL_LINKS.key));
             assertNull(page.findPreference(Settings.CLEARURLS_RULES.key));
             assertNull(page.findPreference(Settings.UNWRAP_REDIRECTS.key));
+        }
+    }
+
+    /**
+     * A link that leaves Telegram has nothing to show in its browser, so Open links externally and
+     * Open links in Instant View turn each other off, and turning either off leaves the other alone.
+     */
+    @Test
+    public void openingLinksExternallyAndInInstantViewTurnEachOtherOff() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.OPEN_EXTERNAL_LINKS);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.INSTANT_VIEW_LINKS);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            SwitchPreference external = (SwitchPreference) page.findPreference(Settings.OPEN_EXTERNAL_LINKS.key);
+            SwitchPreference instantView = (SwitchPreference) page.findPreference(Settings.INSTANT_VIEW_LINKS.key);
+            external.setChecked(true);
+            for (SwitchPreference row : Arrays.asList(instantView, external)) {
+                SwitchPreference other = row == external ? instantView : external;
+                assertTrue(other.isChecked());
+                assertTrue(row.getOnPreferenceChangeListener().onPreferenceChange(row, true));
+                row.setChecked(true);
+                assertFalse(other.getKey(), other.isChecked());
+                assertFalse(other.getKey() + " as saved", (row == external ? Settings.INSTANT_VIEW_LINKS : Settings.OPEN_EXTERNAL_LINKS).savedValue());
+            }
+            assertTrue(external.getOnPreferenceChangeListener().onPreferenceChange(external, false));
+            external.setChecked(false);
+            assertFalse("turning one off turns nothing on", instantView.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull("a build without it", pageOf(controller).findPreference(Settings.INSTANT_VIEW_LINKS.key));
         }
     }
 

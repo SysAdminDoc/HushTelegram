@@ -2614,9 +2614,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         // here only for the addresses selected on the app's Open by default page.
         PreferenceCategory links = category(screen, L10n.t("Links"));
         if (build.contains(PatchFamily.OPEN_EXTERNAL_LINKS)) {
-            links.addPreference(mark(toggle(context, Settings.OPEN_EXTERNAL_LINKS, L10n.t("Open links externally"),
+            SwitchPreference external = toggle(context, Settings.OPEN_EXTERNAL_LINKS, L10n.t("Open links externally"),
                     PatchFamily.OPEN_EXTERNAL_LINKS.coverageSummary(L10n.t("Opens normal web links in your browser. Telegram links, sign-in and payment pages "
-                            + "keep working the way they did."))), SettingsIcons.LINKS));
+                            + "keep working the way they did.")));
+            links.addPreference(mark(external, SettingsIcons.LINKS));
             if (PatchFamily.Capability.MINI_APP_LOCATION.installed()) {
                 links.addPreference(toggle(context, Settings.MINI_APP_LOCATION_OFF, L10n.t("Keep your location from Mini Apps"),
                         L10n.t("Mini Apps are told your phone's location isn't available, and web pages opened in Telegram are "
@@ -2628,6 +2629,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("A link hidden behind text, or a bot's link button, opens on the first tap without Telegram's Open Link "
                                 + "question. An address that could pass for another site still asks first. Open links externally still "
                                 + "decides where it opens.")));
+            }
+            if (PatchFamily.Capability.INSTANT_VIEW_LINKS.installed()) {
+                SwitchPreference instantView = toggle(context, Settings.INSTANT_VIEW_LINKS, L10n.t("Open links in Instant View"),
+                        L10n.t("An article you open in Telegram's own browser turns into an Instant View once its page has loaded. Go back "
+                                + "to see the web page. Other pages stay as they are. This and Open links externally can't both be on."));
+                links.addPreference(instantView);
+                turnsOff(external, instantView);
+                turnsOff(instantView, external);
             }
         }
         if (build.contains(PatchFamily.STRIP_LINK_TRACKING)) {
@@ -6866,6 +6875,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     /** The page a family's rows go on: only asked for a family in this build, so its page is drawn. */
     private static PreferenceCategory on(Map<PatchFamily.Page, PreferenceCategory> pages, PatchFamily family) {
         return pages.get(PatchFamily.Page.of(family));
+    }
+
+    /** Turning [row] on turns [other] off, for two switches that can't both be on. */
+    private static void turnsOff(SwitchPreference row, SwitchPreference other) {
+        row.setOnPreferenceChangeListener((changed, value) -> {
+            if (Boolean.TRUE.equals(value) && other.isChecked()) other.setChecked(false);
+            return true;
+        });
     }
 
     private static Preference mark(Preference row, String icon) {

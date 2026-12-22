@@ -1990,6 +1990,15 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SKIP_LINK_CONFIRM =
             new BooleanSetting("hushtelegram_skip_link_confirm", FALSE);
 
+    /**
+     * An article opened in Telegram's in-app browser turns into an Instant View built on the phone
+     * ({@link app.hushtelegram.extension.telegram.misc.InstantViewLinks}). Its row and
+     * {@link #OPEN_EXTERNAL_LINKS}'s turn each other off. A backup can still bring both on: the link
+     * leaves Telegram then, and this has nothing to do.
+     */
+    public static final BooleanSetting INSTANT_VIEW_LINKS =
+            new BooleanSetting("hushtelegram_instant_view_links", FALSE);
+
     /** Optional local URL cleaning at verified open/share sinks; unknown query keys preserve the URL. */
     public static final BooleanSetting STRIP_LINK_TRACKING =
             new BooleanSetting("hushtelegram_strip_link_tracking", FALSE);

@@ -1200,6 +1200,12 @@ Open links without asking	打开链接前不再询问
 A link hidden behind text, or a bot's link button, opens on the first tap without Telegram's Open Link question. An address that could pass for another site still asks first. Open links externally still decides where it opens.	藏在文字后面的链接或机器人的链接按钮，点一下就会打开，不再弹出 Telegram 的“打开链接”询问。可能冒充其他网站的地址仍会先询问。在哪里打开仍由“在外部打开链接”决定.
 # context: names the switch above in a list of what this build can't do or what failed, lowercase, like 'Mini App and web page location'.
 opening links without asking	打开链接前不再询问
+# context: Links page switch title, under Open links without asking, off by default. Instant View is Telegram's own name for its reading view (Telegram key OpenLocalInstantView, each language's applied text).
+Open links in Instant View	用即时预览打开链接
+# context: that switch's summary. Telegram's own browser is the one inside the app. Open links externally is a switch above it on the same page, so use the same words as its title.
+An article you open in Telegram's own browser turns into an Instant View once its page has loaded. Go back to see the web page. Other pages stay as they are. This and Open links externally can't both be on.	在 Telegram 自带浏览器中打开的文章，页面加载完后会切换到即时预览。返回即可查看网页。其他页面保持不变。此项与“在外部打开链接”不能同时开启.
+# context: names the switch above in a list of what this build can't do or what failed, lowercase, like 'opening links without asking'.
+opening links in Instant View	用即时预览打开链接
 # context: Third choice in the Export diagnostic report dialog, after Copy quick report and Save full report, and the title of the preview dialog it opens. Short, like the other two choices
 Preview the report	预览报告
 # context: Line under the Preview the report choice. The preview shows the report and lets you untick its parts before Copy or Save

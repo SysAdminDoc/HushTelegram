@@ -512,9 +512,11 @@ public class PausedHooksTest {
                 () -> app.hushtelegram.extension.telegram.misc.QuietSignUp.noJoinedNotifications(0),
                 // A photo sent as a file goes out as a copy without its details, and a pause sends the photo itself.
                 PausedHooksTest::photoCleaned));
-        // Links open in the browser, and Mini Apps and web pages inside Telegram get no location.
+        // Links open in the browser, and Mini Apps and web pages inside Telegram get no location. A
+        // page opened inside it turns into an Instant View.
         probes.put(PatchFamily.OPEN_EXTERNAL_LINKS, Arrays.asList(
                 PausedHooksTest::externalBrowserOpened,
+                PausedHooksTest::instantViewOffered,
                 app.hushtelegram.extension.telegram.misc.MiniAppLocation::refuse,
                 () -> app.hushtelegram.extension.telegram.misc.MiniAppLocation.location(new android.location.Location("gps")) == null,
                 () -> app.hushtelegram.extension.telegram.misc.MiniAppLocation.refusePrompt("https://example.com",
@@ -663,6 +665,16 @@ public class PausedHooksTest {
         PatchFamilyForTests.installed(PatchFamily.Capability.DELETE_MINE);
         try {
             return app.hushtelegram.extension.telegram.misc.MyMessagesForTests.deleteMine();
+        } finally {
+            PatchFamilyForTests.resetCapabilities();
+        }
+    }
+
+    /** A build whose browser was patched for Open links in Instant View opens an article as one. */
+    private static boolean instantViewOffered() {
+        PatchFamilyForTests.installed(PatchFamily.Capability.INSTANT_VIEW_LINKS);
+        try {
+            return app.hushtelegram.extension.telegram.misc.InstantViewLinksForTests.on();
         } finally {
             PatchFamilyForTests.resetCapabilities();
         }
