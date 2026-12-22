@@ -86,6 +86,7 @@ public final class SettingsStatus {
     public static boolean reactionRows() { return false; }
     public static boolean reactionPicker() { return false; }
     public static boolean reactionSelection() { return false; }
+    public static boolean reactionChats() { return false; }
     public static boolean emojiPackNote() { return false; }
     public static boolean copySelection() { return false; }
     public static boolean allowScreenshots() { return false; }

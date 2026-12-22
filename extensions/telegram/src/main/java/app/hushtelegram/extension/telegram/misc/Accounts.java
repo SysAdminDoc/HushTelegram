@@ -116,6 +116,28 @@ public final class Accounts {
         return found;
     }
 
+    /**
+     * Whether a chat, by its positive ID, is a broadcast channel, or null when no account has it loaded.
+     * Every account is asked, since a chat may be loaded in one that isn't showing, and the answer is
+     * the same whichever has it.
+     */
+    static Boolean broadcast(ClassLoader loader, long chatId) throws ReflectiveOperationException {
+        return broadcastIn(Class.forName("org.telegram.messenger.MessagesController", true, loader), slots(loader), chatId);
+    }
+
+    /** {@link #broadcast} with Telegram's controller class and its number of accounts given. */
+    static Boolean broadcastIn(Class<?> controller, int slots, long chatId) throws ReflectiveOperationException {
+        for (int account = 0; account < slots; account++) {
+            Object instance = HostNames.method(controller, "getInstance", int.class).invoke(null, account);
+            Object chat = instance == null ? null : HostNames.method(controller, "getChat", Long.class).invoke(instance, chatId);
+            if (chat != null) {
+                return HostNames.field(chat.getClass(), "broadcast").getBoolean(chat)
+                        && !HostNames.field(chat.getClass(), "megagroup").getBoolean(chat);
+            }
+        }
+        return null;
+    }
+
     /** The account the app is showing now, or -1. */
     public static int selected() {
         try {

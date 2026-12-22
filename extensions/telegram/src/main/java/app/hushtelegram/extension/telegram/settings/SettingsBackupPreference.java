@@ -473,6 +473,10 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("What to copy"),
                         HushTelegramPreferenceFragment.saveKindsLabel(Settings.SAVE_KINDS_LEFT_OUT.savedValue()),
                         HushTelegramPreferenceFragment.saveKindsLabel((String) change.getValue())));
+            } else if (change.getKey() == Settings.REACTION_CHATS_LEFT_OUT) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Where to hide reactions"),
+                        HushTelegramPreferenceFragment.reactionChatsLabel(Settings.REACTION_CHATS_LEFT_OUT.savedValue()),
+                        HushTelegramPreferenceFragment.reactionChatsLabel((String) change.getValue())));
             } else if (change.getKey() == Settings.STORAGE_KINDS_LEFT_OUT) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Folders to keep in shared storage"),
                         HushTelegramPreferenceFragment.storageKindsLabel(Settings.STORAGE_KINDS_LEFT_OUT.savedValue()),

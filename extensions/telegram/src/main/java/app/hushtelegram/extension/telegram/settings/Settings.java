@@ -231,6 +231,14 @@ public class Settings extends BaseSettings {
     /** The reaction strip at the top of the long-press menu, and the panel it expands into, never open. */
     public static final BooleanSetting HIDE_REACTION_PICKER =
             new BooleanSetting("hushtelegram_hide_reaction_picker", FALSE);
+
+    /**
+     * The kinds of chats those two switches leave alone, as ReactionChats.Kind names. Empty, the
+     * default, hides reactions in every chat. Read each time, so it needs no restart.
+     */
+    public static final StringSetting REACTION_CHATS_LEFT_OUT =
+            new StringSetting("hushtelegram_reaction_chats_left_out", "");
+
     public static final BooleanSetting HIDE_EMOJI_PACK_NOTE =
             new BooleanSetting("hushtelegram_hide_emoji_pack_note", FALSE);
 

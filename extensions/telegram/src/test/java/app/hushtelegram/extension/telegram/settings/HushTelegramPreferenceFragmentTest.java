@@ -1960,6 +1960,58 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Where to hide reactions sits right under the two switches it's about. Every kind of chat starts
+     * ticked; unticking some and saving keeps the rest, the summary names where it still hides, and
+     * Save with nothing ticked says so and keeps the list open.
+     */
+    @Test
+    public void theWhereToHideReactionsRowTicksTheChatsAndSavesThePick() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            int at = indexOfKey(rows, Settings.HIDE_REACTION_PICKER.key);
+            assertEquals(at - 1, indexOfKey(rows, Settings.HIDE_REACTION_ROWS.key));
+            Preference chats = rows.get(at + 1);
+            assertEquals(HushTelegramPreferenceFragment.REACTION_CHATS_ROW, chats.getKey());
+            assertEquals("Where to hide reactions", String.valueOf(chats.getTitle()));
+            assertEquals("Every chat. Goes for the reactions under messages and the picker.", String.valueOf(chats.getSummary()));
+
+            AlertDialog list = dialogOf(chats);
+            assertEquals("Where to hide reactions", String.valueOf(shadowOf(list).getTitle()));
+            ListView choices = list.getListView();
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < choices.getCount(); i++) {
+                labels.add(String.valueOf(choices.getAdapter().getItem(i)));
+                assertTrue("every kind starts ticked", choices.isItemChecked(i));
+            }
+            assertEquals(Arrays.asList("Private chats", "Groups", "Channels"), labels);
+
+            shadowOf(list).clickOnItem(0);
+            assertEquals("a tick alone saves nothing", "", Settings.REACTION_CHATS_LEFT_OUT.savedValue());
+            list.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals("PRIVATE", Settings.REACTION_CHATS_LEFT_OUT.savedValue());
+            assertEquals("Only Groups and Channels. Goes for the reactions under messages and the picker.", String.valueOf(chats.getSummary()));
+            assertFalse("ticking chats leaves the switches alone", Settings.HIDE_REACTION_ROWS.savedValue() || Settings.HIDE_REACTION_PICKER.savedValue());
+            assertTrue("and owes no restart", AbstractPreferenceFragment.restartPending.isEmpty());
+
+            list = dialogOf(chats);
+            assertFalse("the saved kinds come back", list.getListView().isItemChecked(0));
+            shadowOf(list).clickOnItem(1);
+            shadowOf(list).clickOnItem(2);
+            list.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("Tick at least one kind of chat.", ShadowToast.getTextOfLatestToast());
+            assertTrue("nothing ticked keeps the list open", list.isShowing());
+            assertEquals("and saves nothing", "PRIVATE", Settings.REACTION_CHATS_LEFT_OUT.savedValue());
+        } finally {
+            Settings.REACTION_CHATS_LEFT_OUT.resetToDefault();
+        }
+    }
+
+    /**
      * Save downloaded files brings What to copy right under its switch (#57). Every kind starts
      * ticked; unticking some and saving keeps the rest, the summary names what is still copied,
      * and Save with nothing ticked says so and keeps the list open.

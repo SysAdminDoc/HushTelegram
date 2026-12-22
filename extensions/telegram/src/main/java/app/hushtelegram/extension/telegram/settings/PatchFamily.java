@@ -434,6 +434,7 @@ public enum PatchFamily {
         REACTION_ROWS(DISABLE_DOUBLE_TAP_REACTIONS, "reactionRows", "reaction rows under messages", true),
         REACTION_PICKER(DISABLE_DOUBLE_TAP_REACTIONS, "reactionPicker", "the reaction picker in the message menu", true),
         REACTION_SELECTION(DISABLE_DOUBLE_TAP_REACTIONS, "reactionSelection", "the reaction bubble on selected messages", true),
+        REACTION_CHATS(DISABLE_DOUBLE_TAP_REACTIONS, "reactionChats", "choosing where reactions are hidden", true),
         EMOJI_PACK_NOTE(DISABLE_DOUBLE_TAP_REACTIONS, "emojiPackNote", "the emoji pack line in the message menu", true),
         SELECT_BETWEEN(MESSAGE_MENU_REPEAT, "selectBetween", "selecting everything between two messages", true),
         SELECTION_SCREENSHOT(MESSAGE_MENU_REPEAT, "selectionScreenshot", "screenshots of selected messages", true),

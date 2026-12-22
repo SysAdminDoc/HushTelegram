@@ -99,6 +99,7 @@ public class PatchFamilyTest {
         Settings.DISABLE_DOUBLE_TAP_REACTIONS.resetToDefault();
         Settings.HIDE_REACTION_ROWS.resetToDefault();
         Settings.HIDE_REACTION_PICKER.resetToDefault();
+        Settings.REACTION_CHATS_LEFT_OUT.resetToDefault();
         Settings.HIDE_EMOJI_PACK_NOTE.resetToDefault();
         Settings.HIDE_CONTACTS_BLOCK.resetToDefault();
         Settings.HIDE_GREETING_STICKERS.resetToDefault();
@@ -1459,7 +1460,7 @@ public class PatchFamilyTest {
                 PatchFamily.Capability.REGISTRATION_DATE, PatchFamily.Capability.MEMBER_JOIN_DATES, PatchFamily.Capability.FORWARD_DATES,
                 PatchFamily.Capability.MEDIA_SIZES,
                 PatchFamily.Capability.LOCAL_NAMES, PatchFamily.Capability.PROFILE_NAME_PRESS, PatchFamily.Capability.ADMIN_LIST));
-        expected.put(PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS, EnumSet.of(PatchFamily.Capability.CHAT_DOUBLE_TAP_REACTION, PatchFamily.Capability.PREVIEW_DOUBLE_TAP_REACTION, PatchFamily.Capability.REACTION_ROWS, PatchFamily.Capability.REACTION_PICKER, PatchFamily.Capability.REACTION_SELECTION, PatchFamily.Capability.EMOJI_PACK_NOTE));
+        expected.put(PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS, EnumSet.of(PatchFamily.Capability.CHAT_DOUBLE_TAP_REACTION, PatchFamily.Capability.PREVIEW_DOUBLE_TAP_REACTION, PatchFamily.Capability.REACTION_ROWS, PatchFamily.Capability.REACTION_PICKER, PatchFamily.Capability.REACTION_SELECTION, PatchFamily.Capability.REACTION_CHATS, PatchFamily.Capability.EMOJI_PACK_NOTE));
         PatchFamily.inBuildForTests = expected.keySet();
         for (Map.Entry<PatchFamily, Set<PatchFamily.Capability>> entry : expected.entrySet()) {
             PatchFamily family = entry.getKey();

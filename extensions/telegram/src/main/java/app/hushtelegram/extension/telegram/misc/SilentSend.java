@@ -36,7 +36,7 @@ public final class SilentSend {
     }
 
     /** Telegram's own loaded chats. */
-    static final Channels TELEGRAM = SilentSend::telegramBroadcast;
+    static final Channels TELEGRAM = chatId -> Boolean.TRUE.equals(Accounts.broadcast(SilentSend.class.getClassLoader(), chatId));
 
     /** Replaced in tests. */
     static Channels channels = TELEGRAM;
@@ -103,26 +103,5 @@ public final class SilentSend {
             HookStatus.threw(FamilyNames.ASK_BEFORE_STICKER, "silent switch", failure);
             return false;
         }
-    }
-
-    /**
-     * Asks each account's loaded chats, since a message can go out from an account that isn't the one
-     * showing. A channel is a broadcast one whichever account asks.
-     */
-    private static boolean telegramBroadcast(long chatId) throws ReflectiveOperationException {
-        return ask(Class.forName("org.telegram.messenger.MessagesController"), Accounts.slots(SilentSend.class.getClassLoader()), chatId);
-    }
-
-    /** {@link #telegramBroadcast} with Telegram's controller class and its number of accounts given. */
-    static boolean ask(Class<?> controller, int slots, long chatId) throws ReflectiveOperationException {
-        for (int account = 0; account < slots; account++) {
-            Object instance = HostNames.method(controller, "getInstance", int.class).invoke(null, account);
-            Object chat = instance == null ? null : HostNames.method(controller, "getChat", Long.class).invoke(instance, chatId);
-            if (chat != null) {
-                return HostNames.field(chat.getClass(), "broadcast").getBoolean(chat)
-                        && !HostNames.field(chat.getClass(), "megagroup").getBoolean(chat);
-            }
-        }
-        return false;
     }
 }

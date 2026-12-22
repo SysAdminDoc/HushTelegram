@@ -114,6 +114,18 @@ class LocalControlsFixtureTest {
         }
     }
 
+    @Test fun `the choice of chats for reactions goes in with the row and the picker`() {
+        for (build in Fixtures.declaredBuilds()) {
+            // This suite's slice leaves out the reaction row, so its class comes along whole here.
+            val reactions = FixtureDex.classesWhere(build, { true }) { it.isRowSetter() || it.isMenuBuilder() }
+            val context = PatchContexts.of(ExtensionDex.classes() + (reactions + hosts(build)).distinctBy { it.type })
+            flags(context, REACTION_CHOICE_FLAGS, false)
+            val warnings = PatchLogCapture.warnings { disableDoubleTapReactionsPatch.execute(context) }
+            assertEquals(build.name, emptyList<String>(), warnings.filter { "reaction rows switch" in it || "without the reaction picker switch" in it || "where to hide reactions" in it })
+            flags(context, REACTION_FLAGS + REACTION_CHOICE_FLAGS, true)
+        }
+    }
+
     @Test fun `profile inspection reads only proven local IDs before the stock menu visibility refresh`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
@@ -880,6 +892,7 @@ class LocalControlsFixtureTest {
         private val PASTE_FLAGS = listOf("normalPaste", "composePlainPaste", "captionPlainPaste")
         private val ID_FLAGS = listOf("showLocalIds", "profileLocalIds", "registrationDate", "memberJoinDates", "forwardDates", "mediaSizes", "adminList")
         private val REACTION_FLAGS = listOf("disableDoubleTapReactions", "chatDoubleTapReaction", "previewDoubleTapReaction")
+        private val REACTION_CHOICE_FLAGS = listOf("reactionRows", "reactionPicker", "reactionChats")
         private const val OVERFLOW_ICON = "Lorg/telegram/messenger/R\$drawable;->ic_ab_other:I"
         private const val COPY_ICON = "drawable/msg_copy"
 

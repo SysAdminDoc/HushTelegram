@@ -124,6 +124,7 @@ import app.hushtelegram.extension.telegram.misc.RecentStickers;
 import app.hushtelegram.extension.telegram.misc.CacheLimit;
 import app.hushtelegram.extension.telegram.misc.RecordChats;
 import app.hushtelegram.extension.telegram.misc.VoiceChanger;
+import app.hushtelegram.extension.telegram.misc.ReactionChats;
 import app.hushtelegram.extension.telegram.misc.SaveDownloads;
 import app.hushtelegram.extension.telegram.misc.SavedPicture;
 import app.hushtelegram.extension.telegram.misc.SpecialContacts;
@@ -187,6 +188,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String AVATAR_SIZE_ROW = "action_chat_list_avatar_size";
     /** The Gallery folder row's key. The choice itself is saved under {@link Settings#GALLERY_FOLDER}. */
     static final String GALLERY_FOLDER_ROW = "action_gallery_folder";
+    /** The Where to hide reactions row's key. The kinds of chats left out are saved under {@link Settings#REACTION_CHATS_LEFT_OUT}. */
+    static final String REACTION_CHATS_ROW = "action_reaction_chats";
     /** The What to copy row's key. The kinds left out are saved under {@link Settings#SAVE_KINDS_LEFT_OUT}. */
     static final String SAVE_KINDS_ROW = "action_save_kinds";
     /** The Folders to keep in shared storage row's key. The kinds left in Android/data are saved under {@link Settings#STORAGE_KINDS_LEFT_OUT}. */
@@ -490,6 +493,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (videoSeek != null) videoSeek.setSummary(videoSeekSummary(Settings.VIDEO_SEEK_SECONDS.get()));
         Preference keptDays = findPreference(KEPT_DAYS_ROW);
         if (keptDays != null) keptDays.setSummary(keptDaysLabel(Settings.KEEP_DELETED_DAYS.get()));
+        Preference reactionChats = findPreference(REACTION_CHATS_ROW);
+        if (reactionChats != null) reactionChats.setSummary(reactionChatsSummary());
         Preference kinds = findPreference(SAVE_KINDS_ROW);
         if (kinds != null) kinds.setSummary(saveKindsSummary());
         Preference storageName = findPreference(StorageFolderEditor.KEY);
@@ -1044,6 +1049,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 on(pages, PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS).addPreference(toggle(context, Settings.HIDE_REACTION_PICKER,
                         L10n.t("Hide the reaction picker"), L10n.t("The row of reactions at the top of the long-press menu, the "
                                 + "panel it opens and the reaction bubble over a selected message are gone. The rest of the menu works as before.")));
+            }
+            if (PatchFamily.Capability.REACTION_CHATS.installed()) {
+                on(pages, PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS).addPreference(reactionChatsRow(context));
             }
             if (PatchFamily.Capability.EMOJI_PACK_NOTE.installed()) {
                 on(pages, PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS).addPreference(toggle(context, Settings.HIDE_EMOJI_PACK_NOTE,
@@ -2718,6 +2726,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         choices.put(RECENT_STICKERS_ROW, Settings.RECENT_STICKERS);
         choices.put(CACHE_SIZE_ROW, Settings.CACHE_SIZE_LIMIT);
         choices.put(AVATAR_SIZE_ROW, Settings.CHAT_LIST_AVATAR_SIZE);
+        choices.put(REACTION_CHATS_ROW, Settings.REACTION_CHATS_LEFT_OUT);
         choices.put(SAVE_KINDS_ROW, Settings.SAVE_KINDS_LEFT_OUT);
         choices.put(STORAGE_KINDS_ROW, Settings.STORAGE_KINDS_LEFT_OUT);
         choices.put(GALLERY_FOLDER_ROW, Settings.GALLERY_FOLDER);
@@ -3649,6 +3658,78 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             case VIDEOS: return L10n.t("Videos");
             default: return L10n.t("Voice messages");
         }
+    }
+
+    private static String reactionChatLabel(ReactionChats.Kind kind) {
+        switch (kind) {
+            case PRIVATE: return L10n.t("Private chats");
+            case GROUPS: return L10n.t("Groups");
+            default: return L10n.t("Channels");
+        }
+    }
+
+    /** The kinds of chats a Where to hide reactions value covers, by name, or every chat when it leaves none out. */
+    static String reactionChatsLabel(String leftOut) {
+        Set<ReactionChats.Kind> out = ReactionChats.leftOut(leftOut);
+        if (out.isEmpty()) return L10n.t("Every chat");
+        List<String> ticked = new ArrayList<>();
+        for (ReactionChats.Kind kind : ReactionChats.Kind.values()) if (!out.contains(kind)) ticked.add(reactionChatLabel(kind));
+        return L10n.join(ticked);
+    }
+
+    /** What the Where to hide reactions row says: the chats, and which two switches it means. */
+    static String reactionChatsSummary() {
+        String leftOut = Settings.REACTION_CHATS_LEFT_OUT.savedValue();
+        if (ReactionChats.leftOut(leftOut).isEmpty()) return L10n.t("Every chat. Goes for the reactions under messages and the picker.");
+        return L10n.f("Only %1$s. Goes for the reactions under messages and the picker.", reactionChatsLabel(leftOut));
+    }
+
+    /** Which kinds of chats the two reaction switches work in: the row names them, and a tap lists them to tick. */
+    private Preference reactionChatsRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(REACTION_CHATS_ROW);
+        row.setTitle(L10n.t("Where to hide reactions"));
+        row.setPersistent(false);
+        row.setSummary(reactionChatsSummary());
+        row.setOnPreferenceClickListener(p -> {
+            showReactionChats(context, p);
+            return true;
+        });
+        return row;
+    }
+
+    /** The kinds of chats with the covered ones ticked. Save writes the ticks; leaving none ticked is refused. */
+    void showReactionChats(Context context, Preference row) {
+        if (SettingsLock.refuses()) return;
+        ReactionChats.Kind[] kinds = ReactionChats.Kind.values();
+        Set<ReactionChats.Kind> out = ReactionChats.leftOut(Settings.REACTION_CHATS_LEFT_OUT.savedValue());
+        CharSequence[] labels = new CharSequence[kinds.length];
+        boolean[] ticked = new boolean[kinds.length];
+        for (int i = 0; i < kinds.length; i++) {
+            labels[i] = reactionChatLabel(kinds[i]);
+            ticked[i] = !out.contains(kinds[i]);
+        }
+        AlertDialog dialog = show(new AlertDialog.Builder(context)
+                .setTitle(L10n.t("Where to hide reactions"))
+                .setMultiChoiceItems(labels, ticked, (d, which, checked) -> ticked[which] = checked)
+                .setPositiveButton(L10n.t("Save"), null)
+                .setNegativeButton(L10n.t("Cancel"), null));
+        if (dialog == null) return;
+        // Set here rather than on the builder, so a tap waits for the save instead of closing the list.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            Set<ReactionChats.Kind> leftOut = EnumSet.noneOf(ReactionChats.Kind.class);
+            for (int i = 0; i < kinds.length; i++) if (!ticked[i]) leftOut.add(kinds[i]);
+            if (leftOut.size() == kinds.length) {
+                Utils.showToastLong(L10n.t("Tick at least one kind of chat."));
+                return;
+            }
+            String value = ReactionChats.leftOutValue(leftOut);
+            save(dialog, () -> Settings.REACTION_CHATS_LEFT_OUT.saveCommitted(value), landed -> {
+                row.setSummary(reactionChatsSummary());
+                if (landed) dialog.dismiss();
+                else Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+            });
+        });
     }
 
     /** The kinds a What to copy value still copies, by name, or every kind when it leaves none out. */

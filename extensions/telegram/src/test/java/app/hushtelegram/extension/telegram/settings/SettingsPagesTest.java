@@ -365,6 +365,7 @@ public class SettingsPagesTest {
         picks.put(Settings.STORAGE_KINDS_LEFT_OUT, () -> Settings.STORAGE_KINDS_LEFT_OUT.save(
                 app.hushtelegram.extension.telegram.misc.StorageFolder.kindsLeftOutValue(EnumSet.of(
                         app.hushtelegram.extension.telegram.misc.StorageFolder.Kind.values()[0]))));
+        picks.put(Settings.REACTION_CHATS_LEFT_OUT, () -> Settings.REACTION_CHATS_LEFT_OUT.save("PRIVATE"));
         picks.put(Settings.CHAT_LIST_AVATAR_SIZE, () -> Settings.CHAT_LIST_AVATAR_SIZE.save(110));
         picks.put(Settings.SAVE_KINDS_LEFT_OUT, () -> Settings.SAVE_KINDS_LEFT_OUT.save(
                 app.hushtelegram.extension.telegram.misc.SaveDownloads.leftOutValue(EnumSet.of(

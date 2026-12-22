@@ -3101,3 +3101,17 @@ Filter zalgo text	Filtra il testo zalgo
 Some messages pile marks on every letter until they run over the messages around them. This leaves the extra marks out and keeps normal accents. Messages you sent aren't changed. Applies to chats you open after turning it on.	Alcuni messaggi accumulano segni su ogni lettera fino a coprire i messaggi intorno. Qui i segni in più vengono tolti e gli accenti normali restano. I messaggi che hai inviato non cambiano. Vale per le chat che apri dopo averlo attivato.
 # context: names a part of the patch in a list of what this build has or is missing
 filtering zalgo text	filtro del testo zalgo
+# context: a row under Hide reactions under messages and Hide the reaction picker. A tap lists private chats, groups and channels to tick.
+Where to hide reactions	Dove nascondere le reazioni
+# context: that row's summary while every kind of chat is ticked. It names the two switches above it.
+Every chat. Goes for the reactions under messages and the picker.	Tutte le chat. Vale per le reazioni sotto i messaggi e il selettore.
+# context: the same summary while only some are ticked. %1$s is one or two of Private chats, Groups and Channels.
+Only %1$s. Goes for the reactions under messages and the picker.	Solo %1$s. Vale per le reazioni sotto i messaggi e il selettore.
+# context: a kind of chat to tick in that list, Telegram's own label for them (key NotificationsPrivateChats)
+Private chats	Chat private
+# context: every kind of chat, in the line that shows what a settings file changes
+Every chat	Tutte le chat
+# context: a toast when Save is tapped with no kind of chat ticked
+Tick at least one kind of chat.	Spunta almeno un tipo di chat.
+# context: names a part of the patch in a list of what this build has or is missing
+choosing where reactions are hidden	la scelta di dove nascondere le reazioni

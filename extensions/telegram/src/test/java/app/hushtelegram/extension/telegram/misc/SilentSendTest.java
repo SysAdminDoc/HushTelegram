@@ -6,6 +6,7 @@ package app.hushtelegram.extension.telegram.misc;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -154,10 +155,10 @@ public class SilentSendTest {
 
     /** A chat is looked up in every account, and a supergroup or an unknown chat isn't a channel. */
     @Test public void aChannelIsFoundInWhicheverAccountHasIt() throws Exception {
-        assertTrue(SilentSend.ask(Controller.class, 3, 2));
-        assertFalse("a supergroup", SilentSend.ask(Controller.class, 3, 3));
-        assertFalse("a chat no account has loaded", SilentSend.ask(Controller.class, 3, 4));
-        assertFalse("an account that isn't there", SilentSend.ask(Controller.class, 1, 2));
+        assertEquals(true, Accounts.broadcastIn(Controller.class, 3, 2));
+        assertEquals("a supergroup", false, Accounts.broadcastIn(Controller.class, 3, 3));
+        assertNull("a chat no account has loaded", Accounts.broadcastIn(Controller.class, 3, 4));
+        assertNull("an account that isn't there", Accounts.broadcastIn(Controller.class, 1, 2));
     }
 
     /** Telegram's controller as the lookup calls it: the first account has no chats, the second none loaded, the third two. */

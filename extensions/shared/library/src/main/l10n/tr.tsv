@@ -3102,3 +3102,17 @@ Filter zalgo text	Zalgo metnini filtrele
 Some messages pile marks on every letter until they run over the messages around them. This leaves the extra marks out and keeps normal accents. Messages you sent aren't changed. Applies to chats you open after turning it on.	Bazı mesajlar her harfe o kadar çok işaret yığar ki çevredeki mesajların üstüne taşar. Bu, fazla işaretleri çıkarır ve normal aksanları bırakır. Gönderdiğiniz mesajlar değişmez. Açtıktan sonra girdiğiniz sohbetlerde geçerlidir.
 # context: names a part of the patch in a list of what this build has or is missing
 filtering zalgo text	zalgo metnini filtreleme
+# context: a row under Hide reactions under messages and Hide the reaction picker. A tap lists private chats, groups and channels to tick.
+Where to hide reactions	Tepkilerin gizleneceği yerler
+# context: that row's summary while every kind of chat is ticked. It names the two switches above it.
+Every chat. Goes for the reactions under messages and the picker.	Her sohbet. Mesajların altındaki tepkiler ve tepki seçici için geçerlidir.
+# context: the same summary while only some are ticked. %1$s is one or two of Private chats, Groups and Channels.
+Only %1$s. Goes for the reactions under messages and the picker.	Yalnızca %1$s. Mesajların altındaki tepkiler ve tepki seçici için geçerlidir.
+# context: a kind of chat to tick in that list, Telegram's own label for them (key NotificationsPrivateChats)
+Private chats	Özel Sohbetler
+# context: every kind of chat, in the line that shows what a settings file changes
+Every chat	Her sohbet
+# context: a toast when Save is tapped with no kind of chat ticked
+Tick at least one kind of chat.	En az bir sohbet türü işaretleyin.
+# context: names a part of the patch in a list of what this build has or is missing
+choosing where reactions are hidden	tepkilerin nerede gizleneceğini seçme

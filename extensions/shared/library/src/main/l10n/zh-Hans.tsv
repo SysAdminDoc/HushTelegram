@@ -3102,3 +3102,17 @@ Filter zalgo text	过滤 Zalgo 文字
 Some messages pile marks on every letter until they run over the messages around them. This leaves the extra marks out and keeps normal accents. Messages you sent aren't changed. Applies to chats you open after turning it on.	有些消息会在每个字母上堆叠大量符号，直到盖住周围的消息。这里会去掉多余的符号，保留正常的重音符号。你发送的消息不会改变。对开启后打开的聊天生效.
 # context: names a part of the patch in a list of what this build has or is missing
 filtering zalgo text	过滤 Zalgo 文字
+# context: a row under Hide reactions under messages and Hide the reaction picker. A tap lists private chats, groups and channels to tick.
+Where to hide reactions	在哪里隐藏表情回应
+# context: that row's summary while every kind of chat is ticked. It names the two switches above it.
+Every chat. Goes for the reactions under messages and the picker.	所有聊天。对消息下方的表情回应和选择器都有效.
+# context: the same summary while only some are ticked. %1$s is one or two of Private chats, Groups and Channels.
+Only %1$s. Goes for the reactions under messages and the picker.	仅限%1$s。对消息下方的表情回应和选择器都有效.
+# context: a kind of chat to tick in that list, Telegram's own label for them (key NotificationsPrivateChats)
+Private chats	私聊
+# context: every kind of chat, in the line that shows what a settings file changes
+Every chat	所有聊天
+# context: a toast when Save is tapped with no kind of chat ticked
+Tick at least one kind of chat.	请至少勾选一种聊天类型.
+# context: names a part of the patch in a list of what this build has or is missing
+choosing where reactions are hidden	选择在哪里隐藏表情回应
