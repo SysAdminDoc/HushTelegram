@@ -330,7 +330,7 @@ public class HushTelegramPreferenceFragmentTest {
                         // and Delete for them keeps its copy on Keep deleted messages' list. The picture
                         // behind the lists takes Android 13. The ignore list is filled from a profile's
                         // menu, which only Show user and chat IDs adds to. Decoy accounts hides accounts from
-                        // the lists Hide accounts reaches.
+                        // the lists Hide accounts reaches. Filter these words adds to Hide messages by keyword.
                         boolean expected = build.contains(family)
                                 && (setting != Settings.IGNORE_LIST || build.contains(PatchFamily.SHOW_LOCAL_IDS))
                                 && (setting != Settings.GHOST_CHATS && setting != Settings.FAKE_TYPING
@@ -338,6 +338,7 @@ public class HushTelegramPreferenceFragmentTest {
                                 && (setting != Settings.DECOY_ACCOUNTS || build.contains(PatchFamily.HIDE_FOLDER_COUNTERS))
                                 && (setting != Settings.MESSAGE_MENU_DELETE_FOR_THEM
                                         || build.contains(PatchFamily.KEEP_DELETED_MESSAGES))
+                                && (setting != Settings.MESSAGE_MENU_ADD_FILTER || build.contains(PatchFamily.HIDE_BY_KEYWORD))
                                 && (setting != Settings.LIST_BACKGROUND || ListBackground.supported());
                         if (drawn != expected) wrong.add(build + ": " + setting.key + (drawn ? " is drawn" : " isn't drawn"));
                     }
