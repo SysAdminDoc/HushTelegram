@@ -569,7 +569,7 @@ public final class MessageMenu {
             choices(context, title, labels, pick).show();
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "choice list", failure);
-            feedback(context, L10n.t(context, "Can't forward there"));
+            feedback(context, L10n.t(context, "Couldn't open that. Try again."));
         }
     }
 
