@@ -87,12 +87,16 @@ public final class ListBackground {
     static final int STEP = 3;
 
     /**
-     * How much of its own color each of {@link #PAGES} keeps over the picture, out of 255: rows and
-     * cards stay a light tint, the gray between them less, and section headers more.
+     * How much of its own color each of {@link #PAGES} keeps over the picture, out of 255, at a dim
+     * of {@link #FULL_KEEP} or more: rows and cards stay a light tint, the gray between them less,
+     * and section headers more. A lower dim keeps less, down to none at 0 (#173).
      */
     static final int[] KEEP = {0x66, 0x26, 0x80};
 
-    /** The dims offered, in percent of the theme's page color laid over the picture; 0 lays none. */
+    /** The dim, in percent, from which each page keeps all of {@link #KEEP}. The one it starts on. */
+    static final int FULL_KEEP = 40;
+
+    /** The dims offered, in percent of the theme's page color laid over the picture; 0 shows it as it is. */
     public static final int[] DIM_STEPS = {0, 10, 20, 40, 60, 80};
 
     /** Whether [dim] is one of {@link #DIM_STEPS}, the only dims its row saves. */
@@ -459,7 +463,8 @@ public final class ListBackground {
                     ((color >> 8) & 0xff) / 255f, (color & 0xff) / 255f, (color >>> 24) / 255f});
         }
         shader.setFloatUniform("dim", new float[]{dim / 100f});
-        shader.setFloatUniform("keep", new float[]{KEEP[0] / 255f, KEEP[1] / 255f, KEEP[2] / 255f});
+        float share = Math.min(dim, FULL_KEEP) / (255f * FULL_KEEP);
+        shader.setFloatUniform("keep", new float[]{KEEP[0] * share, KEEP[1] * share, KEEP[2] * share});
         return shader;
     }
 

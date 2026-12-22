@@ -433,6 +433,45 @@ public class ListBackgroundTest {
     }
 
     /**
+     * "Not dimmed" means the picture itself, on rows, the gray between them and section headers
+     * alike (#173). Each page used to keep its own tint at every pick, so rows stayed 40% page color
+     * at 0%. The tint grows with the pick up to 40%, and from there it's what it always was.
+     */
+    @Test @Config(sdk = 33) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void notDimmedShowsThePictureItselfAndALowerPickIsAlwaysClearer() {
+        on();
+        ListBackground.refreshing();
+        int[] marked = {ListBackground.mark(WHITE, DAY_WHITE), ListBackground.mark(GRAY, DAY_GRAY),
+                ListBackground.mark(SECTION, DAY_SECTION)};
+        int size = 12, blue = 0xFF0000FF;
+        Bitmap drawn = Bitmap.createBitmap(size, 4, Bitmap.Config.ARGB_8888);
+        for (int x = 0; x < size; x++) for (int y = 0; y < 4; y++) drawn.setPixel(x, y, marked[x / 4]);
+        Bitmap picture = Bitmap.createBitmap(size, 4, Bitmap.Config.ARGB_8888);
+        picture.eraseColor(blue);
+        BitmapShader content = new BitmapShader(drawn, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        content.setFilterMode(BitmapShader.FILTER_MODE_NEAREST);
+
+        int[] last = {-1, -1, -1};
+        for (int dim : ListBackground.DIM_STEPS) {
+            RuntimeShader keyer = ListBackground.keyer(picture, size, 4, dim);
+            keyer.setInputShader("content", content);
+            Bitmap shown = Bitmap.createBitmap(size, 4, Bitmap.Config.ARGB_8888);
+            Paint paint = new Paint();
+            paint.setShader(keyer);
+            canvasRunningShaders(shown).drawRect(0, 0, size, 4, paint);
+            for (int page = 0; page < 3; page++) {
+                int pixel = shown.getPixel(page * 4 + 1, 1);
+                String what = ListBackground.PAGES[page] + " at " + dim + "%";
+                if (dim == 0) assertNear(what, blue, pixel);
+                if (dim >= 40) assertNear(what, composite(blue, marked[0], marked[page], dim, ListBackground.KEEP[page]), pixel);
+                // The picture has no red and every page color has a lot, so red is how much is laid over it.
+                assertTrue(what + " covers more than the pick below it", Color.red(pixel) > last[page]);
+                last[page] = Color.red(pixel);
+            }
+        }
+    }
+
+    /**
      * A canvas on [bitmap] that runs a RuntimeShader on Skia's CPU. Android's own software canvas
      * turns one down, since on the phone only the hardware canvas a holder draws with gets it.
      */
