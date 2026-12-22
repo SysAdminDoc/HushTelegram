@@ -253,12 +253,12 @@ public class SettingsBackupTest {
                 Settings.KEEP_EDIT_HOURS, Settings.DOWNLOAD_LIMIT_WIFI, Settings.DOWNLOAD_LIMIT_MOBILE), SettingsBackup.NUMBERS);
         assertEquals(Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT,
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.HIDDEN_PROFILE_PICTURES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT,
                 Settings.KEEP_EDIT_KINDS_LEFT_OUT, Settings.DELETED_MARK, Settings.EDITED_MARK), SettingsBackup.TEXTS);
         assertEquals(Arrays.asList(Settings.HIDE_ADS, Settings.HIDE_STORIES, Settings.STORIES_JOINED_ONLY, Settings.HIDE_RECOMMENDATIONS, Settings.HIDE_KEYBOARD_FEATURED, Settings.HIDE_COMMERCE, Settings.HIDE_EMOJI_STATUS, Settings.MOVING_EMOJI_STATUS,
                         Settings.HIDE_PROMOTIONAL_BANNERS, Settings.HIDE_SPONSORED_PROXY, Settings.HIDE_POPULAR_APPS, Settings.SEARCH_ONLY_MY_CHATS, Settings.SEARCH_STYLED_NAMES, Settings.BLOCK_NEW_CHATS, Settings.DISABLE_SECRET_CHATS, Settings.HIDE_CONTACTS_BLOCK,
                         Settings.HIDE_GREETING_STICKERS, Settings.DISABLE_CHAT_SWIPE, Settings.CHAT_PREVIEW_BUTTONS, Settings.DISABLE_CHANNEL_PULL, Settings.DISABLE_TOPIC_PULL, Settings.PINNED_RETURN, Settings.NORMAL_PASTE, Settings.MENTION_BY_ID, Settings.SHOW_LOCAL_IDS, Settings.PROFILE_DATA_CENTER, Settings.REGISTRATION_DATE, Settings.MEMBER_JOIN_DATES, Settings.FORWARD_DATES, Settings.MEDIA_SIZES, Settings.STICKER_SIZES,
-                        Settings.SPECIAL_CONTACTS, Settings.LOCAL_NAMES, Settings.COPY_PROFILE_NAME, Settings.ADMIN_LIST, Settings.SHOW_PACK_CREATOR, Settings.DISABLE_DOUBLE_TAP_REACTIONS, Settings.HIDE_REACTION_ROWS, Settings.HIDE_REACTION_PICKER, Settings.HIDE_EMOJI_PACK_NOTE, Settings.QUIET_CONTACTS_NAG, Settings.HOLIDAY_LOOK, Settings.CHAT_LIST_TITLE, Settings.USE_SYSTEM_FONT, Settings.AMOLED_BLACK, Settings.LIST_BACKGROUND, Settings.IGNORE_CHAT_WALLPAPERS, Settings.PLAIN_REPLIES, Settings.DYNAMIC_COLORS,
+                        Settings.SPECIAL_CONTACTS, Settings.LOCAL_NAMES, Settings.HIDE_PROFILE_PICTURES, Settings.COPY_PROFILE_NAME, Settings.ADMIN_LIST, Settings.SHOW_PACK_CREATOR, Settings.DISABLE_DOUBLE_TAP_REACTIONS, Settings.HIDE_REACTION_ROWS, Settings.HIDE_REACTION_PICKER, Settings.HIDE_EMOJI_PACK_NOTE, Settings.QUIET_CONTACTS_NAG, Settings.HOLIDAY_LOOK, Settings.CHAT_LIST_TITLE, Settings.USE_SYSTEM_FONT, Settings.AMOLED_BLACK, Settings.LIST_BACKGROUND, Settings.IGNORE_CHAT_WALLPAPERS, Settings.PLAIN_REPLIES, Settings.DYNAMIC_COLORS,
                         Settings.HIDE_TRANSLATE_BAR, Settings.HIDE_PINNED_BAR, Settings.ALWAYS_SHOW_TRANSLATE_BAR, Settings.EXACT_NUMBERS, Settings.REVEAL_SPOILERS, Settings.REVEAL_MENU, Settings.SEARCH_OPENS_QUOTES, Settings.REVEAL_TIMED_MEDIA, Settings.FILTER_ZALGO, Settings.HIDE_KEYBOARD_ON_SCROLL, Settings.KEEP_VIDEOS_MUTED, Settings.VIDEO_EITHER_LANDSCAPE, Settings.VIDEO_ONLY_FROM_BUTTON, Settings.VIDEO_STARTS_SILENT, Settings.VIDEO_TRACKS, Settings.EXTERNAL_PLAYER, Settings.VIDEO_FILES, Settings.SWIPE_BACK_ON_PROFILES,
                         Settings.HIDE_PHONE_NUMBER, Settings.SHARE_NUMBER_UNTICKED, Settings.MESSAGE_SECONDS, Settings.ALLOW_CHAT_BLUR, Settings.SLOWER_PHONE, Settings.LIMIT_60_HZ, Settings.VOICE_ONE_AT_A_TIME, Settings.LOCKED_VOICE_GUARD, Settings.NO_HAPTICS, Settings.REACTION_EFFECTS_OFF,
                         Settings.HIDE_FOLDER_COUNTERS, Settings.LAUNCH_FOLDER, Settings.HIDE_ALL_CHATS, Settings.HIDDEN_CHATS, Settings.SORT_BY_DATE, Settings.SORT_OLDEST_FIRST, Settings.HIDDEN_CHATS_PASSCODE,
@@ -952,7 +952,7 @@ public class SettingsBackupTest {
         state.getBundle("texts").putString(Settings.TITLE_EMOJI.key, tooLong.toString());
         Set<StringSetting> others = new java.util.HashSet<>(Arrays.asList(Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.STORAGE_FOLDER_NAME, Settings.FOLDER_ICON_PACK,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT,
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.HIDDEN_PROFILE_PICTURES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT,
                 Settings.KEEP_EDIT_KINDS_LEFT_OUT, Settings.DELETED_MARK, Settings.EDITED_MARK));
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
         state.getBundle("texts").putInt(Settings.TITLE_EMOJI.key, 1);
@@ -2207,6 +2207,37 @@ public class SettingsBackupTest {
             pairs.append(-1_009_000_000_000L - i).append(':').append(9_000_000_000L + i);
         }
         return pairs.toString();
+    }
+
+    /** Whose picture is hidden travels as the account:person pairs the profile menu saves, and the preview counts people, never names one. */
+    @Test
+    public void hiddenProfilePicturesRoundTripAndArePreviewedAsACount() throws Exception {
+        Settings.HIDDEN_PROFILE_PICTURES.save("7:42,8:42,7:43");
+        String file = SettingsBackup.create();
+        assertEquals("7:42,8:42,7:43", new JSONObject(file).getJSONObject("settings").get(Settings.HIDDEN_PROFILE_PICTURES.key));
+        StringBuilder tooMany = new StringBuilder("7:1");
+        for (int i = 2; i <= app.hushtelegram.extension.telegram.misc.HiddenPhotos.LIMIT + 1; i++) tooMany.append(",7:").append(i);
+        for (Object bad : new Object[]{"42", "7:42,7:42", "-7:42", "7:-42", "0:42", "7:42,", "7:4a", "7:42:1", " 7:42", tooMany.toString(), 42, true}) {
+            JSONObject wrong = new JSONObject(file);
+            wrong.getJSONObject("settings").put(Settings.HIDDEN_PROFILE_PICTURES.key, bad);
+            assertEquals(String.valueOf(bad), SettingsBackup.Reason.VALUE, reasonFor(wrong.toString()));
+        }
+
+        Settings.HIDDEN_PROFILE_PICTURES.save("7:42");
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            deliver(activity, tap(activity, page, IMPORT_ROW), file);
+            AlertDialog preview = shownPreview();
+            // Three pairs, two people: one hidden on two accounts.
+            assertEquals("Hidden profile pictures: 1 person to 2 people", String.valueOf(shadowOf(preview).getMessage()));
+            preview.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("7:42,8:42,7:43", Settings.HIDDEN_PROFILE_PICTURES.savedValue());
+            assertTrue(AbstractPreferenceFragment.restartPending.isEmpty());
+        } finally {
+            Settings.HIDDEN_PROFILE_PICTURES.resetToDefault();
+        }
     }
 
     /**

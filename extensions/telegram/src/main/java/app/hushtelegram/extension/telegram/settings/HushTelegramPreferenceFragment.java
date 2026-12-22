@@ -2090,6 +2090,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "person, bot, group or channel shows in place of theirs everywhere in Telegram on this phone. "
                                 + "Telegram and the other person never see it.")));
             }
+            if (PatchFamily.Capability.HIDDEN_PHOTOS.installed()) {
+                on(pages, PatchFamily.SHOW_LOCAL_IDS).addPreference(toggle(context, Settings.HIDE_PROFILE_PICTURES,
+                        L10n.t("Hide a person's profile picture"),
+                        L10n.t("A person's profile menu gets Hide profile picture. You then see their first letters on a colored circle "
+                                + "instead of their picture, everywhere Telegram shows it, on the account you picked it on. "
+                                + "Only this phone changes. Undo it from the same menu.")));
+            }
             // The menu row rides on the ID rows; the long press on the name needs its own hook.
             on(pages, PatchFamily.SHOW_LOCAL_IDS).addPreference(toggle(context, Settings.COPY_PROFILE_NAME, L10n.t("Copy profile names"),
                     PatchFamily.Capability.PROFILE_NAME_PRESS.installed()

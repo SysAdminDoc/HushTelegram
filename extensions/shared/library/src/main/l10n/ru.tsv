@@ -577,6 +577,8 @@ Voice messages only	Только голосовые сообщения
 Voice messages show again	Голосовые сообщения снова видны
 # context: a line in the settings import preview, how many people have their voice messages hidden in a group before and after the import
 Voice messages hidden in groups	Скрытые голосовые сообщения в группах
+# context: What a settings import would change: how many people's pictures are hidden, before and after.
+Hidden profile pictures	Скрытые фото профиля
 # context: Count of people on the ignore list in the settings import preview, one person
 %1$d person	%1$d человек
 # context: Count of people on the ignore list in the settings import preview, more than one
@@ -1843,6 +1845,18 @@ Stop tracking	Перестать отслеживать
 Rename on this phone	Переименовать на этом телефоне
 # context: Summary under the Rename on this phone switch (#104). Rename on this phone is the menu item's own label
 A profile's menu and the chat list's long press menu get Rename on this phone. The name you give a person, bot, group or channel shows in place of theirs everywhere in Telegram on this phone. Telegram and the other person never see it.	В меню профиля и меню долгого нажатия в списке чатов появляется «Переименовать на этом телефоне». Имя, которое вы дадите человеку, боту, группе или каналу, показывается вместо их имени везде в Telegram на этом телефоне. Telegram и сам собеседник его никогда не видят.
+# context: Title of the switch that adds the menu row below.
+Hide a person's profile picture	Скрывать фото профиля человека
+# context: Summary of that switch. The letters on a colored circle are what Telegram shows for someone without a picture.
+A person's profile menu gets Hide profile picture. You then see their first letters on a colored circle instead of their picture, everywhere Telegram shows it, on the account you picked it on. Only this phone changes. Undo it from the same menu.	В меню профиля человека появляется «Скрыть фото профиля». После этого вы видите первые буквы имени на цветном круге вместо фото везде, где Telegram его показывает, в том аккаунте, в котором вы это выбрали. Меняется только этот телефон. Отменить можно в том же меню.
+# context: A row in the menu of a person's profile. It puts their first letters in place of their picture on this phone.
+Hide profile picture	Скрыть фото профиля
+# context: The same row for a person whose picture is hidden now.
+Show profile picture	Показать фото профиля
+# context: A short message after tapping Hide profile picture.
+Profile picture hidden	Фото профиля скрыто
+# context: A short message after tapping Show profile picture.
+Profile picture is back	Фото профиля снова видно
 # context: Label of the one text field in the Rename on this phone dialog, which holds the name to show
 Name	Имя
 # context: Note at the top of the Rename on this phone dialog
@@ -1865,6 +1879,8 @@ Names given on this phone	Имена, заданные на этом телеф�
 %1$d names|many	%1$d имён
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Show user and chat IDs that shows names given on this phone
 names given on this phone	имена, заданные на этом телефоне
+# context: what a build can lose of the switch below, named in the diagnostic report.
+hiding a person's profile picture	скрытие фото профиля человека
 # context: Profiles section switch title, under Show user and chat IDs, off by default. When on, a long press on the name at the top of a person's, bot's, group's or channel's profile copies it, and the profile's three-dot menu gets Copy name (#145).
 Copy profile names	Копировать имена из профилей
 # context: that switch's summary when this build has the long press. Copy name is the menu row the switch adds to a profile's three-dot menu.

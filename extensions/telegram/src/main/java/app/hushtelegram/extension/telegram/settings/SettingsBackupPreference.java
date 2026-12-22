@@ -60,6 +60,7 @@ import app.hushtelegram.extension.shared.settings.preference.AbstractPreferenceF
 import app.hushtelegram.extension.shared.settings.preference.LogBufferManager;
 import app.hushtelegram.extension.telegram.misc.CacheLimit;
 import app.hushtelegram.extension.telegram.misc.ChatListAvatar;
+import app.hushtelegram.extension.telegram.misc.HiddenPhotos;
 import app.hushtelegram.extension.telegram.misc.IgnoredUsers;
 import app.hushtelegram.extension.telegram.misc.KeepRemoved;
 import app.hushtelegram.extension.telegram.misc.LinkPreviewRules;
@@ -536,6 +537,11 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Voice messages hidden in groups"),
                         ignoredCount(IgnoredUsers.countInGroups(Settings.HIDDEN_VOICES.savedValue())),
                         ignoredCount(IgnoredUsers.countInGroups((String) change.getValue()))));
+            } else if (change.getKey() == Settings.HIDDEN_PROFILE_PICTURES) {
+                // How many, not whose.
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Hidden profile pictures"),
+                        ignoredCount(HiddenPhotos.count(Settings.HIDDEN_PROFILE_PICTURES.savedValue())),
+                        ignoredCount(HiddenPhotos.count((String) change.getValue()))));
             } else if (change.getKey() == Settings.PICKED_FILTERS) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Hidden stickers and sources"),
                         PickedFilters.quantity(PickedFilters.count(Settings.PICKED_FILTERS.savedValue())),

@@ -79,6 +79,7 @@ public final class SettingsStatus {
     public static boolean forwardDates() { return false; }
     public static boolean mediaSizes() { return false; }
     public static boolean localNames() { return false; }
+    public static boolean hiddenPhotos() { return false; }
     public static boolean profileNamePress() { return false; }
     public static boolean adminList() { return false; }
     public static boolean packCreator() { return false; }

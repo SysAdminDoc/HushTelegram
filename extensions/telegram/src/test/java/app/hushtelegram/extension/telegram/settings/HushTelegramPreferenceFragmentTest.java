@@ -3587,6 +3587,34 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Hiding a person's picture gets its own switch, off until turned on, right under Rename on this phone, only in a build where its hooks went in. */
+    @Test
+    public void hidingAProfilePictureHasItsOwnSwitchWhenItsHooksAreIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SHOW_LOCAL_IDS);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.LOCAL_NAMES);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull("a build without the hooks has no switch", pageOf(controller).findPreference(Settings.HIDE_PROFILE_PICTURES.key));
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.LOCAL_NAMES,
+                    PatchFamily.Capability.HIDDEN_PHOTOS);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.HIDE_PROFILE_PICTURES.key);
+                assertEquals("Hide a person's profile picture", String.valueOf(toggle.getTitle()));
+                assertEquals("A person's profile menu gets Hide profile picture. You then see their first letters on a colored circle "
+                        + "instead of their picture, everywhere Telegram shows it, on the account you picked it on. "
+                        + "Only this phone changes. Undo it from the same menu.", String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                Preference rename = page.findPreference(Settings.LOCAL_NAMES.key);
+                assertSame(rename.getParent(), toggle.getParent());
+                assertEquals(rename.getOrder() + 1, toggle.getOrder());
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
     /** The administrators list gets its own switch, off until turned on, right under Rename on this phone, only in a build where its stubs went in (#143). */
     @Test
     public void theAdministratorsListHasItsOwnSwitchWhenItsStubsAreIn() throws Exception {

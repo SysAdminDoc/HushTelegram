@@ -147,7 +147,7 @@ class LocalControlsFixtureTest {
             val view = ImmutableMethod.of(press!!.method)
             val stock = ImmutableMethod.of(plan.method)
             val untouched = hostState(build, context, hooked + press.method)
-            assertEquals(emptyList<String>(), PatchLogCapture.warnings { showLocalIdsPatch.execute(context) })
+            assertEquals(emptyList<String>(), idWarnings { showLocalIdsPatch.execute(context) })
             assertStock(build.name, stock, plan.method, plan.index, 5)
             assertStockAt("${build.name} profile view", view, press.method, mapOf(press.index to 5))
             val named = press.method.controlBody()
@@ -191,11 +191,22 @@ class LocalControlsFixtureTest {
         }
     }
 
+    @Test fun `hidden profile pictures go in after everything else the patch puts in the same methods`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val context = PatchContexts.of(ExtensionDex.classes() + (hosts(build) + HiddenPhotosFixtureTest.hosts(build)).distinctBy { it.type })
+            assertEquals(build.name, emptyList<String>(), PatchLogCapture.warnings { showLocalIdsPatch.execute(context) })
+            flags(context, ID_FLAGS + "hiddenPhotos", true)
+            // Nothing the patch put in earlier is undone by it, and every picture's read asks first.
+            val profile = context.tgMutableClassDefBy(PROFILE).methods.flatMap { it.controlBody() }.mapNotNull { it.controlRef() }
+            assertTrue(build.name, "$LOCAL_IDS->addToProfile(Landroid/view/View;JJ)V" in profile && HP_PHOTO_HOOK in profile && HP_FULL_PHOTO_HOOK in profile)
+        }
+    }
+
     @Test fun `profile IDs go in without the registration month when a user no longer says it's a bot`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
             context.tgMutableClassDefBy(DC_USER).fields.removeAll { it.origName == "bot" }
-            val warnings = PatchLogCapture.warnings { showLocalIdsPatch.execute(context) }
+            val warnings = idWarnings { showLocalIdsPatch.execute(context) }
             assertEquals("${build.name}: $warnings", 1, warnings.size)
             assertTrue("${build.name}: $warnings", "without registration dates" in warnings.single())
             val person = context.tgMutableClassDefBy(REGISTRATION_DATE).methods.single { it.origName == "isPerson" }.controlBody()
@@ -208,7 +219,7 @@ class LocalControlsFixtureTest {
     @Test fun `the administrators list asks Telegram for a chat's admins through stubs every build verifies`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
-            assertEquals(build.name, emptyList<String>(), PatchLogCapture.warnings { showLocalIdsPatch.execute(context) })
+            assertEquals(build.name, emptyList<String>(), idWarnings { showLocalIdsPatch.execute(context) })
             val stubs = context.tgMutableClassDefBy(ADMIN_LIST).methods.associateBy { it.origName }
             // channels.getParticipants for the chat's input channel, with the admins filter, from the first, 200 at most.
             val request = stubs.getValue("request").controlBody()
@@ -243,7 +254,7 @@ class LocalControlsFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
             context.tgMutableClassDefBy(AL_REQUEST).fields.removeAll { it.origName == "filter" }
-            val warnings = PatchLogCapture.warnings { showLocalIdsPatch.execute(context) }
+            val warnings = idWarnings { showLocalIdsPatch.execute(context) }
             assertEquals("${build.name}: $warnings", 1, warnings.size)
             assertTrue("${build.name}: $warnings", "without the administrators list" in warnings.single())
             val stubs = context.tgMutableClassDefBy(ADMIN_LIST).methods.associateBy { it.origName }
@@ -262,7 +273,7 @@ class LocalControlsFixtureTest {
             val (plan, missing) = context.resolvePackCreator(context.resolveLocalIds())
             assertNull("${build.name}: $missing", missing)
             val stock = plan!!.sites.map { ImmutableMethod.of(it.method) }
-            assertEquals(build.name, emptyList<String>(), PatchLogCapture.warnings { showLocalIdsPatch.execute(context) })
+            assertEquals(build.name, emptyList<String>(), idWarnings { showLocalIdsPatch.execute(context) })
             assertEquals("${build.name}: a sticker pack's sheet and an emoji pack's header", 2, plan.sites.map { it.pack.definingClass }.toSet().size)
             for ((site, old) in plan.sites.zip(stock)) {
                 val case = "${build.name} ${site.pack.definingClass}"
@@ -299,7 +310,7 @@ class LocalControlsFixtureTest {
             val sites = context.resolvePackCreator(context.resolveLocalIds()).first!!.sites
             val stock = sites.map { ImmutableMethod.of(it.method) }
             context.tgMutableClassDefBy(sites[sheet].pack.definingClass).fields.removeAll { it.origType == PACK_TYPE }
-            val warnings = PatchLogCapture.warnings { showLocalIdsPatch.execute(context) }
+            val warnings = idWarnings { showLocalIdsPatch.execute(context) }
             assertEquals("${build.name}: $warnings", 1, warnings.size)
             assertTrue("${build.name}: $warnings", "without sticker pack creators" in warnings.single())
             sites.zip(stock).forEach { (site, old) -> assertStockAt("${build.name}: neither sheet is touched", old, site.method, emptyMap()) }
@@ -317,7 +328,7 @@ class LocalControlsFixtureTest {
             val putUser = context.resolveSpecialContacts().first!!.putUser
             val stock = putUser.controlBody().map { it.operand() }
             context.tgMutableClassDefBy(SC_CONTROLLER).methods.removeAll { it.origName == "processUpdateArray" }
-            val warnings = PatchLogCapture.warnings { showLocalIdsPatch.execute(context) }
+            val warnings = idWarnings { showLocalIdsPatch.execute(context) }
             // Rename on this phone hooks processUpdateArray too, so it stays out as well.
             assertEquals("${build.name}: $warnings", 2, warnings.size)
             assertTrue("${build.name}: $warnings", warnings.all { "processUpdateArray" in it })
@@ -338,7 +349,7 @@ class LocalControlsFixtureTest {
             val stock = ImmutableMethod.of(create)
             val (press, missing) = context.resolveProfileNamePress(context.resolveLocalIds())
             assertNull("${build.name}: $missing", press)
-            val warnings = PatchLogCapture.warnings { showLocalIdsPatch.execute(context) }
+            val warnings = idWarnings { showLocalIdsPatch.execute(context) }
             assertEquals("${build.name}: $warnings", 1, warnings.size)
             assertTrue(warnings.single(), "goes on without copying a profile's name with a long press" in warnings.single())
             assertEquals("${build.name}: the profile's view keeps its code", stock.controlBody().map { it.operand() }, create.controlBody().map { it.operand() })
@@ -378,7 +389,7 @@ class LocalControlsFixtureTest {
                 context.resolveLocalNames().first!!.methods + context.resolveProfileNamePress(context.resolveLocalIds()).first!!.method +
                 context.resolvePackCreator(context.resolveLocalIds()).first!!.methods
             val untouched = hostState(build, context, hooked)
-            assertEquals(emptyList<String>(), PatchLogCapture.warnings { showLocalIdsPatch.execute(context) })
+            assertEquals(emptyList<String>(), idWarnings { showLocalIdsPatch.execute(context) })
             val page = plan.binders.first()
             for (method in plan.methods) {
                 val case = "${build.name}: ${key(method)}"
@@ -507,7 +518,7 @@ class LocalControlsFixtureTest {
             val plan = c.resolveMemberJoinDates().first!!
             change(c, plan)
             val stock = plan.methods.associate { key(it) to it.state() }
-            val warnings = PatchLogCapture.warnings { showLocalIdsPatch.execute(c) }
+            val warnings = idWarnings { showLocalIdsPatch.execute(c) }
             assertEquals("${build.name} $name: $warnings", 1, warnings.size)
             assertTrue("${build.name} $name: $warnings", "without member join dates" in warnings.single())
             assertEquals("${build.name} $name: every member list and row keeps its code", stock, plan.methods.associate { key(it) to it.state() })
@@ -535,7 +546,7 @@ class LocalControlsFixtureTest {
             val hooked = setOf(local, special.putUser, special.updates) + joinDates.methods + plan.methods + context.resolveLocalNames().first!!.methods + context.resolveMediaSizes().first!!.methods +
                 context.resolveProfileNamePress(context.resolveLocalIds()).first!!.method + context.resolvePackCreator(context.resolveLocalIds()).first!!.methods
             val untouched = hostState(build, context, hooked)
-            assertEquals(emptyList<String>(), PatchLogCapture.warnings { showLocalIdsPatch.execute(context) })
+            assertEquals(emptyList<String>(), idWarnings { showLocalIdsPatch.execute(context) })
 
             // The line: the message is kept where "Forwarded from" is loaded, and the text it answers goes through the hook.
             val lineCase = "${build.name}: ${key(plan.line)}"
@@ -618,7 +629,7 @@ class LocalControlsFixtureTest {
             val plan = c.resolveForwardDates().first!!
             change(c, plan)
             val stock = plan.methods.associate { key(it) to it.state() }
-            val warnings = PatchLogCapture.warnings { showLocalIdsPatch.execute(c) }
+            val warnings = idWarnings { showLocalIdsPatch.execute(c) }
             assertEquals("${build.name} $name: $warnings", 1, warnings.size)
             assertTrue("${build.name} $name: $warnings", "without forward dates" in warnings.single())
             assertEquals("${build.name} $name: both sites keep their code", stock, plan.methods.associate { key(it) to it.state() })
@@ -635,7 +646,7 @@ class LocalControlsFixtureTest {
             val plan = c.resolveMediaSizes().first!!
             plan.overlays.replaceInstruction(plan.labelled - 1, "nop")
             val stock = plan.methods.associate { key(it) to it.state() }
-            val warnings = PatchLogCapture.warnings { showLocalIdsPatch.execute(c) }
+            val warnings = idWarnings { showLocalIdsPatch.execute(c) }
             assertEquals("${build.name}: $warnings", 1, warnings.size)
             assertTrue("${build.name}: $warnings", "goes on without file sizes on media" in warnings.single())
             assertEquals("${build.name}: the cell keeps its code", stock, plan.methods.associate { key(it) to it.state() })
@@ -651,7 +662,7 @@ class LocalControlsFixtureTest {
             val builder = context.resolveLocalIds().method
             val stock = ImmutableMethod.of(builder).controlBody()
             for (patch in if (commerceFirst) listOf(hideCommercePatch, showLocalIdsPatch) else listOf(showLocalIdsPatch, hideCommercePatch)) {
-                val warnings = PatchLogCapture.warnings { patch.execute(context) }
+                val warnings = idWarnings { patch.execute(context) }
                 // Only the profile's classes are loaded, so Hide commerce reports its other places missing.
                 if (patch == showLocalIdsPatch) assertEquals(emptyList<String>(), warnings)
                 else assertTrue("${build.name}: $warnings", warnings.none { "commerceProfileSendGram" in it })
@@ -789,6 +800,9 @@ class LocalControlsFixtureTest {
         assertThrows("${build.name}: $case", PatchException::class.java) { execute() }
         assertEquals("${build.name}: $case preserves methods, operands, registers, normal paths, handlers and build facts", before, completeState(build, c))
     }
+
+    /** What the patch warned about. These classes leave out what draws a picture, so Hide profile picture's own line is dropped. */
+    private fun idWarnings(execute: () -> Unit) = PatchLogCapture.warnings(execute).filterNot { it.endsWith("without $HIDE_PROFILE_PICTURE.") }
 
     private fun context(build: File) = PatchContexts.of(ExtensionDex.classes() + hosts(build))
     private fun completeState(build: File, c: BytecodePatchContext) = (hosts(build).map { it.type } +

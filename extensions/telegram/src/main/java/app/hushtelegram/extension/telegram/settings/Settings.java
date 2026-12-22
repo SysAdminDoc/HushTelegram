@@ -207,6 +207,17 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_local_names", FALSE);
 
     /**
+     * A person's profile menu gets Hide profile picture, which puts Telegram's own letter picture
+     * where theirs would be, on this phone only ({@link app.hushtelegram.extension.telegram.misc.HiddenPhotos}).
+     */
+    public static final BooleanSetting HIDE_PROFILE_PICTURES =
+            new BooleanSetting("hushtelegram_hide_profile_pictures", FALSE);
+
+    /** Whose picture is hidden, as account:person pairs of user IDs, comma separated, in the order they were added. */
+    public static final StringSetting HIDDEN_PROFILE_PICTURES =
+            new StringSetting("hushtelegram_hidden_profile_pictures", "");
+
+    /**
      * A group's or channel's profile menu also gets Administrators, the chat's admins with their
      * titles and rights as Telegram reports them, for members who aren't admins too (#143; {@link
      * app.hushtelegram.extension.telegram.misc.AdminList}).

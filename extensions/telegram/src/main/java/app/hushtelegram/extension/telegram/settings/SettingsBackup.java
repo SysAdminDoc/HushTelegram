@@ -54,6 +54,7 @@ import app.hushtelegram.extension.telegram.misc.KeepEdits;
 import app.hushtelegram.extension.telegram.misc.DataSaverDownloads;
 import app.hushtelegram.extension.telegram.misc.FolderIcons;
 import app.hushtelegram.extension.telegram.misc.GalleryFolder;
+import app.hushtelegram.extension.telegram.misc.HiddenPhotos;
 import app.hushtelegram.extension.telegram.misc.IgnoredUsers;
 import app.hushtelegram.extension.telegram.misc.KeepRemoved;
 import app.hushtelegram.extension.telegram.misc.VoiceChanger;
@@ -155,6 +156,7 @@ public final class SettingsBackup {
             Settings.STICKER_SIZES,
             Settings.SPECIAL_CONTACTS,
             Settings.LOCAL_NAMES,
+            Settings.HIDE_PROFILE_PICTURES,
             Settings.COPY_PROFILE_NAME,
             Settings.ADMIN_LIST,
             Settings.SHOW_PACK_CREATOR,
@@ -436,7 +438,7 @@ public final class SettingsBackup {
             Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME, Settings.SAVE_KINDS_LEFT_OUT,
             Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS,
             Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS,
-            Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT,
+            Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.HIDDEN_PROFILE_PICTURES, Settings.STORAGE_KINDS_LEFT_OUT,
             Settings.REACTION_CHATS_LEFT_OUT,
             Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT, Settings.KEEP_EDIT_KINDS_LEFT_OUT,
             Settings.DELETED_MARK, Settings.EDITED_MARK);
@@ -996,6 +998,7 @@ public final class SettingsBackup {
         if (setting == Settings.IGNORED_USERS) return IgnoredUsers.allowed(value);
         if (setting == Settings.IGNORED_IN_GROUPS) return IgnoredUsers.allowedInGroups(value);
         if (setting == Settings.HIDDEN_VOICES) return IgnoredUsers.allowedInGroups(value);
+        if (setting == Settings.HIDDEN_PROFILE_PICTURES) return HiddenPhotos.allowed(value);
         if (setting == Settings.PICKED_FILTERS) return PickedFilters.allowed(value);
         return setting == Settings.TITLE_EMOJI && TitleEmoji.allowed(value);
     }

@@ -73,6 +73,8 @@ val showLocalIdsPatch = bytecodePatch(
         val adminList = resolveAdminList()
         // And Pack creator, on the menus of the two sheets that show a sticker or emoji pack.
         val (packCreator, packCreatorMissing) = resolvePackCreator(plan)
+        // And Hide profile picture, at every place that draws a person's photo.
+        val (hiddenPhotos, hiddenPhotosMissing) = resolveHiddenPhotos()
         plan.insert(MutableMethod(ImmutableMethod.of(plan.method)))
         val runtime = tgMutableClassDefBy(LOCAL_IDS)
         // Compile both bridges before changing any host method, runtime body or build flag.
@@ -144,6 +146,13 @@ val showLocalIdsPatch = bytecodePatch(
             enableCapability("packCreator")
         } else {
             patchLog.warning("Show user and chat IDs: $packCreatorMissing. The patch goes on without sticker pack creators.")
+        }
+        // Last, since it finds each photo a method reads again once everything above is in.
+        if (hiddenPhotos != null) {
+            hiddenPhotos.apply(this)
+            enableCapability("hiddenPhotos")
+        } else {
+            patchLog.warning("Show user and chat IDs: $hiddenPhotosMissing. The patch goes on without $HIDE_PROFILE_PICTURE.")
         }
         enableStatus("showLocalIds")
     }

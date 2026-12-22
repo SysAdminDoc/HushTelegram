@@ -148,6 +148,7 @@ public class DuressWipeTest {
         Settings.LOCAL_NAME_LIST.resetToDefault();
         Settings.IGNORED_USERS.resetToDefault();
         Settings.IGNORED_IN_GROUPS.resetToDefault();
+        Settings.HIDDEN_PROFILE_PICTURES.resetToDefault();
         Settings.HIDDEN_VOICES.resetToDefault();
         Settings.BOT_TOPICS_AS_CHAT.resetToDefault();
         Settings.PICKED_FILTERS.resetToDefault();
@@ -263,6 +264,7 @@ public class DuressWipeTest {
         assertEquals("", Settings.LOCAL_NAME_LIST.savedValue());
         assertEquals("", Settings.IGNORED_USERS.savedValue());
         assertEquals("", Settings.IGNORED_IN_GROUPS.savedValue());
+        assertEquals("", Settings.HIDDEN_PROFILE_PICTURES.savedValue());
         assertEquals("", Settings.HIDDEN_VOICES.savedValue());
         assertEquals("", Settings.BOT_TOPICS_AS_CHAT.savedValue());
         assertEquals("", Settings.PICKED_FILTERS.savedValue());
@@ -430,6 +432,7 @@ public class DuressWipeTest {
         assertEquals("42\tAnn", Settings.LOCAL_NAME_LIST.savedValue());
         assertEquals("42", Settings.IGNORED_USERS.savedValue());
         assertEquals("-5:42", Settings.IGNORED_IN_GROUPS.savedValue());
+        assertEquals("7:42", Settings.HIDDEN_PROFILE_PICTURES.savedValue());
         assertEquals("-5:43", Settings.HIDDEN_VOICES.savedValue());
         assertEquals("77", Settings.BOT_TOPICS_AS_CHAT.savedValue());
         assertEquals("s\t42\t", Settings.PICKED_FILTERS.savedValue());
@@ -471,6 +474,7 @@ public class DuressWipeTest {
         Settings.LOCAL_NAME_LIST.save("42\tAnn");
         Settings.IGNORED_USERS.save("42");
         Settings.IGNORED_IN_GROUPS.save("-5:42");
+        Settings.HIDDEN_PROFILE_PICTURES.save("7:42");
         Settings.HIDDEN_VOICES.save("-5:43");
         Settings.BOT_TOPICS_AS_CHAT.save("77");
         Settings.PICKED_FILTERS.save("s\t42\t");

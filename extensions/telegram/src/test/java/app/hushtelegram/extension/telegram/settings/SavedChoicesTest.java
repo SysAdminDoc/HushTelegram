@@ -122,6 +122,7 @@ public class SavedChoicesTest {
         Settings.IGNORED_USERS.save("5,6");
         Settings.IGNORED_IN_GROUPS.save("-7:8");
         Settings.HIDDEN_VOICES.save("-7:9");
+        Settings.HIDDEN_PROFILE_PICTURES.save("7:42");
         Settings.PICKED_FILTERS.save("s\t5\tCat\nf\t-6\tNews");
         Settings.MESSAGE_FILTERS_GROUPS.save("giveaway");
         Settings.MESSAGE_FILTERS_CHANNELS.save("giveaway\ncasino");
