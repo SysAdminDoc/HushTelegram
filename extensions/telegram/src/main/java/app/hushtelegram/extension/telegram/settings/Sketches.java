@@ -71,6 +71,7 @@ final class Sketches {
         put(sketches, Settings.CHAT_TYPE_FOLDERS, Sketches::typeFolders);
         put(sketches, Settings.ADMIN_FOLDER, Sketches::adminFolder);
         put(sketches, Settings.HIDE_CONTACTS_TAB, Sketches::contactsTab);
+        put(sketches, Settings.HIDE_NEWS_TAB, Sketches::newsTab);
         put(sketches, Settings.COMPACT_TAB_BAR, Sketches::compactTabBar);
         put(sketches, Settings.BAR_OUTLINE, Sketches::barOutline);
         put(sketches, Settings.SIDE_MENU, Sketches::sideMenu);
@@ -116,6 +117,7 @@ final class Sketches {
         put(sketches, Settings.CHANGE_STICKER_SIZE, Sketches::stickerSize);
         put(sketches, Settings.SHOW_LOCAL_IDS, Sketches::localIds);
         put(sketches, Settings.HIDE_CHANNEL_BUTTONS, Sketches::channelButtons);
+        put(sketches, Settings.CLASSIC_CHANNEL_BAR, Sketches::classicChannelBar);
         put(sketches, Settings.HIDE_SEND_AS, Sketches::sendAs);
         put(sketches, Settings.HIDE_FEATURES_AND_INVITE, Sketches::featuresAndInvite);
         return Collections.unmodifiableMap(sketches);
@@ -196,14 +198,23 @@ final class Sketches {
     }
 
     private static void contactsTab(PicturePair.Pen p, boolean on) {
+        missingTab(p, on, 1);
+    }
+
+    /** News is the first tab, so without it Chats is first again. */
+    private static void newsTab(PicturePair.Pen p, boolean on) {
+        missingTab(p, on, 0);
+    }
+
+    /** The chat list over its tab bar, which loses the tab at {@code tab} when the switch is on. */
+    private static void missingTab(PicturePair.Pen p, boolean on, int tab) {
         listTop(p);
         chats(p, 0.11f, 6);
         p.box(0, 0.9f, 1, 0.1f, 0, p.palette.quieter);
         int count = on ? 3 : 4;
         for (int i = 0; i < count; i++) {
             float x = (i + 0.5f) / count;
-            boolean contacts = !on && i == 1;
-            p.ring(x, 0.95f, 0.04f, contacts ? p.palette.changed : p.palette.quiet);
+            p.ring(x, 0.95f, 0.04f, !on && i == tab ? p.palette.changed : p.palette.quiet);
         }
     }
 
@@ -985,6 +996,21 @@ final class Sketches {
             p.text(0.36f, 0.945f, 0.28f, accent);
             p.ring(0.1f, 0.95f, 0.035f, accent);
             p.ring(0.9f, 0.95f, 0.035f, accent);
+        }
+    }
+
+    /** A channel's bottom bar: Telegram's News menu in the middle, or the plain Join and Mute text. */
+    private static void classicChannelBar(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        channelPosts(p);
+        p.box(0, 0.9f, 1, 0.1f, 0, p.palette.quieter);
+        int accent = p.palette.changed;
+        if (on) {
+            p.text(0.38f, 0.945f, 0.24f, accent);
+        } else {
+            p.box(0.26f, 0.915f, 0.48f, 0.07f, 0.035f, accent);
+            p.text(0.34f, 0.945f, 0.24f, p.palette.quieter);
+            p.dot(0.66f, 0.95f, 0.015f, p.palette.quieter);
         }
     }
 
