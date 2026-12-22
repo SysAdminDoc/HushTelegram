@@ -31,6 +31,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import org.junit.AfterClass
@@ -299,6 +300,67 @@ class AmoledBlackFixtureTest {
         }
     }
 
+    /**
+     * The see-through tints Telegram lays over pinned chats, the archive row and a tablet's open chat
+     * (#176). Over a marked page color a tint left a color the keyer doesn't know, so those rows
+     * stayed solid while the rest showed the picture. Telegram's key table names each tint the
+     * runtime leaves out beside the key the rows read, and every place that reads one hands it to
+     * the getColor the picture hooks, whose answer comes back see-through while the picture shows.
+     */
+    @Test fun `every row tint is drawn with the getColor the picture hooks`() {
+        val overlays = ExtensionDex.classes().single { it.origType == LIST_BACKGROUND }.methods.single { it.origName == "<clinit>" }
+            .controlBody().mapNotNull { it.controlString() }.filter { it.startsWith("chats_") }
+        assertEquals(listOf("chats_pinnedOverlay", "chats_tabletSelectedOverlay"), overlays)
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = context(build)
+            val site = context.resolveBlackTheme()
+            val lists = context.resolveListBackground(site.method)
+            val theme = hosts(build).single { it.type == lists.colors.definingClass }
+
+            // The table Telegram's key lookup is built from: a key's field, then its name, put in together.
+            val table = hosts(build).single { it.type == site.keyLookup.definingClass }.methods.map { it.controlBody() }
+            val keys = overlays.map { overlay ->
+                val named = table.flatMap { body -> body.indices.filter { body[it].controlString() == overlay }.map { body to it } }
+                assertEquals("$name: $overlay is named once", 1, named.size)
+                val (body, at) = named.single()
+                assertEquals("$name: $overlay", Opcode.SGET, body[at - 1].opcode)
+                assertEquals("$name: $overlay goes in with its key", SPARSE_ARRAY_PUT, body[at + 1].controlRef())
+                assertEquals(listOf(body[at - 1].namedRegisters().single(), body[at].namedRegisters().single()),
+                    body[at + 1].namedRegisters().drop(1))
+                body[at - 1].controlField()!!.toString()
+            }
+            assertTrue("$name: Theme holds the keys", keys.all { it.startsWith("${theme.type}->") && it.endsWith(":I") })
+
+            // Every read of a tint's key outside Telegram's key lists and tables goes straight to that getColor.
+            val readers = FixtureDex.classesWhere(build, { true }) { method ->
+                method.controlBody().any { it.opcode == Opcode.SGET && it.controlField()?.toString() in keys }
+            }
+            val bodies = (readers + theme).associateBy { it.type }
+            val drawn = keys.associateWith { mutableSetOf<String>() }
+            for (reader in readers) for (method in reader.methods) {
+                if (method.name == "<clinit>") continue
+                val body = method.controlBody()
+                for (i in body.indices) {
+                    val read = body[i].takeIf { it.opcode == Opcode.SGET }?.controlField()?.toString()?.takeIf { it in keys } ?: continue
+                    val register = body[i].namedRegisters().single()
+                    val use = body[(i + 1 until body.size).first { register in body[it].namedRegisters() }]
+                    if (use.opcode == Opcode.APUT || use.controlRef() in setOf(SPARSE_ARRAY_PUT, INTEGER_VALUE_OF)) continue
+                    val call = use.call()
+                    assertTrue("$name: ${key(method)} hands $read to getColor", call != null && reaches(call, key(lists.colors), bodies, 4))
+                    drawn.getValue(read) += key(method)
+                }
+            }
+            val (pinned, tablet) = keys
+            assertTrue("$name: chat rows draw the pinned tint: ${drawn[pinned]}",
+                drawn.getValue(pinned).any { it.endsWith("->onDraw(Landroid/graphics/Canvas;)V") })
+            // The open chat's tint is a paint Theme colors as it works out its colors, which the picture's switch asks it to do again.
+            val painted = drawn.getValue(tablet).filter { it.startsWith("${theme.type}->") }
+            assertTrue("$name: Theme paints the open chat's tint: ${drawn[tablet]}", painted.isNotEmpty())
+            assertTrue("$name: the color refresh repaints it", painted.any { reaches(lists.refresh, it, bodies, 3) })
+        }
+    }
+
     @Test fun `Night and Dark carry every surface and the light themes stay light`() {
         val surfaces = ExtensionDex.classes().single { it.origType == BLACK_THEME }.methods.single { it.origName == "<clinit>" }
             .controlBody().mapNotNull { it.controlString() }.toSet()
@@ -409,9 +471,19 @@ class AmoledBlackFixtureTest {
     }
     private fun Instruction.operand() = listOf(opcode, namedRegisters(), origRef(),
         (this as? WideLiteralInstruction)?.wideLiteral)
-    private fun key(m: Method) = "${m.definingClass}->${m.name}(${m.parameterTypes.joinToString("")})${m.returnType}"
+    private fun key(m: MethodReference) = "${m.definingClass}->${m.name}(${m.parameterTypes.joinToString("")})${m.returnType}"
+
+    /** Whether [call] is [target], or gets there through the bodies [classes] hold in [depth] more calls or fewer. */
+    private fun reaches(call: MethodReference, target: String, classes: Map<String, ClassDef>, depth: Int): Boolean {
+        if (key(call) == target) return true
+        if (depth == 0) return false
+        val method = classes[call.definingClass]?.methods?.singleOrNull { key(it) == key(call) } ?: return false
+        return method.controlBody().any { i -> i.call()?.let { reaches(it, target, classes, depth - 1) } == true }
+    }
 
     companion object {
+        private const val SPARSE_ARRAY_PUT = "Landroid/util/SparseArray;->put(ILjava/lang/Object;)V"
+        private const val INTEGER_VALUE_OF = "Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;"
         private val HOSTS = mutableMapOf<String, SoftReference<List<ClassDef>>>()
         @AfterClass @JvmStatic fun releaseFixtures() { HOSTS.clear() }
     }

@@ -54,13 +54,24 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  *
  * <p>The solid fades Telegram draws by its bars, in a page color or a blend of two, would fade a
  * card into the color beside it, which matches no page and stays a dark band over the picture. In
- * the holders that show it they draw nothing ({@link #fade(Object, int)}).
+ * the holders that show it they draw nothing ({@link #fade(Object, int)}). The tints Telegram lays
+ * over pinned chats and a tablet's open chat would do the same to their rows, so while the picture
+ * shows they draw nothing either ({@link #OVERLAYS}).
  */
 public final class ListBackground {
     private ListBackground() {}
 
     /** The page fills that show the picture, as theme files name them. */
     static final String[] PAGES = {"windowBackgroundWhite", "windowBackgroundGray", "graySection"};
+
+    /**
+     * The see-through tints Telegram lays over some chat list rows, as theme files name them: the
+     * gray over pinned chats, and the one over the chat open beside the list on a tablet. Over a
+     * marked row a tint leaves a color the keyer doesn't know, so those rows stayed solid while the
+     * rest showed the picture (#176). While the picture shows they come back with no alpha, and the
+     * rows show it like every other row.
+     */
+    static final String[] OVERLAYS = {"chats_pinnedOverlay", "chats_tabletSelectedOverlay"};
 
     /**
      * The channel each of {@link #PAGES} moves in while the picture shows, as a bit shift: blue,
@@ -131,11 +142,17 @@ public final class ListBackground {
             + "    return mix(mix(picture.eval(p), page0, dim), c, k);\n"
             + "}\n";
 
-    /** Telegram's ids for {@link #PAGES}, looked up once. Package-visible so a test can set them. */
+    /**
+     * Telegram's ids for {@link #PAGES}, then for {@link #OVERLAYS}, looked up once. Package-visible
+     * so a test can set them; a shorter list leaves the overlays out.
+     */
     static volatile int[] ids;
 
-    /** {@link #PAGES}' ids while the picture shows, or null: all {@link #mark} reads. */
+    /** {@link #ids} while the picture shows, or null: all {@link #mark} reads. */
     private static volatile int[] marking;
+
+    /** Whether a row tint was left out since the markers last went on, so it's counted once. */
+    private static volatile boolean tintCounted;
 
     /** The last color Telegram answered for each of {@link #PAGES}, before its marker. */
     private static final int[] SEEN = new int[PAGES.length];
@@ -165,18 +182,29 @@ public final class ListBackground {
 
     /**
      * Called with every color Telegram's getColor answers from the colors in use, with its key.
-     * While the picture shows, a page color comes back with its marker and everything else as it
-     * was. It runs for every color on every draw, so it reads one field and nothing else.
+     * While the picture shows, a page color comes back with its marker, a row tint with no alpha,
+     * and everything else as it was. It runs for every color on every draw, so it reads one field
+     * and nothing else.
      */
     public static int mark(int key, int color) {
-        int[] pages = marking;
-        if (pages == null) return color;
-        for (int i = 0; i < pages.length; i++) {
-            if (pages[i] != key) continue;
+        int[] keys = marking;
+        if (keys == null) return color;
+        for (int i = 0; i < keys.length; i++) {
+            if (keys[i] != key) continue;
+            if (i >= PAGES.length) return tint(color);
             if (SEEN[i] != color) seen(i, color);
             return moved(color, i);
         }
         return color;
+    }
+
+    /** A row tint of {@link #OVERLAYS} as it's drawn while the picture shows: not at all. */
+    static int tint(int color) {
+        if (!tintCounted) {
+            tintCounted = true;
+            HookStatus.counted(FamilyNames.AMOLED_BLACK, "row tints left out over the picture");
+        }
+        return color & 0x00FFFFFF;
     }
 
     /** [color] as page [page] of {@link #PAGES} carries it while the picture shows. */
@@ -263,7 +291,9 @@ public final class ListBackground {
 
     /** Puts the markers on while the switch is on with a picture saved, and takes them off otherwise. */
     private static void update() {
-        marking = active() ? ids() : null;
+        int[] keys = active() ? ids() : null;
+        if (keys == null) tintCounted = false;
+        marking = keys;
     }
 
     /** Whether the switch is on and there's a picture. Off while paused, like every switch. */
@@ -453,10 +483,11 @@ public final class ListBackground {
     private static int[] ids() {
         int[] known = ids;
         if (known != null) return known;
-        int[] found = new int[PAGES.length];
-        for (int i = 0; i < PAGES.length; i++) {
-            found[i] = BlackTheme.keyId(PAGES[i]);
-            if (found[i] < 0) HookStatus.missingMember(FamilyNames.AMOLED_BLACK, "theme key", "Theme", PAGES[i]);
+        int[] found = new int[PAGES.length + OVERLAYS.length];
+        for (int i = 0; i < found.length; i++) {
+            String name = i < PAGES.length ? PAGES[i] : OVERLAYS[i - PAGES.length];
+            found[i] = BlackTheme.keyId(name);
+            if (found[i] < 0) HookStatus.missingMember(FamilyNames.AMOLED_BLACK, "theme key", "Theme", name);
         }
         ids = found;
         return found;

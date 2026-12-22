@@ -30,6 +30,7 @@ import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.diagnostics.HookStatus;
 import app.hushtelegram.extension.shared.settings.HushTelegramPause;
 import app.hushtelegram.extension.shared.settings.PauseForTests;
+import app.hushtelegram.extension.telegram.settings.FamilyNames;
 import app.hushtelegram.extension.telegram.settings.Settings;
 
 import org.junit.After;
@@ -216,6 +217,63 @@ public class ListBackgroundTest {
         assertFalse(ListBackground.dimOffered(0));
         assertFalse(ListBackground.dimOffered(50));
         assertFalse(ListBackground.dimOffered(90));
+    }
+
+    /** Stand-in ids for chats_pinnedOverlay and chats_tabletSelectedOverlay, after the pages. */
+    private static final int PINNED = 5, TABLET_OPEN = 6;
+    /** The tints Telegram's day and night themes lay over a pinned chat's row. */
+    private static final int DAY_TINT = 0x08000000, NIGHT_TINT = 0x0BFFFFFF;
+
+    /**
+     * Pinned chats, and the chat open beside the list on a tablet, get a see-through tint over their
+     * row (#176). Over a marked row the tint leaves a color the keyer doesn't know, so those rows
+     * stayed solid. While the picture shows, each tint comes back with no alpha and draws nothing,
+     * so the rows show the picture like the rest; their text and icons keep their own colors.
+     */
+    @Test public void whileThePictureShowsTheRowTintsDrawNothing() {
+        ListBackground.ids = new int[]{WHITE, GRAY, SECTION, PINNED, TABLET_OPEN};
+        ListBackground.refreshing();
+        assertEquals("off, Telegram's tint", DAY_TINT, ListBackground.mark(PINNED, DAY_TINT));
+        assertEquals(NIGHT_TINT, ListBackground.mark(TABLET_OPEN, NIGHT_TINT));
+
+        on();
+        ListBackground.refreshing();
+        assertEquals(0x00000000, ListBackground.mark(PINNED, DAY_TINT));
+        assertEquals(0x00FFFFFF, ListBackground.mark(PINNED, NIGHT_TINT));
+        assertEquals(0x00FFFFFF, ListBackground.mark(TABLET_OPEN, NIGHT_TINT));
+        // The row under the tint keeps its marker, and every other color stays.
+        assertEquals(0xFFFFFFFC, ListBackground.mark(WHITE, DAY_WHITE));
+        assertEquals(DAY_BAR, ListBackground.mark(ACTION_BAR, DAY_BAR));
+        assertEquals("a tint never becomes what the keyer looks for", 0xFFFFFFFC, ListBackground.marked(0));
+        assertTrue(String.join("\n", HookStatus.report()).contains("row tints left out over the picture"));
+
+        // A pause, or the switch going off, brings Telegram's tints back.
+        PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+        ListBackground.refreshing();
+        assertEquals(DAY_TINT, ListBackground.mark(PINNED, DAY_TINT));
+        PauseForTests.resume();
+        ListBackground.refreshing();
+        assertEquals(0x00000000, ListBackground.mark(PINNED, DAY_TINT));
+        Settings.LIST_BACKGROUND.save(false);
+        ListBackground.refreshing();
+        assertEquals(NIGHT_TINT, ListBackground.mark(TABLET_OPEN, NIGHT_TINT));
+    }
+
+    /** A tint Telegram doesn't know is left alone, and unpatched each tint is reported missing with the pages. */
+    @Test public void theRowTintsAreLookedUpWithThePages() {
+        on();
+        ListBackground.ids = new int[]{WHITE, GRAY, SECTION, -1, TABLET_OPEN};
+        ListBackground.refreshing();
+        assertEquals(DAY_TINT, ListBackground.mark(PINNED, DAY_TINT));
+        assertEquals(0x00FFFFFF, ListBackground.mark(TABLET_OPEN, NIGHT_TINT));
+        assertEquals(0xFFFFFFFC, ListBackground.mark(WHITE, DAY_WHITE));
+
+        ListBackground.ids = null;
+        ListBackground.refreshing();
+        // The report names only the first miss of a patch, so read the whole list.
+        String missing = String.join("\n", HookStatus.missing(FamilyNames.AMOLED_BLACK));
+        assertTrue(missing, missing.contains("chats_pinnedOverlay") && missing.contains("chats_tabletSelectedOverlay"));
+        assertEquals(DAY_TINT, ListBackground.mark(PINNED, DAY_TINT));
     }
 
     /** Android 11 has no runtime shaders, so a holder never gets an effect even with the markers on. */
