@@ -40,6 +40,10 @@ import app.hushtelegram.extension.shared.settings.BooleanSetting;
  * on. Each wears a red ! in place of its icon and a red line under its title, on its page, in the
  * long list and in search. Nobody has reported a Telegram account banned for these patches
  * (checked 2026-12-12), so the line says only that Telegram can see it.
+ *
+ * <p>A new switch belongs here when its hook stops, holds back, fakes or adds something about you
+ * that Telegram's servers are sent. One that changes only what this phone shows doesn't, and neither
+ * does one that leaves out content nobody asked for, like ads, popular apps or public search results.
  */
 final class TelegramSees {
     /** The keys of the marked switches. */
@@ -54,12 +58,26 @@ final class TelegramSees {
             Settings.GHOST_TYPING,
             Settings.GHOST_ONLINE,
             Settings.GHOST_CHATS,
+            // A held receipt let out by a reply, and typing nobody is doing.
+            Settings.GHOST_READ_AFTER_SEND,
+            Settings.FAKE_TYPING,
+            // Accounts that send nothing that writes, or nothing at all while still connected.
+            Settings.RECEIVE_ONLY,
+            Settings.POWER_OFF_ACCOUNTS,
+            // The word that view-once and timed media was opened.
+            Settings.KEEP_TIMED_MEDIA,
             // The screenshot notice a secret chat would send.
             Settings.SUPPRESS_SCREENSHOT_NOTIFICATION,
             // The integrity answer sent at sign-in.
             Settings.BYPASS_INTEGRITY_CHECK,
             // Draft link previews the app no longer asks the servers for.
             Settings.DISABLE_DRAFT_PREVIEWS,
+            // Unsent drafts and typed searches that stay on the phone.
+            Settings.LOCAL_DRAFTS,
+            Settings.LOCAL_SEARCH,
+            // A sign-up that asks for no notice to contacts, and a push address that isn't Firebase's.
+            Settings.QUIET_SIGN_UP,
+            Settings.UNIFIED_PUSH,
             // Chats and channels the servers marked restricted, asked for anyway.
             Settings.OPEN_RESTRICTED_CHATS,
             Settings.BYPASS_CHANNEL_RESTRICTIONS);

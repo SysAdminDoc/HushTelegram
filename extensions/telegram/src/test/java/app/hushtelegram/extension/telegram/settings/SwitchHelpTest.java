@@ -41,6 +41,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 import app.hushtelegram.extension.shared.SettingsContextRule;
+import app.hushtelegram.extension.shared.settings.BooleanSetting;
 import app.hushtelegram.extension.shared.settings.PauseForTests;
 import app.hushtelegram.extension.telegram.misc.ListBackground;
 
@@ -89,7 +90,13 @@ public class SwitchHelpTest {
      * and wear the red ! for their icon. No other switch says it.
      */
     @Test public void theSwitchesTelegramCanSeeEndWithTheRedLine() {
-        assertEquals(13, TelegramSees.KEYS.size());
+        // Each of these holds back, fakes or changes something the servers are sent.
+        for (BooleanSetting setting : new BooleanSetting[]{Settings.GHOST_READ_AFTER_SEND, Settings.FAKE_TYPING,
+                Settings.RECEIVE_ONLY, Settings.POWER_OFF_ACCOUNTS, Settings.KEEP_TIMED_MEDIA, Settings.LOCAL_DRAFTS,
+                Settings.LOCAL_SEARCH, Settings.QUIET_SIGN_UP, Settings.UNIFIED_PUSH}) {
+            assertTrue(setting.key + " has no red !", TelegramSees.KEYS.contains(setting.key));
+        }
+        assertEquals(22, TelegramSees.KEYS.size());
         int marked = 0;
         for (TwoStatePreference row : switches()) {
             View view = bound(row);
@@ -115,7 +122,7 @@ public class SwitchHelpTest {
             assertTrue(row.getKey() + " has no red !", icon.getDrawable() instanceof TelegramSees.Bang);
             assertEquals(ScreenColors.DEFAULT.danger, ((TelegramSees.Bang) icon.getDrawable()).color);
         }
-        assertEquals("a switch Telegram can see is missing from the full build", 13, marked);
+        assertEquals("a switch Telegram can see is missing from the full build", 22, marked);
     }
 
     /**
