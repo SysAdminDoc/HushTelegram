@@ -2404,9 +2404,14 @@ Background picture	Imagem de fundo
 # context: Summary of the Background picture row before a picture is picked. Must fit two short lines.
 No picture yet. Tap to pick one.	Nenhuma imagem ainda. Toque para escolher.
 # context: Summary of the Background picture row once a picture is saved. %1$s is a percentage like 40%. Must fit two short lines.
-Dimmed by %1$s. Tap to change it.	Escurecida em %1$s. Toque para mudar.
-# context: Title of the dialog that lists how much the background picture is dimmed (20%, 40%, 60%, 80%).
-Dim the picture	Escurecer a imagem
+Picture dimmed by %1$s. A lower number is clearer. Tap to change it.	Imagem escurecida em %1$s. Um número menor deixa mais nítida. Toque para mudar.
+# context: The same summary when the picture isn't dimmed at all.
+Picture not dimmed. Tap to change it.	Imagem sem escurecer. Toque para mudar.
+# context: Title of the dialog that lists how much the background picture is dimmed, from not at all to 80%.
+How much to dim the picture	Quanto escurecer a imagem
+# context: Choices in that dialog. Dimmed says what the number does: people read a bare 80% as the picture's quality.
+Not dimmed	Sem escurecer
+Dimmed by %1$s	Escurecida em %1$s
 # context: Toast when the dim picked for the background picture could not be saved. Must fit two short toast lines.
 Couldn't save the dim. Try again in a moment.	Não foi salvo. Tente de novo em instantes.
 # context: Button in the Dim the picture dialog that opens the gallery to pick a different background picture.

@@ -3697,17 +3697,28 @@ public class HushTelegramPreferenceFragmentTest {
             assertTrue(Settings.LIST_BACKGROUND.get());
             assertTrue(lists.isChecked());
             assertEquals("Background picture saved.", ShadowToast.getTextOfLatestToast());
-            assertEquals("Dimmed by 40%. Tap to change it.", String.valueOf(row.getSummary()));
+            assertEquals("Picture dimmed by 40%. A lower number is clearer. Tap to change it.", String.valueOf(row.getSummary()));
 
             AlertDialog dims = dialogOf(row);
-            assertEquals("Dim the picture", String.valueOf(shadowOf(dims).getTitle()));
-            assertEquals("the saved dim is checked", 1, dims.getListView().getCheckedItemPosition());
-            shadowOf(dims).clickOnItem(2);
+            assertEquals("How much to dim the picture", String.valueOf(shadowOf(dims).getTitle()));
+            List<String> choices = new ArrayList<>();
+            for (int i = 0; i < dims.getListView().getCount(); i++) choices.add(String.valueOf(dims.getListView().getItemAtPosition(i)));
+            assertEquals("each choice says what its number does", Arrays.asList("Not dimmed", "Dimmed by 10%", "Dimmed by 20%",
+                    "Dimmed by 40%", "Dimmed by 60%", "Dimmed by 80%"), choices);
+            assertEquals("the saved dim is checked", 3, dims.getListView().getCheckedItemPosition());
+            shadowOf(dims).clickOnItem(0);
+            settle();
+            settle();
+            assertEquals(0, (int) Settings.LIST_BACKGROUND_DIM.savedValue());
+            assertEquals("Picture not dimmed. Tap to change it.", String.valueOf(row.getSummary()));
+            dims = dialogOf(row);
+            assertEquals("no dim is a choice like the others", 0, dims.getListView().getCheckedItemPosition());
+            shadowOf(dims).clickOnItem(4);
             settle();
             settle();
             assertFalse(dims.isShowing());
             assertEquals(60, (int) Settings.LIST_BACKGROUND_DIM.savedValue());
-            assertEquals("Dimmed by 60%. Tap to change it.", String.valueOf(row.getSummary()));
+            assertEquals("Picture dimmed by 60%. A lower number is clearer. Tap to change it.", String.valueOf(row.getSummary()));
 
             dims = dialogOf(row);
             dims.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();

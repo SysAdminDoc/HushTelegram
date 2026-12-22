@@ -4752,7 +4752,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
 
     static String listBackgroundSummary(@Nullable Context context) {
         if (!SavedPicture.present(context, SavedPicture.LIST_BACKGROUND)) return L10n.t("No picture yet. Tap to pick one.");
-        return L10n.f("Dimmed by %1$s. Tap to change it.", percent(Settings.LIST_BACKGROUND_DIM.savedValue()));
+        int dim = Settings.LIST_BACKGROUND_DIM.savedValue();
+        if (dim == 0) return L10n.t("Picture not dimmed. Tap to change it.");
+        return L10n.f("Picture dimmed by %1$s. A lower number is clearer. Tap to change it.", percent(dim));
+    }
+
+    /** One choice in the list of dims, worded so its number can't be read as the picture's quality (#173). */
+    static String dimLabel(int dim) {
+        return dim == 0 ? L10n.t("Not dimmed") : L10n.f("Dimmed by %1$s", percent(dim));
     }
 
     /**
@@ -4766,9 +4773,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             return;
         }
         CharSequence[] labels = new CharSequence[ListBackground.DIM_STEPS.length];
-        for (int i = 0; i < labels.length; i++) labels[i] = percent(ListBackground.DIM_STEPS[i]);
+        for (int i = 0; i < labels.length; i++) labels[i] = dimLabel(ListBackground.DIM_STEPS[i]);
         show(new AlertDialog.Builder(context)
-                .setTitle(L10n.t("Dim the picture"))
+                .setTitle(L10n.t("How much to dim the picture"))
                 .setSingleChoiceItems(labels, savedDimChoice(), (dialog, which) -> {
                     boolean started = save((AlertDialog) dialog,
                             () -> Settings.LIST_BACKGROUND_DIM.saveCommitted(ListBackground.DIM_STEPS[which]), landed -> {

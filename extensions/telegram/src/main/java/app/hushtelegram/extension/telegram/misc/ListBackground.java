@@ -92,8 +92,8 @@ public final class ListBackground {
      */
     static final int[] KEEP = {0x66, 0x26, 0x80};
 
-    /** The dims offered, in percent of the theme's page color laid over the picture. */
-    public static final int[] DIM_STEPS = {20, 40, 60, 80};
+    /** The dims offered, in percent of the theme's page color laid over the picture; 0 lays none. */
+    public static final int[] DIM_STEPS = {0, 10, 20, 40, 60, 80};
 
     /** Whether [dim] is one of {@link #DIM_STEPS}, the only dims its row saves. */
     public static boolean dimOffered(int dim) {

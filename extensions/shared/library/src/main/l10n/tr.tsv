@@ -2407,9 +2407,14 @@ Background picture	Arka plan resmi
 # context: Summary of the Background picture row before a picture is picked. Must fit two short lines.
 No picture yet. Tap to pick one.	Henüz resim yok. Seçmek için dokunun.
 # context: Summary of the Background picture row once a picture is saved. %1$s is a percentage like 40%. Must fit two short lines.
-Dimmed by %1$s. Tap to change it.	%1$s karartıldı. Değiştirmek için dokunun.
-# context: Title of the dialog that lists how much the background picture is dimmed (20%, 40%, 60%, 80%).
-Dim the picture	Resmi karart
+Picture dimmed by %1$s. A lower number is clearer. Tap to change it.	Resim %1$s karartıldı. Daha küçük sayı daha net gösterir. Değiştirmek için dokunun.
+# context: The same summary when the picture isn't dimmed at all.
+Picture not dimmed. Tap to change it.	Resim karartılmadı. Değiştirmek için dokunun.
+# context: Title of the dialog that lists how much the background picture is dimmed, from not at all to 80%.
+How much to dim the picture	Resim ne kadar karartılsın
+# context: Choices in that dialog. Dimmed says what the number does: people read a bare 80% as the picture's quality.
+Not dimmed	Karartma yok
+Dimmed by %1$s	%1$s karartılmış
 # context: Toast when the dim picked for the background picture could not be saved. Must fit two short toast lines.
 Couldn't save the dim. Try again in a moment.	Karartma kaydedilemedi. Birazdan tekrar deneyin.
 # context: Button in the Dim the picture dialog that opens the gallery to pick a different background picture.

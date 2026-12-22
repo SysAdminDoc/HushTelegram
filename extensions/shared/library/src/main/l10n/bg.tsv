@@ -2403,9 +2403,14 @@ Background picture	Фонова картина
 # context: Summary of the Background picture row before a picture is picked. Must fit two short lines.
 No picture yet. Tap to pick one.	Още няма картина. Докоснете, за да изберете.
 # context: Summary of the Background picture row once a picture is saved. %1$s is a percentage like 40%. Must fit two short lines.
-Dimmed by %1$s. Tap to change it.	Затъмнена с %1$s. Докоснете, за да промените.
-# context: Title of the dialog that lists how much the background picture is dimmed (20%, 40%, 60%, 80%).
-Dim the picture	Затъмняване на картината
+Picture dimmed by %1$s. A lower number is clearer. Tap to change it.	Картината е затъмнена с %1$s. По-малко число значи по-ясна картина. Докоснете, за да промените.
+# context: The same summary when the picture isn't dimmed at all.
+Picture not dimmed. Tap to change it.	Картината не е затъмнена. Докоснете, за да промените.
+# context: Title of the dialog that lists how much the background picture is dimmed, from not at all to 80%.
+How much to dim the picture	Колко да се затъмни картината
+# context: Choices in that dialog. Dimmed says what the number does: people read a bare 80% as the picture's quality.
+Not dimmed	Без затъмняване
+Dimmed by %1$s	Затъмняване с %1$s
 # context: Toast when the dim picked for the background picture could not be saved. Must fit two short toast lines.
 Couldn't save the dim. Try again in a moment.	Не се запази. Опитайте пак след малко.
 # context: Button in the Dim the picture dialog that opens the gallery to pick a different background picture.

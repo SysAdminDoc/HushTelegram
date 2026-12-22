@@ -1792,7 +1792,7 @@ public class SettingsBackupTest {
         assertEquals(60, written.get(Settings.LIST_BACKGROUND_DIM.key));
         assertFalse("the picture stays on the phone", file.contains("list_background.img"));
 
-        for (Object bad : new Object[]{50, 0, 90, -20, "60", true}) {
+        for (Object bad : new Object[]{50, 5, 90, -20, "60", true}) {
             JSONObject wrong = new JSONObject(file);
             wrong.getJSONObject("settings").put(Settings.LIST_BACKGROUND_DIM.key, bad);
             assertEquals(String.valueOf(bad), SettingsBackup.Reason.VALUE, reasonFor(wrong.toString()));

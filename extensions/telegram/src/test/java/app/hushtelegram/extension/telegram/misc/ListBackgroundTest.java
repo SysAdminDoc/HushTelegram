@@ -211,10 +211,11 @@ public class ListBackgroundTest {
     }
 
     @Test public void theDimRowOffersAFewStepsAndABackupTakesOnlyThose() {
-        assertArrayEquals(new int[]{20, 40, 60, 80}, ListBackground.DIM_STEPS);
+        assertArrayEquals(new int[]{0, 10, 20, 40, 60, 80}, ListBackground.DIM_STEPS);
+        assertTrue("the picture as it is", ListBackground.dimOffered(0));
+        assertTrue(ListBackground.dimOffered(10));
         assertTrue(ListBackground.dimOffered(40));
         assertTrue(ListBackground.dimOffered(80));
-        assertFalse(ListBackground.dimOffered(0));
         assertFalse(ListBackground.dimOffered(50));
         assertFalse(ListBackground.dimOffered(90));
     }
