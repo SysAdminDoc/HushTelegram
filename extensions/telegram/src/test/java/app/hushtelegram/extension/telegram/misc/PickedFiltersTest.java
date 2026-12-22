@@ -17,6 +17,7 @@ import app.hushtelegram.extension.shared.settings.PauseForTests;
 import app.hushtelegram.extension.telegram.settings.PatchFamily;
 import app.hushtelegram.extension.telegram.settings.PatchFamilyForTests;
 import app.hushtelegram.extension.telegram.settings.Settings;
+import app.hushtelegram.extension.telegram.settings.SettingsLockForTests;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -112,6 +113,7 @@ public class PickedFiltersTest {
         PauseForTests.resume();
         Settings.HIDE_PICKED.resetToDefault();
         Settings.PICKED_FILTERS.resetToDefault();
+        SettingsLockForTests.forget();
         Settings.MESSAGE_MENU_HIDE.resetToDefault();
         PatchFamilyForTests.resetCapabilities();
         Menu.selected = null;
@@ -297,6 +299,15 @@ public class PickedFiltersTest {
         assertEquals("your own", 13, type(own));
         assertEquals("a type Telegram already skips", -5, HiddenMessages.type(sticker(35, GROUP, STICKER, PACK, "x"), -5));
         assertTrue(report(), report().contains("picked sticker or source left out 2"));
+    }
+
+    @Test public void whileSettingsAreLockedNothingIsAddedAndTheMessageStays() throws Exception {
+        assertTrue(SettingsLockForTests.lock());
+        choose(sticker(7, GROUP, STICKER, PACK, "x"), MessageMenuTools.HIDE_MEDIA);
+        assertEquals("", Settings.PICKED_FILTERS.savedValue());
+        assertTrue(Hidden.vanished.isEmpty());
+        String said = ShadowToast.getTextOfLatestToast();
+        assertTrue(said, said.startsWith("Settings are locked."));
     }
 
     @Test public void hidingAPackGifPhotoOrSourceLeavesOutWhatMatches() throws Exception {

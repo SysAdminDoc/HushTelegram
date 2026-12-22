@@ -34,6 +34,7 @@ import app.hushtelegram.extension.shared.diagnostics.HookStatus;
 import app.hushtelegram.extension.telegram.settings.FamilyNames;
 import app.hushtelegram.extension.telegram.settings.Settings;
 import app.hushtelegram.extension.telegram.settings.SettingsEntry;
+import app.hushtelegram.extension.telegram.settings.SettingsLock;
 
 /**
  * A local ignore list for groups (#127). A person's profile menu gets Ignore in groups, and with the
@@ -490,7 +491,8 @@ public final class IgnoredUsers {
             try {
                 LocalIds.nativeDismiss(menu);
                 Context context = clicked.getContext();
-                Toast.makeText(context, toggle(context, userId), Toast.LENGTH_SHORT).show();
+                String said = toggle(context, userId);
+                if (said != null) Toast.makeText(context, said, Toast.LENGTH_SHORT).show();
             } catch (Throwable failure) {
                 HookStatus.threw(FAMILY, "ignore toggle", failure);
             }
@@ -525,8 +527,10 @@ public final class IgnoredUsers {
         return null;
     }
 
-    /** Ignores [userId], or stops; answers the toast to show. */
+    /** Ignores [userId], or stops; answers the toast to show, or null when the settings are locked and that was said. */
+    @Nullable
     static String toggle(Context context, long userId) {
+        if (SettingsLock.refuses()) return null;
         boolean ignore = !ids().contains(userId);
         if (!set(userId, ignore)) return L10n.t(context, "Couldn't save that. Try again.");
         HookStatus.counted(FAMILY, ignore ? "person ignored" : "person no longer ignored");
@@ -584,7 +588,9 @@ public final class IgnoredUsers {
         for (int i = 0; i < rows.length; i++) rows[i] = people.get(i).label;
         new AlertDialog.Builder(activity)
                 .setTitle(L10n.t("Tap someone to stop ignoring them"))
-                .setItems(rows, (shown, which) -> Utils.showToastShort(remove(people.get(which))))
+                .setItems(rows, (shown, which) -> {
+                    if (!SettingsLock.refuses()) Utils.showToastShort(remove(people.get(which)));
+                })
                 .show();
         HookStatus.counted(FAMILY, "group ignore list opened");
     }
@@ -692,7 +698,7 @@ public final class IgnoredUsers {
             try {
                 closePreview(layout);
                 PREVIEWS.remove(layout);
-                Utils.showToastShort(choice.get());
+                say(choice.get());
             } catch (Throwable failure) {
                 HookStatus.threw(FAMILY, "picture preview choice", failure);
             }
@@ -711,10 +717,10 @@ public final class IgnoredUsers {
         if (options == null || press == null) return;
         try {
             if (!on() || listed(press[0], press[1])) return;
-            addOption(options, icon(), L10n.t("Ignore in this group"), () -> Utils.showToastShort(ignore(press, true)));
-            addOption(options, icon(), L10n.t("Ignore in all groups"), () -> Utils.showToastShort(ignore(press, false)));
+            addOption(options, icon(), L10n.t("Ignore in this group"), () -> say(ignore(press, true)));
+            addOption(options, icon(), L10n.t("Ignore in all groups"), () -> say(ignore(press, false)));
             if (offersVoices(press)) {
-                addOption(options, voiceIcon(), L10n.t("Hide their voice messages here"), () -> Utils.showToastShort(hideVoices(press)));
+                addOption(options, voiceIcon(), L10n.t("Hide their voice messages here"), () -> say(hideVoices(press)));
             }
             HookStatus.counted(FAMILY, "picture menu rows added");
         } catch (Throwable failure) {
@@ -722,8 +728,14 @@ public final class IgnoredUsers {
         }
     }
 
-    /** Ignores the press's person in its group, or in all groups; answers the toast to show. */
+    private static void say(@Nullable String said) {
+        if (said != null) Utils.showToastShort(said);
+    }
+
+    /** Ignores the press's person in its group, or in all groups; answers the toast to show, or null when the lock said no. */
+    @Nullable
     static String ignore(long[] press, boolean here) {
+        if (SettingsLock.refuses()) return null;
         if (!on()) return L10n.t("Couldn't save that. Try again.");
         boolean saved = here ? setIn(press[0], press[1], true) : set(press[1], true);
         if (!saved) return L10n.t("Couldn't save that. Try again.");
@@ -731,8 +743,10 @@ public final class IgnoredUsers {
         return here ? L10n.t("Now ignored in this group") : L10n.t("Ignored in groups");
     }
 
-    /** Hides the press's person's voice messages and round videos in its group; answers the toast to show. */
+    /** Hides the press's person's voice messages and round videos in its group; answers the toast to show, or null when the lock said no. */
+    @Nullable
     static String hideVoices(long[] press) {
+        if (SettingsLock.refuses()) return null;
         if (!on() || !setVoice(press[0], press[1], true)) return L10n.t("Couldn't save that. Try again.");
         HookStatus.counted(FAMILY, "voice messages hidden in one group");
         return L10n.t("Voice messages hidden here");

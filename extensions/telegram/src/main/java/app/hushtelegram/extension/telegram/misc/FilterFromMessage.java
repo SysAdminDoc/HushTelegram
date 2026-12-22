@@ -18,6 +18,7 @@ import app.hushtelegram.extension.shared.settings.StringSetting;
 import app.hushtelegram.extension.telegram.settings.FamilyNames;
 import app.hushtelegram.extension.telegram.settings.FilterPrompt;
 import app.hushtelegram.extension.telegram.settings.Settings;
+import app.hushtelegram.extension.telegram.settings.SettingsLock;
 
 /**
  * Filter these words in a message's menu: the message's text opens in a small box, the person keeps
@@ -60,6 +61,7 @@ final class FilterFromMessage {
 
     /** Opens the box over the chat. Once the words are saved, the message goes if they hide it. */
     static void choose(Context context, Object chat, Object message) {
+        if (SettingsLock.refuses()) return;
         Activity activity = chat == null ? null : MessageMenu.activity(chat);
         if (activity == null || !offered(message)) {
             MessageMenu.feedback(context, L10n.t(context, "Couldn't complete that action. Try again."));

@@ -25,6 +25,7 @@ import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.diagnostics.HookStatus;
 import app.hushtelegram.extension.telegram.settings.PatchFamily;
 import app.hushtelegram.extension.telegram.settings.Settings;
+import app.hushtelegram.extension.telegram.settings.SettingsLock;
 
 /**
  * A leaf on the chat list's top bar that turns {@link UltraLite} on and off with one tap (#138).
@@ -89,6 +90,7 @@ public final class UltraLiteButton {
     /** A tap on the leaf, as if the switch had been: answers whether the mode is now on. */
     static boolean tap() {
         boolean now = !UltraLite.on();
+        if (SettingsLock.refuses()) return !now;
         if (!Settings.ULTRA_LITE.save(now)) {
             Utils.showToastShort(L10n.t("Couldn't save that. It's back to the saved value. Try again."));
             return !now;

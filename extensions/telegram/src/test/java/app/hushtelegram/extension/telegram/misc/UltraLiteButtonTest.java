@@ -44,6 +44,7 @@ import app.hushtelegram.extension.telegram.settings.PatchFamily;
 import app.hushtelegram.extension.telegram.settings.PatchFamilyForTests;
 import app.hushtelegram.extension.telegram.settings.Settings;
 import app.hushtelegram.extension.telegram.settings.SettingsEntry;
+import app.hushtelegram.extension.telegram.settings.SettingsLockForTests;
 
 /** The chat list's Ultra lite mode button (#138), on a bar built the way GhostButtonTest builds Telegram's. */
 @RunWith(RobolectricTestRunner.class)
@@ -69,6 +70,7 @@ public class UltraLiteButtonTest {
         PauseForTests.resume();
         Settings.ULTRA_LITE.resetToDefault();
         Settings.ULTRA_LITE_BUTTON.resetToDefault();
+        SettingsLockForTests.forget();
         UltraLite.reset();
         chats.pause().stop().destroy();
     }
@@ -138,6 +140,17 @@ public class UltraLiteButtonTest {
         leaf.performClick();
         assertEquals("Ultra lite mode off", toast());
         assertFalse(Settings.ULTRA_LITE.get());
+        assertFalse(leaf.lite());
+    }
+
+    @Test public void whileSettingsAreLockedATapChangesNothingAndSaysSo() {
+        UltraLiteButton.Leaf leaf = leaf(shown());
+        assertTrue(SettingsLockForTests.lock());
+
+        leaf.performClick();
+
+        assertFalse("locked settings let the mode on", Settings.ULTRA_LITE.get());
+        assertTrue(toast(), toast().startsWith("Settings are locked."));
         assertFalse(leaf.lite());
     }
 

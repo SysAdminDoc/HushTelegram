@@ -20,6 +20,7 @@ import app.hushtelegram.extension.shared.diagnostics.HookStatus;
 import app.hushtelegram.extension.shared.settings.HushTelegramPause;
 import app.hushtelegram.extension.shared.settings.PauseForTests;
 import app.hushtelegram.extension.telegram.settings.Settings;
+import app.hushtelegram.extension.telegram.settings.SettingsLockForTests;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -113,6 +114,7 @@ public class FilterFromMessageTest {
         Settings.HIDE_BY_KEYWORD.resetToDefault();
         Settings.MESSAGE_FILTERS_GROUPS.resetToDefault();
         Settings.MESSAGE_FILTERS_CHANNELS.resetToDefault();
+        SettingsLockForTests.forget();
         Menu.selected = null;
         Menu.activity = null;
         Menu.album = null;
@@ -319,6 +321,13 @@ public class FilterFromMessageTest {
         field(box).onEditorAction(EditorInfo.IME_ACTION_DONE);
         settle();
         assertEquals("free crypto", Settings.MESSAGE_FILTERS_GROUPS.savedValue());
+    }
+
+    @Test public void whileSettingsAreLockedTheBoxNeverOpens() throws Exception {
+        assertTrue(SettingsLockForTests.lock());
+        assertNull(choose(new Message(7, GROUP, "free crypto")));
+        assertTrue(toast(), toast().startsWith("Settings are locked."));
+        assertEquals("", Settings.MESSAGE_FILTERS_GROUPS.savedValue());
     }
 
     @Test public void aTapWithNoScreenToAskOnSaysSo() throws Exception {

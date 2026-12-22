@@ -31,6 +31,7 @@ import app.hushtelegram.extension.shared.diagnostics.HookStatus;
 import app.hushtelegram.extension.telegram.settings.FamilyNames;
 import app.hushtelegram.extension.telegram.settings.Settings;
 import app.hushtelegram.extension.telegram.settings.SettingsEntry;
+import app.hushtelegram.extension.telegram.settings.SettingsLock;
 import app.hushtelegram.extension.telegram.settings.TranslateTargetPicker;
 
 /**
@@ -1111,6 +1112,7 @@ public final class OutsideTranslate {
                 tapFailed("no window for the language list");
                 return true;
             }
+            if (SettingsLock.refuses()) return true;
             TranslateTargetPicker.openInChat(window, () -> notifyDialog(dialog));
             HookStatus.counted(FamilyNames.OUTSIDE_TRANSLATE, "chat language list opened");
             return true;

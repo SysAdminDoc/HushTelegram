@@ -52,6 +52,7 @@ import app.hushtelegram.extension.shared.ui.CustomDialog;
 import app.hushtelegram.extension.telegram.settings.FamilyNames;
 import app.hushtelegram.extension.telegram.settings.PatchFamily;
 import app.hushtelegram.extension.telegram.settings.Settings;
+import app.hushtelegram.extension.telegram.settings.SettingsLock;
 
 /**
  * Read as text in the message menu (#124): a voice message or round video that's on the phone is
@@ -344,6 +345,7 @@ public final class VoiceText {
 
     /** Lists the phone's offline languages. A pick is saved and the message read again, or the language downloaded first. */
     private static void pickLanguage(Context context, Runnable again) {
+        if (SettingsLock.refuses()) return;
         Ready ready = ready(context);
         if (ready != Ready.YES) {
             again.run();

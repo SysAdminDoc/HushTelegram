@@ -27,6 +27,7 @@ import app.hushtelegram.extension.shared.settings.PauseForTests;
 import app.hushtelegram.extension.shared.settings.SettingReadsForTests;
 import app.hushtelegram.extension.telegram.settings.Settings;
 import app.hushtelegram.extension.telegram.settings.SettingsEntry;
+import app.hushtelegram.extension.telegram.settings.SettingsLockForTests;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -209,6 +210,7 @@ public class IgnoredUsersTest {
         Settings.IGNORED_USERS.resetToDefault();
         Settings.IGNORED_IN_GROUPS.resetToDefault();
         Settings.HIDDEN_VOICES.resetToDefault();
+        SettingsLockForTests.forget();
         Settings.HIDE_BLOCKED_IN_GROUPS.resetToDefault();
         HookStatus.clear();
         BlockedSenders.resetPaging();
@@ -564,6 +566,50 @@ public class IgnoredUsersTest {
             assertEquals("a screen on its way out", "Couldn't open that. Try again.", ShadowToast.getTextOfLatestToast());
             watcher.onActivityPaused(controller.get());
         }
+    }
+
+    @Test public void whileSettingsAreLockedNobodyIsIgnoredOrTakenOffTheList() {
+        Settings.IGNORE_LIST.save(true);
+        assertTrue(SettingsLockForTests.lock());
+
+        TextView row = (TextView) rows(ANN, 0).getChildAt(0);
+        assertTrue(row.performClick());
+        assertSaysLocked();
+        assertEquals("", Settings.IGNORED_USERS.get());
+
+        for (int i = 0; i < 3; i++) {
+            FrameLayout preview = preview();
+            IgnoredUsers.avatarPressed(GROUP, new Object(), ANN);
+            IgnoredUsers.avatarPreview(preview, ANN);
+            IgnoredUsers.avatarRows(preview);
+            assertEquals(3, preview.getChildCount());
+            assertTrue(preview.getChildAt(i).performClick());
+            assertSaysLocked();
+        }
+        assertEquals("", Settings.IGNORED_USERS.get());
+        assertEquals("", Settings.IGNORED_IN_GROUPS.get());
+        assertEquals("", Settings.HIDDEN_VOICES.get());
+
+        // The group's list still opens to look at, and a tap in it takes nobody off.
+        Settings.IGNORED_IN_GROUPS.save(GROUP + ":" + ANN);
+        SettingsEntry.OpenWhenResumed watcher = new SettingsEntry.OpenWhenResumed();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            watcher.onActivityResumed(controller.get());
+            assertTrue(MyMessages.headerClick(new Chat(), IgnoredUsers.ITEM));
+            ShadowLooper.idleMainLooper();
+            shadowOf(ShadowAlertDialog.getLatestAlertDialog()).clickOnItem(0);
+            assertSaysLocked();
+            assertEquals(GROUP + ":" + ANN, Settings.IGNORED_IN_GROUPS.get());
+            watcher.onActivityPaused(controller.get());
+        }
+    }
+
+    private static void assertSaysLocked() {
+        ShadowLooper.idleMainLooper();
+        String said = ShadowToast.getTextOfLatestToast();
+        assertNotNull("nothing said the settings are locked", said);
+        assertTrue(said, said.startsWith("Settings are locked."));
+        ShadowToast.reset();
     }
 
     // ---- A long press on a picture ----------------------------------------------------------------

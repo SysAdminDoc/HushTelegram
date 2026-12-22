@@ -23,6 +23,7 @@ import app.hushtelegram.extension.shared.diagnostics.HookStatus;
 import app.hushtelegram.extension.telegram.settings.FamilyNames;
 import app.hushtelegram.extension.telegram.settings.PatchFamily;
 import app.hushtelegram.extension.telegram.settings.Settings;
+import app.hushtelegram.extension.telegram.settings.SettingsLock;
 
 /**
  * Stickers, GIFs, media and forward sources you pick to hide (#128). With the switch on, a
@@ -168,6 +169,7 @@ public final class PickedFilters {
      * open chat. Others already listed go when the chat opens again.
      */
     static void pick(Context context, Object chat, Object message, char kind) {
+        if (SettingsLock.refuses()) return;
         Facts facts = offered(message);
         Entry entry = facts == null ? null
                 : kind == SOURCE ? (facts.source == 0 ? null : new Entry(SOURCE, facts.source, label(MessageMenu.forwardName(message))))

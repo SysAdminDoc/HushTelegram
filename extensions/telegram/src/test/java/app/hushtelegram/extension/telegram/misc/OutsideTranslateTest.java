@@ -14,6 +14,7 @@ import app.hushtelegram.extension.shared.settings.SettingReadsForTests;
 import app.hushtelegram.extension.telegram.settings.FamilyNames;
 import app.hushtelegram.extension.telegram.settings.Settings;
 import app.hushtelegram.extension.telegram.settings.SettingsEntry;
+import app.hushtelegram.extension.telegram.settings.SettingsLockForTests;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -611,6 +612,26 @@ public class OutsideTranslateTest {
         } finally {
             app.hushtelegram.extension.shared.Utils.setActivity(previous);
             Settings.TRANSLATE_TARGET.resetToDefault();
+        }
+    }
+
+    @Test public void whileSettingsAreLockedTheLanguageListStaysShut() {
+        Settings.OUTSIDE_TRANSLATE.save(true);
+        SettingsEntry.OpenWhenResumed watcher = new SettingsEntry.OpenWhenResumed();
+        try (org.robolectric.android.controller.ActivityController<android.app.Activity> controller =
+                     org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup()) {
+            watcher.onActivityResumed(controller.get());
+            org.robolectric.shadows.ShadowAlertDialog.reset();
+            org.robolectric.shadows.ShadowToast.reset();
+            assertTrue(SettingsLockForTests.lock());
+            assertTrue("the tap is still ours", OutsideTranslate.headerClick(new Chat(42), OutsideTranslate.HEADER_LANGUAGE));
+            ShadowLooper.idleMainLooper();
+            assertNull(org.robolectric.shadows.ShadowAlertDialog.getLatestDialog());
+            String said = org.robolectric.shadows.ShadowToast.getTextOfLatestToast();
+            assertTrue(said, said.startsWith("Settings are locked."));
+            watcher.onActivityPaused(controller.get());
+        } finally {
+            SettingsLockForTests.forget();
         }
     }
 

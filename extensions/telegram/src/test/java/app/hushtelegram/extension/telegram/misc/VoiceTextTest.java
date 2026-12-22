@@ -33,6 +33,7 @@ import app.hushtelegram.extension.shared.settings.PauseForTests;
 import app.hushtelegram.extension.telegram.settings.PatchFamily;
 import app.hushtelegram.extension.telegram.settings.PatchFamilyForTests;
 import app.hushtelegram.extension.telegram.settings.Settings;
+import app.hushtelegram.extension.telegram.settings.SettingsLockForTests;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.nio.ByteBuffer;
@@ -166,6 +167,7 @@ public class VoiceTextTest {
         PauseForTests.resume();
         Settings.MESSAGE_MENU_READ_AS_TEXT.resetToDefault();
         Settings.READ_AS_TEXT_LANGUAGE.resetToDefault();
+        SettingsLockForTests.forget();
         Settings.MESSAGE_MENU_COPY_PROTECTED.resetToDefault();
         PatchFamilyForTests.resetCapabilities();
         Menu.selected = null;
@@ -597,6 +599,19 @@ public class VoiceTextTest {
         Settings.MESSAGE_MENU_COPY_PROTECTED.save(true);
         tap(message);
         assertNotNull("unless Copy text from protected chats is on", find(dialog(), "Copy text"));
+    }
+
+    @Test public void whileSettingsAreLockedTheLanguageStays() throws Exception {
+        tap(read("hallo"));
+        ShadowSpeechRecognizer before = recognizer();
+        ShadowToast.reset();
+        assertTrue(SettingsLockForTests.lock());
+        choose("Language: ");
+        String said = ShadowToast.getTextOfLatestToast();
+        assertNotNull("nothing said the settings are locked", said);
+        assertTrue(said, said.startsWith("Settings are locked."));
+        assertSame("Android was asked for its languages", before, recognizer());
+        assertEquals("", Settings.READ_AS_TEXT_LANGUAGE.savedValue());
     }
 
     @Test public void aPickedLanguageIsSavedAndTheMessageReadAgain() throws Exception {
