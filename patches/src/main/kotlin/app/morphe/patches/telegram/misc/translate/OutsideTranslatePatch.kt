@@ -45,6 +45,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import app.morphe.patches.telegram.misc.analytics.READS_MENU_ITEM
+import app.morphe.patches.telegram.misc.channelbar.CHANNEL_NEWS_ITEM
 import app.morphe.patches.telegram.misc.mymessages.ADMIN_TOOLS_ITEM
 import app.morphe.patches.telegram.misc.mymessages.MY_MESSAGES_ITEM
 import app.morphe.patches.telegram.misc.spoilers.QUOTES_ITEM
@@ -101,7 +102,7 @@ internal val TRANSLATE_NUMBERS = listOf(0x48545405, TRANSLATE_HEADER_ITEM, TRANS
  * own: the old numbers reached the delegate as 6 to 15, Telegram's items (#162, #156).
  */
 internal val CHAT_HEADER_ITEMS = listOf(TRANSLATE_HEADER_ITEM, TRANSLATE_HEADER_LANGUAGE, MY_MESSAGES_ITEM, SPOILERS_ITEM,
-    QUOTES_ITEM, READS_MENU_ITEM, ADMIN_TOOLS_ITEM)
+    QUOTES_ITEM, READS_MENU_ITEM, ADMIN_TOOLS_ITEM, CHANNEL_NEWS_ITEM)
 
 private val ITEM_NUMBER_STORES = setOf(Opcode.IPUT, Opcode.IPUT_BYTE, Opcode.IPUT_SHORT, Opcode.IPUT_CHAR)
 

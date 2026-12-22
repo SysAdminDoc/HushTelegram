@@ -954,6 +954,13 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_CHANNEL_SHARE =
             new BooleanSetting("hushtelegram_hide_channel_share", FALSE);
 
+    /**
+     * Channels show the classic Join and Mute bottom bar instead of Telegram 13.4's News menu,
+     * keeping Add to News / Remove from News in the chat's three-dot menu.
+     */
+    public static final BooleanSetting CLASSIC_CHANNEL_BAR =
+            new BooleanSetting("hushtelegram_classic_channel_bar", FALSE);
+
     /** The Send as picture next to the message box is left out while you'd post as yourself. */
     public static final BooleanSetting HIDE_SEND_AS =
             new BooleanSetting("hushtelegram_hide_send_as", FALSE);
@@ -964,6 +971,13 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting HIDE_CONTACTS_TAB =
             new BooleanSetting("hushtelegram_hide_contacts_tab", FALSE, true);
+
+    /**
+     * Telegram 13.4's News tab leaves the bottom bar of the main screen and Chats returns to page 0,
+     * restoring Side menu swipes and the Calls tab option. A restart shows the change.
+     */
+    public static final BooleanSetting HIDE_NEWS_TAB =
+            new BooleanSetting("hushtelegram_hide_news_tab", FALSE, true);
 
     /**
      * The bar at the bottom of the main screen is shorter and only as wide as its tabs need. Each tab

@@ -2857,3 +2857,11 @@ Keep the search field showing	保持显示搜索栏
 The search field at the top of the chat list stays in place while you scroll, and so do the folder tabs under it. The story bar still folds away as you scroll.	滚动时，聊天列表顶部的搜索栏会留在原处，下面的文件夹标签页也一样。动态栏仍会随滚动收起.
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Hide Contacts tab that keeps the chat list's search field showing while the list scrolls
 keeping the search field showing	始终显示搜索栏
+Hide News tab	隐藏新闻标签页
+Removes the News tab from the bottom bar and puts Chats back first so swiping opens the side menu. Restart Telegram to see the change.	从底部导航栏移除新闻标签页，并将聊天放回第一位，以便滑动打开侧边菜单。重启 Telegram 以使更改生效.
+News tab	新闻标签页
+Classic channel bottom bar	经典频道底栏
+Shows the classic Join and Mute buttons at the bottom of channels instead of the News menu, with Add to News in the chat menu. A channel picks this up the next time you open it.	在频道底部显示经典的加入和静音按钮而不是新闻菜单，并在聊天菜单中保留添加到新闻选项。下次打开频道时生效.
+classic channel bottom bar	经典频道底栏
+Add to News	添加到新闻
+Remove from News	从新闻中移除

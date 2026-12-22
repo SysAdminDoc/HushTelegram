@@ -2856,3 +2856,11 @@ Keep the search field showing	Mantieni visibile il campo di ricerca
 The search field at the top of the chat list stays in place while you scroll, and so do the folder tabs under it. The story bar still folds away as you scroll.	Il campo di ricerca in cima alla lista chat resta al suo posto mentre scorri, come le schede delle cartelle sotto. La barra delle storie si chiude comunque durante lo scorrimento.
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Hide Contacts tab that keeps the chat list's search field showing while the list scrolls
 keeping the search field showing	il campo di ricerca sempre visibile
+Hide News tab	Nascondi scheda Notizie
+Removes the News tab from the bottom bar and puts Chats back first so swiping opens the side menu. Restart Telegram to see the change.	Rimuove la scheda Notizie dalla barra inferiore e rimette le Chat al primo posto, così lo scorrimento apre il menu laterale. Riavvia Telegram per vedere la modifica.
+News tab	la scheda Notizie
+Classic channel bottom bar	Barra inferiore classica dei canali
+Shows the classic Join and Mute buttons at the bottom of channels instead of the News menu, with Add to News in the chat menu. A channel picks this up the next time you open it.	Mostra i pulsanti classici Unisciti e Silenzia in fondo ai canali al posto del menu Notizie, mantenendo Aggiungi a Notizie nel menu della chat. Il canale lo applica alla prossima apertura.
+classic channel bottom bar	la barra inferiore classica dei canali
+Add to News	Aggiungi a Notizie
+Remove from News	Rimuovi da Notizie

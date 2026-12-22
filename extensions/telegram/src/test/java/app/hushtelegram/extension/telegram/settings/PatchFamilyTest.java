@@ -163,6 +163,7 @@ public class PatchFamilyTest {
         Settings.HIDE_CHANNEL_BUTTONS.resetToDefault();
         Settings.HIDE_CHANNEL_MUTE.resetToDefault();
         Settings.HIDE_CHANNEL_SHARE.resetToDefault();
+        Settings.CLASSIC_CHANNEL_BAR.resetToDefault();
         Settings.HIDE_EMOJI_STATUS.resetToDefault();
         Settings.MOVING_EMOJI_STATUS.resetToDefault();
         Settings.HIDE_KEYBOARD_FEATURED.resetToDefault();
@@ -252,12 +253,13 @@ public class PatchFamilyTest {
         PatchFamily bar = PatchFamily.HIDE_CHANNEL_BUTTONS;
         assertEquals("Hide channel bar buttons", bar.patchName);
         assertEquals("hideChannelButtons", bar.statusMethod);
-        assertEquals(Arrays.asList(Settings.HIDE_CHANNEL_BUTTONS, Settings.HIDE_CHANNEL_MUTE, Settings.HIDE_CHANNEL_SHARE),
-                bar.switches);
-        assertEquals(EnumSet.of(PatchFamily.Capability.HIDE_CHANNEL_MUTE, PatchFamily.Capability.HIDE_CHANNEL_SHARE),
-                bar.expectedCapabilities());
+        assertEquals(Arrays.asList(Settings.HIDE_CHANNEL_BUTTONS, Settings.HIDE_CHANNEL_MUTE, Settings.HIDE_CHANNEL_SHARE,
+                Settings.CLASSIC_CHANNEL_BAR), bar.switches);
+        assertEquals(EnumSet.of(PatchFamily.Capability.HIDE_CHANNEL_MUTE, PatchFamily.Capability.HIDE_CHANNEL_SHARE,
+                PatchFamily.Capability.CLASSIC_CHANNEL_BAR), bar.expectedCapabilities());
         assertEquals("hideChannelMute", PatchFamily.Capability.HIDE_CHANNEL_MUTE.statusMethod);
         assertEquals("hideChannelShare", PatchFamily.Capability.HIDE_CHANNEL_SHARE.statusMethod);
+        assertEquals("classicChannelBar", PatchFamily.Capability.CLASSIC_CHANNEL_BAR.statusMethod);
         PatchFamily sendAs = PatchFamily.HIDE_SEND_AS;
         assertEquals("Hide Send as button", sendAs.patchName);
         assertEquals("hideSendAs", sendAs.statusMethod);
@@ -276,6 +278,9 @@ public class PatchFamilyTest {
         // So is the share button switch, which a chat applies the next time it's opened.
         assertFalse(Settings.HIDE_CHANNEL_SHARE.defaultValue);
         assertFalse(Settings.HIDE_CHANNEL_SHARE.rebootApp);
+        // So is Classic channel bottom bar, which a channel applies the next time it's opened.
+        assertFalse(Settings.CLASSIC_CHANNEL_BAR.defaultValue);
+        assertFalse(Settings.CLASSIC_CHANNEL_BAR.rebootApp);
     }
 
     @Test
@@ -377,12 +382,13 @@ public class PatchFamilyTest {
         assertEquals("Hide Contacts tab", family.patchName);
         assertEquals("hideContactsTab", family.statusMethod);
         // The compact bar and the side menu start off too and work with or without the first.
-        assertEquals(Arrays.asList(Settings.HIDE_CONTACTS_TAB, Settings.COMPACT_TAB_BAR, Settings.SIDE_MENU,
+        assertEquals(Arrays.asList(Settings.HIDE_CONTACTS_TAB, Settings.HIDE_NEWS_TAB, Settings.COMPACT_TAB_BAR, Settings.SIDE_MENU,
                 Settings.HIDE_NEW_MESSAGE, Settings.BAR_OUTLINE, Settings.HIDE_DOWNLOADS_BUTTON,
                 Settings.ALWAYS_SHOW_DOWNLOADS_BUTTON, Settings.KEEP_SEARCH_FIELD), family.switches);
         for (BooleanSetting setting : family.switches) assertFalse(setting.key, setting.defaultValue);
         // Telegram builds the bar with the main screen, so a change to it shows after a restart.
         assertTrue(Settings.HIDE_CONTACTS_TAB.rebootApp);
+        assertTrue(Settings.HIDE_NEWS_TAB.rebootApp);
         assertTrue(Settings.COMPACT_TAB_BAR.rebootApp);
         // Each swipe reads the side menu's switch, so it needs none.
         assertFalse(Settings.SIDE_MENU.rebootApp);
@@ -395,10 +401,10 @@ public class PatchFamilyTest {
         assertFalse(Settings.ALWAYS_SHOW_DOWNLOADS_BUTTON.rebootApp);
         // The settings closing has the chat list move its top bar again, so the search field needs none either.
         assertFalse(Settings.KEEP_SEARCH_FIELD.rebootApp);
-        assertEquals(EnumSet.of(PatchFamily.Capability.COMPACT_TAB_BAR, PatchFamily.Capability.SIDE_MENU,
-                PatchFamily.Capability.HIDE_NEW_MESSAGE, PatchFamily.Capability.BAR_OUTLINE,
-                PatchFamily.Capability.HIDE_DOWNLOADS_BUTTON, PatchFamily.Capability.ALWAYS_SHOW_DOWNLOADS_BUTTON,
-                PatchFamily.Capability.KEEP_SEARCH_FIELD),
+        assertEquals(EnumSet.of(PatchFamily.Capability.HIDE_NEWS_TAB, PatchFamily.Capability.COMPACT_TAB_BAR,
+                PatchFamily.Capability.SIDE_MENU, PatchFamily.Capability.HIDE_NEW_MESSAGE,
+                PatchFamily.Capability.BAR_OUTLINE, PatchFamily.Capability.HIDE_DOWNLOADS_BUTTON,
+                PatchFamily.Capability.ALWAYS_SHOW_DOWNLOADS_BUTTON, PatchFamily.Capability.KEEP_SEARCH_FIELD),
                 family.expectedCapabilities());
         assertOnItsPage(family);
         // The bar sits under the chat list, beside its folder switches.

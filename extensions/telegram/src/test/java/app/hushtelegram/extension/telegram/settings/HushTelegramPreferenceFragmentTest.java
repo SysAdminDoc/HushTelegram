@@ -1139,6 +1139,11 @@ public class HushTelegramPreferenceFragmentTest {
                             + "picks this up the next time you open it.",
                     String.valueOf(page.findPreference(Settings.HIDE_CHANNEL_SHARE.key).getSummary()));
             assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_CHANNEL_SHARE.key)).isChecked());
+            assertEquals("Classic channel bottom bar", String.valueOf(page.findPreference(Settings.CLASSIC_CHANNEL_BAR.key).getTitle()));
+            assertEquals("Shows the classic Join and Mute buttons at the bottom of channels instead of the News menu, with "
+                            + "Add to News in the chat menu. A channel picks this up the next time you open it.",
+                    String.valueOf(page.findPreference(Settings.CLASSIC_CHANNEL_BAR.key).getSummary()));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.CLASSIC_CHANNEL_BAR.key)).isChecked());
             assertEquals("Hide emoji statuses", String.valueOf(page.findPreference(Settings.HIDE_EMOJI_STATUS.key).getTitle()));
             assertEquals("The emoji a Premium account puts next to its name goes away in chats, the chat list and "
                             + "profiles, and the Premium star shows instead. Your own status hides too but stays set for "
@@ -1174,6 +1179,11 @@ public class HushTelegramPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.HIDE_CONTACTS_TAB.key).getSummary()));
             // The main screen keeps its Contacts tab until the switch is turned on.
             assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_CONTACTS_TAB.key)).isChecked());
+            assertEquals("Hide News tab", String.valueOf(page.findPreference(Settings.HIDE_NEWS_TAB.key).getTitle()));
+            assertEquals("Removes the News tab from the bottom bar and puts Chats back first so swiping opens the side menu. "
+                            + "Restart Telegram to see the change.",
+                    String.valueOf(page.findPreference(Settings.HIDE_NEWS_TAB.key).getSummary()));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_NEWS_TAB.key)).isChecked());
             assertEquals("Compact bottom bar", String.valueOf(page.findPreference(Settings.COMPACT_TAB_BAR.key).getTitle()));
             assertEquals("The bar at the bottom of the main screen gets shorter and only as wide as its tabs need. The tabs "
                             + "keep their full height, so they're just as easy to tap. Restart Telegram to see the change.",

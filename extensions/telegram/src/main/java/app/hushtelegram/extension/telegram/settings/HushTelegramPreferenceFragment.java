@@ -860,6 +860,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     PatchFamily.HIDE_CONTACTS_TAB.coverageSummary(L10n.t("The Contacts tab leaves the bar at the bottom of the main screen, and "
                             + "swiping doesn't open its page either. The Calls or Settings tab stays as Telegram has it, and the chat "
                             + "list's new message button still opens your contacts. Restart Telegram to see the change."))));
+            if (PatchFamily.Capability.HIDE_NEWS_TAB.installed()) {
+                on(pages, PatchFamily.HIDE_CONTACTS_TAB).addPreference(toggle(context, Settings.HIDE_NEWS_TAB,
+                        L10n.t("Hide News tab"),
+                        L10n.t("Removes the News tab from the bottom bar and puts Chats back first so swiping opens the side menu. "
+                                + "Restart Telegram to see the change.")));
+            }
             if (PatchFamily.Capability.COMPACT_TAB_BAR.installed()) {
                 on(pages, PatchFamily.HIDE_CONTACTS_TAB).addPreference(toggle(context, Settings.COMPACT_TAB_BAR,
                         L10n.t("Compact bottom bar"),
@@ -1931,6 +1937,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Hide channel share button"), L10n.t("The round share button beside channel posts goes away, in the "
                                 + "channel and wherever a post is forwarded. A post's own menu still forwards it. Bots and Saved "
                                 + "Messages keep theirs. A chat picks this up the next time you open it.")));
+            }
+            if (PatchFamily.Capability.CLASSIC_CHANNEL_BAR.installed()) {
+                on(pages, PatchFamily.HIDE_CHANNEL_BUTTONS).addPreference(toggle(context, Settings.CLASSIC_CHANNEL_BAR,
+                        L10n.t("Classic channel bottom bar"), L10n.t("Shows the classic Join and Mute buttons at the bottom of "
+                                + "channels instead of the News menu, with Add to News in the chat menu. A channel picks this up "
+                                + "the next time you open it.")));
             }
         }
         if (build.contains(PatchFamily.HIDE_SEND_AS)) {

@@ -2853,3 +2853,11 @@ Keep the search field showing	Полето за търсене остава ви
 The search field at the top of the chat list stays in place while you scroll, and so do the folder tabs under it. The story bar still folds away as you scroll.	Полето за търсене най-горе в списъка с чатове остава на мястото си, докато превъртате, както и разделите на папките под него. Лентата с истории пак се прибира при превъртане.
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Hide Contacts tab that keeps the chat list's search field showing while the list scrolls
 keeping the search field showing	задържането на полето за търсене видимо
+Hide News tab	Скриване на раздела Новини
+Removes the News tab from the bottom bar and puts Chats back first so swiping opens the side menu. Restart Telegram to see the change.	Премахва раздела Новини от долната лента и връща Чатове на първо място, така че плъзгането отново отваря страничното меню. Рестартирайте Telegram, за да видите промяната.
+News tab	раздела Новини
+Classic channel bottom bar	Класическа долна лента за канали
+Shows the classic Join and Mute buttons at the bottom of channels instead of the News menu, with Add to News in the chat menu. A channel picks this up the next time you open it.	Показва класическите бутони Присъединяване и Заглушаване в долната част на каналите вместо менюто Новини, а Добавяне в Новини остава в менюто на чата. Каналът ще приложи това при следващото му отваряне.
+classic channel bottom bar	класическата долна лента за канали
+Add to News	Добавяне в Новини
+Remove from News	Премахване от Новини

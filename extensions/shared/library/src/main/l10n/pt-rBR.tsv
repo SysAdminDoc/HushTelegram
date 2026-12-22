@@ -2854,3 +2854,11 @@ Keep the search field showing	Manter o campo de busca visível
 The search field at the top of the chat list stays in place while you scroll, and so do the folder tabs under it. The story bar still folds away as you scroll.	O campo de busca no topo da lista de conversas fica no lugar enquanto você rola, assim como as abas de pastas logo abaixo. A barra de stories continua se recolhendo quando você rola.
 # context: Lowercase-start noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Hide Contacts tab that keeps the chat list's search field showing while the list scrolls
 keeping the search field showing	o campo de busca sempre visível
+Hide News tab	Ocultar a aba Notícias
+Removes the News tab from the bottom bar and puts Chats back first so swiping opens the side menu. Restart Telegram to see the change.	Remove a aba Notícias da barra inferior e coloca Conversas de volta em primeiro lugar para que deslizar abra o menu lateral. Reinicie o Telegram para ver a mudança.
+News tab	a aba Notícias
+Classic channel bottom bar	Barra inferior clássica de canais
+Shows the classic Join and Mute buttons at the bottom of channels instead of the News menu, with Add to News in the chat menu. A channel picks this up the next time you open it.	Mostra os botões clássicos Entrar e Silenciar na parte inferior dos canais em vez do menu Notícias, com Adicionar às Notícias no menu do chat. O canal aplica isso na próxima vez que você abri-lo.
+classic channel bottom bar	a barra inferior clássica de canais
+Add to News	Adicionar às Notícias
+Remove from News	Remover das Notícias
