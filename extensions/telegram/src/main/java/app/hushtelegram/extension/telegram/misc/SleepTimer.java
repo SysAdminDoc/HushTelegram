@@ -5,7 +5,6 @@
 package app.hushtelegram.extension.telegram.misc;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -114,7 +113,7 @@ public final class SleepTimer {
         for (int minutes : MINUTES) rows.add(L10n.f("%d minutes", minutes));
         rows.add(L10n.t("End of this track"));
         if (armed()) rows.add(L10n.t("Turn off timer"));
-        new AlertDialog.Builder(activity)
+        Utils.dialogBuilder(activity)
                 .setTitle(title())
                 .setItems(rows.toArray(new CharSequence[0]), (shown, which) -> chosen(which))
                 .setNegativeButton(L10n.t("Cancel"), null)

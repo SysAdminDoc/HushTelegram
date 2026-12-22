@@ -5,7 +5,6 @@
 package app.hushtelegram.extension.telegram.misc;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 
 import java.lang.reflect.Method;
@@ -186,7 +185,7 @@ public final class DeleteMine {
 
     private static void ask(Activity activity, String title, int total, Job job) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
-        new AlertDialog.Builder(activity)
+        Utils.dialogBuilder(activity)
                 .setTitle(L10n.t("Delete my messages here"))
                 .setMessage(L10n.f("Your messages in %1$s: %2$d. They're deleted for everyone, in all of its topics, and nobody can bring them back.",
                         L10n.isolate(title), total))

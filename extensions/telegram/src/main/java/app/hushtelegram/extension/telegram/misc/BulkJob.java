@@ -156,7 +156,7 @@ final class BulkJob implements Runnable {
         if (showing()) return;
         Activity activity = activity(context);
         if (activity == null || activity.isFinishing()) return;
-        window = new AlertDialog.Builder(activity)
+        window = Utils.dialogBuilder(activity)
                 .setTitle(title)
                 .setMessage(progress())
                 .setPositiveButton(L10n.t("Stop"), (shown, which) -> stop())

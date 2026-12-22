@@ -30,6 +30,7 @@ Every HushTelegram release, newest first.
 * **Telegram:** When a reply quotes only a part of what someone wrote, that part is now left out too if you've blocked them or ignore them in that group. Until now it stayed, and only a reply to the whole message lost its quote. Needs **Hide blocked users in groups** or the ignore list for groups on.
 * **Telegram:** Block someone, or ignore them in a group, and what they wrote leaves the group you have open right away. It used to stay on screen until you opened the group again. Nothing is deleted. Needs **Hide blocked users in groups** or the ignore list for groups on.
 * **Telegram:** Forwarding rules name a chat you later hid or left. It used to show as a bare number. With the hidden chats behind your passcode, a rule says "A hidden chat" instead of naming it.
+* **Telegram:** The lists that open from a chat follow Telegram's colors now. The admin list and its questions, the Text direction choices, your downloads and a video's audio tracks came up white over a dark Telegram. (#71)
 * **Telegram:** Picking or removing a background picture, chat list banner or font tells you when it couldn't be saved. It used to say it worked either way.
 * **Telegram:** The **Folders to keep in shared storage** row reads right when you tick a single folder.
 * **Telegram:** Export settings now names everything the file leaves out. Your forwarding rules, tracked people, picked chats, pictures, font file, recordings folder and assistant setup stay on this phone, and the row only used to mention some of that.

@@ -5,7 +5,6 @@
 package app.hushtelegram.extension.telegram.misc;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -171,7 +170,7 @@ public final class UnblockAll {
 
     private static void ask(Activity activity, int total, Job job) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
-        new AlertDialog.Builder(activity)
+        Utils.dialogBuilder(activity)
                 .setTitle(L10n.t("Unblock all"))
                 .setMessage(L10n.f("Blocked now: %1$d. They're unblocked one at a time. To block them again, you'd have to add each one yourself.", total))
                 .setPositiveButton(L10n.t("Unblock"), (shown, which) -> {

@@ -5,7 +5,6 @@
 package app.hushtelegram.extension.telegram.misc;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.os.SystemClock;
 import android.view.View;
@@ -592,7 +591,7 @@ public final class IgnoredUsers {
         }
         String[] rows = new String[people.size()];
         for (int i = 0; i < rows.length; i++) rows[i] = people.get(i).label;
-        new AlertDialog.Builder(activity)
+        Utils.dialogBuilder(activity)
                 .setTitle(L10n.t("Tap someone to stop ignoring them"))
                 .setItems(rows, (shown, which) -> {
                     if (!SettingsLock.refuses()) Utils.showToastShort(remove(people.get(which)));
