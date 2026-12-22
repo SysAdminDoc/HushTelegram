@@ -4413,6 +4413,79 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Change my voice in calls (#132) starts off after the recording rows, with the voice and its
+     * pitch under it. Each row says what's picked and lists its choices, and a pick saves at once.
+     * A build without the hook has none of the three.
+     */
+    @Test
+    public void theCallVoiceRowsStartOffAndPickTheVoiceAndItsPitch() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.DISABLE_CALL_DEBUG);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            List<Preference> rows = new ArrayList<>();
+            collect(page.getPreferenceScreen(), rows);
+            int toggle = indexOfKey(rows, Settings.CALL_VOICE_CHANGER.key);
+            assertEquals(indexOfKey(rows, Settings.RECORD_CALLS_NOTIFY.key) + 1, toggle);
+            SwitchPreference change = (SwitchPreference) rows.get(toggle);
+            assertEquals("Change my voice in calls", String.valueOf(change.getTitle()));
+            assertEquals("Everyone else in calls, voice chats and live streams hears you in the voice below. Turn this on before you join. "
+                    + "The voice chat menu has a row that turns it off for that call.", String.valueOf(change.getSummary()));
+            assertFalse(change.isChecked());
+            Preference voice = rows.get(toggle + 1);
+            assertEquals(HushTelegramPreferenceFragment.CALL_VOICE_ROW, voice.getKey());
+            assertEquals("Voice in calls", String.valueOf(voice.getTitle()));
+            assertEquals("Man", String.valueOf(voice.getSummary()));
+            assertFalse(voice.isPersistent());
+            Preference pitch = rows.get(toggle + 2);
+            assertEquals(HushTelegramPreferenceFragment.CALL_PITCH_ROW, pitch.getKey());
+            assertEquals("Pitch in calls", String.valueOf(pitch.getTitle()));
+            assertEquals("The voice's own pitch", String.valueOf(pitch.getSummary()));
+            assertFalse(pitch.isPersistent());
+
+            AlertDialog list = dialogOf(voice);
+            assertEquals("Voice in calls", String.valueOf(shadowOf(list).getTitle()));
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < list.getListView().getCount(); i++) {
+                labels.add(String.valueOf(list.getListView().getAdapter().getItem(i)));
+            }
+            assertEquals(Arrays.asList("Baby", "Woman", "Man", "Horror movie", "Robot"), labels);
+            assertEquals(2, list.getListView().getCheckedItemPosition());
+            shadowOf(list).clickOnItem(4);
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals("robot", Settings.CALL_VOICE.get());
+            assertEquals("Robot", String.valueOf(voice.getSummary()));
+            // The voice for messages is its own setting.
+            assertEquals("", Settings.VOICE_CHANGER.get());
+
+            list = dialogOf(pitch);
+            labels.clear();
+            for (int i = 0; i < list.getListView().getCount(); i++) {
+                labels.add(String.valueOf(list.getListView().getAdapter().getItem(i)));
+            }
+            assertEquals(Arrays.asList("Higher by 6", "Higher by 5", "Higher by 4", "Higher by 3", "Higher by 2", "Higher by 1",
+                    "The voice's own pitch", "Lower by 1", "Lower by 2", "Lower by 3", "Lower by 4", "Lower by 5", "Lower by 6"), labels);
+            assertEquals(6, list.getListView().getCheckedItemPosition());
+            shadowOf(list).clickOnItem(8);
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals(-2, (int) Settings.CALL_VOICE_PITCH.get());
+            assertEquals("Lower by 2", String.valueOf(pitch.getSummary()));
+        } finally {
+            Settings.CALL_VOICE.resetToDefault();
+            Settings.CALL_VOICE_PITCH.resetToDefault();
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CALL_RECORDING, PatchFamily.Capability.CALL_RECORD_BUTTON);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNotNull(page.findPreference(Settings.RECORD_CALLS.key));
+            assertNull(page.findPreference(Settings.CALL_VOICE_CHANGER.key));
+            assertNull(page.findPreference(HushTelegramPreferenceFragment.CALL_VOICE_ROW));
+            assertNull(page.findPreference(HushTelegramPreferenceFragment.CALL_PITCH_ROW));
+        }
+    }
+
+    /**
      * Record calls has three rows under it (#72): which calls it saves, the chats picked for it
      * when that's chosen, and how long recordings stay. Picking chats needs Hide picked chats'
      * hooks, so a build without them offers three choices and no chats row.

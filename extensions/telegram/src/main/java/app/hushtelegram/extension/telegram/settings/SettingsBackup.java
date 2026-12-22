@@ -44,6 +44,7 @@ import app.hushtelegram.extension.shared.settings.IntegerSetting;
 import app.hushtelegram.extension.shared.settings.Setting;
 import app.hushtelegram.extension.shared.settings.SettingsJson;
 import app.hushtelegram.extension.shared.settings.StringSetting;
+import app.hushtelegram.extension.telegram.misc.CallVoice;
 import app.hushtelegram.extension.telegram.misc.ChatListAvatar;
 import app.hushtelegram.extension.telegram.misc.Bookmarks;
 import app.hushtelegram.extension.telegram.misc.ChatListBanner;
@@ -345,6 +346,7 @@ public final class SettingsBackup {
             Settings.RECORD_CALLS,
             Settings.RECORD_CALL_BUTTON,
             Settings.RECORD_CALLS_NOTIFY,
+            Settings.CALL_VOICE_CHANGER,
             Settings.RECORD_CALLS_OPUS,
             Settings.DISABLE_DRAFT_PREVIEWS,
             Settings.LOCAL_DRAFTS,
@@ -393,19 +395,19 @@ public final class SettingsBackup {
      * recordings stay, the chat list's avatar size, how much the picture behind the lists is
      * dimmed, how many days kept deleted messages stay, the sticker panel's size, the chat list
      * banner's opacity and picture zoom, how far a double tap skips a video, how many recent
-     * stickers the panel shows and the cache size limit. A build from before them counts the name
-     * as unknown and leaves it out.
+     * stickers the panel shows, the cache size limit and the pitch in calls. A build from before
+     * them counts the name as unknown and leaves it out.
      */
     static final List<IntegerSetting> NUMBERS = Arrays.asList(Settings.STICKER_SIZE, Settings.RECORD_CALLS_KEEP_DAYS,
             Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE,
             Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM, Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS,
-            Settings.CACHE_SIZE_LIMIT);
+            Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH);
 
     /**
      * The short texts a file carries as they're saved: the emoji beside the chat list's title, the
      * gallery folder choice, the translation language, the folder icon pack, the name of Telegram's
-     * own folder, the kinds What to copy leaves out, which calls Record calls saves, the text shown
-     * in place of Telegram's name, the link preview rules, the chats kept after you were removed
+     * own folder, the kinds What to copy leaves out, which calls Record calls saves, the voice in
+     * calls, the text shown in place of Telegram's name, the link preview rules, the chats kept after you were removed
      * from them, the chat list banner's choice (never its picture) and the names given on this
      * phone, the ignore list and the stickers and sources picked to hide. A build from before them
      * counts the name as unknown and leaves it out.
@@ -416,7 +418,7 @@ public final class SettingsBackup {
             Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS,
             Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT,
             Settings.REACTION_CHATS_LEFT_OUT,
-            Settings.READ_AS_TEXT_LANGUAGE);
+            Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE);
 
     /**
      * The longest text a file may hold. The longest this class writes is a full ignore list for
@@ -942,6 +944,7 @@ public final class SettingsBackup {
         if (setting == Settings.CHAT_LIST_BANNER_OPACITY) return ChatListBanner.opacityOffered(value);
         if (setting == Settings.CHAT_LIST_BANNER_ZOOM) return ChatListBanner.zoomOffered(value);
         if (setting == Settings.VIDEO_SEEK_SECONDS) return VideoSeek.CHOICES.contains(value);
+        if (setting == Settings.CALL_VOICE_PITCH) return value >= CallVoice.LOWEST && value <= CallVoice.HIGHEST;
         return setting == Settings.STICKER_SIZE && StickerSize.percent(value) == value;
     }
 
@@ -961,6 +964,7 @@ public final class SettingsBackup {
         if (setting == Settings.KEPT_REMOVED_CHATS) return KeepRemoved.allowed(value);
         if (setting == Settings.CHAT_LIST_BANNER) return ChatListBanner.allowed(value);
         if (setting == Settings.VOICE_CHANGER) return VoiceChanger.PRESETS.contains(value);
+        if (setting == Settings.CALL_VOICE) return CallVoice.voices().contains(value);
         if (setting == Settings.LOCAL_NAME_LIST) return LocalNames.allowed(value);
         if (setting == Settings.IGNORED_USERS) return IgnoredUsers.allowed(value);
         if (setting == Settings.IGNORED_IN_GROUPS) return IgnoredUsers.allowedInGroups(value);

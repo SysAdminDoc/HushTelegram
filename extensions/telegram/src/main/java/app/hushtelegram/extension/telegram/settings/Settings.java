@@ -1740,6 +1740,22 @@ public class Settings extends BaseSettings {
     public static final StringSetting RECORD_CALLS_FOLDER =
             new StringSetting("hushtelegram_record_calls_folder", "", false, false);
 
+    /**
+     * What you say in calls, voice chats and live streams goes out in {@link #CALL_VOICE} (#132).
+     * Read on every block of microphone audio, so turning it off gives the call your own voice
+     * back at once. Off by default.
+     */
+    public static final BooleanSetting CALL_VOICE_CHANGER =
+            new BooleanSetting("hushtelegram_call_voice_changer", FALSE);
+
+    /** The voice for calls, one of {@link app.hushtelegram.extension.telegram.misc.CallVoice#voices}. */
+    public static final StringSetting CALL_VOICE =
+            new StringSetting("hushtelegram_call_voice", "man");
+
+    /** Semitones on top of the call voice's own pitch, below zero for a lower one. */
+    public static final IntegerSetting CALL_VOICE_PITCH =
+            new IntegerSetting("hushtelegram_call_voice_pitch", 0).withRange(-6, 6);
+
     /** Link previews for unsent messages only; sent messages and received previews stay stock. */
     public static final BooleanSetting DISABLE_DRAFT_PREVIEWS =
             new BooleanSetting("hushtelegram_disable_draft_previews", FALSE);

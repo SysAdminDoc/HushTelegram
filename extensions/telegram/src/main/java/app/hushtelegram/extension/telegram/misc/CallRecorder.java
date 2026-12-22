@@ -49,7 +49,7 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  * record button's pause keeps the file open but leaves out what's said until it's resumed (#72).
  *
  * <p>Telegram's server can also have calls use the phone's native audio (OpenSL ES), where no
- * audio passes through Java and there'd be nothing to record. While recording is wanted,
+ * audio passes through Java and there'd be nothing to record or change. While either is wanted,
  * {@link #audioDevice} keeps the call on Android's own audio, Telegram's other way of doing it.
  */
 public final class CallRecorder {
@@ -89,7 +89,7 @@ public final class CallRecorder {
     static final long SHORTEST = CallMixer.RATE;
     /** A record button tap that no call audio follows, a call never answered, lapses after this long. */
     static final long UNANSWERED_MS = 120_000;
-    private static final long NEVER = Long.MIN_VALUE;
+    static final long NEVER = Long.MIN_VALUE;
     private static final long DAY_MS = 24L * 60 * 60 * 1000;
 
     /** The encoder a call writes to: {@link CallAac} on a phone. */
@@ -173,8 +173,8 @@ public final class CallRecorder {
 
     /**
      * Telegram's choice of audio for the call it's about to start, {@link #JAVA_DEVICE} or
-     * {@link #NATIVE_DEVICE}: the native one becomes Android's own while a call could be recorded,
-     * and any other answer goes back as it came.
+     * {@link #NATIVE_DEVICE}: the native one becomes Android's own while a call could be recorded or
+     * have its voice changed, and any other answer goes back as it came.
      */
     public static int audioDevice(int mode) {
         HookStatus.invoked(FAMILY);
@@ -190,16 +190,18 @@ public final class CallRecorder {
 
     /** Whether anything here has to see the call's audio. */
     private static boolean needsAudio() {
-        return Settings.RECORD_CALLS.get() || Settings.RECORD_CALL_BUTTON.get();
+        return Settings.RECORD_CALLS.get() || Settings.RECORD_CALL_BUTTON.get() || Settings.CALL_VOICE_CHANGER.get();
     }
 
     /** The newer engine's microphone block, before WebRTC takes it. [bytes] were read from the start of [buffer]. */
     public static void modernRecorded(@Nullable AudioRecord record, @Nullable ByteBuffer buffer, int bytes) {
+        CallVoice.change(record, buffer, bytes);
         if (taking()) recorded(NEWER_MIC, record, buffer, bytes);
     }
 
     /** The older engine's microphone block, after any mute or device audio has been put in it. */
     public static void legacyRecorded(@Nullable AudioRecord record, @Nullable ByteBuffer buffer, int bytes) {
+        CallVoice.change(record, buffer, bytes);
         if (taking()) recorded(OLDER_MIC, record, buffer, bytes);
     }
 
@@ -223,12 +225,18 @@ public final class CallRecorder {
             if (!Utils.settingsReady()) return false;
             long now = clock.getAsLong();
             boolean taken = recording(now);
+            CallVoice.leftAlone(now);
             heardAt = now;
             return taken;
         } catch (Throwable failure) {
             HookStatus.threw(FAMILY, "record calls switch read", failure);
             return false;
         }
+    }
+
+    /** When call audio last came by, either side's, or {@link #NEVER}. */
+    static long heardAt() {
+        return heardAt;
     }
 
     /**

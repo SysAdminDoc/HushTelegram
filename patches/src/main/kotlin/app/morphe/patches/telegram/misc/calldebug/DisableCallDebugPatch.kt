@@ -71,6 +71,7 @@ val disableCallDebugPatch = bytecodePatch(
         requireStatusMethod("callLogUpload")
         requireStatusMethod("callRecording")
         requireStatusMethod("callRecordButton")
+        requireStatusMethod("callVoiceChanger")
         for (engine in CallAudioEngine.entries) {
             controlHook(CALL_RECORDER, engine.recorded, CALL_RECORDER_RECORDED, "V")
             controlHook(CALL_RECORDER, engine.played, CALL_RECORDER_PLAYED, "V")
@@ -78,6 +79,8 @@ val disableCallDebugPatch = bytecodePatch(
         controlHook(CALL_RECORDER, "audioDevice", listOf("I"), "I")
         controlHook(CALL_RECORD_BUTTON, "attach", listOf(VIEW), "V")
         controlHook(CALL_RECORD_BUTTON, "attachRow", listOf(VIEW), "V")
+        controlHook(CALL_VOICE_ROW, "menu", listOf("Ljava/lang/Object;", "I"), "V")
+        controlHook(CALL_VOICE_ROW, "tapped", listOf("I"), "V")
         // Every gate, original return and borrowed register is checked before the first edit.
         val hooks = resolveCallDebugHooks()
         // Call recording is an extra: an engine that can't be tapped is left out with a warning.
@@ -85,6 +88,7 @@ val disableCallDebugPatch = bytecodePatch(
         val device = resolveCallAudioDevice()
         val button = resolveCallRecordButton()
         val voiceChat = resolveVoiceChatRecordButton()
+        val voiceMenu = resolveCallVoiceMenu()
         for ((target, hook) in hooks) {
             hook.method.addInstructionsAtControlFlowLabel(hook.index, hook.code,
                 ExternalLabel("hush_done", hook.method.getInstruction(hook.finish)))
@@ -100,9 +104,11 @@ val disableCallDebugPatch = bytecodePatch(
         }
         if (audio.taps.isNotEmpty()) {
             enableCapability("callRecording")
+            // The voice changer works on the microphone's block, right where the recorder takes it.
+            enableCapability("callVoiceChanger")
             applyCallAudioDevice(device)
             device.missing?.let { why ->
-                patchLog.warning("$PATCH: $why. The patch goes on without call recording on phones Telegram gives native call audio.")
+                patchLog.warning("$PATCH: $why. The patch goes on without call recording and the voice changer on phones Telegram gives native call audio.")
             }
             // The record buttons only make sense with audio to record. One switch covers both screens.
             val onCalls = applyCallRecordButton(button)
@@ -113,6 +119,10 @@ val disableCallDebugPatch = bytecodePatch(
             }
             voiceChat.missing?.let { why ->
                 patchLog.warning("$PATCH: $why. The patch goes on without the record button on voice chats and live streams.")
+            }
+            applyCallVoiceMenu(voiceMenu)
+            voiceMenu.missing?.let { why ->
+                patchLog.warning("$PATCH: $why. The patch goes on without the voice changer's row in the voice chat menu.")
             }
         }
         enableStatus("disableCallDebug")

@@ -1004,7 +1004,7 @@ public class PatchFamilyTest {
         assertEquals("disableCallDebug", family.statusMethod);
         // Record calls (#39) starts off and is read on every block of call audio, so no restart is needed.
         assertEquals(Arrays.asList(Settings.DISABLE_CALL_DEBUG, Settings.RECORD_CALLS, Settings.RECORD_CALL_BUTTON,
-                Settings.RECORD_CALLS_NOTIFY, Settings.RECORD_CALLS_OPUS), family.switches);
+                Settings.RECORD_CALLS_NOTIFY, Settings.CALL_VOICE_CHANGER, Settings.RECORD_CALLS_OPUS), family.switches);
         assertTrue(Settings.DISABLE_CALL_DEBUG.defaultValue);
         assertFalse(Settings.RECORD_CALLS.defaultValue);
         assertFalse(Settings.RECORD_CALLS.rebootApp);
@@ -1014,15 +1014,22 @@ public class PatchFamilyTest {
         assertFalse(Settings.RECORD_CALLS_NOTIFY.rebootApp);
         assertFalse(Settings.RECORD_CALLS_OPUS.defaultValue);
         assertFalse(Settings.RECORD_CALLS_OPUS.rebootApp);
+        // Change my voice in calls (#132) starts off too, and is read on every block.
+        assertFalse(Settings.CALL_VOICE_CHANGER.defaultValue);
+        assertFalse(Settings.CALL_VOICE_CHANGER.rebootApp);
+        assertEquals("man", Settings.CALL_VOICE.defaultValue);
+        assertEquals(0, (int) Settings.CALL_VOICE_PITCH.defaultValue);
         assertEquals(EnumSet.of(PatchFamily.Capability.CALL_DEBUG_UPLOAD, PatchFamily.Capability.CALL_LOG_FILE_UPLOAD,
                         PatchFamily.Capability.CALL_LOG_UPLOAD, PatchFamily.Capability.CALL_RECORDING,
-                        PatchFamily.Capability.CALL_RECORD_BUTTON),
+                        PatchFamily.Capability.CALL_RECORD_BUTTON, PatchFamily.Capability.CALL_VOICE_CHANGER),
                 family.expectedCapabilities());
         assertEquals("callRecording", PatchFamily.Capability.CALL_RECORDING.statusMethod);
         // A build without the recording taps keeps the diagnostics switch's description, it only loses the row.
         assertTrue(PatchFamily.Capability.CALL_RECORDING.rowOnly);
         assertEquals("callRecordButton", PatchFamily.Capability.CALL_RECORD_BUTTON.statusMethod);
         assertTrue(PatchFamily.Capability.CALL_RECORD_BUTTON.rowOnly);
+        assertEquals("callVoiceChanger", PatchFamily.Capability.CALL_VOICE_CHANGER.statusMethod);
+        assertTrue(PatchFamily.Capability.CALL_VOICE_CHANGER.rowOnly);
         PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CALL_DEBUG_UPLOAD,
                 PatchFamily.Capability.CALL_LOG_FILE_UPLOAD, PatchFamily.Capability.CALL_LOG_UPLOAD);
         assertEquals("complete", family.coverageSummary("complete"));

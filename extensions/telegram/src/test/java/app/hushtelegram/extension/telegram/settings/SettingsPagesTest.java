@@ -379,6 +379,9 @@ public class SettingsPagesTest {
         picks.put(Settings.RECORD_CALLS_KEEP_DAYS, () -> Settings.RECORD_CALLS_KEEP_DAYS.save(30));
         picks.put(Settings.VOICE_CHANGER, () -> Settings.VOICE_CHANGER.save(
                 app.hushtelegram.extension.telegram.misc.VoiceChanger.PRESETS.get(1)));
+        picks.put(Settings.CALL_VOICE, () -> Settings.CALL_VOICE.save(
+                app.hushtelegram.extension.telegram.misc.CallVoice.voices().get(0)));
+        picks.put(Settings.CALL_VOICE_PITCH, () -> Settings.CALL_VOICE_PITCH.save(2));
         picks.put(Settings.VIDEO_SEEK_SECONDS, () -> Settings.VIDEO_SEEK_SECONDS.save(30));
         picks.put(Settings.TRANSLATE_TARGET, () -> Settings.TRANSLATE_TARGET.save("de"));
         picks.put(Settings.LIST_BACKGROUND_DIM, () -> Settings.LIST_BACKGROUND_DIM.save(60));

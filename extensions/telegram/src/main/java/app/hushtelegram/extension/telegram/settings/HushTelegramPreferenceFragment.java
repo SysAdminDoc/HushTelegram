@@ -68,6 +68,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
@@ -92,6 +93,7 @@ import app.hushtelegram.extension.telegram.misc.AccountGuard;
 import app.hushtelegram.extension.telegram.misc.Accounts;
 import app.hushtelegram.extension.telegram.misc.AutoForwarding;
 import app.hushtelegram.extension.telegram.misc.CallRecorder;
+import app.hushtelegram.extension.telegram.misc.CallVoice;
 import app.hushtelegram.extension.telegram.misc.ChatListAvatar;
 import app.hushtelegram.extension.telegram.misc.ChatListBanner;
 import app.hushtelegram.extension.telegram.misc.AdminFolder;
@@ -209,6 +211,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String RECORD_CHATS_ROW = "action_record_chats";
     /** The Keep recordings row's key. The days are saved under {@link Settings#RECORD_CALLS_KEEP_DAYS}. */
     static final String RECORD_KEEP_ROW = "action_record_calls_keep";
+    /** The Voice in calls and Pitch in calls rows' keys, saved under {@link Settings#CALL_VOICE} and {@link Settings#CALL_VOICE_PITCH}. */
+    static final String CALL_VOICE_ROW = "action_call_voice";
+    static final String CALL_PITCH_ROW = "action_call_voice_pitch";
     static final String VIDEO_SEEK_ROW = "action_video_seek";
     /** The Recordings folder row's key. The folder is saved under {@link Settings#RECORD_CALLS_FOLDER}. */
     static final String RECORD_FOLDER_ROW = "action_record_calls_folder";
@@ -492,6 +497,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (voiceChanger != null) voiceChanger.setSummary(voiceChangerLabel(Settings.VOICE_CHANGER.get()));
         Preference recordKeep = findPreference(RECORD_KEEP_ROW);
         if (recordKeep != null) recordKeep.setSummary(recordKeepLabel(Settings.RECORD_CALLS_KEEP_DAYS.get()));
+        Preference callVoice = findPreference(CALL_VOICE_ROW);
+        if (callVoice != null) callVoice.setSummary(callVoiceLabel(Settings.CALL_VOICE.get()));
+        Preference callPitch = findPreference(CALL_PITCH_ROW);
+        if (callPitch != null) callPitch.setSummary(callPitchLabel(Settings.CALL_VOICE_PITCH.get()));
         Preference videoSeek = findPreference(VIDEO_SEEK_ROW);
         if (videoSeek != null) videoSeek.setSummary(videoSeekSummary(Settings.VIDEO_SEEK_SECONDS.get()));
         Preference keptDays = findPreference(KEPT_DAYS_ROW);
@@ -2279,6 +2288,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     privacy.addPreference(toggle(context, Settings.RECORD_CALLS_NOTIFY, L10n.t("Notify when a call is saved"),
                             L10n.t("A tap on the notification plays the recording. Its buttons share it or send it to your Saved Messages.")));
                 }
+                if (PatchFamily.Capability.CALL_VOICE_CHANGER.installed()) {
+                    privacy.addPreference(toggle(context, Settings.CALL_VOICE_CHANGER, L10n.t("Change my voice in calls"),
+                            L10n.t("Everyone else in calls, voice chats and live streams hears you in the voice below. Turn this on "
+                                    + "before you join. The voice chat menu has a row that turns it off for that call.")));
+                    privacy.addPreference(callVoiceRow(context));
+                    privacy.addPreference(callPitchRow(context));
+                }
             }
             if (build.contains(PatchFamily.DISABLE_DRAFT_PREVIEWS)) {
                 privacy.addPreference(toggle(context, Settings.DISABLE_DRAFT_PREVIEWS, L10n.t("No previews before sending"),
@@ -2777,6 +2793,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         choices.put(RECORD_WHICH_ROW, Settings.RECORD_CALLS_WHICH);
         choices.put(RECORD_KEEP_ROW, Settings.RECORD_CALLS_KEEP_DAYS);
         choices.put(VOICE_CHANGER_ROW, Settings.VOICE_CHANGER);
+        choices.put(CALL_VOICE_ROW, Settings.CALL_VOICE);
+        choices.put(CALL_PITCH_ROW, Settings.CALL_VOICE_PITCH);
         choices.put(VIDEO_SEEK_ROW, Settings.VIDEO_SEEK_SECONDS);
         choices.put(TranslateTargetPicker.KEY, Settings.TRANSLATE_TARGET);
         choices.put(LIST_BACKGROUND_ROW, Settings.LIST_BACKGROUND_DIM);
@@ -4590,6 +4608,71 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             case "robot": return L10n.t("Robot");
             default: return L10n.t("Off");
         }
+    }
+
+    /** The voice for calls (#132): the row names it, and a tap lists the voice changer's voices. */
+    private Preference callVoiceRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(CALL_VOICE_ROW);
+        row.setTitle(L10n.t("Voice in calls"));
+        row.setPersistent(false);
+        row.setSummary(callVoiceLabel(Settings.CALL_VOICE.get()));
+        row.setOnPreferenceClickListener(p -> {
+            List<String> voices = CallVoice.voices();
+            pickForCalls(context, p, HushTelegramPreferenceFragment::callVoiceLabel, voices,
+                    () -> CallVoice.normalized(Settings.CALL_VOICE.get()), Settings.CALL_VOICE::saveCommitted);
+            return true;
+        });
+        return row;
+    }
+
+    /** How much higher or lower than its own pitch the voice in calls is (#132). */
+    private Preference callPitchRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(CALL_PITCH_ROW);
+        row.setTitle(L10n.t("Pitch in calls"));
+        row.setPersistent(false);
+        row.setSummary(callPitchLabel(Settings.CALL_VOICE_PITCH.get()));
+        row.setOnPreferenceClickListener(p -> {
+            List<Integer> steps = new ArrayList<>();
+            for (int step = CallVoice.HIGHEST; step >= CallVoice.LOWEST; step--) steps.add(step);
+            pickForCalls(context, p, HushTelegramPreferenceFragment::callPitchLabel, steps,
+                    Settings.CALL_VOICE_PITCH::get, Settings.CALL_VOICE_PITCH::saveCommitted);
+            return true;
+        });
+        return row;
+    }
+
+    /** [choices] with the saved one checked, saved and closed the way Calls to record is. */
+    private <T> void pickForCalls(Context context, Preference row, Function<T, String> label, List<T> choices, Supplier<T> saved, Predicate<T> save) {
+        if (SettingsLock.refuses()) return;
+        CharSequence[] labels = new CharSequence[choices.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = label.apply(choices.get(i));
+        show(new AlertDialog.Builder(context)
+                .setTitle(row.getTitle())
+                .setSingleChoiceItems(labels, choices.indexOf(saved.get()), (dialog, which) -> {
+                    boolean started = save((AlertDialog) dialog, () -> save.test(choices.get(which)), landed -> {
+                        if (landed) {
+                            row.setSummary(label.apply(saved.get()));
+                            dialog.dismiss();
+                        } else {
+                            checkSaved((AlertDialog) dialog, choices.indexOf(saved.get()));
+                            Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+                        }
+                    });
+                    if (!started) checkSaved((AlertDialog) dialog, choices.indexOf(saved.get()));
+                })
+                .setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    /** What the voice for calls is called, in settings and in the voice chat menu. */
+    public static String callVoiceLabel(String voice) {
+        return voiceChangerLabel(CallVoice.normalized(voice));
+    }
+
+    static String callPitchLabel(int steps) {
+        if (steps == 0) return L10n.t("The voice's own pitch");
+        return steps > 0 ? L10n.f("Higher by %1$d", steps) : L10n.f("Lower by %1$d", -steps);
     }
 
     private static void checkSaved(AlertDialog dialog, int position) {

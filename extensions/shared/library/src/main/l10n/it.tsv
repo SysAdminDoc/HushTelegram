@@ -2235,6 +2235,30 @@ Internal storage	Memoria interna
 Save recordings as Opus	Salva le registrazioni come Opus
 Files about half the size, ending in .ogg. Some older players can't open them.	File grandi circa la metà, con estensione .ogg. Alcuni lettori più vecchi non riescono ad aprirli.
 Notify when a call is saved	Avvisa quando viene salvata una chiamata
+# context: A switch among the call settings. While it's on, what you say in calls, voice chats and live streams goes out in another voice, picked in the row below
+Change my voice in calls	Cambia la mia voce nelle chiamate
+# context: Description of the switch Change my voice in calls. The voice below is the row Voice in calls. The voice chat menu is Telegram's three-dot menu on the voice chat screen
+Everyone else in calls, voice chats and live streams hears you in the voice below. Turn this on before you join. The voice chat menu has a row that turns it off for that call.	Gli altri nelle chiamate, nelle chat vocali e nei live streaming ti sentono con la voce qui sotto. Attivalo prima di partecipare. Il menu della chat vocale ha una riga che lo disattiva per quella chiamata.
+# context: A row under Change my voice in calls. It names the voice, such as Woman or Robot, and a tap lists the voices. Also that list's title
+Voice in calls	Voce nelle chiamate
+# context: A row under Voice in calls. It says how much higher or lower the chosen voice is made, and a tap lists the choices. Also that list's title
+Pitch in calls	Tonalità nelle chiamate
+# context: A choice in the Pitch in calls list, between the higher and the lower ones: the chosen voice as it is
+The voice's own pitch	La tonalità propria della voce
+# context: A choice in the Pitch in calls list. %1$d is a number from 1 to 6, in semitones
+Higher by %1$d	Più acuta di %1$d
+# context: A choice in the Pitch in calls list. %1$d is a number from 1 to 6, in semitones
+Lower by %1$d	Più grave di %1$d
+# context: A row in Telegram's menu on the voice chat and live stream screen. %1$s is the voice the others hear, such as Woman or Robot. A tap turns the voice off for this call
+Voice changer: %1$s	Cambia voce: %1$s
+# context: The same row in the voice chat menu once the voice is off for this call. A tap turns it back on
+Voice changer: off	Cambia voce: disattivato
+# context: A short message after tapping the voice chat menu's Voice changer row while it was off
+Others in this call hear your changed voice	Gli altri nella chiamata sentono la tua voce modificata
+# context: A short message after tapping the voice chat menu's Voice changer row while it was on
+Others in this call hear your own voice	Gli altri nella chiamata sentono la tua vera voce
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the voice changer for calls
+call voice changer	il cambia voce nelle chiamate
 A tap on the notification plays the recording. Its buttons share it or send it to your Saved Messages.	Un tocco sulla notifica riproduce la registrazione. I suoi pulsanti la condividono o la inviano ai tuoi Messaggi salvati.
 Call recordings	Registrazioni delle chiamate
 Call recording saved	Registrazione della chiamata salvata

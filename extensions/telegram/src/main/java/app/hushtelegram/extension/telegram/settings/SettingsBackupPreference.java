@@ -494,6 +494,14 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Voice changer"),
                         HushTelegramPreferenceFragment.voiceChangerLabel(Settings.VOICE_CHANGER.savedValue()),
                         HushTelegramPreferenceFragment.voiceChangerLabel((String) change.getValue())));
+            } else if (change.getKey() == Settings.CALL_VOICE) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Voice in calls"),
+                        HushTelegramPreferenceFragment.callVoiceLabel(Settings.CALL_VOICE.savedValue()),
+                        HushTelegramPreferenceFragment.callVoiceLabel((String) change.getValue())));
+            } else if (change.getKey() == Settings.CALL_VOICE_PITCH) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Pitch in calls"),
+                        HushTelegramPreferenceFragment.callPitchLabel(Settings.CALL_VOICE_PITCH.savedValue()),
+                        HushTelegramPreferenceFragment.callPitchLabel((Integer) change.getValue())));
             } else if (change.getKey() == Settings.RECORD_CALLS_WHICH) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Calls to record"),
                         HushTelegramPreferenceFragment.recordWhichLabel(RecordChats.scope()),
