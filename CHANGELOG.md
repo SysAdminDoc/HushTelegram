@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Tooling:** The source census reads Awesome Morphe's bundle list again. It moved to a new file with a new layout on December 6, and the census now says so when it can't tell which repo a bundle comes from.
 * **Telegram:** New **Hide Telegram from screenshots** switch on the Privacy page, off by default. Screenshots are blocked, and screen recordings, casts, shared screens and the recent apps list show a blank screen where Telegram would be. It covers chats, photos, stories, calls and pop-ups. Notifications and the keyboard still show.
 * **Telegram:** Settings dialogs, help sheets, AI answers and the side menu fit tablets and unfolded phones better, and they follow the screen when you turn or unfold it. A saved API ID is also ready for Android 17.
 * **Telegram:** Two new switches on the Conversations page, both off by default. **Hide replies to hidden people** also leaves out what others in a group write in reply to someone you've blocked or ignored there, and it doesn't notify you. **Go back after a pinned message** lets Back take you to where you were reading after a tap on the pinned message bar moved the chat.

@@ -99,7 +99,7 @@ Snapshot checked on October 3, 2026, and Awesome Morphe on October 11. All five 
 | Jman's Patch Bundle Registry | [HushTelegram import link](https://patch-bundles.api.jmancentral.com/api/v3/bundle?source_url=https%3A%2F%2Fgithub.com%2FSysAdminDoc%2FHushTelegram&version=latest&channel=stable) (the registry was ReVanced Patch Bundles until October 2026; this link answered v0.0.12 on October 11) |
 | Morphe Patch Tracker | [Deployed HushTelegram entry](https://drnx64.github.io/morphe-track-patches/data/bundles/hushtelegram_stable.json) |
 | Morphe Archive | [Repository list](https://github.com/rushiforai/morphe-archive/blob/main/repos.txt) |
-| Awesome Morphe | [Bundle hashes](https://raw.githubusercontent.com/nvbangg/awesome-morphe/main/data/hashes.json) (lists the web and beta packages; the README doesn't name bundles) |
+| Awesome Morphe | [Bundle list](https://raw.githubusercontent.com/nvbangg/awesome-morphe/main/data/bundles.json) (lists the web and beta packages; the README doesn't name bundles) |
 
 At the October 3, 2026 check, Jman's metadata and the deployed tracker described v0.0.6 with 18 patches. The community directory read the newer source catalog, which had 22. Those were separate snapshots, and HushTelegram has published newer releases since. Check the README and CHANGELOG for the current release facts.
 

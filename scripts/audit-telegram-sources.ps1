@@ -521,14 +521,24 @@ Invoke-Source 'Morphe directory' {
 }
 
 Invoke-Source 'Awesome Morphe' {
-    $hashes = Get-SourceJson -Uri 'https://raw.githubusercontent.com/nvbangg/awesome-morphe/main/data/hashes.json' -What 'Awesome Morphe'
+    # The bundles go by forge and number (github:123), and repos.json holds the name for each.
+    $bundles = Get-SourceJson -Uri 'https://raw.githubusercontent.com/nvbangg/awesome-morphe/main/data/bundles.json' -What 'Awesome Morphe'
+    $names = Get-SourceJson -Uri 'https://raw.githubusercontent.com/nvbangg/awesome-morphe/main/data/repos.json' -What "Awesome Morphe's repository names"
     $count = 0
     $listed['awesome-morphe'] = $false
-    foreach ($property in $hashes.PSObject.Properties) {
-        $key = ConvertTo-SourceKey $property.Name
+    foreach ($property in $bundles.PSObject.Properties) {
+        $repo = [string](Get-SourceProperty (Get-SourceProperty $names $property.Name) 'repo')
+        $forge = switch (($property.Name -split ':')[0]) { 'github' { 'github.com' } 'gitlab' { 'gitlab.com' } default { $null } }
+        $key = if ($forge -and $repo) { ConvertTo-SourceKey "https://$forge/$repo" } else { $null }
         if ($key -and $key -eq $selfKey) { $listed['awesome-morphe'] = $true }
-        $apps = @($property.Value.PSObject.Properties | Where-Object { $packages -contains $_.Name } | ForEach-Object { $_.Name })
+        # compatibilities is a list of lists, one per set of apps a patch takes.
+        $apps = @(Get-SourceProperty $property.Value 'compatibilities' | ForEach-Object { $_ } | ForEach-Object { [string]$_.packageName } |
+            Where-Object { $packages -contains $_ } | Select-Object -Unique)
         if ($apps.Count -eq 0) { continue }
+        if (-not $key) {
+            Add-Finding -Kind 'index-unresolved' -Repository $null -Detail "Awesome Morphe lists $($property.Name) $repo, which is not a GitHub or GitLab repository it names" -Evidence $null
+            continue
+        }
         Add-Candidate -Key $key -Source 'Awesome Morphe' -Packages $apps
         $count++
     }
