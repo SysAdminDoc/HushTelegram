@@ -33,13 +33,16 @@ import org.robolectric.annotation.Config;
 public class MessageMenuTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
-    private static final List<BooleanSetting> SWITCHES = Arrays.asList(Settings.MESSAGE_MENU_REPEAT, Settings.MESSAGE_MENU_COPY_PHOTO,
-            Settings.MESSAGE_MENU_DETAILS, Settings.MESSAGE_MENU_QUICK_FORWARD);
+    /** A method, since a field would read the settings before the rule sets the context, and break every settings test after it. */
+    private static List<BooleanSetting> switches() {
+        return Arrays.asList(Settings.MESSAGE_MENU_REPEAT, Settings.MESSAGE_MENU_COPY_PHOTO,
+                Settings.MESSAGE_MENU_DETAILS, Settings.MESSAGE_MENU_QUICK_FORWARD);
+    }
 
     @Before public void reset() { restore(); }
     @After public void restore() {
         PauseForTests.resume();
-        for (BooleanSetting setting : SWITCHES) {
+        for (BooleanSetting setting : switches()) {
             SettingReadsForTests.mend(setting);
             setting.resetToDefault();
         }
@@ -53,7 +56,7 @@ public class MessageMenuTest {
     }
 
     @Test public void offByDefaultTheMenuStaysTelegrams() {
-        for (BooleanSetting setting : SWITCHES) assertFalse(setting.key, setting.get());
+        for (BooleanSetting setting : switches()) assertFalse(setting.key, setting.get());
         List<List<Object>> menu = menu();
         MessageMenu.fill(new Object(), new Object(), (ArrayList<Object>) menu.get(0), (ArrayList<Object>) menu.get(1), (ArrayList<Object>) menu.get(2));
         assertEquals(menu(), menu);
@@ -195,7 +198,7 @@ public class MessageMenuTest {
     }
 
     @Test public void pausingAnEarlyStartOrAnUnreadableSwitchKeepsTheMenu() {
-        for (BooleanSetting setting : SWITCHES) {
+        for (BooleanSetting setting : switches()) {
             setting.save(true);
             assertTrue(setting.key, MessageMenu.on(setting));
             for (HushTelegramPause.Reason reason : HushTelegramPause.Reason.values()) {
