@@ -2714,9 +2714,35 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (build.contains(PatchFamily.OUTSIDE_TRANSLATE)) {
             leftOut.add(L10n.t("the translation service, its key and the chats you turned translation on for"));
         }
+        if (inBuild(build, PatchFamily.Capability.ASSISTANT)) {
+            leftOut.add(L10n.t("Assistant service"));
+            leftOut.add(L10n.t("Assistant prompts"));
+        }
+        if (build.contains(PatchFamily.AUTO_FORWARDING)) leftOut.add(L10n.t("Forwarding rules"));
+        if (inBuild(build, PatchFamily.Capability.SPECIAL_CONTACTS)) leftOut.add(L10n.t("Tracked people"));
+        if (inBuild(build, PatchFamily.Capability.CALL_RECORDING) || inBuild(build, PatchFamily.Capability.CALL_RECORD_BUTTON)) {
+            leftOut.add(L10n.t("Recordings folder"));
+        }
+        if (inBuild(build, PatchFamily.Capability.SESSION_DEVICE)) leftOut.add(L10n.t("Device in Active sessions"));
+        if (inBuild(build, PatchFamily.Capability.CUSTOM_FONT)) leftOut.add(L10n.t("Font file"));
+        if (inBuild(build, PatchFamily.Capability.CHAT_LIST_BANNER)
+                || (inBuild(build, PatchFamily.Capability.LIST_BACKGROUND) && ListBackground.supported())) {
+            leftOut.add(L10n.t("the pictures you picked"));
+        }
+        // Hidden chats' list is where the others pick theirs: Ghost mode, call recording, edits kept, essential chats.
+        if (inBuild(build, PatchFamily.Capability.HIDDEN_CHATS) || inBuild(build, PatchFamily.Capability.READ_NOTICES)
+                || inBuild(build, PatchFamily.Capability.RECEIVE_ONLY)
+                || inBuild(build, PatchFamily.Capability.POWER_OFF_ACCOUNTS)) {
+            leftOut.add(L10n.t("the chats and accounts you picked"));
+        }
         return L10n.t("Saves your switches, filter lists, sticker size and chat list emoji to a file, for all the accounts "
                 + "in this Telegram app. Your chats, drafts and kept messages aren't in it.") + " "
                 + L10n.f("Left out of the file: %1$s.", L10n.join(leftOut));
+    }
+
+    /** Whether [build] has the capability's patch and that patch found what it needs. */
+    private static boolean inBuild(Set<PatchFamily> build, PatchFamily.Capability capability) {
+        return build.contains(capability.family) && capability.installed();
     }
 
     /**

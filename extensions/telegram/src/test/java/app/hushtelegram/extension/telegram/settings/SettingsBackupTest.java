@@ -154,6 +154,11 @@ public class SettingsBackupTest {
                 BaseSettings.CHECK_ENVIRONMENT_WARNINGS_ISSUED);
     }
 
+    /** What someone moving to another phone sets up again by hand, as Export settings names it. */
+    private static final List<String> STAYS_ON_THIS_PHONE = Arrays.asList("the chats and accounts you picked",
+            "the pictures you picked", "Font file", "Forwarding rules", "Tracked people", "Recordings folder",
+            "Device in Active sessions", "Assistant service", "Assistant prompts");
+
     private static final String EXPORT_ROW = "action_export_settings";
     private static final String IMPORT_ROW = "action_import_settings";
     /** The app behind every file the tests pick. */
@@ -2640,6 +2645,10 @@ public class SettingsBackupTest {
             }
             assertTrue(summary, summary.contains("the translation service, its key and the chats you turned translation on for"));
             assertTrue(summary, summary.contains("Your chats, drafts and kept messages aren't in it."));
+            // What was picked or typed on this phone and never travels, by the title of its row where it has one.
+            for (String stays : STAYS_ON_THIS_PHONE) assertTrue(stays + " isn't named: " + summary, summary.contains(stays));
+            // Bookmarks go in the file as a list of their own.
+            assertFalse(summary, summary.contains("Bookmarks"));
         }
         String partial = HushTelegramPreferenceFragment.exportSummary(java.util.EnumSet.noneOf(PatchFamily.class));
         assertTrue(partial, partial.contains("Left out of the file: Pause HushTelegram"));
@@ -2650,6 +2659,7 @@ public class SettingsBackupTest {
         for (String missing : new String[]{"UnifiedPush", "Folders by chat type", "translation service"}) {
             assertFalse("a build without it named " + missing, partial.contains(missing));
         }
+        for (String missing : STAYS_ON_THIS_PHONE) assertFalse("a build without it named " + missing, partial.contains(missing));
     }
 
     /**

@@ -21,7 +21,7 @@ final class L10nTranslationsDe {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4272);
+        Map<String, String> table = new HashMap<>(4276);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4379,6 +4379,8 @@ final class L10nTranslationsDe {
                 "Ausl\u00f6seton der Kamera");
         table.put("the chat list banner",
                 "das Banner der Chatliste");
+        table.put("the chats and accounts you picked",
+                "die Chats und Konten, die du ausgew\u00e4hlt hast");
         table.put("the choice of folders in shared storage",
                 "Auswahl der Ordner im gemeinsamen Speicher");
         table.put("the device in Active sessions",
@@ -4397,6 +4399,8 @@ final class L10nTranslationsDe {
                 "die ausgeblendeten Konten");
         table.put("the phone's speed rating",
                 "die Geschwindigkeitseinstufung des Handys");
+        table.put("the pictures you picked",
+                "die Bilder, die du ausgew\u00e4hlt hast");
         table.put("the reaction bubble on selected messages",
                 "die Reaktionsblase \u00fcber ausgew\u00e4hlten Nachrichten");
         table.put("the reaction picker in the message menu",

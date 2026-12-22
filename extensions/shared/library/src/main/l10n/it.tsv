@@ -3530,3 +3530,7 @@ the download speed limit	il limite di velocità dei download
 Go back again to drop your changes.	Torna indietro di nuovo per scartare le modifiche.
 # context: Shown in place of the language list while no language matches what was typed in Search languages
 No matching languages	Nessuna lingua corrispondente
+# context: an item in Export settings' list of what the file leaves out, after 'Left out of the file:'
+the chats and accounts you picked	le chat e gli account che hai scelto
+# context: an item in Export settings' list of what the file leaves out, after 'Left out of the file:'
+the pictures you picked	le immagini che hai scelto

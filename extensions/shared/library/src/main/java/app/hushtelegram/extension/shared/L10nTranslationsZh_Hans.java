@@ -21,7 +21,7 @@ final class L10nTranslationsZh_Hans {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4272);
+        Map<String, String> table = new HashMap<>(4276);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4379,6 +4379,8 @@ final class L10nTranslationsZh_Hans {
                 "\u76f8\u673a\u5feb\u95e8\u58f0");
         table.put("the chat list banner",
                 "\u804a\u5929\u5217\u8868\u6a2a\u5e45");
+        table.put("the chats and accounts you picked",
+                "\u4f60\u9009\u5b9a\u7684\u804a\u5929\u548c\u8d26\u53f7");
         table.put("the choice of folders in shared storage",
                 "\u5171\u4eab\u5b58\u50a8\u4e2d\u6587\u4ef6\u5939\u7684\u9009\u62e9");
         table.put("the device in Active sessions",
@@ -4397,6 +4399,8 @@ final class L10nTranslationsZh_Hans {
                 "\u9690\u85cf\u7684\u8d26\u53f7");
         table.put("the phone's speed rating",
                 "\u624b\u673a\u6027\u80fd\u8bc4\u7ea7");
+        table.put("the pictures you picked",
+                "\u4f60\u9009\u5b9a\u7684\u56fe\u7247");
         table.put("the reaction bubble on selected messages",
                 "\u9009\u4e2d\u6d88\u606f\u4e0a\u7684\u8868\u60c5\u56de\u5e94\u6c14\u6ce1");
         table.put("the reaction picker in the message menu",

@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** Export settings now names everything the file leaves out. Your forwarding rules, tracked people, picked chats, pictures, font file, recordings folder and assistant setup stay on this phone, and the row only used to mention some of that.
 * **Telegram:** The settings show what you picked while HushTelegram is paused. Some rows and lists went back to their defaults on screen, and a change made there could drop the other accounts from Receive only mode or Power off accounts, or the other people from Ignored users. The passcode for hidden chats and accounts is asked while paused too.
 * **Telegram:** Importing settings updates every row on the page you have open. The banner's opacity and zoom, Ignored users and Hidden stickers and sources kept showing the old choice until you opened the settings again.
 * **Telegram:** The settings editors keep what you typed. A tap beside the filter, proxy list, mark, folder, translation or assistant editor used to close it and lose your text. Now a tap outside does nothing, and Back asks once before it drops your changes. The language picker also says so when a search finds no language.
