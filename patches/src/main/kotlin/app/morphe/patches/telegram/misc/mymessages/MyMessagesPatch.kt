@@ -70,6 +70,7 @@ internal const val MY_MESSAGES_ITEM = -70
 val myMessagesPatch = bytecodePatch(
     name = NAME,
     description = "Adds My messages to a group's menu at the top, which searches the group for the messages you sent. " +
+        "Another switch adds Delete my messages here, which deletes them for everyone once you agree. " +
         "Starts off. Turn it on in HushTelegram settings > Conversations.",
     default = true,
 ) {
@@ -92,6 +93,14 @@ val myMessagesPatch = bytecodePatch(
             enableCapability("adminTools")
         } catch (unfit: PatchException) {
             patchLog.warning("My messages: ${unfit.message}. The patch goes on without Admin tools.")
+        }
+        // Delete my messages here rides them the same way.
+        try {
+            val base = resolveDeleteMine(site)
+            writeDeleteMineStubs(site, base, install = true)
+            enableCapability("deleteMine")
+        } catch (unfit: PatchException) {
+            patchLog.warning("My messages: ${unfit.message}. The patch goes on without Delete my messages here.")
         }
         // So does the list of a bot's topics, with hooks of its own in the chat list and the topic list.
         try {

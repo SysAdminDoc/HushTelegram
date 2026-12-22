@@ -2383,7 +2383,7 @@
     },
     {
       "name": "Hide blocked users in groups",
-      "description": "Leaves messages from people you've blocked out of groups and supergroups you open, and keeps them from notifying you. A second switch leaves out other people's replies to them too. Nothing is deleted. Starts off. Turn it on in HushTelegram settings > Conversations.",
+      "description": "Leaves messages from people you've blocked out of groups and supergroups you open, and keeps them from notifying you. A second switch leaves out other people's replies to them too. Nothing is deleted. Another switch adds Unblock all to Telegram's list of blocked users. Starts off. Turn it on in HushTelegram settings > Conversations.",
       "category": "Conversations",
       "use": true,
       "dependencies": [
@@ -4509,7 +4509,7 @@
     },
     {
       "name": "My messages",
-      "description": "Adds My messages to a group's menu at the top, which searches the group for the messages you sent. Starts off. Turn it on in HushTelegram settings > Conversations.",
+      "description": "Adds My messages to a group's menu at the top, which searches the group for the messages you sent. Another switch adds Delete my messages here, which deletes them for everyone once you agree. Starts off. Turn it on in HushTelegram settings > Conversations.",
       "category": "Search",
       "use": true,
       "dependencies": [

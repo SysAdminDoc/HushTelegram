@@ -487,6 +487,56 @@ public final class TLRPC {
 
     public static class TL_messages_messagesSlice extends messages_Messages { }
 
+    /** Deleting messages in a private chat or a basic group, which names no chat. */
+    public static class TL_messages_deleteMessages extends TLObject {
+        public int flags;
+        public boolean revoke;
+        public java.util.ArrayList<Integer> id = new java.util.ArrayList<>();
+    }
+
+    /** Deleting messages in a supergroup or channel. */
+    public static class TL_channels_deleteMessages extends TLObject {
+        public InputChannel channel;
+        public java.util.ArrayList<Integer> id = new java.util.ArrayList<>();
+    }
+
+    /** What the server says to a deletion. */
+    public static class TL_messages_affectedMessages extends TLObject {
+        public int pts;
+        public int pts_count;
+    }
+
+    /** Asking for the list of blocked users. */
+    public static class TL_contacts_getBlocked extends TLObject {
+        public int flags;
+        public boolean my_stories_from;
+        public int offset;
+        public int limit;
+    }
+
+    /** Taking one off that list. */
+    public static class TL_contacts_unblock extends TLObject {
+        public int flags;
+        public boolean my_stories_from;
+        public InputPeer id;
+    }
+
+    public static class TL_peerBlocked {
+        public Peer peer_id;
+        public int date;
+    }
+
+    /** One page of the list of blocked users. */
+    public static class contacts_Blocked extends TLObject {
+        public java.util.ArrayList<TL_peerBlocked> blocked = new java.util.ArrayList<>();
+        public java.util.ArrayList<Chat> chats = new java.util.ArrayList<>();
+        public java.util.ArrayList<User> users = new java.util.ArrayList<>();
+        public int count;
+    }
+
+    /** A secret chat. */
+    public static class EncryptedChat { }
+
     /** The typing, recording or uploading status shown in a chat. */
     public static class TL_messages_setTyping {
         public InputPeer peer;

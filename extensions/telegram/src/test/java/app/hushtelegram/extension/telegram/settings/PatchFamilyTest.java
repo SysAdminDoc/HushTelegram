@@ -171,6 +171,7 @@ public class PatchFamilyTest {
         Settings.HIDE_BLOCKED_IN_GROUPS.resetToDefault();
         Settings.IGNORE_LIST.resetToDefault();
         Settings.HIDE_BLOCKED_REPLIES.resetToDefault();
+        Settings.UNBLOCK_ALL.resetToDefault();
         Settings.IGNORED_USERS.resetToDefault();
         Settings.IGNORED_IN_GROUPS.resetToDefault();
         Settings.HIDDEN_VOICES.resetToDefault();
@@ -220,6 +221,7 @@ public class PatchFamilyTest {
         Settings.FREE_PROXIES.resetToDefault();
         Settings.SIGN_IN_PROXY.resetToDefault();
         Settings.MY_MESSAGES.resetToDefault();
+        Settings.DELETE_MY_MESSAGES.resetToDefault();
         Settings.TEXT_DIRECTION.resetToDefault();
         Settings.LYRICS.resetToDefault();
         Settings.CHAT_PREVIEW_BUTTONS.resetToDefault();
@@ -638,14 +640,18 @@ public class PatchFamilyTest {
     public void hideBlockedInGroupsHasItsOwnOffByDefaultSwitchThatAppliesAtOnce() {
         PatchFamily family = PatchFamily.HIDE_BLOCKED_IN_GROUPS;
         assertEquals("Hide blocked users in groups", family.patchName);
-        assertEquals(Arrays.asList(Settings.HIDE_BLOCKED_IN_GROUPS, Settings.IGNORE_LIST, Settings.HIDE_BLOCKED_REPLIES), family.switches);
+        assertEquals(Arrays.asList(Settings.HIDE_BLOCKED_IN_GROUPS, Settings.IGNORE_LIST, Settings.HIDE_BLOCKED_REPLIES,
+                Settings.UNBLOCK_ALL), family.switches);
+        assertFalse(Settings.UNBLOCK_ALL.defaultValue);
+        assertFalse(Settings.UNBLOCK_ALL.rebootApp);
         assertFalse(Settings.HIDE_BLOCKED_REPLIES.defaultValue);
         assertFalse(Settings.HIDE_BLOCKED_REPLIES.rebootApp);
         assertFalse(Settings.IGNORE_LIST.defaultValue);
         assertFalse(Settings.IGNORE_LIST.rebootApp);
         assertFalse(Settings.HIDE_BLOCKED_IN_GROUPS.defaultValue);
         assertFalse(Settings.HIDE_BLOCKED_IN_GROUPS.rebootApp);
-        assertEquals(EnumSet.of(PatchFamily.Capability.HIDDEN_REPLIES), family.expectedCapabilities());
+        assertEquals(EnumSet.of(PatchFamily.Capability.HIDDEN_REPLIES, PatchFamily.Capability.UNBLOCK_ALL), family.expectedCapabilities());
+        assertEquals("unblockAll", PatchFamily.Capability.UNBLOCK_ALL.statusMethod);
         assertOnItsPage(family);
     }
 
@@ -809,7 +815,9 @@ public class PatchFamilyTest {
         PatchFamily family = PatchFamily.MY_MESSAGES;
         assertEquals("My messages", family.patchName);
         assertEquals("myMessages", family.statusMethod);
-        assertEquals(Arrays.asList(Settings.MY_MESSAGES, Settings.ADMIN_TOOLS, Settings.BOT_TOPICS, Settings.FIRST_MESSAGE), family.switches);
+        assertEquals(Arrays.asList(Settings.MY_MESSAGES, Settings.ADMIN_TOOLS, Settings.BOT_TOPICS, Settings.FIRST_MESSAGE, Settings.DELETE_MY_MESSAGES), family.switches);
+        assertFalse(Settings.DELETE_MY_MESSAGES.defaultValue);
+        assertFalse(Settings.DELETE_MY_MESSAGES.rebootApp);
         assertFalse(Settings.MY_MESSAGES.defaultValue);
         assertFalse(Settings.MY_MESSAGES.rebootApp);
         assertFalse(Settings.ADMIN_TOOLS.defaultValue);
@@ -818,8 +826,9 @@ public class PatchFamilyTest {
         assertFalse(Settings.BOT_TOPICS.rebootApp);
         assertFalse(Settings.FIRST_MESSAGE.defaultValue);
         assertFalse(Settings.FIRST_MESSAGE.rebootApp);
-        assertEquals(EnumSet.of(PatchFamily.Capability.ADMIN_TOOLS, PatchFamily.Capability.BOT_TOPICS, PatchFamily.Capability.FIRST_MESSAGE),
+        assertEquals(EnumSet.of(PatchFamily.Capability.ADMIN_TOOLS, PatchFamily.Capability.BOT_TOPICS, PatchFamily.Capability.FIRST_MESSAGE, PatchFamily.Capability.DELETE_MINE),
                 family.expectedCapabilities());
+        assertEquals("deleteMine", PatchFamily.Capability.DELETE_MINE.statusMethod);
         assertEquals(PatchFamily.Page.CONVERSATIONS, PatchFamily.Page.of(family));
         assertOnItsPage(family);
     }

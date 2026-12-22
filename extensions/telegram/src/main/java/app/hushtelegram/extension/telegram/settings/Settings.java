@@ -872,6 +872,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_BLOCKED_REPLIES =
             new BooleanSetting("hushtelegram_hide_blocked_replies", FALSE);
 
+    /** Telegram's list of blocked users has Unblock all, which asks first ({@link app.hushtelegram.extension.telegram.misc.UnblockAll}). Off by default. */
+    public static final BooleanSetting UNBLOCK_ALL =
+            new BooleanSetting("hushtelegram_unblock_all", FALSE);
+
     /** The ignore list's user IDs, comma separated, in the order they were added, the same on every account. */
     public static final StringSetting IGNORED_USERS =
             new StringSetting("hushtelegram_ignored_users", "");
@@ -1096,6 +1100,14 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting ADMIN_TOOLS =
             new BooleanSetting("hushtelegram_admin_tools", FALSE);
+
+    /**
+     * A group's menu at the top has Delete my messages here, which finds the messages this account
+     * sent there and deletes them for everyone once you've agreed to it
+     * ({@link app.hushtelegram.extension.telegram.misc.DeleteMine}). Off by default.
+     */
+    public static final BooleanSetting DELETE_MY_MESSAGES =
+            new BooleanSetting("hushtelegram_delete_my_messages", FALSE);
 
     /**
      * A bot with topics opens on Telegram's full list of them instead of its chat, and the chat's

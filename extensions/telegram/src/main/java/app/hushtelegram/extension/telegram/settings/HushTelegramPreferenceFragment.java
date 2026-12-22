@@ -1187,6 +1187,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("A chat's menu at the top gets Jump to first message. It goes to the oldest message you can see "
                                 + "there, in private chats, groups, channels and topics. Secret chats don't get it.")));
             }
+            if (PatchFamily.Capability.DELETE_MINE.installed()) {
+                on(pages, PatchFamily.MY_MESSAGES).addPreference(toggle(context, Settings.DELETE_MY_MESSAGES, L10n.t("Delete my messages here"),
+                        L10n.t("A group's menu at the top gets Delete my messages here. It counts the messages you sent in the "
+                                + "group, asks first, then deletes them for everyone, a page at a time. It ends when you tap "
+                                + "Stop, or when Telegram asks it to wait.")));
+            }
         }
         if (build.contains(PatchFamily.TEXT_DIRECTION)) {
             on(pages, PatchFamily.TEXT_DIRECTION).addPreference(toggle(context, Settings.TEXT_DIRECTION, L10n.t("Text direction"),
@@ -1234,6 +1240,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("What others in a group write in reply to someone left out is left out too, and doesn't "
                                 + "notify you. Your own messages stay. A reply can still show while this phone hasn't "
                                 + "loaded the message it answers.")));
+            }
+            if (PatchFamily.Capability.UNBLOCK_ALL.installed()) {
+                page.addPreference(toggle(context, Settings.UNBLOCK_ALL, L10n.t("Unblock all button"),
+                        L10n.t("Telegram's list of blocked users gets an Unblock all button. It counts them, asks first, then "
+                                + "unblocks them one at a time. It ends when you tap Stop, or when Telegram asks it to wait.")));
             }
         }
         if (build.contains(PatchFamily.HIDE_BY_KEYWORD)) {

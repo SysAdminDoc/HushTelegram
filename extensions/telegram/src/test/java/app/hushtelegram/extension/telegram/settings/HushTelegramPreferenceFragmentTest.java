@@ -2399,6 +2399,36 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Delete my messages here and Unblock all have their own switches, off at first, on builds that got them. */
+    @Test
+    public void theDeleteAndUnblockRowsAreOffAndOnlyOnBuildsThatGotThem() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MY_MESSAGES, PatchFamily.HIDE_BLOCKED_IN_GROUPS);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.DELETE_MINE, PatchFamily.Capability.UNBLOCK_ALL);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            SwitchPreference mine = (SwitchPreference) page.findPreference(Settings.DELETE_MY_MESSAGES.key);
+            assertNotNull(mine);
+            assertEquals("Delete my messages here", String.valueOf(mine.getTitle()));
+            assertEquals("A group's menu at the top gets Delete my messages here. It counts the messages you sent in the "
+                    + "group, asks first, then deletes them for everyone, a page at a time. It ends when you tap Stop, or "
+                    + "when Telegram asks it to wait.", String.valueOf(mine.getSummary()));
+            assertFalse(mine.isChecked());
+            SwitchPreference all = (SwitchPreference) page.findPreference(Settings.UNBLOCK_ALL.key);
+            assertNotNull(all);
+            assertEquals("Unblock all button", String.valueOf(all.getTitle()));
+            assertEquals("Telegram's list of blocked users gets an Unblock all button. It counts them, asks first, then "
+                    + "unblocks them one at a time. It ends when you tap Stop, or when Telegram asks it to wait.",
+                    String.valueOf(all.getSummary()));
+            assertFalse(all.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.DELETE_MY_MESSAGES.key));
+            assertNull(page.findPreference(Settings.UNBLOCK_ALL.key));
+        }
+    }
+
     /** Read as text has its own switch, off at first, on builds that hooked the message row (#124). */
     @Test
     public void theReadAsTextRowIsOffAndOnlyOnBuildsThatCanShowTheText() throws Exception {

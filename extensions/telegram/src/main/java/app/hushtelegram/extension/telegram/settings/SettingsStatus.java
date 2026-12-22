@@ -218,6 +218,7 @@ public final class SettingsStatus {
     public static boolean messageBarButtons() { return false; }
     public static boolean aiButtons() { return false; }
     public static boolean hiddenReplies() { return false; }
+    public static boolean unblockAll() { return false; }
     public static boolean pinnedReturn() { return false; }
     public static boolean hideContactsTab() { return false; }
     public static boolean hideNewsTab() { return false; }
@@ -358,6 +359,7 @@ public final class SettingsStatus {
     public static boolean adminTools() { return false; }
     public static boolean botTopics() { return false; }
     public static boolean firstMessage() { return false; }
+    public static boolean deleteMine() { return false; }
     public static boolean textDirection() { return false; }
     public static boolean lyrics() { return false; }
     public static boolean songDates() { return false; }

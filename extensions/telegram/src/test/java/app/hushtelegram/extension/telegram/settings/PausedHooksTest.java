@@ -425,7 +425,8 @@ public class PausedHooksTest {
         probes.put(PatchFamily.HIDE_BLOCKED_IN_GROUPS, Arrays.asList(
                 () -> app.hushtelegram.extension.telegram.misc.BlockedSendersForTests.on(),
                 () -> app.hushtelegram.extension.telegram.misc.BlockedSendersForTests.ignoreListOn(),
-                () -> app.hushtelegram.extension.telegram.misc.BlockedSendersForTests.repliesOn()));
+                () -> app.hushtelegram.extension.telegram.misc.BlockedSendersForTests.repliesOn(),
+                () -> app.hushtelegram.extension.telegram.misc.BlockedSendersForTests.unblockAll()));
         // Messages that match a filter are left out.
         probes.put(PatchFamily.HIDE_BY_KEYWORD, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.MessageFiltersForTests.on()));
@@ -570,8 +571,9 @@ public class PausedHooksTest {
         probes.put(PatchFamily.FREE_PROXIES, Arrays.asList(
                 () -> app.hushtelegram.extension.telegram.misc.FreeProxies.signInButton(1),
                 app.hushtelegram.extension.telegram.misc.V2RayProxies::wanted));
-        probes.put(PatchFamily.MY_MESSAGES, Collections.singletonList(
-                () -> app.hushtelegram.extension.telegram.misc.MyMessagesForTests.active()));
+        probes.put(PatchFamily.MY_MESSAGES, Arrays.asList(
+                () -> app.hushtelegram.extension.telegram.misc.MyMessagesForTests.active(),
+                PausedHooksTest::deleteMineOffered));
         probes.put(PatchFamily.TEXT_DIRECTION, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.TextDirectionForTests.active()));
         probes.put(PatchFamily.LYRICS, Arrays.asList(
@@ -651,6 +653,16 @@ public class PausedHooksTest {
         PatchFamilyForTests.installed(PatchFamily.Capability.SLEEP_TIMER);
         try {
             return app.hushtelegram.extension.telegram.misc.LyricsForTests.sleepTimer();
+        } finally {
+            PatchFamilyForTests.resetCapabilities();
+        }
+    }
+
+    /** A build whose chat menu was patched for Delete my messages here offers it. */
+    private static boolean deleteMineOffered() {
+        PatchFamilyForTests.installed(PatchFamily.Capability.DELETE_MINE);
+        try {
+            return app.hushtelegram.extension.telegram.misc.MyMessagesForTests.deleteMine();
         } finally {
             PatchFamilyForTests.resetCapabilities();
         }

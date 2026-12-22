@@ -532,6 +532,7 @@ public final class SelectionCheck {
         hook(calls, flags, "hideBlockedInGroups", "misc/BlockedSenders", "type", "hideReply", "quotedText");
         hook(calls, flags, "hideBlockedInGroups", "misc/ListedMessages", "blockedListChanged");
         hook(calls, flags, "hiddenReplies", "misc/BlockedSenders", "type", "skipNotification");
+        hook(calls, flags, "unblockAll", "misc/UnblockAll", "resumed");
         hook(calls, flags, "hideFeaturesAndInvite", "misc/FeaturesInvite", "addFeaturesRow", "listShown");
         hook(calls, flags, "messageMenuRepeat", "misc/MessageMenu", "fill");
         hook(calls, flags, "keepDeleted", "misc/KeepDeleted", "userUpdate", "channelUpdate", "push|pushIdsLast", "measuring");

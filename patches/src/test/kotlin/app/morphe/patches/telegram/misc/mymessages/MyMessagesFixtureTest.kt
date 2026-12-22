@@ -75,7 +75,7 @@ class MyMessagesFixtureTest {
             val opened = lists.flatMap { it.methods }.flatMap { m -> m.controlBody().mapNotNull { it.call() } }
                 .filter { it.name == "<init>" && it.definingClass.inTelegramPackage("Lorg/telegram/ui/") }.map { it.definingClass }.toSet()
             val topics = topicHosts(build)
-            val loaded = (lists + topics + FixtureDex.classes(build, opened + ADMIN_FIXED + TOPIC_FIXED + FIRST_MESSAGE_TYPES + topics.titleBars() + jumpSpinner(build)).values).distinctBy { it.type }.toMutableList()
+            val loaded = (lists + topics + FixtureDex.classes(build, opened + ADMIN_FIXED + TOPIC_FIXED + FIRST_MESSAGE_TYPES + DeleteMineFixtureTest.DELETE_MINE_HOSTS + topics.titleBars() + jumpSpinner(build)).values).distinctBy { it.type }.toMutableList()
             var next = loaded.mapNotNull { it.superclass }.filter { it.inTelegramPackage("Lorg/telegram/") }.toSet() - loaded.map { it.type }.toSet()
             while (next.isNotEmpty()) {
                 val more = FixtureDex.classes(build, next).values

@@ -246,6 +246,7 @@ public final class SettingsBackup {
             Settings.HIDE_BLOCKED_IN_GROUPS,
             Settings.IGNORE_LIST,
             Settings.HIDE_BLOCKED_REPLIES,
+            Settings.UNBLOCK_ALL,
             Settings.HIDE_BY_KEYWORD,
             Settings.HIDE_FEATURES_AND_INVITE,
             Settings.MESSAGE_MENU_REPEAT,
@@ -406,6 +407,7 @@ public final class SettingsBackup {
             Settings.ADMIN_TOOLS,
             Settings.BOT_TOPICS,
             Settings.FIRST_MESSAGE,
+            Settings.DELETE_MY_MESSAGES,
             Settings.TEXT_DIRECTION));
 
     /**

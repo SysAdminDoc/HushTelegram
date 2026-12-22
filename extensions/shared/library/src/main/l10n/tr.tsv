@@ -2682,6 +2682,54 @@ the chat list banner	sohbet listesi afişi
 bookmarking messages	mesajlara yer imi ekleme
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Remind me in the message menu
 reminders about messages	mesaj hatırlatıcılarını
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Delete my messages here in a group's menu
+deleting your messages in a group	bir gruptaki mesajlarını silmeyi
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Unblock all button on the list of blocked users
+unblocking everyone at once	herkesin engelini bir kerede kaldırmayı
+# context: Item in a group's menu at the top, and the title of its switch and of the question it asks. It deletes every message you sent in that group, for everyone
+Delete my messages here	Buradaki mesajlarımı sil
+# context: Summary of the Delete my messages here switch. Delete my messages here is the menu item and Stop the button that ends it (use their translations)
+A group's menu at the top gets Delete my messages here. It counts the messages you sent in the group, asks first, then deletes them for everyone, a page at a time. It ends when you tap Stop, or when Telegram asks it to wait.	Bir grubun üstteki menüsüne Buradaki mesajlarımı sil eklenir. Grupta gönderdiğin mesajları sayar, önce sorar, sonra onları herkes için sayfa sayfa siler. Durdur düğmesine dokunduğunda ya da Telegram beklemeni istediğinde biter.
+# context: The question before Delete my messages here starts. %1$s is the group's name and %2$d how many messages you sent there. Topics are the group's own, when it has any
+Your messages in %1$s: %2$d. They're deleted for everyone, in all of its topics, and nobody can bring them back.	%1$s içindeki mesajların: %2$d. Tüm konularında, herkes için silinirler ve kimse geri getiremez.
+# context: Button that says yes to Delete my messages here
+Delete	Sil
+# context: Button that puts away the small window showing how far a job is. The job goes on
+Hide	Gizle
+# context: Short message when your messages in a group couldn't be counted. Must fit two short toast lines
+Couldn't count your messages. Try again.	Mesajların sayılamadı. Tekrar dene.
+# context: Short message, or a line under how far it got: Telegram's server asked for a pause, and the job ended there. Must fit two short toast lines
+Telegram asked to wait. Try again later.	Telegram beklemeni istedi. Sonra tekrar dene.
+# context: Short message when you never sent anything in the group. Must fit two short toast lines
+You have no messages here.	Burada mesajın yok.
+# context: How far Delete my messages here got: %1$d deleted of %2$d. Must fit two short toast lines
+Deleted %1$d of %2$d.	%1$d / %2$d silindi.
+# context: Said after how far it got, when some of your messages are too old for Telegram to delete for everyone. Must fit two short toast lines
+The rest can't be deleted for everyone.	Kalanlar herkes için silinemiyor.
+# context: Said after how far a job got: Telegram's server turned the request down. Must fit two short toast lines
+Telegram refused, so it stopped there.	Telegram reddetti, bu yüzden durdu.
+# context: Said after how far a job got: no answer came from Telegram's server. Must fit two short toast lines
+Telegram didn't answer, so it stopped there.	Telegram yanıt vermedi, bu yüzden durdu.
+# context: Said after how far a job got: another account is signed in now. Must fit two short toast lines
+The account changed, so it stopped there.	Hesap değişti, bu yüzden durdu.
+# context: Said after how far a job got, for any other failure. Must fit two short toast lines
+Something went wrong, so it stopped there.	Bir sorun oldu, bu yüzden durdu.
+# context: Title of the switch on the Conversations page that adds the Unblock all button to Telegram's list of blocked users
+Unblock all button	Tüm engelleri kaldır düğmesi
+# context: Summary of the Unblock all button switch. Unblock all is the button and Stop the one that ends it (use their translations)
+Telegram's list of blocked users gets an Unblock all button. It counts them, asks first, then unblocks them one at a time. It ends when you tap Stop, or when Telegram asks it to wait.	Telegram'ın engellenen kullanıcılar listesine Tüm engelleri kaldır düğmesi eklenir. Onları sayar, önce sorar, sonra engellerini tek tek kaldırır. Durdur düğmesine dokunduğunda ya da Telegram beklemeni istediğinde biter.
+# context: Button on Telegram's list of blocked users, and the title of the question it asks
+Unblock all	Tüm engelleri kaldır
+# context: The question before Unblock all starts. %1$d is how many users and channels are blocked
+Blocked now: %1$d. They're unblocked one at a time. To block them again, you'd have to add each one yourself.	Şu anda engellenen: %1$d. Engelleri tek tek kaldırılır. Yeniden engellemek için her birini kendin eklemen gerekir.
+# context: Button that says yes to Unblock all
+Unblock	Engeli kaldır
+# context: Short message when the list of blocked users is empty. Must fit two short toast lines
+Nobody is blocked.	Kimse engellenmemiş.
+# context: How far Unblock all got: %1$d unblocked of %2$d. Must fit two short toast lines
+Unblocked %1$d of %2$d.	%1$d / %2$d engel kaldırıldı.
+# context: Said after how far Unblock all got, when the list held some that Telegram gave no details of. Must fit two short toast lines
+Telegram doesn't know the rest.	Telegram geri kalanları tanımıyor.
 # context: Item in a message's long-press menu. It asks for a time, and the message is sent to your Saved Messages then
 Remind me	Bana hatırlat
 # context: Short message once a reminder about a message is scheduled. Saved Messages is Telegram's own chat (use its translation). Must fit two short toast lines

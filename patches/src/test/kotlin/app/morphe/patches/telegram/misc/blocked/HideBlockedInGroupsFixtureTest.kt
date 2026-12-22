@@ -45,7 +45,7 @@ class HideBlockedInGroupsFixtureTest {
     private val hostTypes = setOf(MESSAGE_OBJECT, "Lorg/telegram/messenger/MessagesController;", PEERS, "Lorg/telegram/tgnet/TLRPC\$Message;", REPLY_HEADER,
         NOTIFICATIONS, NOTIFICATION_CENTER)
 
-    private fun hosts(build: File): List<ClassDef> {
+    internal fun hosts(build: File): List<ClassDef> {
         val hosts = FixtureDex.classesWhere(build, { true }) { m ->
             m.origDefiningClass in hostTypes || m.runsNotificationsLambda() || m.controlBody().any { it.opcode == Opcode.INSTANCE_OF && it.controlRef() == MIGRATE_TO }
         }.map(ImmutableClassDef::of)

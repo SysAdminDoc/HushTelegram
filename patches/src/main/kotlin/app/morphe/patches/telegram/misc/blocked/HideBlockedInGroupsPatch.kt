@@ -10,6 +10,7 @@ import app.morphe.util.names.addInstructions
 import app.morphe.util.names.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -19,6 +20,7 @@ import app.morphe.patches.telegram.misc.extension.enableCapability
 import app.morphe.patches.telegram.misc.extension.enableStatus
 import app.morphe.patches.telegram.misc.extension.liveAcrossInjection
 import app.morphe.patches.telegram.misc.extension.localRegisterCount
+import app.morphe.patches.telegram.misc.extension.patchLog
 import app.morphe.patches.telegram.misc.extension.requireStatusMethod
 import app.morphe.patches.telegram.misc.extension.requireThisIntact
 import app.morphe.patches.telegram.misc.extension.telegramExtensionPatch
@@ -90,7 +92,8 @@ private const val NEXT_SKIP = 8
 val hideBlockedInGroupsPatch = bytecodePatch(
     name = "Hide blocked users in groups",
     description = "Leaves messages from people you've blocked out of groups and supergroups you open, and keeps them " +
-        "from notifying you. A second switch leaves out other people's replies to them too. Nothing is deleted. Starts off. " +
+        "from notifying you. A second switch leaves out other people's replies to them too. Nothing is deleted. " +
+        "Another switch adds Unblock all to Telegram's list of blocked users. Starts off. " +
         "Turn it on in HushTelegram settings > Conversations.",
     default = true,
 ) {
@@ -169,6 +172,13 @@ val hideBlockedInGroupsPatch = bytecodePatch(
         if (applyHiddenReplies()) enableCapability("hiddenReplies")
         applyListedMessages(sites.first().first.definingClass)
         applyQuotedText()
+        // Unblock all is on a screen of its own, and a build whose list it doesn't fit keeps the rest.
+        try {
+            resolveUnblockAll().apply(this)
+            enableCapability("unblockAll")
+        } catch (unfit: PatchException) {
+            patchLog.warning("Hide blocked users in groups: ${unfit.message}. The patch goes on without Unblock all.")
+        }
         enableStatus("hideBlockedInGroups")
     }
 }

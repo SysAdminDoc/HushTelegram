@@ -2682,6 +2682,54 @@ the chat list banner	banner daftar obrolan
 bookmarking messages	menyimpan markah pesan
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Remind me in the message menu
 reminders about messages	pengingat pesan
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Delete my messages here in a group's menu
+deleting your messages in a group	penghapusan pesanmu di grup
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Unblock all button on the list of blocked users
+unblocking everyone at once	pembukaan blokir semua sekaligus
+# context: Item in a group's menu at the top, and the title of its switch and of the question it asks. It deletes every message you sent in that group, for everyone
+Delete my messages here	Hapus pesan saya di sini
+# context: Summary of the Delete my messages here switch. Delete my messages here is the menu item and Stop the button that ends it (use their translations)
+A group's menu at the top gets Delete my messages here. It counts the messages you sent in the group, asks first, then deletes them for everyone, a page at a time. It ends when you tap Stop, or when Telegram asks it to wait.	Menu di atas grup mendapat Hapus pesan saya di sini. Pesan yang kamu kirim di grup dihitung, kamu ditanya dulu, lalu pesan itu dihapus untuk semua orang, halaman demi halaman. Prosesnya berakhir saat kamu mengetuk Hentikan, atau saat Telegram meminta menunggu.
+# context: The question before Delete my messages here starts. %1$s is the group's name and %2$d how many messages you sent there. Topics are the group's own, when it has any
+Your messages in %1$s: %2$d. They're deleted for everyone, in all of its topics, and nobody can bring them back.	Pesanmu di %1$s: %2$d. Semuanya dihapus untuk semua orang, di semua topiknya, dan tidak ada yang bisa mengembalikannya.
+# context: Button that says yes to Delete my messages here
+Delete	Hapus
+# context: Button that puts away the small window showing how far a job is. The job goes on
+Hide	Sembunyikan
+# context: Short message when your messages in a group couldn't be counted. Must fit two short toast lines
+Couldn't count your messages. Try again.	Pesanmu gagal dihitung. Coba lagi.
+# context: Short message, or a line under how far it got: Telegram's server asked for a pause, and the job ended there. Must fit two short toast lines
+Telegram asked to wait. Try again later.	Telegram minta menunggu. Coba lagi nanti.
+# context: Short message when you never sent anything in the group. Must fit two short toast lines
+You have no messages here.	Kamu tidak punya pesan di sini.
+# context: How far Delete my messages here got: %1$d deleted of %2$d. Must fit two short toast lines
+Deleted %1$d of %2$d.	%1$d dari %2$d dihapus.
+# context: Said after how far it got, when some of your messages are too old for Telegram to delete for everyone. Must fit two short toast lines
+The rest can't be deleted for everyone.	Sisanya tak bisa dihapus untuk semua.
+# context: Said after how far a job got: Telegram's server turned the request down. Must fit two short toast lines
+Telegram refused, so it stopped there.	Telegram menolak, jadi berhenti di situ.
+# context: Said after how far a job got: no answer came from Telegram's server. Must fit two short toast lines
+Telegram didn't answer, so it stopped there.	Telegram tak menjawab, jadi berhenti.
+# context: Said after how far a job got: another account is signed in now. Must fit two short toast lines
+The account changed, so it stopped there.	Akun berganti, jadi berhenti di situ.
+# context: Said after how far a job got, for any other failure. Must fit two short toast lines
+Something went wrong, so it stopped there.	Ada masalah, jadi berhenti di situ.
+# context: Title of the switch on the Conversations page that adds the Unblock all button to Telegram's list of blocked users
+Unblock all button	Tombol Buka semua blokir
+# context: Summary of the Unblock all button switch. Unblock all is the button and Stop the one that ends it (use their translations)
+Telegram's list of blocked users gets an Unblock all button. It counts them, asks first, then unblocks them one at a time. It ends when you tap Stop, or when Telegram asks it to wait.	Daftar pengguna yang diblokir di Telegram mendapat tombol Buka semua blokir. Mereka dihitung, kamu ditanya dulu, lalu blokirnya dibuka satu per satu. Prosesnya berakhir saat kamu mengetuk Hentikan, atau saat Telegram meminta menunggu.
+# context: Button on Telegram's list of blocked users, and the title of the question it asks
+Unblock all	Buka semua blokir
+# context: The question before Unblock all starts. %1$d is how many users and channels are blocked
+Blocked now: %1$d. They're unblocked one at a time. To block them again, you'd have to add each one yourself.	Diblokir sekarang: %1$d. Blokirnya dibuka satu per satu. Untuk memblokir mereka lagi, kamu harus menambahkannya sendiri satu per satu.
+# context: Button that says yes to Unblock all
+Unblock	Buka blokir
+# context: Short message when the list of blocked users is empty. Must fit two short toast lines
+Nobody is blocked.	Tidak ada yang diblokir.
+# context: How far Unblock all got: %1$d unblocked of %2$d. Must fit two short toast lines
+Unblocked %1$d of %2$d.	%1$d dari %2$d dibuka.
+# context: Said after how far Unblock all got, when the list held some that Telegram gave no details of. Must fit two short toast lines
+Telegram doesn't know the rest.	Telegram tidak mengenal sisanya.
 # context: Item in a message's long-press menu. It asks for a time, and the message is sent to your Saved Messages then
 Remind me	Ingatkan saya
 # context: Short message once a reminder about a message is scheduled. Saved Messages is Telegram's own chat (use its translation). Must fit two short toast lines

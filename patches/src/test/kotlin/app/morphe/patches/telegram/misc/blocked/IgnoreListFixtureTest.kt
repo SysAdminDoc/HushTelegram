@@ -312,7 +312,8 @@ class IgnoreListFixtureTest {
                     loaded += more
                     next = more.mapNotNull { it.superclass }.filter { it.inTelegramPackage("Lorg/telegram/") }.toSet() - loaded.map { it.type }.toSet()
                 }
-                loaded.map(ImmutableClassDef::of)
+                // Unblock all goes on the list of blocked users the same patch looks for.
+                (loaded + UnblockAllFixtureTest.blockedListHosts(build)).distinctBy { it.type }.map(ImmutableClassDef::of)
             }
         }
 

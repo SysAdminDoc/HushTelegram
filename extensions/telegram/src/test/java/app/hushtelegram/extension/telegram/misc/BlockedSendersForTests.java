@@ -22,4 +22,9 @@ public final class BlockedSendersForTests {
     public static boolean repliesOn() {
         return HiddenReplies.on();
     }
+
+    /** Whether the blocked list would get its Unblock all button. */
+    public static boolean unblockAll() {
+        return UnblockAll.on();
+    }
 }
