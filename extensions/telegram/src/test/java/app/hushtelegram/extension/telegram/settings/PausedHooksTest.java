@@ -366,14 +366,18 @@ public class PausedHooksTest {
                 () -> app.hushtelegram.extension.telegram.misc.VoicePlayerForTests.voiceOpensThePlayer(),
                 () -> app.hushtelegram.extension.telegram.misc.VoiceSkipForTests.voiceGetsSkipButtons()));
         // A download the server didn't flag keeps Telegram's small pieces, Data Saver on a metered
-        // network holds neither automatic downloads nor the download mask, and a photo nobody pressed
-        // HD on and a video under 1000 MB go out at Telegram's usual quality.
+        // network holds neither automatic downloads nor the download mask, a photo nobody pressed HD on
+        // and a video under 1000 MB go out at Telegram's usual quality, and Telegram picks a story's
+        // copy, its bitrate and its canvas.
         probes.put(PatchFamily.FASTER_DOWNLOADS, Arrays.asList(
                 () -> app.hushtelegram.extension.telegram.misc.DownloadSpeed.fast(false),
                 () -> app.hushtelegram.extension.telegram.misc.DataSaverDownloadsForTests.holdsOnMeteredDataSaver(),
                 () -> app.hushtelegram.extension.telegram.misc.DataSaverDownloadsForTests.holdsMaskOnMeteredDataSaver(),
                 () -> app.hushtelegram.extension.telegram.misc.MediaQuality.hdPhoto(false),
-                () -> app.hushtelegram.extension.telegram.misc.MediaQuality.videoLimit(0x3e800000L) < 0));
+                () -> app.hushtelegram.extension.telegram.misc.MediaQuality.videoLimit(0x3e800000L) < 0,
+                () -> app.hushtelegram.extension.telegram.misc.StoryQuality.smallerCopies(new java.util.ArrayList<>(Collections.singletonList("small"))) == null,
+                () -> app.hushtelegram.extension.telegram.misc.StoryQuality.videoBitrate(640_000) > 640_000,
+                () -> app.hushtelegram.extension.telegram.misc.StoryQuality.photoWidth(640) > 640));
         // A finished file from a message is queued for a copy in Download/Telegram, and so are one from
         // a chat that doesn't allow saving and a view-once photo. An APK in Shared media gets its own icon.
         probes.put(PatchFamily.SAVE_DOWNLOADS, Arrays.asList(

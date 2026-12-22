@@ -266,6 +266,8 @@ public final class SettingsBackup {
             Settings.FASTER_UPLOADS,
             Settings.DOWNLOAD_MANAGER,
             Settings.BEST_QUALITY_MEDIA,
+            Settings.BEST_QUALITY_STORIES,
+            Settings.BEST_QUALITY_STORY_POSTS,
             Settings.SAVE_DOWNLOADS,
             Settings.SAVE_RESTRICTED_DOWNLOADS,
             Settings.SAVE_TIMED_MEDIA,

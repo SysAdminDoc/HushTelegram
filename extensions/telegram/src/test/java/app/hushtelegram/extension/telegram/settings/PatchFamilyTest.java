@@ -875,7 +875,7 @@ public class PatchFamilyTest {
         assertEquals("fasterDownloads", family.statusMethod);
         // The second switch, the Data Saver hold, starts off too and works with or without the first.
         assertEquals(Arrays.asList(Settings.FASTER_DOWNLOADS, Settings.DATA_SAVER_DOWNLOADS, Settings.DOWNLOAD_MANAGER, Settings.FASTER_UPLOADS,
-                Settings.BEST_QUALITY_MEDIA), family.switches);
+                Settings.BEST_QUALITY_MEDIA, Settings.BEST_QUALITY_STORIES, Settings.BEST_QUALITY_STORY_POSTS), family.switches);
         for (BooleanSetting setting : family.switches) {
             assertFalse(setting.key, setting.defaultValue);
             // Telegram picks the piece size each time a download starts and asks again before each
@@ -883,7 +883,8 @@ public class PatchFamilyTest {
             assertFalse(setting.key, setting.rebootApp);
         }
         assertEquals(EnumSet.of(PatchFamily.Capability.DATA_SAVER_DOWNLOADS, PatchFamily.Capability.FASTER_UPLOADS, PatchFamily.Capability.DOWNLOAD_MANAGER,
-                PatchFamily.Capability.BEST_QUALITY_MEDIA), family.expectedCapabilities());
+                PatchFamily.Capability.BEST_QUALITY_MEDIA, PatchFamily.Capability.BEST_QUALITY_STORIES,
+                PatchFamily.Capability.BEST_QUALITY_STORY_POSTS), family.expectedCapabilities());
         assertOnItsPage(family);
         assertEquals(PatchFamily.Page.PLAYBACK, PatchFamily.Page.of(family));
     }
@@ -1649,7 +1650,7 @@ public class PatchFamilyTest {
                         + "file icons and thumbnails in Shared media, how files you already have show up, files that share a name"));
         assertTrue(report.toString(), report.contains(
                 "Faster downloads coverage: switch only; missing: automatic downloads on Data Saver, uploads, download manager, "
-                        + "photos and videos in their best quality"));
+                        + "photos and videos in their best quality, stories in their best quality, posting stories in the best quality"));
         assertTrue(report.toString(), report.contains("Hide ads coverage: none; missing: channel ads, video ads, search ads"));
 
         // Plus Messenger's own storage rows (#125) are only in a Plus build: named when there, never missing.
@@ -1667,7 +1668,7 @@ public class PatchFamilyTest {
                 + "missing: Telegram's own files in internal storage, the choice of folders in shared storage, file icons and thumbnails in chats, "
                 + "file icons and thumbnails in Shared media, how files you already have show up, files that share a name"));
         assertTrue(report.toString(), report.contains("Faster downloads coverage: automatic downloads on Data Saver; missing: uploads, download manager, "
-                + "photos and videos in their best quality"));
+                + "photos and videos in their best quality, stories in their best quality, posting stories in the best quality"));
     }
 
     /**

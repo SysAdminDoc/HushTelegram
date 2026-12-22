@@ -1551,6 +1551,18 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + " size and quality, without touching the quality button first. You can still lower one before"
                                 + " sending. Only sending as a file keeps a photo exactly as it is.")));
             }
+            if (PatchFamily.Capability.BEST_QUALITY_STORIES.installed()) {
+                on(pages, PatchFamily.FASTER_DOWNLOADS).addPreference(toggle(context, Settings.BEST_QUALITY_STORIES,
+                        L10n.t("Watch stories in the best quality"), L10n.t("On a slow or roaming connection Telegram plays a smaller"
+                                + " copy of a story video when there is one. This keeps the best copy your account is offered,"
+                                + " which uses more data. The full-size version is still part of Telegram Premium.")));
+            }
+            if (PatchFamily.Capability.BEST_QUALITY_STORY_POSTS.installed()) {
+                on(pages, PatchFamily.FASTER_DOWNLOADS).addPreference(toggle(context, Settings.BEST_QUALITY_STORY_POSTS,
+                        L10n.t("Post stories in the best quality"), L10n.t("Your story videos go out at the highest bitrate Telegram"
+                                + " uses for stories, and photos at 1080 x 1920 even when the picture is small. Telegram still"
+                                + " limits story videos to 720 x 1280. Uploads get bigger.")));
+            }
         }
         if (build.contains(PatchFamily.SAVE_DOWNLOADS)) {
             on(pages, PatchFamily.SAVE_DOWNLOADS).addPreference(toggle(context, Settings.SAVE_DOWNLOADS, L10n.t("Save downloaded files"),

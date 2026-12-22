@@ -212,6 +212,8 @@ public final class SettingsStatus {
     public static boolean fasterUploads() { return false; }
     public static boolean downloadManager() { return false; }
     public static boolean bestQualityMedia() { return false; }
+    public static boolean bestQualityStories() { return false; }
+    public static boolean bestQualityStoryPosts() { return false; }
     public static boolean saveDownloads() { return false; }
     public static boolean galleryFolder() { return false; }
     public static boolean storageFolder() { return false; }

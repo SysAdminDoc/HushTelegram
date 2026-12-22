@@ -72,7 +72,7 @@ class FasterDownloadsFixtureTest {
         val host = found.values.map(ImmutableClassDef::of)
         assertEquals("${build.name}: FileLoadOperation, DownloadController, FileUploadOperation and the download queues", 5, host.size)
         return PatchContexts.of(ExtensionDex.classes() + host + queueRunnables(build, found.getValue(queue)) + dataSaverClasses(build) +
-            qualityClasses(build))
+            qualityClasses(build) + storyClasses(build))
     }
 
     private fun ClassDef.status(name: String) = methods.single { it.origName == name }.controlBody()

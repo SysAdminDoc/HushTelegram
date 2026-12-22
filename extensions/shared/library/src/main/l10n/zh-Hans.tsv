@@ -1853,6 +1853,16 @@ No browser could open %1$s.	没有浏览器能打开 %1$s.
 Send photos and videos in the best quality	以最佳画质发送照片和视频
 Photos go out in HD and videos at their own size and quality, without touching the quality button first. You can still lower one before sending. Only sending as a file keeps a photo exactly as it is.	照片以 HD 发送，视频保持原有尺寸和画质，无需先点按画质按钮。发送前你仍可以降低画质。只有作为文件发送才能让照片完全保持原样.
 photos and videos in their best quality	最佳画质的照片和视频
+Watch stories in the best quality	以最佳画质观看动态
+# context: Summary under Watch stories in the best quality. Telegram keeps up to two copies of a story video and picks one by connection speed.
+On a slow or roaming connection Telegram plays a smaller copy of a story video when there is one. This keeps the best copy your account is offered, which uses more data. The full-size version is still part of Telegram Premium.	在网速慢或漫游时，如果动态视频有较小的副本，Telegram 会播放那个副本。开启后会保留你的账号能获得的最佳副本，但会使用更多流量。完整尺寸的版本仍属于 Telegram Premium.
+Post stories in the best quality	以最佳画质发布动态
+# context: Summary under Post stories in the best quality.
+Your story videos go out at the highest bitrate Telegram uses for stories, and photos at 1080 x 1920 even when the picture is small. Telegram still limits story videos to 720 x 1280. Uploads get bigger.	你的动态视频会以 Telegram 用于动态的最高码率发送，照片即使很小也会以 1080 x 1920 发送。Telegram 仍将动态视频限制为 720 x 1280。上传的文件会变大.
+# context: A part of the patch named in a coverage note, lower case.
+stories in their best quality	最佳画质的动态
+# context: A part of the patch named in a coverage note, lower case.
+posting stories in the best quality	以最佳画质发布动态
 # context: Never send an uncropped photo. A switch on Conversations, on by default, and the toast shown when Telegram's photo editor can't finish a crop and stays open.
 Never send an uncropped photo	绝不发送未裁剪的照片
 When Telegram can't finish a crop, the editor stays open and asks you to try again, so the part you cropped out never gets sent. Covers photos and profile pictures. Videos crop as usual.	Telegram 无法完成裁剪时，编辑器会保持打开并请你重试，这样你裁掉的部分绝不会被发送出去。适用于照片和头像。视频照常裁剪.

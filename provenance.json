@@ -518,6 +518,7 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/IgnoredUsers.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/PickedFilters.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/MediaQuality.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/StoryQuality.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/CropGuard.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/crop/**",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/CaptionOrder.java",

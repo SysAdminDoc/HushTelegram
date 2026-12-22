@@ -1885,6 +1885,16 @@ No browser could open %1$s.	Kein Browser konnte %1$s öffnen.
 Send photos and videos in the best quality	Fotos und Videos in bester Qualität senden
 Photos go out in HD and videos at their own size and quality, without touching the quality button first. You can still lower one before sending. Only sending as a file keeps a photo exactly as it is.	Fotos gehen in HD raus und Videos in ihrer eigenen Größe und Qualität, ohne dass du vorher die Qualitätstaste antippst. Du kannst eines vor dem Senden trotzdem herunterstufen. Nur das Senden als Datei lässt ein Foto genau so, wie es ist.
 photos and videos in their best quality	Fotos und Videos in bester Qualität
+Watch stories in the best quality	Storys in bester Qualität ansehen
+# context: Summary under Watch stories in the best quality. Telegram keeps up to two copies of a story video and picks one by connection speed.
+On a slow or roaming connection Telegram plays a smaller copy of a story video when there is one. This keeps the best copy your account is offered, which uses more data. The full-size version is still part of Telegram Premium.	Bei langsamer Verbindung oder im Roaming spielt Telegram eine kleinere Kopie eines Story-Videos ab, wenn es eine gibt. Hiermit bleibt es bei der besten Kopie, die dein Konto bekommt, was mehr Daten verbraucht. Die Version in voller Größe gehört weiterhin zu Telegram Premium.
+Post stories in the best quality	Storys in bester Qualität posten
+# context: Summary under Post stories in the best quality.
+Your story videos go out at the highest bitrate Telegram uses for stories, and photos at 1080 x 1920 even when the picture is small. Telegram still limits story videos to 720 x 1280. Uploads get bigger.	Deine Story-Videos gehen mit der höchsten Bitrate raus, die Telegram für Storys verwendet, und Fotos in 1080 x 1920, auch wenn das Bild klein ist. Telegram begrenzt Story-Videos weiterhin auf 720 x 1280. Uploads werden größer.
+# context: A part of the patch named in a coverage note, lower case.
+stories in their best quality	Storys in bester Qualität
+# context: A part of the patch named in a coverage note, lower case.
+posting stories in the best quality	das Posten von Storys in bester Qualität
 # context: Never send an uncropped photo. A switch on Conversations, on by default, and the toast shown when Telegram's photo editor can't finish a crop and stays open.
 Never send an uncropped photo	Nie ein nicht zugeschnittenes Foto senden
 When Telegram can't finish a crop, the editor stays open and asks you to try again, so the part you cropped out never gets sent. Covers photos and profile pictures. Videos crop as usual.	Wenn Telegram einen Zuschnitt nicht abschließen kann, bleibt der Editor offen und bittet dich, es noch einmal zu versuchen, damit der weggeschnittene Teil nie gesendet wird. Gilt für Fotos und Profilbilder. Videos werden wie gewohnt zugeschnitten.

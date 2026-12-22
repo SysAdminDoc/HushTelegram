@@ -56,8 +56,10 @@ val fasterDownloadsPatch = bytecodePatch(
         "while Android's Data Saver is on and the network is metered. A third, Faster uploads, keeps four times as many " +
         "upload pieces in flight. A fourth, Download manager, runs downloads one at a time in the order you asked and " +
         "adds a Downloads row to the side menu. A fifth, Send photos and videos in the best quality, sends photos in HD " +
-        "and videos at their own size unless you lower one first. All five start off. Turn them on in HushTelegram " +
-        "settings > Playback.",
+        "and videos at their own size unless you lower one first. A sixth, Watch stories in the best quality, keeps " +
+        "Telegram from dropping to a smaller copy of a story on a slow or roaming connection. A seventh, Post stories in " +
+        "the best quality, sends your stories at the highest settings Telegram already uses. All seven start off. Turn " +
+        "them on in HushTelegram settings > Playback.",
     default = true,
 ) {
     category("Playback")
@@ -82,6 +84,20 @@ val fasterDownloadsPatch = bytecodePatch(
             patchLog.warning("Faster downloads: ${unfit.message}. Photos and videos keep Telegram's quality.")
             null
         }
+        requireStatusMethod("bestQualityStories")
+        val stories = try {
+            resolveStoryCopies().also { it.rehearse() }
+        } catch (unfit: PatchException) {
+            patchLog.warning("Faster downloads: ${unfit.message}. Stories keep the copy Telegram picks.")
+            null
+        }
+        requireStatusMethod("bestQualityStoryPosts")
+        val storyPosts = try {
+            resolveStoryPosts().also { it.rehearse() }
+        } catch (unfit: PatchException) {
+            patchLog.warning("Faster downloads: ${unfit.message}. Stories you post keep Telegram's quality.")
+            null
+        }
         requireDownloadManagerRuntime()
         val manager = resolveDownloadManager()
         // Assembled on copies first, so a refusal leaves the app untouched.
@@ -103,6 +119,14 @@ val fasterDownloadsPatch = bytecodePatch(
         quality?.let {
             it.insert()
             enableCapability("bestQualityMedia")
+        }
+        stories?.let {
+            it.insert()
+            enableCapability("bestQualityStories")
+        }
+        storyPosts?.let {
+            it.insert()
+            enableCapability("bestQualityStoryPosts")
         }
         if (manager.missing == null) {
             manager.apply()

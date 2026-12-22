@@ -1158,6 +1158,14 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting BEST_QUALITY_MEDIA =
             new BooleanSetting("hushtelegram_best_quality_media", FALSE);
 
+    /** A story video plays in the best copy the account is offered, whatever the connection (#179). */
+    public static final BooleanSetting BEST_QUALITY_STORIES =
+            new BooleanSetting("hushtelegram_best_quality_stories", FALSE);
+
+    /** A posted story uses the highest bitrate and the largest canvas Telegram has for stories (#179). */
+    public static final BooleanSetting BEST_QUALITY_STORY_POSTS =
+            new BooleanSetting("hushtelegram_best_quality_story_posts", FALSE);
+
     /** A file or song that finishes downloading gets a copy in Download/Telegram, unless saving it isn't allowed. */
     public static final BooleanSetting SAVE_DOWNLOADS =
             new BooleanSetting("hushtelegram_save_downloads", FALSE);

@@ -1885,6 +1885,16 @@ No browser could open %1$s.	Tidak ada browser yang bisa membuka %1$s.
 Send photos and videos in the best quality	Kirim foto dan video dengan kualitas terbaik
 Photos go out in HD and videos at their own size and quality, without touching the quality button first. You can still lower one before sending. Only sending as a file keeps a photo exactly as it is.	Foto terkirim dalam HD dan video dengan ukuran serta kualitas aslinya, tanpa menyentuh tombol kualitas dulu. Kamu masih bisa menurunkannya sebelum mengirim. Hanya mengirim sebagai file yang menjaga foto persis seperti aslinya.
 photos and videos in their best quality	foto dan video dalam kualitas terbaik
+Watch stories in the best quality	Tonton cerita dengan kualitas terbaik
+# context: Summary under Watch stories in the best quality. Telegram keeps up to two copies of a story video and picks one by connection speed.
+On a slow or roaming connection Telegram plays a smaller copy of a story video when there is one. This keeps the best copy your account is offered, which uses more data. The full-size version is still part of Telegram Premium.	Saat koneksi lambat atau roaming, Telegram memutar salinan video cerita yang lebih kecil jika ada. Ini mempertahankan salinan terbaik yang diterima akunmu, yang memakai lebih banyak data. Versi ukuran penuh tetap bagian dari Telegram Premium.
+Post stories in the best quality	Posting cerita dengan kualitas terbaik
+# context: Summary under Post stories in the best quality.
+Your story videos go out at the highest bitrate Telegram uses for stories, and photos at 1080 x 1920 even when the picture is small. Telegram still limits story videos to 720 x 1280. Uploads get bigger.	Video ceritamu terkirim dengan bitrate tertinggi yang dipakai Telegram untuk cerita, dan foto dalam 1080 x 1920 walaupun gambarnya kecil. Telegram tetap membatasi video cerita hingga 720 x 1280. Unggahan jadi lebih besar.
+# context: A part of the patch named in a coverage note, lower case.
+stories in their best quality	cerita dalam kualitas terbaik
+# context: A part of the patch named in a coverage note, lower case.
+posting stories in the best quality	memposting cerita dengan kualitas terbaik
 # context: Never send an uncropped photo. A switch on Conversations, on by default, and the toast shown when Telegram's photo editor can't finish a crop and stays open.
 Never send an uncropped photo	Jangan pernah kirim foto yang belum dipotong
 When Telegram can't finish a crop, the editor stays open and asks you to try again, so the part you cropped out never gets sent. Covers photos and profile pictures. Videos crop as usual.	Saat Telegram tidak bisa menyelesaikan pemotongan, editor tetap terbuka dan memintamu mencoba lagi, jadi bagian yang kamu potong tidak pernah terkirim. Berlaku untuk foto dan foto profil. Video dipotong seperti biasa.
