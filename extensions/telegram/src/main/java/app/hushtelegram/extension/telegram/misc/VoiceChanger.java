@@ -188,6 +188,8 @@ public final class VoiceChanger {
         private float tap(float behind) {
             float at = write - 1 - behind;
             while (at < 0) at += line.length;
+            // A hair under zero rounds up to exactly the line's length, which is its first sample again.
+            if (at >= line.length) at = 0;
             int first = (int) at;
             float part = at - first;
             int second = (first + 1) % line.length;
