@@ -5,6 +5,7 @@ Every HushTelegram release, newest first.
 ## Unreleased
 
 * **Telegram:** Come back to a busy chat and have **Ask assistant** sum up what you missed. Turn on **Ask assistant about unread messages** on the Conversations page, then long press the chat in your chat list, tap the three dots and pick Ask assistant. The text of the unread messages goes to the AI service you set up, and the chat stays unread. Secret chats, groups with topics and chats that don't allow saving are left out. It starts off. (#133)
+* **Telegram:** With a background picture behind your chats, scrolling the list no longer leaves dark shapes under the bar at the top. (#173)
 * **Telegram:** **Read as text** can use your own AI service now, which helps on phones without offline speech recognition and with languages the phone doesn't know. Turn on **Read voice messages with your AI service** on the Conversations page and give your service a model for voice messages. You're told where the sound goes before the first one leaves, and secret chats are still read on your phone. It starts off. (#124)
 * **Telegram:** New **Text replacements** switch on the Conversations page, off by default. Keep a list of short texts, and typing one in the message box or a caption turns it into the longer one. Backspace right after puts back what you typed.
 * **Telegram:** **Count characters from the start** shows how much of a message or caption you've used from the first letter, instead of only when you're almost out. It's on the Conversations page and starts off.

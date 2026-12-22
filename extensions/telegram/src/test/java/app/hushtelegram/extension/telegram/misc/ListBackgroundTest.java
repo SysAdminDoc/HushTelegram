@@ -349,10 +349,29 @@ public class ListBackgroundTest {
             assertEquals("drawn by no view", white, ListBackground.fade(new ColorDrawable(0), white));
             assertEquals("not a drawable", white, ListBackground.fade(new Object(), white));
 
+            // A header in a page color is drawn plain there, and every other header keeps its blur.
+            Paint over = new Paint();
+            over.setColor(white);
+            assertFalse(ListBackground.glass(bar, over, 1));
+            assertFalse("a screen's own drawer, which is no view", ListBackground.glass(new Object(), over, 1));
+            assertTrue(String.join("\n", HookStatus.report()).contains("header blurs left out over the picture 2"));
+            assertFalse("blur off stays off", ListBackground.glass(sheet, over, 0));
+            assertTrue("outside the holder", ListBackground.glass(sheet, over, 1));
+            over.setAlpha(178);
+            assertFalse("whatever its alpha", ListBackground.glass(bar, over, 1));
+            for (int color : new int[]{DAY_BAR, DAY_WHITE, between}) {
+                over.setColor(color);
+                assertTrue("not a page color: " + Integer.toHexString(color), ListBackground.glass(bar, over, 1));
+            }
+            assertTrue("no paint", ListBackground.glass(bar, null, 1));
+            over.setColor(white);
+
             Settings.LIST_BACKGROUND.save(false);
             ListBackground.changed();
             assertFalse(marked());
             assertEquals("off", white, ListBackground.fade(fade, white));
+            assertTrue("off", ListBackground.glass(bar, over, 1));
+            assertFalse("off", ListBackground.glass(bar, over, 0));
             ListBackground.dress(holder);
             assertFalse(ListBackground.dressed(holder));
         }

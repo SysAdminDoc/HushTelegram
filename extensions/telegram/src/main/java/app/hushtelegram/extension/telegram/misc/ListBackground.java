@@ -10,6 +10,7 @@ import android.content.ContextWrapper;
 import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.Matrix;
+import android.graphics.Paint;
 import android.graphics.RenderEffect;
 import android.graphics.RuntimeShader;
 import android.graphics.Shader;
@@ -174,6 +175,9 @@ public final class ListBackground {
     /** The bar fades left out so far, each counted once. Main thread only. */
     private static final Set<Drawable> FADES = Collections.newSetFromMap(new WeakHashMap<>());
 
+    /** The headers drawn plain so far, each counted once. Main thread only. */
+    private static final Set<Object> HEADERS = Collections.newSetFromMap(new WeakHashMap<>());
+
     /** The picture as the holders show it. Main thread only. */
     private static final SavedPicture.Shown SHOWN = new SavedPicture.Shown(SavedPicture.LIST_BACKGROUND,
             ListBackground::refitAll, ListBackground::changed);
@@ -240,6 +244,43 @@ public final class ListBackground {
             HookStatus.threw(FamilyNames.AMOLED_BLACK, "list background bar fade", failure);
             return color;
         }
+    }
+
+    /**
+     * Asked as a screen's header is about to draw, after Telegram's own answer on whether chat blur
+     * is on. With blur the header is a blurred copy of the rows under it with its color laid over,
+     * a shade or two off a page color, so the keyer left it as dark shapes across the picture. While
+     * the picture shows, a header in a page color draws that plain color instead, the way it does
+     * with blur off. A header in any other color, a chat's among them, keeps its blur.
+     *
+     * @param header the view drawing it, or what a screen gave its action bar to draw it with
+     * @param over the paint the header lays over the blur
+     * @param enabled whether Telegram would draw the blur
+     */
+    public static boolean glass(Object header, Paint over, int enabled) {
+        if (enabled == 0 || marking == null) return enabled != 0;
+        try {
+            if (over == null || !pageMarker(over.getColor())) return true;
+            if (header instanceof View && !inDressed(header)) return true;
+            if (HEADERS.add(header)) HookStatus.counted(FamilyNames.AMOLED_BLACK, "header blurs left out over the picture");
+            return false;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.AMOLED_BLACK, "list background header", failure);
+            return true;
+        }
+    }
+
+    /** Whether [color] is one of the marked page colors, a step of rounding either way, whatever its alpha. */
+    static boolean pageMarker(int color) {
+        for (int page = 0; page < PAGES.length; page++) {
+            int marker = marked(page);
+            boolean same = true;
+            for (int shift = 0; shift < 24; shift += 8) {
+                same &= Math.abs(((color >> shift) & 0xFF) - ((marker >> shift) & 0xFF)) <= 1;
+            }
+            if (same) return true;
+        }
+        return false;
     }
 
     /** Whether [color] lies within the marked page colors, channel by channel, a step of rounding either way. */

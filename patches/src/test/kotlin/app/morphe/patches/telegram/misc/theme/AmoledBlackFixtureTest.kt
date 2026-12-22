@@ -66,7 +66,8 @@ class AmoledBlackFixtureTest {
             val lists = context.resolveListBackground(site.method)
             val fade = context.resolveBarFade()
             val hooked = setOf(reader, wallpaper, key(lists.refresh), key(lists.colors), key(lists.holders), key(fade.draw),
-                key(context.resolveChatWallpapers().method), key(context.resolvePlainReplies().method))
+                key(context.resolveChatWallpapers().method), key(context.resolvePlainReplies().method)) +
+                context.resolveGlassHeaders().map { key(it.draw) }
             val untouched = hostState(build, context, hooked)
             assertEquals(emptyList<String>(), PatchLogCapture.warnings { amoledBlackPatch.execute(context) })
 
@@ -306,6 +307,64 @@ class AmoledBlackFixtureTest {
         }
     }
 
+    @Test fun `every header asks the picture before it draws its blur`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = context(build)
+            val sites = context.resolveGlassHeaders()
+            // Everything that draws a header this way, by the shape alone, is found.
+            assertEquals("$name: headers", hosts(build).flatMap { it.methods }.filter(::drawsGlassHeader).map { key(it) }.toSet(),
+                sites.map { key(it.draw) }.toSet())
+            val before = sites.map { ImmutableMethod.of(it.draw) }
+            assertEquals(emptyList<String>(), PatchLogCapture.warnings { amoledBlackPatch.execute(context) })
+            for ((site, stock) in sites.zip(before)) {
+                val what = "$name: ${key(stock)}"
+                val old = stock.controlBody()
+                val new = site.draw.controlBody()
+                val at = site.at
+                assertEquals("$what: two instructions", old.size + 2, new.size)
+                assertEquals("$what: stock before it", old.take(at).map { it.operand() }, new.take(at).map { it.operand() })
+                assertEquals("$what: stock after it", old.drop(at).map { it.operand() }, new.drop(at + 2).map { it.operand() })
+                assertEquals(what, CHAT_BLUR_ENABLED, new[at - 2].controlRef())
+                assertEquals(what, GLASS_HOOK, new[at].controlRef())
+                assertEquals(what, Opcode.MOVE_RESULT, new[at + 1].opcode)
+                assertEquals("$what: the answer takes the place of Telegram's", old[at - 1].namedRegisters(), new[at + 1].namedRegisters())
+                assertEquals("$what: Telegram acts on it", old[at - 1].namedRegisters(), new[at + 2].namedRegisters())
+                // The header and its paint, from their own registers or the copies the method starts with.
+                val paint = stock.parameterRegisterNumber(3)
+                val self = stock.implementation!!.registerCount - stock.parameterTypes.size - 1
+                val passed = new[at].namedRegisters()
+                assertEquals("$what: the header, its paint, Telegram's answer", listOf(self, paint, site.enabled), passed.take(2).map { register ->
+                    old.take(at).firstOrNull { it.opcode == Opcode.MOVE_OBJECT_FROM16 && it.namedRegisters()[0] == register }?.namedRegisters()?.get(1) ?: register
+                } + passed[2])
+                // With no blur the header is one plain rectangle in that paint.
+                assertTrue("$what: draws its paint", old.any { it.controlRef() == "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V" })
+            }
+        }
+    }
+
+    @Test fun `a build whose headers changed keeps the picture and says so`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val mutations: List<Pair<String, (BytecodePatchContext, GlassHeaderSite) -> Unit>> = listOf(
+                "blur check no longer acted on" to { _, s -> s.draw.replaceInstruction(s.at, "nop") },
+                "missing header hook" to { c, _ -> c.tgMutableClassDefBy(LIST_BACKGROUND).methods.removeAll { it.origName == "glass" } },
+            )
+            for ((case, change) in mutations) {
+                val c = context(build)
+                val sites = c.resolveGlassHeaders()
+                change(c, sites.first())
+                val before = sites.map { ImmutableMethod.of(it.draw).state() }
+                val warnings = PatchLogCapture.warnings { amoledBlackPatch.execute(c) }
+                assertEquals("${build.name}: $case warns once: $warnings", 1, warnings.size)
+                assertTrue("${build.name}: $case names what's missing: $warnings", warnings.single().startsWith("AMOLED black: ") &&
+                    warnings.single().endsWith("The picture behind the lists shows with Telegram's blurred headers."))
+                assertEquals("${build.name}: $case leaves every header", before, sites.map { it.draw.state() })
+                val status = c.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "listBackground" }
+                assertEquals("${build.name}: $case keeps the picture", 1L, (status.controlBody().first() as WideLiteralInstruction).wideLiteral)
+            }
+        }
+    }
+
     @Test fun `a build without the bar fade still shows the picture and says so`() {
         for (build in Fixtures.declaredBuilds()) {
             val mutations: List<Pair<String, (BytecodePatchContext, BarFadeSite) -> Unit>> = listOf(
@@ -478,16 +537,18 @@ class AmoledBlackFixtureTest {
     /**
      * Every class with a method that parses theme text, the owner of each String-to-int lookup the
      * reader calls, the page layout with the classes its holder setup makes, the bar fade, the
-     * class that says which wallpaper a chat has and the one that colors a reply's line.
+     * headers drawn over blur, the class that says which wallpaper a chat has and the one that
+     * colors a reply's line.
      */
     private fun loadHosts(build: File): List<ClassDef> {
         fun Instruction.fadeStep() = opcode == Opcode.DIV_INT_LIT16 && (this as WideLiteralInstruction).wideLiteral == 285L
         val found = FixtureDex.classesWhere(build, { true }) { method ->
-            method.picksReplyColors() || method.controlBody().any { it.controlString() == "WLS=" || it.fadeStep() }
+            method.picksReplyColors() || drawsGlassHeader(method) || method.controlBody().any { it.controlString() == "WLS=" || it.fadeStep() }
         }
         val replies = found.filter { cls -> cls.methods.any { it.picksReplyColors() } }
         val fades = found.filter { cls -> cls.methods.any { m -> m.controlBody().any { it.fadeStep() } } }
-        val parsers = found - fades.toSet() - replies.toSet()
+        val headers = found.filter { cls -> cls.methods.any(::drawsGlassHeader) }
+        val parsers = found - fades.toSet() - replies.toSet() - headers.toSet()
         val lookups = parsers.flatMap { it.methods }.filter { it.origReturnType == SPARSE_INT_ARRAY }.flatMap { it.controlBody() }
             .mapNotNull { it.call() }.filter { it.origReturnType == "I" && it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/lang/String;") }
             .map { it.definingClass }.filter { it.inTelegramPackage("Lorg/telegram/") }.toSet()
@@ -496,7 +557,7 @@ class AmoledBlackFixtureTest {
         val holders = layout.flatMap { it.methods }.filter { it.name == "setFragmentStack" }.flatMap { it.controlBody() }
             .filter { it.opcode == Opcode.NEW_INSTANCE }.map { (it as ReferenceInstruction).reference.toString() }
             .filter { it.inTelegramPackage("Lorg/telegram/") }.toSet()
-        return (parsers + FixtureDex.classes(build, lookups).values + layout + FixtureDex.classes(build, holders).values + fades + wallpapers + replies)
+        return (parsers + FixtureDex.classes(build, lookups).values + layout + FixtureDex.classes(build, holders).values + fades + wallpapers + replies + headers)
             .associateBy { it.type }.values.map(ImmutableClassDef::of)
     }
 

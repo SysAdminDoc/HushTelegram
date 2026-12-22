@@ -105,6 +105,13 @@ val amoledBlackPatch = bytecodePatch(
             patchLog.warning("AMOLED black: ${unfit.message}. The picture behind the lists shows with Telegram's bar fades.")
             null
         }
+        // And without the headers' blur checks, with dark shapes where rows scroll under a header.
+        val headers = if (lists == null) emptyList() else try {
+            resolveGlassHeaders().onEach { it.rehearse() }
+        } catch (unfit: PatchException) {
+            patchLog.warning("AMOLED black: ${unfit.message}. The picture behind the lists shows with Telegram's blurred headers.")
+            emptyList()
+        }
         // So does leaving out wallpapers other people set, or the colors on their replies.
         val chats = try {
             resolveChatWallpapers().also { it.rehearse() }
@@ -131,6 +138,7 @@ val amoledBlackPatch = bytecodePatch(
         if (lists != null) {
             lists.apply(this)
             fade?.insert()
+            headers.forEach { it.insert() }
             enableCapability("listBackground")
         }
         if (chats != null) {
