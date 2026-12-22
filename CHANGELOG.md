@@ -4,6 +4,11 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** You can hide one person's profile picture. Turn on **Hide a person's profile picture** on the Look and feel page, then pick Hide profile picture in the menu on their profile. You'll see their first letters on a colored circle instead, everywhere Telegram shows the picture on that account. Only your phone changes, and the same menu brings it back.
+* **Telegram:** New **Jump to the first message** switch on the Conversations page, off by default. A chat's menu at the top gets Jump to first message, which takes you to the oldest message you can see there. It works in private chats, groups, channels and topics.
+* **Telegram:** The message menu can get **Reload this message**. It asks Telegram for that one message again when an edit, a view count or its reactions didn't come through, and it marks nothing read. If the message was deleted you're told, and yours stays where it is. The switch is on the Conversations page, off by default.
+* **Telegram:** New **Ask before sending a tapped command** switch on the Conversations page, off by default. Tapping a blue /command in a message asks first and shows you the command, so a slip of the finger doesn't send it. Holding the command still writes it in the message box.
+* **Telegram:** New **Pause videos when you leave Telegram** switch on the Playback page, off by default. A round video, or a video playing with sound in a chat, pauses when you switch apps or lock your phone, and waits for your tap. Voice messages and music keep playing.
 * **Telegram:** When a reply quotes only a part of what someone wrote, that part is now left out too if you've blocked them or ignore them in that group. Until now it stayed, and only a reply to the whole message lost its quote. Needs **Hide blocked users in groups** or the ignore list for groups on.
 * **Telegram:** Block someone, or ignore them in a group, and what they wrote leaves the group you have open right away. It used to stay on screen until you opened the group again. Nothing is deleted. Needs **Hide blocked users in groups** or the ignore list for groups on.
 * **Telegram:** Forwarding rules name a chat you later hid or left. It used to show as a bare number. With the hidden chats behind your passcode, a rule says "A hidden chat" instead of naming it.
