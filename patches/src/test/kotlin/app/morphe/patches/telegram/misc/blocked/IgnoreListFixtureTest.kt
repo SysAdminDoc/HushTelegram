@@ -7,6 +7,7 @@ package app.morphe.patches.telegram.misc.blocked
 import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
+import app.morphe.KeptClasses
 import app.morphe.PatchContexts
 import app.morphe.hostsOf
 import app.morphe.patches.telegram.misc.extension.PatchLogCapture
@@ -286,7 +287,7 @@ class IgnoreListFixtureTest {
         private const val POPUP = "Lorg/telegram/ui/ActionBar/ActionBarPopupWindow\$ActionBarPopupWindowLayout;"
         private val FIXED = setOf(MESSAGE_OBJECT, CONTROLLER, PRINTING_USER, USER, CHAT, PEER, PEER_REACTION, REACTIONS, REACTIONS_LIST, POPUP)
 
-        private val cache = mutableMapOf<String, List<ClassDef>>()
+        private val cache = KeptClasses<String, ClassDef>()
 
         /**
          * Every class that could hold one of the places, read off the whole build so the patch's own

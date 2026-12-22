@@ -8,6 +8,7 @@ import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.hostsOf
+import app.morphe.KeptClasses
 import app.morphe.PatchContexts
 import app.morphe.util.names.origRef
 import app.morphe.util.names.addInstructions
@@ -48,7 +49,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 import app.morphe.util.names.origName
 import app.morphe.util.names.origString
 import app.morphe.util.names.origType
@@ -422,7 +422,7 @@ class NewChatsBlockFixtureTest {
         (instruction as? NarrowLiteralInstruction)?.narrowLiteral)
 }
 
-private val NEW_CHATS_HOSTS = ConcurrentHashMap<String, List<ClassDef>>()
+private val NEW_CHATS_HOSTS = KeptClasses<String, ClassDef>()
 
 /**
  * What blocking new chats reads or edits on [build]: ConnectionsManager for the gate, the screens

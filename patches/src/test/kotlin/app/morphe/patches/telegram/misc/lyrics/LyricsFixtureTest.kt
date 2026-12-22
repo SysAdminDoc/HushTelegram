@@ -7,6 +7,7 @@ package app.morphe.patches.telegram.misc.lyrics
 import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
+import app.morphe.KeptClasses
 import app.morphe.PatchContexts
 import app.morphe.hostsOf
 import app.morphe.patcher.patch.BytecodePatchContext
@@ -29,14 +30,13 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private val LYRICS_HOSTS = ConcurrentHashMap<String, List<ClassDef>>()
+private val LYRICS_HOSTS = KeptClasses<String, ClassDef>()
 
 /** The player's menu button, the request that saves a profile song, the player's song rows, and the stubs. */
 class LyricsFixtureTest {

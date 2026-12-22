@@ -7,6 +7,7 @@ package app.morphe.patches.telegram.misc.mymessages
 import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
+import app.morphe.KeptClasses
 import app.morphe.PatchContexts
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
@@ -210,7 +211,7 @@ class MyMessagesFixtureTest {
     }
 
     private companion object {
-        val adminCache = mutableMapOf<String, List<ClassDef>>()
+        val adminCache = KeptClasses<String, ClassDef>()
         const val RIGHTS = "Lorg/telegram/tgnet/TLRPC\$TL_chatAdminRights;"
         val ADMIN_FIXED = setOf("Lorg/telegram/tgnet/TLRPC\$ChatFull;", RIGHTS, "Lorg/telegram/tgnet/TLRPC\$ExportedChatInvite;",
             "Lorg/telegram/tgnet/TLRPC\$TL_chatInviteExported;")

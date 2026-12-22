@@ -7,6 +7,7 @@ package app.morphe.patches.telegram.misc.stickers
 import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
+import app.morphe.KeptClasses
 import app.morphe.PatchContexts
 import app.morphe.hostsOf
 import app.morphe.patches.telegram.misc.extension.PatchLogCapture
@@ -614,9 +615,9 @@ class StickerSizeFixtureTest {
         const val MEASURED_HEIGHT_REF = "Landroid/view/View;->getMeasuredHeight()I"
         val PANEL_LITERALS = listOf(COLUMN_DP, HEIGHT_DP, CAP_DP)
         val PANEL_HOOKS = setOf(PANEL_COLUMN, PANEL_CELL, PANEL_HEIGHT, PANEL_CAP)
-        val panelSlices = mutableMapOf<File, List<ClassDef>>()
-        val recentSlices = mutableMapOf<File, List<ClassDef>>()
-        val cacheLimitSlices = mutableMapOf<File, List<ClassDef>>()
+        val panelSlices = KeptClasses<File, ClassDef>()
+        val recentSlices = KeptClasses<File, ClassDef>()
+        val cacheLimitSlices = KeptClasses<File, ClassDef>()
         val RECENT_HOOKS = setOf(RECENT_KIND, RECENT_SHOWN, RECENT_KEPT)
         val CACHE_LIMIT_HOOKS = setOf(CACHE_CODE, CACHE_BYTES, CACHE_LABELS, CACHE_INDEX, CACHE_PICKED)
     }

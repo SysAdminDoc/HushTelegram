@@ -7,6 +7,7 @@ package app.morphe.patches.telegram.misc.volume
 import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
+import app.morphe.KeptClasses
 import app.morphe.PatchContexts
 import app.morphe.hostsOf
 import app.morphe.patcher.patch.BytecodePatchContext
@@ -30,7 +31,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 
 /** Video files playing in Telegram's player (#121): the two questions it answers, and every place that keeps Telegram's answer. */
 class VideoFilesFixtureTest {
@@ -170,7 +170,7 @@ class VideoFilesFixtureTest {
     }
 }
 
-private val VIDEO_FILES_HOSTS = ConcurrentHashMap<String, List<ClassDef>>()
+private val VIDEO_FILES_HOSTS = KeptClasses<String, ClassDef>()
 
 private val VIDEO_FILES_FIXED = setOf(
     EXTERNAL_MESSAGE, EXTERNAL_DOCUMENT, EXTERNAL_LOADER, VF_SEND_HELPER, "Lorg/telegram/messenger/ImageLoader;",

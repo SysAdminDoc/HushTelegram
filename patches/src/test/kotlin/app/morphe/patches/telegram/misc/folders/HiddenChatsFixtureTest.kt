@@ -8,6 +8,7 @@ import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.hostsOf
+import app.morphe.KeptClasses
 import app.morphe.PatchContexts
 import app.morphe.util.names.origRef
 import app.morphe.util.names.addInstructions
@@ -776,7 +777,7 @@ class HiddenChatsFixtureTest {
     private fun Instruction.ref() = origRef()
 }
 
-private val MENU_HOSTS = mutableMapOf<String, List<ClassDef>>()
+private val MENU_HOSTS = KeptClasses<String, ClassDef>()
 
 /**
  * The chat list's hosts, the more menu's class and every (I)V handler that holds a chat list, as

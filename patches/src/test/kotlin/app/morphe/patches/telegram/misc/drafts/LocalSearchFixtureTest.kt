@@ -8,6 +8,7 @@ import app.morphe.ExtensionDex
 import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.hostsOf
+import app.morphe.KeptClasses
 import app.morphe.PatchContexts
 import app.morphe.util.names.origRef
 import app.morphe.util.names.addInstructions
@@ -34,7 +35,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 import app.morphe.util.names.origDefiningClass
 import app.morphe.util.names.origName
 import app.morphe.util.names.origParameterTypes
@@ -391,7 +391,7 @@ internal fun changeSearch(change: String, site: LocalSearchSite) {
     }
 }
 
-private val HOSTS = ConcurrentHashMap<String, List<ClassDef>>()
+private val HOSTS = KeptClasses<String, ClassDef>()
 
 /**
  * Chat search, the runnable that is its second step, the pager that starts it, and what those
