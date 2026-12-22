@@ -27,6 +27,7 @@ import org.junit.Test
 import app.morphe.util.names.origName
 import app.morphe.util.names.replaceInstruction
 import app.morphe.util.names.tgMutableClassDefBy
+import app.morphe.util.writesReaching
 
 /** The message box's Send as updater, Telegram's peer types and the runtime. */
 class HideSendAsFixtureTest {
@@ -96,6 +97,17 @@ class HideSendAsFixtureTest {
                 assertEquals(edit.hook, after[at].controlRef())
                 assertEquals("$name: ${edit.hook} gets Telegram's answer", listOf(edit.answer), after[at].namedRegisters())
                 assertEquals(listOf(edit.scratch), after[at + 1].namedRegisters())
+                if (edit.hook == BELL_HOOK) {
+                    // Whether you can post is kept as it was, and nothing after the hook brings the bell back.
+                    val store = before.bellStore()
+                    assertTrue("$name: the channel check is kept first", store < at)
+                    val shows = (at until before.size).filter { before[it].opcode == Opcode.IF_EQZ && before[it].namedRegisters() == listOf(edit.answer) }
+                    assertTrue("$name: the bell shows by it", shows.size >= 2)
+                    val reads = ControlFlow.of(edit.method)
+                    for (show in shows) {
+                        assertEquals("$name: the bell's check at $show reads the hook", setOf(at + 1), reads.writesReaching(sits(show), edit.answer))
+                    }
+                }
                 edit.hides?.let { hides ->
                     assertNotEquals("$name: the Menu button's answer is kept", edit.answer, edit.scratch)
                     assertEquals(Opcode.IF_NEZ, after[at + 2].opcode)
@@ -114,7 +126,8 @@ class HideSendAsFixtureTest {
                 "no gift decision" to { _, all -> all.of(GIFT_HOOK).let { it.method.replaceInstruction(it.at, "nop") } },
                 "a gift settled again" to { _, all -> all.of(GIFT_HOOK).let { it.method.replaceInstruction(it.at + 5, "const/4 v${it.answer}, 0x1") } },
                 "a slash left out elsewhere" to { _, all -> all.of(SLASH_HOOK).let { it.method.replaceInstruction(it.hides!! + 2, "nop") } },
-                "a bell kept elsewhere" to { _, all -> all.of(BELL_HOOK).let { it.method.replaceInstruction(it.at - 1, "nop") } },
+                "a bell kept elsewhere" to { _, all -> all.of(BELL_HOOK).method.let { it.replaceInstruction(it.controlBody().bellStore(), "nop") } },
+                "a bell settled another way" to { _, all -> all.of(BELL_HOOK).let { it.method.replaceInstruction(it.at - 1, "neg-int v${it.answer}, v${it.answer}") } },
                 "missing hook" to { c, _ -> c.tgMutableClassDefBy(MESSAGE_BAR).methods.removeAll { it.origName == "slash" } },
                 "missing build flag" to { c, _ -> c.tgMutableClassDefBy(SETTINGS_STATUS).methods.removeAll { it.origName == "messageBarButtons" } },
             )
@@ -130,6 +143,11 @@ class HideSendAsFixtureTest {
                 if (case != "missing build flag") assertEquals("${build.name}: $case", 0L, context.flag("messageBarButtons"))
             }
         }
+    }
+
+    /** Where Telegram keeps whether you can post in the channel. */
+    private fun List<Instruction>.bellStore() = indices.single { i ->
+        this[i].opcode == Opcode.IPUT_BOOLEAN && (maxOf(0, i - 8) until i).any { this[it].controlRef() == "Lorg/telegram/tgnet/TLRPC\$Chat;->megagroup:Z" }
     }
 
     private fun context(build: File) =

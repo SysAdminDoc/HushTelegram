@@ -116,20 +116,25 @@ private fun slashDecision(method: MutableMethod): MessageBarEdit {
     return MessageBarEdit(method, SLASH_HOOK, at, menu, hides, scratch)
 }
 
-/** updateScheduleButton: keeps whether you can post in the channel, then shows the bell by the same answer. */
+/**
+ * updateScheduleButton: keeps whether you can post in the channel, then shows the bell by the same
+ * answer. Plus can turn a no back into a yes after that, so the hook waits for the last word on it.
+ */
 private fun bellDecision(method: MutableMethod): MessageBarEdit {
     val body = method.controlBody()
     val flow = ControlFlow.of(method)
-    val megagroup = body.indices.filter { body[it].controlRef() == MEGAGROUP }.controlSingle("the bell's channel check")
-    val store = (megagroup + 1 until body.size).firstOrNull { body[it].opcode == Opcode.IPUT_BOOLEAN } ?: -1
-    controlShape(store in megagroup..megagroup + 8 && flow.normal[store] == listOf(store + 1) &&
-        flow.normal.indices.filter { store + 1 in flow.normal[it] } == listOf(store), "the bell's answer is kept another way")
+    val store = body.indices.filter { body[it].controlRef() == MEGAGROUP }.mapNotNull { read ->
+        (read + 1..minOf(read + 8, body.lastIndex)).firstOrNull { body[it].opcode == Opcode.IPUT_BOOLEAN }
+    }.controlSingle("the bell's channel check")
     val posts = body[store].namedRegisters()[0]
     controlShape(flow.writesReaching(store, posts).let { from -> from.size == 2 && from.all { it >= 0 && body[it].opcode in SETTLES } },
         "the bell is settled another way")
-    controlShape((store + 2 until body.size).count { body[it].opcode == Opcode.IF_EQZ && body[it].namedRegisters() == listOf(posts) } >= 2,
-        "the bell no longer shows by the channel check")
-    return MessageBarEdit(method, BELL_HOOK, store + 1, posts)
+    val shows = (store + 1 until body.size).filter { body[it].opcode == Opcode.IF_EQZ && body[it].namedRegisters() == listOf(posts) }
+    controlShape(shows.size >= 2, "the bell no longer shows by the channel check")
+    val at = (store until shows.first()).last { it == store || body[it].writes(posts) } + 1
+    controlShape(flow.writesReaching(at, posts).all { it >= 0 && body[it].opcode in SETTLES } &&
+        (0 until at).none { i -> flow.normal[i].any { it > at } }, "the bell's answer is kept another way")
+    return MessageBarEdit(method, BELL_HOOK, at, posts)
 }
 
 /** Throws unless v[register] is a yes or a no from two places at [at] and nothing writes it later. */
