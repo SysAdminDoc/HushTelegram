@@ -63,6 +63,10 @@ class StorageFolderFixtureTest {
 
     private fun Instruction.shape() = listOf(opcode, namedRegisters(), controlRef())
 
+    // start's own check for a downloaded file, which files that share a name swap for the extension's.
+    private fun Instruction.startShape() = if (controlRef() == SAME_NAME_EXISTS)
+        listOf(Opcode.INVOKE_VIRTUAL, namedRegisters().take(1), "Ljava/io/File;->exists()Z") else shape()
+
     private fun BytecodePatchContext.flag(name: String) = (tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == name }
         .controlBody().first() as WideLiteralInstruction).wideLiteral
 
@@ -94,7 +98,7 @@ class StorageFolderFixtureTest {
                 assertTrue(name, context.resolveStorageFolder().ownFolder)
                 assertEquals(emptyList<String>(), PatchLogCapture.warnings { saveDownloadsPatch.execute(context) })
                 assertEquals(name, stock, context.mediaPaths().controlBody().map { it.shape() })
-                assertEquals(name, stockStart, context.loadStart().controlBody().map { it.shape() })
+                assertEquals(name, stockStart, context.loadStart().controlBody().map { it.startShape() })
                 assertEquals(name, 0, context.attachPaths().sumOf { m -> m.controlBody().count { it.controlRef() == STORAGE_OLDER_FILE } })
                 assertEquals(name, 1, context.attachPaths().sumOf { m -> m.controlBody().count { it.controlRef() == KNOWN_FILE } })
                 assertEquals(name, 0L, context.flag("storageFolder"))
@@ -165,7 +169,7 @@ class StorageFolderFixtureTest {
             assertEquals(name, STORAGE_STORE_NAME, start[n - 2].controlRef())
             assertEquals(name, STORAGE_STORE_PATH, start[n - 3].controlRef())
             assertEquals(name, stockStart.filter { it[0] != Opcode.NOP },
-                start.filterIndexed { i, _ -> i != n && i != n + 1 }.map { it.shape() }.filter { it[0] != Opcode.NOP })
+                start.filterIndexed { i, _ -> i != n && i != n + 1 }.map { it.startShape() }.filter { it[0] != Opcode.NOP })
 
             val edits = context.mediaPaths().controlBody()
             val calls = edits.indices.filter { edits[it].controlRef() == STORAGE_TELEGRAM_FOLDER }
@@ -344,7 +348,7 @@ class StorageFolderFixtureTest {
             },
         )
         fun BytecodePatchContext.loader() = tgMutableClassDefBy(LOAD_OPERATION).methods.filter { it.origName != "onFinishLoadingFile" }
-            .map { m -> m.controlBody().map { it.shape() } }
+            .map { m -> m.controlBody().map { it.startShape() } }
         for ((why, change) in shapes) {
             val context = context(build)
             change(context)

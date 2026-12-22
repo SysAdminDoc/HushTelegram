@@ -135,6 +135,8 @@ val saveDownloadsPatch = bytecodePatch(
         val olderLoads = resolveOlderLoads()
         requireKnownFilesRuntime()
         val known = resolveKnownFiles(older)
+        requireSameNameRuntime()
+        val sameName = resolveSameNameFiles()
         requireStatusMethod("fileIconsChat")
         requireStatusMethod("fileIconsShared")
         requireFileIconsRuntime()
@@ -149,9 +151,17 @@ val saveDownloadsPatch = bytecodePatch(
         if (storage.missing == null && older.missing == null) older.rehearse()
         if (storage.missing == null && olderLoads.missing == null) olderLoads.rehearse()
         if (known.missing == null) known.rehearse()
+        if (sameName.missing == null) sameName.rehearse()
         if (plusRows != null && plusRows.missing == null) plusRows.rehearse(this)
         insertSaveDownloadsHook(callback.method, callback)
         insertFoundFileHook(finishing)
+        // Ahead of the storage folder, whose own insert in the same method sits above it. Nothing moves here.
+        if (sameName.missing == null) {
+            sameName.apply()
+            enableCapability("sameNameFiles")
+        } else {
+            patchLog.warning("Save downloaded files: ${sameName.missing}. Two files with the same name and size keep sharing one.")
+        }
         if (storage.missing == null) {
             // First: its places all sit below the folder's own, whose index stays where it was.
             if (kinds.missing == null) kinds.apply()
@@ -193,6 +203,7 @@ val saveDownloadsPatch = bytecodePatch(
         }
         writeSaveDownloadsStubs()
         writeKnownFilesStubs()
+        if (sameName.missing == null) writeSameNameStubs()
         if (gallery.missing == null) {
             gallery.apply()
             enableCapability("galleryFolder")

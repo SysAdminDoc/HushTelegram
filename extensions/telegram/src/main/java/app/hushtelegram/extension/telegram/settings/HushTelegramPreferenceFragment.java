@@ -1578,6 +1578,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + " here too when its folders hold one with the same name and size. With Keep Telegram's files"
                                 + " in internal storage on, files from before a reinstall count too.")));
             }
+            if (PatchFamily.Capability.SAME_NAME_FILES.installed()) {
+                on(pages, PatchFamily.SAVE_DOWNLOADS).addPreference(toggle(context, Settings.SAME_NAME_FILES,
+                        L10n.t("Keep files with the same name apart"),
+                        L10n.t("When a document has the same name and size as one you already downloaded, Telegram opens"
+                                + " that first file for both. With this on, it downloads too and is saved with a number after"
+                                + " its name, like report (1).pdf.")));
+            }
             // Plus Messenger moves its own folder, behind rows its Play build hides (#125).
             if (PatchFamily.Capability.PLUS_STORAGE_ROWS.installed() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 on(pages, PatchFamily.SAVE_DOWNLOADS).addPreference(toggle(context, Settings.PLUS_STORAGE_ROWS,

@@ -2382,6 +2382,12 @@ Recognize files you already have	Vorhandene Dateien erkennen
 A file Telegram already downloaded, in another account for example, shows as downloaded here too when its folders hold one with the same name and size. With Keep Telegram's files in internal storage on, files from before a reinstall count too.	Eine Datei, die Telegram schon heruntergeladen hat, zum Beispiel in einem anderen Konto, erscheint auch hier als heruntergeladen, wenn in seinen Ordnern eine mit gleichem Namen und gleicher Größe liegt. Mit „Telegram-Dateien im internen Speicher ablegen“ zählen auch Dateien von vor einer Neuinstallation.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Save downloaded files that shows files already on the phone as downloaded.
 how files you already have show up	wie bereits vorhandene Dateien angezeigt werden
+# context: Playback page switch under Save downloaded files, off by default. Two different documents can have the same file name and size; with it on, each one keeps its own file on the phone.
+Keep files with the same name apart	Gleichnamige Dateien auseinanderhalten
+# context: Line under the Keep files with the same name apart switch. report (1).pdf is an example of the name Telegram gives the second file; keep it as it is.
+When a document has the same name and size as one you already downloaded, Telegram opens that first file for both. With this on, it downloads too and is saved with a number after its name, like report (1).pdf.	Hat ein Dokument denselben Namen und dieselbe Größe wie ein bereits heruntergeladenes, öffnet Telegram für beide die erste Datei. Ist dies an, wird auch das neue heruntergeladen und mit einer Nummer hinter dem Namen gespeichert, etwa als report (1).pdf.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Save downloaded files that keeps two files with one name apart.
+files that share a name	Dateien mit gleichem Namen
 # context: Switch title on the Look and feel page under AMOLED black, off by default (#88). It shows a picture from the gallery behind Telegram's list screens.
 Picture behind the lists	Bild hinter den Listen
 # context: Summary of Picture behind the lists. Settings is Telegram's own Settings screen; built-in themes are the ones Telegram ships (Day, Classic, Night, Dark), not a theme installed from a file.

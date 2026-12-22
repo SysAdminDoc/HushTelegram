@@ -555,6 +555,7 @@ public final class SelectionCheck {
         hook(calls, flags, "storageKinds", "misc/StorageFolder", "kindFolder");
         hook(calls, flags, "plusStorageRows", "misc/StorageFolder", "plusRowsHidden");
         hook(calls, flags, "knownFiles", "misc/KnownFiles", "knownFile");
+        hook(calls, flags, "sameNameFiles", "misc/SameNameFiles", "exists");
         hook(calls, flags, "fileIconsChat", "misc/FileIcons", "bubble");
         hook(calls, flags, "fileIconsShared", "misc/FileIcons", "sharedIcon");
         hook(calls, flags, "unifiedPush", "misc/UnifiedPush", "token", "type");

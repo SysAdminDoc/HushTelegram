@@ -1195,6 +1195,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_known_files", FALSE);
 
     /**
+     * Keep files with the same name apart: a document with the name and size of one that's already
+     * there downloads under its own numbered name, instead of opening the other document's file the
+     * way Telegram does. Costs a download when the two really are the same file. Starts off.
+     */
+    public static final BooleanSetting SAME_NAME_FILES =
+            new BooleanSetting("hushtelegram_same_name_files", FALSE);
+
+    /**
      * The folder under Internal storage that {@link #STORAGE_FOLDER} moves Telegram's files to, one
      * {@link app.hushtelegram.extension.telegram.misc.StorageFolder#allowedName} takes. Empty is
      * Internal storage/Telegram (#7). Read once with the folder, so it needs a restart too.

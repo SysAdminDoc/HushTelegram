@@ -2386,6 +2386,33 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Save downloaded files brings Keep files with the same name apart when its hook went in, and it starts off. */
+    @Test
+    public void theSameNameFilesSwitchShowsWhenItsHookWentInAndStartsOff() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SAVE_DOWNLOADS);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.KNOWN_FILES);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNotNull(page.findPreference(Settings.KNOWN_FILES.key));
+            assertNull("a build without the hook has no row", page.findPreference(Settings.SAME_NAME_FILES.key));
+        }
+        PatchFamily.capabilitiesForTests = null;
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference apart = (SwitchPreference) pageOf(controller).findPreference(Settings.SAME_NAME_FILES.key);
+            assertNotNull(apart);
+            assertEquals("Playback", String.valueOf(apart.getParent().getTitle()));
+            assertEquals("Keep files with the same name apart", String.valueOf(apart.getTitle()));
+            assertEquals("When a document has the same name and size as one you already downloaded, Telegram opens that first"
+                    + " file for both. With this on, it downloads too and is saved with a number after its name, like"
+                    + " report (1).pdf.", String.valueOf(apart.getSummary()));
+            assertFalse("Telegram's own check stays until someone turns it on", apart.isChecked());
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            assertEquals("it comes after the files you already have row", indexOfKey(rows, Settings.KNOWN_FILES.key) + 1,
+                    indexOfKey(rows, Settings.SAME_NAME_FILES.key));
+        }
+    }
+
     /**
      * Translate with an outside service brings a Translate into row under the service (#35). A tap
      * lists Telegram's language and then every language Google's web translate knows, the search
