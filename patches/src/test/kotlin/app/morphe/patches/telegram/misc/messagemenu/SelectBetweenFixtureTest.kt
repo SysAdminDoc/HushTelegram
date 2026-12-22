@@ -209,8 +209,9 @@ class SelectBetweenFixtureTest {
             val sites = context.resolveSelectBetween(chat.type)
             assertTrue("$name: ${sites.missing}", sites.missing != null && "selection bar's builder" in sites.missing!!)
             val warnings = PatchLogCapture.warnings { messageMenuPatch.execute(context) }
-            assertEquals("$name: $warnings", 1, warnings.size)
-            assertTrue(warnings.single(), "goes on without the Select between button" in warnings.single())
+            // Combine into my message box puts its button in the same bar, so it goes too.
+            assertEquals("$name: $warnings", 2, warnings.size)
+            assertTrue("$name: $warnings", warnings.any { "goes on without the Select between button" in it } && warnings.any { "goes on without Combine into my message box" in it })
             assertTrue("$name: no hook in the bar", context.tgMutableClassDefBy(chat.type).methods.none { m -> m.controlBody().any { it.controlRef() == SELECT_SELECTING } })
             val flag = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "selectBetween" }.controlBody()
             assertTrue("$name: the build flag stays off", (flag.first() as? WideLiteralInstruction)?.wideLiteral != 1L)
