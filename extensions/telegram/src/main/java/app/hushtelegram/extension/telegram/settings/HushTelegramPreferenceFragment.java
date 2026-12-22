@@ -5610,10 +5610,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     /** Takes the picture away and turns the switch off, so the lists look like Telegram's again at once. */
     void removeListBackground(Context context) {
         if (SettingsLock.refuses()) return;
-        SavedPicture.remove(context, SavedPicture.LIST_BACKGROUND);
-        Settings.LIST_BACKGROUND.save(false);
+        boolean removed = Settings.LIST_BACKGROUND.save(false) && SavedPicture.remove(context, SavedPicture.LIST_BACKGROUND);
         ListBackground.changed();
-        Utils.showToastShort(L10n.t("Background removed."));
+        Utils.showToastShort(removed ? L10n.t("Background removed.") : L10n.t("Couldn't save that. Try again."));
         refreshSwitches();
     }
 
@@ -5658,14 +5657,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             return;
         }
         if (SavedPicture.LIST_BACKGROUND.equals(name)) {
-            Settings.LIST_BACKGROUND.save(true);
+            boolean on = Settings.LIST_BACKGROUND.save(true);
             ListBackground.changed();
-            Utils.showToastShort(L10n.t("Background picture saved."));
+            Utils.showToastShort(on ? L10n.t("Background picture saved.") : L10n.t("Couldn't save the picture. Try again."));
         }
         if (SavedPicture.CHAT_LIST_BANNER.equals(name)) {
-            Settings.CHAT_LIST_BANNER.save(ChatListBanner.PICTURE);
+            boolean on = Settings.CHAT_LIST_BANNER.save(ChatListBanner.PICTURE);
             ChatListBanner.changed();
-            Utils.showToastShort(L10n.t("Banner picture saved."));
+            Utils.showToastShort(on ? L10n.t("Banner picture saved.") : L10n.t("Couldn't save the picture. Try again."));
         }
         if (getPreferenceScreen() != null) refreshSwitches();
     }
@@ -5825,11 +5824,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         // The switch's own row hears this save only once the Setting already holds it, and would
         // take the new value for the one the process runs with: note the running one first.
         noteRestartPending(Settings.USE_SYSTEM_FONT, switchBefore);
-        Settings.CUSTOM_FONT.save(name);
-        Settings.USE_SYSTEM_FONT.save(true);
+        boolean kept = Settings.CUSTOM_FONT.save(name) && Settings.USE_SYSTEM_FONT.save(true);
         noteRestartPending(Settings.CUSTOM_FONT, fontBefore);
         noteRestartPending(Settings.USE_SYSTEM_FONT, switchBefore);
         if (getPreferenceScreen() != null) refreshSwitches();
+        if (!kept) {
+            Utils.showToastLong(L10n.t("Couldn't save the font. Try again."));
+            return;
+        }
         Activity activity = getActivity();
         showRestartDialog(activity != null ? activity : context);
     }
@@ -5939,7 +5941,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     /** Deletes the font. Text that already has it keeps it until Telegram restarts. */
     void removeFont(Context context) {
         if (SettingsLock.refuses()) return;
-        CustomFont.remove(context);
+        if (!CustomFont.remove(context)) {
+            Utils.showToastShort(L10n.t("Couldn't save that. Try again."));
+            return;
+        }
         String before = Settings.CUSTOM_FONT.savedValue();
         Settings.CUSTOM_FONT.save("");
         refreshSwitches();
@@ -6045,10 +6050,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     /** Takes the banner and its picture away, so the chat list's bar looks like Telegram's again at once. */
     void removeChatListBanner(Context context) {
         if (SettingsLock.refuses()) return;
-        SavedPicture.remove(context, SavedPicture.CHAT_LIST_BANNER);
-        Settings.CHAT_LIST_BANNER.save(ChatListBanner.NONE);
+        boolean removed = Settings.CHAT_LIST_BANNER.save(ChatListBanner.NONE)
+                && SavedPicture.remove(context, SavedPicture.CHAT_LIST_BANNER);
         ChatListBanner.changed();
-        Utils.showToastShort(L10n.t("Banner removed."));
+        Utils.showToastShort(removed ? L10n.t("Banner removed.") : L10n.t("Couldn't save that. Try again."));
         refreshSwitches();
     }
 

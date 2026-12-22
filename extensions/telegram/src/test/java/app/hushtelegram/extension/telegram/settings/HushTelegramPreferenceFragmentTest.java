@@ -4392,6 +4392,91 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * A picture, banner or font whose choice couldn't be saved says so and stays as it was. Each one
+     * used to say it was saved or removed whatever the store answered.
+     */
+    @Test
+    public void aPictureOrFontWhoseChoiceDidNotSaveSaysSo() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.AMOLED_BLACK, PatchFamily.HOLIDAY_LOOK, PatchFamily.USE_SYSTEM_FONT);
+        Context appContext = RuntimeEnvironment.getApplication();
+        java.io.File fonts = new java.io.File(appContext.getNoBackupFilesDir(), "hushtelegram_fonts");
+        java.io.File note = new java.io.File(fonts, "current");
+        java.io.File held = new java.io.File(note, "held");
+        String unsaved = "Couldn't save that. Try again.";
+        String noPicture = "Couldn't save the picture. Try again.";
+        String noFont = "Couldn't save the font. Try again.";
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            for (String name : Arrays.asList(SavedPicture.LIST_BACKGROUND, SavedPicture.CHAT_LIST_BANNER)) {
+                java.io.File picture = SavedPicture.file(appContext, name);
+                assertTrue(picture.getParentFile().mkdirs() || picture.getParentFile().isDirectory());
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(picture)) {
+                    out.write(1);
+                }
+            }
+
+            try (FailingStore ignored = FailingStore.install(FailingStore.Fault.LOST)) {
+                page.pictureSaved(SavedPicture.LIST_BACKGROUND, SavedPicture.Saved.SAVED);
+            }
+            assertEquals(noPicture, ShadowToast.getTextOfLatestToast());
+            assertFalse(Settings.LIST_BACKGROUND.savedValue());
+            assertTrue(Settings.LIST_BACKGROUND.save(true));
+            try (FailingStore ignored = FailingStore.install(FailingStore.Fault.LOST)) {
+                page.removeListBackground(controller.get());
+            }
+            assertEquals(unsaved, ShadowToast.getTextOfLatestToast());
+            assertTrue("the picture stays on", Settings.LIST_BACKGROUND.savedValue());
+            assertTrue("with its file", SavedPicture.present(appContext, SavedPicture.LIST_BACKGROUND));
+
+            try (FailingStore ignored = FailingStore.install(FailingStore.Fault.LOST)) {
+                page.pictureSaved(SavedPicture.CHAT_LIST_BANNER, SavedPicture.Saved.SAVED);
+            }
+            assertEquals(noPicture, ShadowToast.getTextOfLatestToast());
+            assertEquals(ChatListBanner.NONE, Settings.CHAT_LIST_BANNER.savedValue());
+            assertTrue(Settings.CHAT_LIST_BANNER.save(ChatListBanner.PICTURE));
+            try (FailingStore ignored = FailingStore.install(FailingStore.Fault.LOST)) {
+                page.removeChatListBanner(controller.get());
+            }
+            assertEquals(unsaved, ShadowToast.getTextOfLatestToast());
+            assertEquals(ChatListBanner.PICTURE, Settings.CHAT_LIST_BANNER.savedValue());
+            assertTrue(SavedPicture.present(appContext, SavedPicture.CHAT_LIST_BANNER));
+
+            // The font's name doesn't land, then the name does and the switch doesn't: no restart is offered either way.
+            ShadowAlertDialog.reset();
+            try (FailingStore ignored = FailingStore.install(FailingStore.Fault.LOST)) {
+                page.fontSaved(controller.get(), "Arvo.ttf", CustomFont.Saved.SAVED);
+            }
+            assertEquals(noFont, ShadowToast.getTextOfLatestToast());
+            assertEquals("", Settings.CUSTOM_FONT.savedValue());
+            assertFalse(Settings.USE_SYSTEM_FONT.savedValue());
+            ShadowToast.reset();
+            try (FailingStore ignored = FailingStore.install(FailingStore.Fault.NONE, FailingStore.Fault.LOST)) {
+                page.fontSaved(controller.get(), "Arvo.ttf", CustomFont.Saved.SAVED);
+            }
+            assertEquals(noFont, ShadowToast.getTextOfLatestToast());
+            assertFalse(Settings.USE_SYSTEM_FONT.savedValue());
+            assertNull("a restart was offered for a font that didn't save", ShadowAlertDialog.getLatestAlertDialog());
+
+            // A font file that can't be deleted is still the font, so its name stays too.
+            assertTrue(Settings.CUSTOM_FONT.save("Arvo.ttf"));
+            assertTrue(held.mkdirs());
+            page.removeFont(controller.get());
+            assertEquals(unsaved, ShadowToast.getTextOfLatestToast());
+            assertEquals("Arvo.ttf", Settings.CUSTOM_FONT.savedValue());
+        } finally {
+            held.delete();
+            note.delete();
+            CustomFont.remove(appContext);
+            SavedPicture.remove(appContext, SavedPicture.LIST_BACKGROUND);
+            SavedPicture.remove(appContext, SavedPicture.CHAT_LIST_BANNER);
+            Settings.LIST_BACKGROUND.resetToDefault();
+            Settings.CHAT_LIST_BANNER.resetToDefault();
+            Settings.CUSTOM_FONT.resetToDefault();
+            Settings.USE_SYSTEM_FONT.resetToDefault();
+        }
+    }
+
+    /**
      * Delete account (#71) is on the Privacy page of a build with it. A tap names the account in use
      * and sends nothing until Delete account is tapped, which then waits dimmed for Telegram's answer.
      */
