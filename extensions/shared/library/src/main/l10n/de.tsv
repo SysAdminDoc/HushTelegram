@@ -3096,3 +3096,9 @@ Plain replies and quotes	Schlichte Antworten und Zitate
 Replies, quotes and link previews use your theme's color instead of the one each person or channel picked for their name. The two-color stripes and the emoji behind them go away too.	Antworten, Zitate und Linkvorschauen haben die Farbe deines Designs statt der Farbe, die eine Person oder ein Kanal für den eigenen Namen gewählt hat. Auch die zweifarbigen Streifen und die Emojis dahinter verschwinden.
 # context: names a part of the patch in a list of what this build has or is missing
 plain replies and quotes	schlichte Antworten und Zitate
+# context: a switch on the Conversations page, zalgo is text with towers of marks above and below each letter
+Filter zalgo text	Zalgo-Text filtern
+# context: under Filter zalgo text
+Some messages pile marks on every letter until they run over the messages around them. This leaves the extra marks out and keeps normal accents. Messages you sent aren't changed. Applies to chats you open after turning it on.	Manche Nachrichten häufen Zeichen auf jeden Buchstaben, bis sie die Nachrichten daneben überdecken. Hier fallen die überzähligen Zeichen weg, normale Akzente bleiben. Deine eigenen Nachrichten ändern sich nicht. Gilt für Chats, die du nach dem Einschalten öffnest.
+# context: names a part of the patch in a list of what this build has or is missing
+filtering zalgo text	Filtern von Zalgo-Text

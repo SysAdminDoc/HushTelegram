@@ -92,6 +92,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_PINNED_BAR, Sketches::pinnedBar);
         put(sketches, Settings.ALWAYS_SHOW_TRANSLATE_BAR, Sketches::alwaysTranslateBar);
         put(sketches, Settings.REVEAL_TIMED_MEDIA, Sketches::timedMedia);
+        put(sketches, Settings.FILTER_ZALGO, Sketches::stackedMarks);
         put(sketches, Settings.HIDE_GALLERY_CAMERA_TILE, Sketches::cameraTile);
         put(sketches, Settings.CHAT_SEARCH_BUTTON, Sketches::searchButton);
         put(sketches, Settings.CHAT_MEDIA_BUTTON, Sketches::mediaButton);
@@ -1064,6 +1065,22 @@ final class Sketches {
         } else {
             p.box(x, y, width, height, 0.04f, p.palette.quieter);
             p.ring(x + width / 2, y + height / 2, 0.07f, p.palette.quiet);
+        }
+        composer(p);
+    }
+
+    /** A message whose letters carry towers of marks that run over the ones around it, or plain ones. */
+    private static void stackedMarks(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        bubble(p, 0.16f, 0.7f, 2, false, p.palette.quiet);
+        bubble(p, 0.38f, 0.76f, 1, false, p.palette.changed);
+        bubble(p, 0.56f, 0.6f, 3, false, p.palette.quiet);
+        if (!on) {
+            for (int i = 0; i < 11; i++) {
+                float up = 0.05f + (i * 7 % 5) * 0.022f;
+                float down = 0.04f + (i * 3 % 4) * 0.024f;
+                p.box(0.09f + i * 0.054f, 0.4f - up, 0.014f, up + down, 0.007f, p.palette.changed);
+            }
         }
         composer(p);
     }

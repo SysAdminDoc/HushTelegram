@@ -728,6 +728,11 @@ public class HushTelegramPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.REVEAL_TIMED_MEDIA.key).getSummary()));
             // The blur the sender's timer brings stays until this one is turned on (#82).
             assertFalse(Settings.REVEAL_TIMED_MEDIA.key, ((SwitchPreference) page.findPreference(Settings.REVEAL_TIMED_MEDIA.key)).isChecked());
+            assertEquals("Filter zalgo text", String.valueOf(page.findPreference(Settings.FILTER_ZALGO.key).getTitle()));
+            assertEquals("Some messages pile marks on every letter until they run over the messages around them. This leaves the extra marks "
+                    + "out and keeps normal accents. Messages you sent aren't changed. Applies to chats you open after turning it on.",
+                    String.valueOf(page.findPreference(Settings.FILTER_ZALGO.key).getSummary()));
+            assertFalse(Settings.FILTER_ZALGO.key, ((SwitchPreference) page.findPreference(Settings.FILTER_ZALGO.key)).isChecked());
             assertEquals("Hide keyboard on scroll", String.valueOf(page.findPreference(Settings.HIDE_KEYBOARD_ON_SCROLL.key).getTitle()));
             assertEquals("The keyboard closes when you start scrolling a chat. The emoji and sticker panel stays open.",
                     String.valueOf(page.findPreference(Settings.HIDE_KEYBOARD_ON_SCROLL.key).getSummary()));

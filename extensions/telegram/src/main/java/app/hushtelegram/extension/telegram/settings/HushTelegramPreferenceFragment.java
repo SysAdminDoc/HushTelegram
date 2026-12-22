@@ -1086,6 +1086,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + " show clearly in the chat, even with Reveal spoilers off. Tapping one still opens it the way"
                                 + " Telegram does. Paid and sensitive media stay covered.")));
             }
+            if (PatchFamily.Capability.FILTER_ZALGO.installed()) {
+                on(pages, PatchFamily.REVEAL_SPOILERS).addPreference(toggle(context, Settings.FILTER_ZALGO, L10n.t("Filter zalgo text"),
+                        L10n.t("Some messages pile marks on every letter until they run over the messages around them. This leaves the extra marks out "
+                                + "and keeps normal accents. Messages you sent aren't changed. Applies to chats you open after turning it on.")));
+            }
         }
         if (build.contains(PatchFamily.MY_MESSAGES)) {
             on(pages, PatchFamily.MY_MESSAGES).addPreference(toggle(context, Settings.MY_MESSAGES, L10n.t("My messages"),

@@ -169,6 +169,7 @@ public final class SettingsBackup {
             Settings.REVEAL_MENU,
             Settings.SEARCH_OPENS_QUOTES,
             Settings.REVEAL_TIMED_MEDIA,
+            Settings.FILTER_ZALGO,
             Settings.HIDE_KEYBOARD_ON_SCROLL,
             Settings.KEEP_VIDEOS_MUTED,
             Settings.VIDEO_EITHER_LANDSCAPE,

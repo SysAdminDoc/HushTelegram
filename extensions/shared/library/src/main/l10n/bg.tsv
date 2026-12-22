@@ -3092,3 +3092,9 @@ Plain replies and quotes	Обикновени отговори и цитати
 Replies, quotes and link previews use your theme's color instead of the one each person or channel picked for their name. The two-color stripes and the emoji behind them go away too.	Отговорите, цитатите и визуализациите на връзки са в цвета на вашата тема, а не в този, който всеки човек или канал е избрал за името си. Двуцветните ивици и емоджитата зад тях също изчезват.
 # context: names a part of the patch in a list of what this build has or is missing
 plain replies and quotes	обикновени отговори и цитати
+# context: a switch on the Conversations page, zalgo is text with towers of marks above and below each letter
+Filter zalgo text	Филтриране на залго текст
+# context: under Filter zalgo text
+Some messages pile marks on every letter until they run over the messages around them. This leaves the extra marks out and keeps normal accents. Messages you sent aren't changed. Applies to chats you open after turning it on.	Някои съобщения трупат знаци върху всяка буква, докато застъпят съобщенията около тях. Тук излишните знаци се махат, а обикновените ударения остават. Изпратените от вас съобщения не се променят. Важи за чатовете, които отворите след включването.
+# context: names a part of the patch in a list of what this build has or is missing
+filtering zalgo text	филтриране на залго текст

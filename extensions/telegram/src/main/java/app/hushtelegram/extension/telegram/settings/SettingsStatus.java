@@ -110,6 +110,7 @@ public final class SettingsStatus {
     public static boolean chatRevealMenu() { return false; }
     public static boolean searchHitQuotes() { return false; }
     public static boolean revealTimedMedia() { return false; }
+    public static boolean filterZalgo() { return false; }
     public static boolean hideKeyboardOnScroll() { return false; }
     public static boolean keepVideosMuted() { return false; }
     public static boolean videoEitherLandscape() { return false; }

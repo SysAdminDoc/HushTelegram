@@ -3096,3 +3096,9 @@ Plain replies and quotes	简洁的回复和引用
 Replies, quotes and link previews use your theme's color instead of the one each person or channel picked for their name. The two-color stripes and the emoji behind them go away too.	回复、引用和链接预览使用你主题的颜色，而不是每个人或频道为自己名字选择的颜色。双色条纹和背景中的表情也会消失.
 # context: names a part of the patch in a list of what this build has or is missing
 plain replies and quotes	简洁的回复和引用
+# context: a switch on the Conversations page, zalgo is text with towers of marks above and below each letter
+Filter zalgo text	过滤 Zalgo 文字
+# context: under Filter zalgo text
+Some messages pile marks on every letter until they run over the messages around them. This leaves the extra marks out and keeps normal accents. Messages you sent aren't changed. Applies to chats you open after turning it on.	有些消息会在每个字母上堆叠大量符号，直到盖住周围的消息。这里会去掉多余的符号，保留正常的重音符号。你发送的消息不会改变。对开启后打开的聊天生效.
+# context: names a part of the patch in a list of what this build has or is missing
+filtering zalgo text	过滤 Zalgo 文字

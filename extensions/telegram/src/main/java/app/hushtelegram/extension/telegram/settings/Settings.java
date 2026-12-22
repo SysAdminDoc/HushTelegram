@@ -389,6 +389,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting REVEAL_TIMED_MEDIA =
             new BooleanSetting("hushtelegram_reveal_timed_media", FALSE);
 
+    /** Letters other people stack marks on keep the ones a written language uses and lose the rest. */
+    public static final BooleanSetting FILTER_ZALGO =
+            new BooleanSetting("hushtelegram_filter_zalgo", FALSE);
+
     /**
      * The keyboard closes when a finger starts scrolling through a chat, not only during a search.
      */

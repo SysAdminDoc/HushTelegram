@@ -116,6 +116,7 @@ public class PatchFamilyTest {
         Settings.REVEAL_MENU.resetToDefault();
         Settings.SEARCH_OPENS_QUOTES.resetToDefault();
         Settings.REVEAL_TIMED_MEDIA.resetToDefault();
+        Settings.FILTER_ZALGO.resetToDefault();
         Settings.HIDE_KEYBOARD_ON_SCROLL.resetToDefault();
         Settings.KEEP_VIDEOS_MUTED.resetToDefault();
         Settings.VIDEO_EITHER_LANDSCAPE.resetToDefault();
@@ -1242,16 +1243,20 @@ public class PatchFamilyTest {
     public void revealSpoilersHasItsOwnOffByDefaultSwitchThatAppliesAtOnce() {
         PatchFamily family = PatchFamily.REVEAL_SPOILERS;
         assertEquals("Reveal spoilers", family.patchName);
-        assertEquals(Arrays.asList(Settings.REVEAL_SPOILERS, Settings.REVEAL_MENU, Settings.SEARCH_OPENS_QUOTES, Settings.REVEAL_TIMED_MEDIA), family.switches);
+        assertEquals(Arrays.asList(Settings.REVEAL_SPOILERS, Settings.REVEAL_MENU, Settings.SEARCH_OPENS_QUOTES, Settings.REVEAL_TIMED_MEDIA,
+                Settings.FILTER_ZALGO), family.switches);
         for (BooleanSetting setting : family.switches) {
             assertFalse(setting.key, setting.defaultValue);
             assertFalse(setting.key, setting.rebootApp);
         }
-        assertEquals(EnumSet.of(PatchFamily.Capability.CHAT_REVEAL_MENU, PatchFamily.Capability.SEARCH_HIT_QUOTES, PatchFamily.Capability.REVEAL_TIMED_MEDIA),
+        assertEquals(EnumSet.of(PatchFamily.Capability.CHAT_REVEAL_MENU, PatchFamily.Capability.SEARCH_HIT_QUOTES, PatchFamily.Capability.REVEAL_TIMED_MEDIA,
+                PatchFamily.Capability.FILTER_ZALGO),
                 family.expectedCapabilities());
         assertEquals("chatRevealMenu", PatchFamily.Capability.CHAT_REVEAL_MENU.statusMethod);
         assertEquals("searchHitQuotes", PatchFamily.Capability.SEARCH_HIT_QUOTES.statusMethod);
         assertEquals("revealTimedMedia", PatchFamily.Capability.REVEAL_TIMED_MEDIA.statusMethod);
+        assertEquals("filterZalgo", PatchFamily.Capability.FILTER_ZALGO.statusMethod);
+        assertTrue(PatchFamily.Capability.FILTER_ZALGO.rowOnly);
         assertOnItsPage(family);
     }
 

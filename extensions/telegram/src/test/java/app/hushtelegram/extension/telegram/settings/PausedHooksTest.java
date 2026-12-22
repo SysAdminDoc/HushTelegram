@@ -315,12 +315,15 @@ public class PausedHooksTest {
         // A count comes back written in full.
         probes.put(PatchFamily.EXACT_NUMBERS, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.ExactNumbers.format(12345, null) != null));
-        // Spoiler text and media only the sender covered come back uncovered.
+        // Spoiler text and media only the sender covered come back uncovered, and a letter loses its fourth accent.
         probes.put(PatchFamily.REVEAL_SPOILERS, Arrays.asList(
                 app.hushtelegram.extension.telegram.misc.SpoilersForTests::textUncovered,
                 app.hushtelegram.extension.telegram.misc.SpoilersForTests::mediaUncovered,
                 app.hushtelegram.extension.telegram.misc.ChatRevealForTests::menuActive,
-                app.hushtelegram.extension.telegram.misc.ChatRevealForTests::searchActive));
+                app.hushtelegram.extension.telegram.misc.ChatRevealForTests::searchActive, () -> {
+                    CharSequence marked = new String(new char[]{'a', (char) 0x301, (char) 0x302, (char) 0x303, (char) 0x304});
+                    return app.hushtelegram.extension.telegram.misc.StackedMarks.clean(new Object(), marked) != marked;
+                }));
         // A drag closes the keyboard.
         probes.put(PatchFamily.HIDE_KEYBOARD_ON_SCROLL, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.ScrollKeyboardForTests.dragCloses()));

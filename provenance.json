@@ -464,6 +464,7 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/ChatWallpapers.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/theme/ChatWallpapersSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/PlainReplies.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/StackedMarks.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/theme/PlainRepliesSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/ChatListBanner.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/holiday/ChatListBannerSupport.kt",
