@@ -1412,6 +1412,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + " app like VLC or MX Player. Videos that aren't downloaded stream as they play. Secret,"
                                 + " view-once and protected videos stay in Telegram's player.")));
             }
+            if (PatchFamily.Capability.VIDEO_FILES.installed()) {
+                on(pages, PatchFamily.KEEP_VIDEOS_MUTED).addPreference(toggle(context, Settings.VIDEO_FILES,
+                        L10n.t("Play video files in Telegram"), L10n.t("A video sent as a file (MP4, MOV, MKV or WebM) shows"
+                                + " as a video in the chat, and tapping it plays it in Telegram's player while it loads. Its"
+                                + " arrow still saves it. Telegram's auto-download rules for videos apply to it.")));
+            }
             if (PatchFamily.Capability.VIDEO_EITHER_LANDSCAPE.installed()) {
                 on(pages, PatchFamily.KEEP_VIDEOS_MUTED).addPreference(toggle(context, Settings.VIDEO_EITHER_LANDSCAPE,
                         L10n.t("Full screen videos turn either way"), L10n.t("After you tap full screen, a video follows"

@@ -758,6 +758,12 @@ public class HushTelegramPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.EXTERNAL_PLAYER.key).getSummary()));
             // Videos open in Telegram's own viewer until the switch is turned on.
             assertFalse(Settings.EXTERNAL_PLAYER.key, ((SwitchPreference) page.findPreference(Settings.EXTERNAL_PLAYER.key)).isChecked());
+            assertEquals("Play video files in Telegram", String.valueOf(page.findPreference(Settings.VIDEO_FILES.key).getTitle()));
+            assertEquals("A video sent as a file (MP4, MOV, MKV or WebM) shows as a video in the chat, and tapping it plays it "
+                    + "in Telegram's player while it loads. Its arrow still saves it. Telegram's auto-download rules for videos "
+                    + "apply to it.", String.valueOf(page.findPreference(Settings.VIDEO_FILES.key).getSummary()));
+            // Video files stay files until the switch is turned on.
+            assertFalse(Settings.VIDEO_FILES.key, ((SwitchPreference) page.findPreference(Settings.VIDEO_FILES.key)).isChecked());
             assertEquals("Swipe back on profiles", String.valueOf(page.findPreference(Settings.SWIPE_BACK_ON_PROFILES.key).getTitle()));
             assertEquals("Swiping right on a profile's photos or media tabs goes back, like the rest of the profile, "
                     + "instead of showing the previous photo or tab.",

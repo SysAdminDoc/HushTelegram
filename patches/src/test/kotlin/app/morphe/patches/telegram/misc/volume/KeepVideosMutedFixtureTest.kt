@@ -77,10 +77,14 @@ class KeepVideosMutedFixtureTest {
                 listOf(SEEK_MILLIS_HOOK, SEEK_MILLIS_HOOK, SEEK_FLOOR_HOOK, SEEK_STEP_HOOK, SEEK_FLOOR_HOOK, SEEK_MILLIS_HOOK),
                 seek.edits.map { it.hook })
             assertEquals("$name: three methods", 3, seek.edits.map { it.signature }.distinct().size)
+            // Video files sent as documents have a test of their own.
+            val files = context.resolveVideoFiles()
+            assertEquals("$name", null, files.missing)
             val seekStock = seek.edits.map { it.signature }.distinct().associateWith { ImmutableMethod.of(seekMethod(context, seek, it)) }
             val beside = (upright.edits + sound.edits).filter { it.signature == turnMethod.toString() }.map { it.index }.toSet()
             val edited = setOf(key(site.dispatch), key(turnMethod)) + upright.edits.map { it.signature } + sound.edits.map { it.signature } +
-                tracks.edits.map { it.signature } + external.edits.map { key(it.method) } + seek.edits.map { it.signature }
+                tracks.edits.map { it.signature } + external.edits.map { key(it.method) } + seek.edits.map { it.signature } +
+                files.entries.map { key(it.method) } + files.swaps.map { key(it.method) }
             val untouched = hostState(build, context, edited)
             assertEquals(emptyList<String>(), PatchLogCapture.warnings { keepVideosMutedPatch.execute(context) })
 
@@ -135,6 +139,7 @@ class KeepVideosMutedFixtureTest {
                 assertEquals("$name: $hook goes in once", 1, edit.method.controlBody().count { it.controlRef() == hook })
             }
             assertEquals(1L, status(context, "videoSeek"))
+            assertEquals(1L, status(context, "videoFiles"))
             for ((signature, stock) in seekStock) {
                 assertSeekHooked("$name $signature", stock, seekMethod(context, seek, signature), seek.edits.filter { it.signature == signature })
             }
@@ -495,6 +500,9 @@ class KeepVideosMutedFixtureTest {
                     h.accessFlags = h.accessFlags and AccessFlags.PUBLIC.value.inv() or AccessFlags.PRIVATE.value },
                 "missing external player stub" to { c, _ -> c.tgMutableClassDefBy(EXTERNAL_VIDEO).methods.removeAll { it.origName == "streamRead" } },
                 "missing video seek flag" to { c, _ -> c.tgMutableClassDefBy(SETTINGS_STATUS).methods.removeAll { it.origName == "videoSeek" } },
+                "missing video files flag" to { c, _ -> c.tgMutableClassDefBy(SETTINGS_STATUS).methods.removeAll { it.origName == "videoFiles" } },
+                "private video files hook" to { c, _ -> val h = c.tgMutableClassDefBy(VIDEO_FILES).methods.single { it.origName == "plays" }
+                    h.accessFlags = h.accessFlags and AccessFlags.PUBLIC.value.inv() or AccessFlags.PRIVATE.value },
                 "private video seek hook" to { c, _ -> val h = c.tgMutableClassDefBy(VIDEO_SEEK).methods.single { it.origName == "seekStep" }
                     h.accessFlags = h.accessFlags and AccessFlags.PUBLIC.value.inv() or AccessFlags.PRIVATE.value },
             )
@@ -511,7 +519,7 @@ class KeepVideosMutedFixtureTest {
     private fun context(build: File) = PatchContexts.of(ExtensionDex.classes() + hosts(build))
     private fun status(c: BytecodePatchContext, name: String) =
         (c.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == name }.controlBody().first() as WideLiteralInstruction).wideLiteral
-    private fun completeState(build: File, c: BytecodePatchContext) = (hosts(build).map { it.type } + listOf(VOLUME_KEYS, VIDEO_TURN, VIDEO_UPRIGHT, VIDEO_SOUND, VIDEO_TRACKS, EXTERNAL_VIDEO, VIDEO_SEEK, SETTINGS_STATUS))
+    private fun completeState(build: File, c: BytecodePatchContext) = (hosts(build).map { it.type } + listOf(VOLUME_KEYS, VIDEO_TURN, VIDEO_UPRIGHT, VIDEO_SOUND, VIDEO_TRACKS, EXTERNAL_VIDEO, VIDEO_SEEK, VIDEO_FILES, SETTINGS_STATUS))
         .filter { c.tgClassDefByOrNull(it) != null }.associateWith { type -> c.tgMutableClassDefBy(type).let { cls ->
             listOf(cls.accessFlags, cls.methods.map { key(it) to it.state() }) } }
     private fun hostState(build: File, c: BytecodePatchContext, except: Set<String>) = hosts(build)
@@ -578,7 +586,7 @@ class KeepVideosMutedFixtureTest {
                 .filter { it !in known && !it.startsWith("Ljava/") && !it.startsWith("Landroid/") && !it.startsWith("Lorg/telegram/messenger/") }.toSet()
         }
         return ((listOf(launch) + FixtureDex.classes(build, chats).values + playerDefs + tracks).map(ImmutableClassDef::of) + turns +
-            externalVideoHosts(build)).distinctBy { it.type }
+            externalVideoHosts(build) + videoFilesHosts(build)).distinctBy { it.type }
     }
 
     /** Every app class a method names: owners, field types, parameters, results and the types it makes. */

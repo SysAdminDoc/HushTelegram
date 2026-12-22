@@ -411,6 +411,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_external_player", FALSE);
 
     /**
+     * A video sent as a file (mp4, mov, mkv or webm) shows as a video and plays in Telegram's own
+     * player, streaming while it loads, instead of downloading first (#121).
+     */
+    public static final BooleanSetting VIDEO_FILES =
+            new BooleanSetting("hushtelegram_video_files", FALSE);
+
+    /**
      * How many seconds a double tap at either side of a playing video skips (#160). 10 is
      * Telegram's own and leaves its players as they are.
      */

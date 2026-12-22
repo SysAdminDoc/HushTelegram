@@ -63,6 +63,7 @@ val keepVideosMutedPatch = bytecodePatch(
         val sound = resolveVideoSound()
         val tracks = resolveVideoTracks()
         val seek = resolveVideoSeek()
+        val files = resolveVideoFiles()
         requireExternalVideoRuntime()
         val external = resolveExternalVideo()
         // Assembled on a copy first, so a refusal leaves the app untouched.
@@ -109,6 +110,13 @@ val keepVideosMutedPatch = bytecodePatch(
             enableCapability("videoSeek")
         } else {
             patchLog.warning("Keep videos muted on volume keys: ${seek.missing}. The patch goes on without the double tap skip length.")
+        }
+        if (files.missing == null) {
+            writeVideoFilesStubs()
+            files.apply()
+            enableCapability("videoFiles")
+        } else {
+            patchLog.warning("Keep videos muted on volume keys: ${files.missing}. The patch goes on without playing video files in Telegram's player.")
         }
         // Last: it goes in at the top of a method the edits above may also reach further down.
         if (external.missing == null) {

@@ -1618,6 +1618,12 @@ Tapping a video in a chat opens it in a player app like VLC or MX Player. Videos
 audio track and subtitle choice	elegir la pista de audio y los subtítulos
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that opens videos in a player app
 opening videos in another app	abrir vídeos en otra app
+# context: a switch under Keep videos muted on volume keys, on the Playback page (#121). With it on, a video someone sent as a file (a document, not as a video) plays in Telegram's own player while it loads instead of downloading first
+Play video files in Telegram	Reproducir archivos de vídeo en Telegram
+# context: that switch's summary. MP4, MOV, MKV and WebM are file formats, keep them. The arrow is the download button on the video in the chat
+A video sent as a file (MP4, MOV, MKV or WebM) shows as a video in the chat, and tapping it plays it in Telegram's player while it loads. Its arrow still saves it. Telegram's auto-download rules for videos apply to it.	Un vídeo enviado como archivo (MP4, MOV, MKV o WebM) se muestra como vídeo en el chat y, al tocarlo, se reproduce en el reproductor de Telegram mientras se carga. Su flecha sigue guardándolo. Se le aplican las reglas de descarga automática de vídeos de Telegram.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that plays videos sent as files in Telegram's own player
+video files playing in Telegram's player	reproducir archivos de vídeo en el reproductor de Telegram
 # context: a short toast. The phone has no app that can open the video, so it opens in Telegram's own viewer instead.
 No app can play this video	Ninguna app puede reproducir este vídeo
 # context: a short toast. The video couldn't be sent to the player app while it downloads, so it opens in Telegram's own viewer instead.
