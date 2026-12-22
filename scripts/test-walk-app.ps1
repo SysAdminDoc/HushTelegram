@@ -284,7 +284,7 @@ try {
     $catalog = Get-Content -LiteralPath $catalogPath -Raw | ConvertFrom-Json
     $target = Get-PatchTarget -PatchList $catalog -PackageName 'org.telegram.messenger.web'
     $versionCode = [string]@($target.PackageVersionCodes[$target.PackageVersion])[0]
-    $allPatches = [string[]]@($catalog.patches | ForEach-Object { $_.name })
+    $allPatches = [string[]]@(Get-UpdatePatchNames -PatchList $catalog)
     $smokeScenarios = [string[]]@(Get-WalkRequiredScenarios -Scenarios @(Read-WalkScenarios) -Patches $allPatches -Account 'signed out')
     function New-WalkReceiptFile([string]$Name, [string]$Result, [bool]$Full, [int]$Screens, [int]$Crashes, [string]$Sha, [string[]]$Problems) {
         $artifact = New-WalkArtifact -ApkSha256 ('0' * 64) -Package 'org.telegram.messenger.web' -PackageVersion $target.PackageVersion `

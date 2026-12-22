@@ -688,11 +688,12 @@ $unchanged = Get-ManifestDelta -Stock $facts -Patched $facts
 Assert-True (@(ConvertTo-ManifestDeltaEntries -Delta $unchanged).Count -eq 0) `
     'An unchanged manifest produced a delta.'
 
-# The checked-in allowlist approves five changes and nothing else: HushTelegram settings exports an
+# The checked-in allowlist approves these changes and nothing else: HushTelegram settings exports an
 # alias of Telegram's launcher activity for Android's App info page, UnifiedPush notifications
 # exports the receiver and service a UnifiedPush app talks to, Save downloaded files asks for
 # All files access for its storage folder switch, and the Keep-Alive Service's remote messaging
-# type asks for its foreground permission on the Play build.
+# type asks for its foreground permission on the Play build. More app icons exports a launcher
+# alias for each color, as Telegram's own icons are.
 $checkedInAllowlist = @(Read-ManifestDeltaAllowlist -Path (Join-Path $PSScriptRoot 'manifest-delta-allowlist.txt') |
     Where-Object { $_ })
 $settingsAlias = 'activity-alias:app.hushtelegram.extension.telegram.settings.OpenSettings'
@@ -701,10 +702,13 @@ $approvedEntries = @("exported-added $settingsAlias",
     'exported-added service:app.hushtelegram.extension.telegram.misc.UnifiedPushRaise',
     'permission-added android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING',
     'permission-added android.permission.MANAGE_EXTERNAL_STORAGE')
+$addedIconEntries = @('Black', 'Blue', 'Cyan', 'Green', 'Orange', 'Pink', 'Red', 'Violet', 'White', 'Yellow' |
+    ForEach-Object { "org.telegram.messenger.Hush${_}Icon" })
+$approvedEntries += @($addedIconEntries | ForEach-Object { "exported-added activity-alias:$_" })
 Assert-True ((@($checkedInAllowlist | Sort-Object -CaseSensitive) -join "`n") -ceq
         (@($approvedEntries | Sort-Object -CaseSensitive) -join "`n")) `
     ('The checked-in manifest delta allowlist approves something besides the settings alias, the UnifiedPush ' +
-     "receiver and service, All files access and the Keep-Alive remote messaging permission, or leaves one out: $($checkedInAllowlist -join ', ')")
+     "receiver and service, All files access, the Keep-Alive remote messaging permission and the added icons, or leaves one out: $($checkedInAllowlist -join ', ')")
 
 $allowlistRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("receipt-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $allowlistRoot | Out-Null
@@ -1131,7 +1135,8 @@ try {
         foreach ($target in $r.targets) {
             $target.manifestDelta.exportedComponentsAdded = @($settingsAlias,
                 'receiver:app.hushtelegram.extension.telegram.misc.UnifiedPushReceiver',
-                'service:app.hushtelegram.extension.telegram.misc.UnifiedPushRaise')
+                'service:app.hushtelegram.extension.telegram.misc.UnifiedPushRaise') +
+                @($addedIconEntries | ForEach-Object { "activity-alias:$_" })
             $target.manifestDelta.permissionsAdded = @('android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING', 'android.permission.MANAGE_EXTERNAL_STORAGE')
         }
     }
@@ -1526,7 +1531,7 @@ try {
     # the unanchored pattern also matched PackageVersions[0], the newest build alone; the release
     # root section below runs the check on a receipt of its own as well.
     $factsSource = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'validate-release-facts.ps1') -Raw
-    Assert-True ($factsSource -match '-ExpectedPatchNames @\(\$resolvedList\.PatchList\.patches' -and
+    Assert-True ($factsSource -match '-ExpectedPatchNames @\(Get-UpdatePatchNames -PatchList \$resolvedList\.PatchList\)' -and
         $factsSource -match '\$receiptTargets = @\(Get-PatchTargets -PatchList \$resolvedList\.PatchList\)' -and
         $factsSource -match '-ExpectedPackageTargets \$receiptTargets(?![\w.\[])') `
         ('validate-release-facts.ps1 no longer holds the receipt to the patch list its own commit ' +
@@ -2137,7 +2142,8 @@ try {
             -replace 'alt="Version \d+(?:\.\d+)+"', "alt=`"Version $fixtureVersion`"" `
             -replace '(latest (?:published )?release is (?:still )?\[?v)\d+(?:\.\d+)+', "`${1}$fixtureVersion" `
             -replace '(latest release is \[v[^\]]*\]\([^)\s]*/tag/v)\d+(?:\.\d+)+', "`${1}$fixtureVersion" `
-            -replace '(latest release is \[v[^\]]*\]\([^)\s]*\), with )\d+( patches)', "`${1}$count`${2}"
+            -replace '(latest release is \[v[^\]]*\]\([^)\s]*\), with )\d+( patches)', "`${1}$count`${2}" `
+            -replace '(current release has )\d+( patches)', "`${1}$count`${2}"
         if ($synced -ceq $text) { return }
         Set-FactsFile 'README.md' { param($unused) $synced }
     }
@@ -4544,7 +4550,8 @@ try {
         'alt="Version \d+(?:\.\d+)+"', "alt=`"Version $releaseVersionForIndex`"" -replace
         '(latest (?:published )?release is (?:still )?\[?v)\d+(?:\.\d+)+', "`${1}$releaseVersionForIndex" -replace
         '(latest release is \[v[^\]]*\]\([^)\s]*/tag/v)\d+(?:\.\d+)+', "`${1}$releaseVersionForIndex" -replace
-        '(latest release is \[v[^\]]*\]\([^)\s]*\), with )\d+( patches)', "`${1}$releasePatchCountForIndex`${2}"
+        '(latest release is \[v[^\]]*\]\([^)\s]*\), with )\d+( patches)', "`${1}$releasePatchCountForIndex`${2}" -replace
+        '(current release has )\d+( patches)', "`${1}$releasePatchCountForIndex`${2}"
     Set-Content -LiteralPath $releaseReadmePath -Encoding UTF8 -NoNewline -Value $releaseReadmeText
     # Through Invoke-FixtureGit, with the git directory proved before anything is written, for
     # the reason the toolchain fixture above gives.
@@ -4572,6 +4579,8 @@ try {
     $releaseTarget = Get-PatchTarget -PatchList $releaseCatalog
     $releaseTargets = @(Get-PatchTargets -PatchList $releaseCatalog)
     $releaseNames = @($releaseCatalog.patches | ForEach-Object { [string]$_.name })
+    # A receipt is for the build that goes on over the app, so the patch that installs a copy is not in it.
+    $receiptNames = @(Get-UpdatePatchNames -PatchList $releaseCatalog)
     $releaseToolchain = Read-CatalogToolchain -Source 'the release fixture catalog' `
         -Text (Get-Content -LiteralPath (Join-Path $releaseRepo 'gradle/libs.versions.toml') -Raw)
     $releaseReceipt = Join-Path $releaseRepo "release-receipt-$releaseVersionHere.json"
@@ -4615,7 +4624,7 @@ try {
                     package = $packageTarget.PackageName; versionName = $version; versionCode = $code
                     signerSha256 = $packageTarget.PackageSignatures
                     sha256 = ([string]'ABCDEF'[$i % 6] * 64); forced = $false }
-                patches       = @($releaseNames | ForEach-Object { [ordered]@{ name = $_; applied = $true; reason = $null } })
+                patches       = @($receiptNames | ForEach-Object { [ordered]@{ name = $_; applied = $true; reason = $null } })
                 sdk           = [ordered]@{ stockMinSdk = 21; patchedMinSdk = 28 }
                 manifestDelta = $approvedDelta
             }
@@ -4630,7 +4639,7 @@ try {
         $document = [ordered]@{
             schemaVersion = $Schema
             release   = [ordered]@{ version = $releaseVersionHere; tag = "v$releaseVersionHere"; commit = $Commit
-                commitTimestamp = $Seconds; patchCount = $releaseNames.Count }
+                commitTimestamp = $Seconds; patchCount = $receiptNames.Count }
             bundle    = [ordered]@{ file = "patches-$releaseVersionHere.mpp"; sizeBytes = 10; sha256 = ('E' * 64)
                 timestamp = $Seconds * 1000 }
             sbom      = [ordered]@{ file = "patches-$releaseVersionHere.cdx.json"; sha256 = ('D' * 64); components = 3 }
@@ -4665,7 +4674,7 @@ try {
             "$($packageTarget.PackageName) $version ($($packageTarget.PackageVersionCodes[$version][0]))"
         }
     })
-    $proved = "the receipt proves $($releaseNames.Count) patches on $($provedBuilds -join ', ') " +
+    $proved = "the receipt proves $($receiptNames.Count) patches on $($provedBuilds -join ', ') " +
         "from commit $($releaseCommit.Substring(0, 8))"
     Assert-True ($said -like "*$proved*") "The release check did not compare the receipt it was given: $said"
     Assert-True ($said -like "*the index asks for Morphe Manager $releaseFloor or newer, as tag v$indexVersionHere pins*") `
@@ -4863,8 +4872,8 @@ class AlignmentFixture {
     $androidName = 'http://schemas.android.com/apk/res/android:name(0x01010003)='
     $androidExported = '          A: http://schemas.android.com/apk/res/android:exported(0x01010010)=true'
     # Telegram asks for internet access and exports its launcher activity, on every build. The patched
-    # build exports the settings alias beside the launcher, and the UnifiedPush receiver and service,
-    # and asks for All files access and the remote messaging foreground type's permission: the changes
+    # build exports the settings alias beside the launcher, and the UnifiedPush receiver and service
+    # and the added icons' launcher aliases, and asks for All files access and the remote messaging foreground type's permission: the changes
     # the checked-in allowlist approves, and the only ones
     # the patches make here.
     function Get-FixtureManifest([string]$Build, [string]$Code, [switch]$WithSplit, [switch]$Patched,
@@ -4905,10 +4914,13 @@ class AlignmentFixture {
                 '        E: service (line=80)',
                 "          A: $androidName`"app.hushtelegram.extension.telegram.misc.UnifiedPushRaise`" (Raw: `"app.hushtelegram.extension.telegram.misc.UnifiedPushRaise`")",
                 $androidExported)
+            foreach ($icon in $addedIconEntries) {
+                $lines += @('        E: activity-alias (line=90)', "          A: $androidName`"$icon`" (Raw: `"$icon`")", $androidExported)
+            }
         }
         return ($lines -join "`n") + "`n"
     }
-    $dependencyNamesHere = @(Get-PatchDependencyNames -PatchList $releaseCatalog -RequestedNames $releaseNames)
+    $dependencyNamesHere = @(Get-PatchDependencyNames -PatchList $releaseCatalog -RequestedNames $receiptNames)
     # A fixture is found by its package and version, as telegram.org's build and the Play build
     # declare the same version (13.0.3 both): keyed by the version alone, one took the other's
     # place and the web build had no fixture. The release target's keep the bare version, which
@@ -4951,7 +4963,7 @@ class AlignmentFixture {
         Set-Content -LiteralPath "$apkm.result.json" -Encoding ASCII -Value ([ordered]@{
             success = $true
             stepResults = @([ordered]@{ step = 'PATCHING'; success = $true }, [ordered]@{ step = 'REBUILDING'; success = $true })
-            appliedPatches = @(@($releaseNames) + @($dependencyNamesHere))
+            appliedPatches = @(@($receiptNames) + @($dependencyNamesHere))
             failedPatches = @()
             packageName = $package
             packageVersion = $build } | ConvertTo-Json -Depth 6)
@@ -5034,7 +5046,7 @@ class AlignmentFixture {
             "The receipt says $label was $(if ($builtTarget.source.forced) { 'forced' } else { 'not forced' })."
         Assert-True ($builtTarget.source.sha256 -eq (Get-Sha256Hex -Path $fixturePaths[$label])) `
             "The receipt does not hash the $label fixture it was given."
-        Assert-True (@($builtTarget.patches | Where-Object { $_.applied }).Count -eq $releaseNames.Count) `
+        Assert-True (@($builtTarget.patches | Where-Object { $_.applied }).Count -eq $receiptNames.Count) `
             "The receipt does not record every patch applied to $label."
         $stockMinSdk = if ($label -eq $newerBuild) { 36 } else { 21 }
         Assert-True ($builtTarget.sdk.stockMinSdk -eq $stockMinSdk -and
@@ -5070,7 +5082,7 @@ class AlignmentFixture {
     # And the receipt the builder writes is one the release check accepts.
     $said = Invoke-ReleaseCheck
     $builtProofLabels = @($builtTargets | ForEach-Object { "$($_.source.package) $($_.source.versionName) ($($_.source.versionCode))" })
-    $builtProved = "the receipt proves $($releaseNames.Count) patches on $($builtProofLabels -join ', ') " +
+    $builtProved = "the receipt proves $($receiptNames.Count) patches on $($builtProofLabels -join ', ') " +
         "from commit $($releaseCommit.Substring(0, 8))"
     Assert-True ($said -like "*$builtProved*") "The release check did not accept the receipt the builder wrote: $said"
 
@@ -6266,7 +6278,7 @@ function Invoke-InBuildQueue {
                 $transportState = [ordered]@{ servedBundle = $servedBundle; servedSbom = $servedSbom;
                     servedSums = $servedSums; servedReceipt = $servedReceipt; releaseReceipt = $releaseReceipt;
                     indexVersionHere = $indexVersionHere; releaseVersionHere = $releaseVersionHere;
-                    releaseNames = $releaseNames; releaseTarget = @{ PackageVersion = $releaseTarget.PackageVersion };
+                    releaseNames = $releaseNames; receiptNames = $receiptNames; releaseTarget = @{ PackageVersion = $releaseTarget.PackageVersion };
                     osvAnswers = $osvAnswers }
                 $transportState | ConvertTo-Json -Depth 15 | Set-Content -LiteralPath (Join-Path $releaseRepo 'scripts/index-test-state.json') -Encoding UTF8
                 $global:LASTEXITCODE = 0
@@ -6339,7 +6351,7 @@ function Invoke-InBuildQueue {
                     'the published bundle carries classes.dex',
                     "the published bundle carries $($releaseNames.Count) patches, as described",
                     "the bundle stamps patcher $($releaseToolchain.PatcherVersion), as the catalog pins",
-                    "the receipt proves $($releaseNames.Count) patches on",
+                    "the receipt proves $($receiptNames.Count) patches on",
                     "the hosted patches-$indexVersionHere.cdx.json is the SBOM the receipt names",
                     "OSV has no advisory for the libraries patches-$indexVersionHere.cdx.json lists")) {
                 Assert-True ($said -like "*$line*") "An index push with no bundle built here left the hosted one unchecked ($line): $said"
@@ -6371,7 +6383,7 @@ function Invoke-InBuildQueue {
             $said = Invoke-IndexPushHook
             Assert-True ($said -like "*found 2 bundles, so the hosted asset is compared with the owned copy of patches-$indexVersionHere.mpp*" -and
                 $said -like "*the hosted patches-$indexVersionHere.mpp matches the bundle built here byte for byte*" -and
-                $said -like "*the receipt proves $($releaseNames.Count) patches on*") `
+                $said -like "*the receipt proves $($receiptNames.Count) patches on*") `
                 "An index push with several bundles did not compare the hosted one with the bundle for its version: $said"
             Assert-LeftAlone 'comparison with the bundle built here' @("patches-$releaseVersionHere.mpp", "patches-$releaseVersionHere.cdx.json",
                 'patches-9.9.8.mpp')
@@ -6382,7 +6394,7 @@ function Invoke-InBuildQueue {
             $said = Invoke-IndexPushHook
             Assert-True ($said -like "*found 2 bundles and none is patches-$indexVersionHere.mpp, so the hosted asset is downloaded and checked on its own*" -and
                 $said -like "*no bundle built here is compared with the hosted patches-$indexVersionHere.mpp byte for byte*" -and
-                $said -like "*the receipt proves $($releaseNames.Count) patches on*") `
+                $said -like "*the receipt proves $($receiptNames.Count) patches on*") `
                 "An index push with several bundles, none for its version, left the hosted one unchecked: $said"
             Assert-LeftAlone 'hosted check' @('patches-9.9.8.mpp', 'patches-9.9.9.mpp')
         } finally {
@@ -6453,7 +6465,7 @@ function Invoke-InBuildQueue {
         Save-ReleaseReceipt -Builds $releaseTarget.PackageVersions -Commit $schemaOneCommit -Seconds $schemaOneSeconds -Schema 1
         $said = Invoke-ReleaseCheck
         Assert-True ($said -like "*the receipt is held to schema 1, which its own commit $($schemaOneCommit.Substring(0, 8)) wrote*" -and
-            $said -like "*the receipt proves $($releaseNames.Count) patches on*from commit $($schemaOneCommit.Substring(0, 8))*") `
+            $said -like "*the receipt proves $($receiptNames.Count) patches on*from commit $($schemaOneCommit.Substring(0, 8))*") `
             "A receipt cut before the SBOM was not read as its own commit wrote it: $said"
         Save-ReleaseReceipt -Builds $releaseTarget.PackageVersions -Commit $schemaOneCommit -Seconds $schemaOneSeconds -Schema 2
         Assert-Throws { Invoke-ReleaseCheck } '*schema version 2; its release is read at version 1*' `
@@ -6481,7 +6493,7 @@ function Invoke-InBuildQueue {
         $said = Invoke-ReleaseCheck
         Assert-True ($said -like "*the receipt is held to schema 2, which its own commit $($schemaTwoCommit.Substring(0, 8)) wrote*" -and
                 $said -like '*it names no binary SDK facts*' -and
-                $said -like "*the receipt proves $($releaseNames.Count) patches on*from commit $($schemaTwoCommit.Substring(0, 8))*") `
+                $said -like "*the receipt proves $($receiptNames.Count) patches on*from commit $($schemaTwoCommit.Substring(0, 8))*") `
             "A shipped receipt with no binary SDK facts was not read at its own schema: $said"
         Save-ReleaseReceipt -Builds $releaseTarget.PackageVersions -Commit $schemaTwoCommit -Seconds $schemaTwoSeconds
         Assert-Throws { Invoke-ReleaseCheck } "*schema version $(Get-ReleaseReceiptSchemaVersion); its release is read at version 2*" `

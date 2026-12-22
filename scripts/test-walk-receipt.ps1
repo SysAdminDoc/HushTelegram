@@ -13,7 +13,7 @@ $catalog = Get-Content -LiteralPath $catalogPath -Raw | ConvertFrom-Json
 $target = Get-PatchTarget -PatchList $catalog -PackageName 'org.telegram.messenger.web'
 $declaredVersion = $target.PackageVersion
 $declaredCode = [string]@($target.PackageVersionCodes[$declaredVersion])[0]
-$allPatches = [string[]]@($catalog.patches | ForEach-Object { $_.name })
+$allPatches = [string[]]@(Get-UpdatePatchNames -PatchList $catalog)
 $scenarios = @(Read-WalkScenarios)
 
 # The manifest names only patches the catalog has, so renaming one can't quietly drop a scenario.
