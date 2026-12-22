@@ -183,16 +183,31 @@ public class AssistantStoreTest {
     @Test public void theNoticeIsPerAddress() {
         AssistantStore.Service first = service("a"), second = service("b");
         AssistantStore.saveService(-1, first);
-        assertFalse(AssistantStore.told(first));
-        assertTrue(AssistantStore.markTold(first));
-        assertTrue(AssistantStore.told(first));
-        assertFalse("another address says it again", AssistantStore.told(second));
+        assertFalse(AssistantStore.told(first, false));
+        assertTrue(AssistantStore.markTold(first, false));
+        assertTrue(AssistantStore.told(first, false));
+        assertFalse("another address says it again", AssistantStore.told(second, false));
         assertTrue("a new name or key at the same address doesn't",
-                AssistantStore.told(new AssistantStore.Service("renamed", first.address, "other", "other")));
+                AssistantStore.told(new AssistantStore.Service("renamed", first.address, "other", "other"), false));
         AssistantStore.forgetForTests();
-        assertTrue("a restart remembers", AssistantStore.told(first));
+        assertTrue("a restart remembers", AssistantStore.told(first, false));
         AssistantStore.saveService(0, second);
-        AssistantStore.markTold(second);
-        assertFalse("an address that's gone is forgotten", AssistantStore.told(first));
+        AssistantStore.markTold(second, false);
+        assertFalse("an address that's gone is forgotten", AssistantStore.told(first, false));
+    }
+
+    @Test public void picturesAndFilesHaveANoticeOfTheirOwn() {
+        AssistantStore.Service first = service("a"), second = service("b");
+        AssistantStore.saveService(-1, first);
+        AssistantStore.markTold(first, false);
+        assertFalse("text was all it said", AssistantStore.told(first, true));
+        assertTrue(AssistantStore.markTold(first, true));
+        AssistantStore.markTold(first, false);
+        AssistantStore.forgetForTests();
+        assertTrue("both are remembered", AssistantStore.told(first, false) && AssistantStore.told(first, true));
+        AssistantStore.saveService(0, second);
+        assertTrue(AssistantStore.markTold(second, true));
+        assertTrue("the longer notice covers text", AssistantStore.told(second, false));
+        assertFalse("an address that's gone is forgotten", AssistantStore.told(first, false) || AssistantStore.told(first, true));
     }
 }

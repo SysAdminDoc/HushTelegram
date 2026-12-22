@@ -1625,6 +1625,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MESSAGE_MENU_ASSISTANT =
             new BooleanSetting("hushtelegram_message_menu_assistant", FALSE);
 
+    /** Pictures and text files go along with a question to the assistant ({@link app.hushtelegram.extension.telegram.misc.AssistantFiles}). */
+    public static final BooleanSetting MESSAGE_MENU_ASSISTANT_FILES =
+            new BooleanSetting("hushtelegram_message_menu_assistant_files", FALSE);
+
     /** View Thread on any reply in a group without a linked channel (#161): Telegram's own menu row and thread view ({@link app.hushtelegram.extension.telegram.misc.ViewThread}). */
     public static final BooleanSetting MESSAGE_MENU_VIEW_THREAD =
             new BooleanSetting("hushtelegram_message_menu_view_thread", FALSE);

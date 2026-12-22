@@ -30,6 +30,7 @@ import java.util.function.Consumer;
  * it can be copied or put in the message box, where it waits as a draft like anything typed.
  *
  * <p>Only the text of the messages picked goes out, and with more than one of them who wrote each.
+ * Their pictures and text files go along only with a switch of their own on ({@link AssistantFiles}).
  * It goes once per tap, to the address in {@link AssistantStore}, and there's none until the person
  * types one. The first time for an address the sheet says so and waits. Secret chats never have
  * the item.
@@ -56,10 +57,11 @@ public final class Assistant {
         return MessageMenu.on(Settings.MESSAGE_MENU_ASSISTANT) && PatchFamily.Capability.ASSISTANT.installed();
     }
 
-    /** Whether the message menu offers it: a message with words in it, outside secret chats. */
+    /** Whether the message menu offers it: a message with words or a file it may see in it, outside secret chats. */
     static boolean offered(Object chat, Object message) {
         try {
-            return on() && !MessageMenu.secret(MessageMenu.dialog(message)) && !MessageMenu.copyable(chat, message).trim().isEmpty();
+            return on() && !MessageMenu.secret(MessageMenu.dialog(message))
+                    && (!MessageMenu.copyable(chat, message).trim().isEmpty() || AssistantFiles.offered(chat, message));
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "assistant item", failure);
             return false;
@@ -69,8 +71,12 @@ public final class Assistant {
     /** The message menu's item. */
     static void choose(Context context, Object chat, Object message) {
         // An album's caption can sit on another of its messages than the one held down.
-        String text = MessageMenu.copyable(chat, message);
-        ask(context, chat, Collections.singletonList(message), text);
+        if (AssistantFiles.on()) {
+            List<Object> album = MessageMenu.batch(chat, message);
+            ask(context, chat, album, gather(album, false));
+        } else {
+            ask(context, chat, Collections.singletonList(message), AssistantFiles.Material.of(MessageMenu.copyable(chat, message)));
+        }
     }
 
     /** Asked by the selection bar's click hook. Returns what Telegram's own handler should see. */
@@ -81,7 +87,7 @@ public final class Assistant {
             if (messages.isEmpty()) return SelectBetween.TAKEN;
             Context host = MessageMenu.activity(chat);
             // Asked, the bar leaves selection the way its back arrow does.
-            return ask(host != null ? host : Utils.getContext(), chat, messages, text(messages)) ? SelectionScreenshot.BACK : SelectBetween.TAKEN;
+            return ask(host != null ? host : Utils.getContext(), chat, messages, gather(messages, true)) ? SelectionScreenshot.BACK : SelectBetween.TAKEN;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "assistant selection", failure);
             MessageMenu.feedback(Utils.getContext(), L10n.t("Couldn't complete that action. Try again."));
@@ -89,22 +95,26 @@ public final class Assistant {
         }
     }
 
-    /** Lists the prompts for [text], or says why it can't. */
-    private static boolean ask(Context context, Object chat, List<Object> messages, String text) {
+    /** Lists the prompts for [material], or says why it can't. */
+    private static boolean ask(Context context, Object chat, List<Object> messages, AssistantFiles.Material material) {
         for (Object message : messages) {
             if (MessageMenu.secret(MessageMenu.dialog(message))) return refuse(context, L10n.t(context, "Not in secret chats"));
         }
-        if (text.trim().isEmpty()) return refuse(context, L10n.t(context, "There's no text in that"));
-        if (text.length() > MAX_TEXT) return refuse(context, L10n.t(context, "That's too much text. Select fewer messages."));
+        if (material.empty()) {
+            return refuse(context, material.missing() ? L10n.t(context, "Open it first to download it") : L10n.t(context, "There's no text in that"));
+        }
+        if (material.tooLong()) return refuse(context, L10n.t(context, "That's too much text. Select fewer messages."));
+        if (material.tooManyPictures()) return refuse(context, L10n.t(context, "Select 10 pictures or fewer."));
         AssistantStore.Service service = AssistantStore.service();
         if (service == null) return refuse(context, L10n.t(context, "Add an assistant service in settings first"));
         List<AssistantStore.Prompt> prompts = AssistantStore.prompts();
         List<String> names = new ArrayList<>();
         for (AssistantStore.Prompt prompt : prompts) names.add(prompt.name);
         boolean sendable = MessageMenu.canSend(messages.get(0));
+        if (material.missing()) MessageMenu.feedback(context, L10n.t(context, "Left out what isn't downloaded"));
         WeakReference<Object> held = new WeakReference<>(chat);
         Utils.runOnMainThread(() -> MessageMenu.chooseRow(context, L10n.t(context, "Ask assistant"), names, Settings.MESSAGE_MENU_ASSISTANT,
-                index -> open(held, new Question(service, prompts.get(index), text, held, sendable))));
+                index -> open(held, new Question(service, prompts.get(index), material, held, sendable))));
         HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "assistant opened");
         return true;
     }
@@ -127,26 +137,23 @@ public final class Assistant {
     }
 
     /**
-     * The words of the messages picked, oldest first. More than one of them carry who wrote each, so
-     * a conversation reads as one. Messages without words are left out.
+     * What the messages picked hold, oldest first. With [named] more than one of them carry who wrote
+     * each, so a conversation reads as one. Messages with nothing to send are left out.
      */
-    static String text(List<Object> picked) {
+    private static AssistantFiles.Material gather(List<Object> picked, boolean named) {
         List<Object> messages = new ArrayList<>(picked);
         Collections.sort(messages, Comparator.<Object>comparingInt(MessageMenu::date).thenComparingInt(MessageMenu::id));
-        List<Object> worded = new ArrayList<>();
+        boolean files = AssistantFiles.on();
+        List<AssistantFiles.Item> items = new ArrayList<>();
+        int saying = 0;
         for (Object message : messages) {
-            String text = MessageMenu.text(message);
-            if (text != null && !text.trim().isEmpty()) worded.add(message);
+            AssistantFiles.Item item = new AssistantFiles.Item(message, files);
+            if (!item.empty()) saying++;
+            items.add(item);
         }
-        if (worded.size() == 1) return MessageMenu.text(worded.get(0)).trim();
-        StringBuilder all = new StringBuilder();
-        for (Object message : worded) {
-            if (all.length() > 0) all.append("\n\n");
-            String name = name(message);
-            if (!name.isEmpty()) all.append(name).append(": ");
-            all.append(MessageMenu.text(message).trim());
-        }
-        return all.toString();
+        AssistantFiles.Material all = new AssistantFiles.Material();
+        for (AssistantFiles.Item item : items) all.add(named && saying > 1 ? name(item.message) : "", item);
+        return all;
     }
 
     private static String name(Object message) {
@@ -173,15 +180,15 @@ public final class Assistant {
     public static final class Question {
         private final AssistantStore.Service service;
         private final AssistantStore.Prompt prompt;
-        private final String text;
+        private final AssistantFiles.Material material;
         private final WeakReference<Object> chat;
         private final boolean sendable;
         @Nullable private AssistantClient.Call call;
 
-        Question(AssistantStore.Service service, AssistantStore.Prompt prompt, String text, WeakReference<Object> chat, boolean sendable) {
+        Question(AssistantStore.Service service, AssistantStore.Prompt prompt, AssistantFiles.Material material, WeakReference<Object> chat, boolean sendable) {
             this.service = service;
             this.prompt = prompt;
-            this.text = text;
+            this.material = material;
             this.chat = chat;
             this.sendable = sendable;
         }
@@ -201,14 +208,19 @@ public final class Assistant {
             return service.host();
         }
 
-        /** Whether the person hasn't been told yet that messages go to this address. */
+        /** Whether pictures or files go along with the text. */
+        public boolean files() {
+            return material.files();
+        }
+
+        /** Whether the person hasn't been told yet that messages, or files too, go to this address. */
         public boolean needsNotice() {
-            return !AssistantStore.told(service);
+            return !AssistantStore.told(service, material.files());
         }
 
         /** They've read it and gone on. Should the write fail, the next question says it again. */
         public void agree() {
-            Utils.runInOrderOnBackgroundThread(() -> AssistantStore.markTold(service));
+            Utils.runInOrderOnBackgroundThread(() -> AssistantStore.markTold(service, material.files()));
         }
 
         /** Asks, or asks again. */
@@ -216,7 +228,7 @@ public final class Assistant {
             cancel();
             AssistantClient.Call started = new AssistantClient.Call();
             call = started;
-            HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "assistant asked");
+            HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, material.files() ? "assistant asked with files" : "assistant asked");
             work.execute(() -> run(started, reader));
         }
 
@@ -224,7 +236,7 @@ public final class Assistant {
             AtomicReference<String> waiting = new AtomicReference<>();
             Runnable tell;
             try {
-                AssistantClient.Result result = AssistantClient.ask(service, prompt.text, text, started, soFar -> {
+                AssistantClient.Result result = AssistantClient.ask(service, prompt.text, material.content(started), started, soFar -> {
                     // One redraw at a time, always with the newest text.
                     if (soFar.isEmpty() || waiting.getAndSet(soFar) != null) return;
                     Utils.runOnMainThreadDelayed(() -> {
@@ -237,7 +249,7 @@ public final class Assistant {
             } catch (AssistantClient.Failed failed) {
                 if (failed.why == AssistantClient.Why.CANCELLED) return;
                 HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, failed.getMessage());
-                tell = () -> reader.failed(failed.said());
+                tell = () -> reader.failed(failed.said(material.pictures()));
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "assistant request", failure);
                 tell = () -> reader.failed(L10n.t("Couldn't complete that action. Try again."));
@@ -305,7 +317,7 @@ public final class Assistant {
                         : () -> got.accept(names);
             } catch (AssistantClient.Failed refused) {
                 HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, refused.getMessage());
-                tell = () -> failed.accept(refused.said());
+                tell = () -> failed.accept(refused.said(false));
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "assistant models", failure);
                 tell = () -> failed.accept(L10n.t("Couldn't complete that action. Try again."));

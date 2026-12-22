@@ -120,6 +120,24 @@ public class AssistantClientTest {
         assertEquals("nothing else goes along", 3, body.length());
     }
 
+    @Test public void picturesGoAsPartsWithARuleOfTheirOwn() throws Exception {
+        JSONArray content = new JSONArray().put(new JSONObject().put("type", "text").put("text", "Look"));
+        JSONArray parts = new JSONObject(AssistantClient.body("model-1", "Explain.", content)).getJSONArray("messages");
+        assertEquals(AssistantClient.PICTURE_RULES + AssistantClient.RULES + "Explain.", parts.getJSONObject(0).getString("content"));
+        assertEquals("Look", parts.getJSONObject(1).getJSONArray("content").getJSONObject(0).getString("text"));
+    }
+
+    @Test public void onlyARefusalThatCouldBeAboutThePicturesBlamesTheModel() {
+        for (int status : new int[]{400, 404, 413, 415, 422}) {
+            assertEquals("The service answered with error " + status + ". Its model may not read pictures.",
+                    new AssistantClient.Failed(AssistantClient.Why.STATUS, status).said(true));
+        }
+        for (int status : new int[]{307, 429, 500, 503}) {
+            assertEquals("The service answered with error " + status + ".", new AssistantClient.Failed(AssistantClient.Why.STATUS, status).said(true));
+        }
+        assertEquals("The service answered with error 400.", new AssistantClient.Failed(AssistantClient.Why.STATUS, 400).said(false));
+    }
+
     private static AssistantClient.Answer read(String... lines) throws AssistantClient.Failed {
         AssistantClient.Answer answer = new AssistantClient.Answer();
         for (String line : lines) answer.line(line);
@@ -190,7 +208,7 @@ public class AssistantClientTest {
                 {"{\"choices\":[{\"message\":{\"content\":\"  \"}}]}"}, {"data: [DONE]"}, {delta("<think>only thoughts")}}) {
             AssistantClient.Failed failed = assertThrows(lines[0], AssistantClient.Failed.class, () -> read(lines).finish());
             assertEquals(lines[0], AssistantClient.Why.EMPTY, failed.why);
-            assertFalse(failed.getMessage() + failed.said(), (failed.getMessage() + failed.said()).contains(KEY));
+            assertFalse(failed.getMessage() + failed.said(true), (failed.getMessage() + failed.said(true)).contains(KEY));
             assertNull("nothing under it quotes the answer", failed.getCause());
         }
     }
@@ -256,7 +274,7 @@ public class AssistantClientTest {
                     out.write(LocalServiceForTests.answer(each[0], "application/json", "{\"error\":{\"message\":\"Incorrect key " + KEY + "\"}}")))) {
                 AssistantClient.Failed failed = failure(at(service.address()));
                 assertEquals(each[0], each[1], failed.why.name());
-                String told = failed.said() + "\n" + failed.getMessage() + "\n" + failed;
+                String told = failed.said(false) + "\n" + failed.said(true) + "\n" + failed.getMessage() + "\n" + failed;
                 assertFalse(told, told.contains(KEY) || told.contains("127.0.0.1"));
             }
         }

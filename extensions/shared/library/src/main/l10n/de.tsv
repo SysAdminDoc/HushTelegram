@@ -3591,3 +3591,17 @@ the chats and accounts you picked	die Chats und Konten, die du ausgewählt hast
 the pictures you picked	die Bilder, die du ausgewählt hast
 # context: stands in for a chat's name in Forwarding rules, like 'A hidden chat to Bob', while the hidden chats ask for a passcode
 A hidden chat	Ein versteckter Chat
+# context: Conversations page switch under Ask assistant (#133). With it on, photos and text files go to the AI service along with the text
+Let Ask assistant see pictures and files	Assistent fragen darf Bilder und Dateien sehen
+# context: the line under Let Ask assistant see pictures and files. A model here is an AI model; some only take text
+Photos and text files like .txt, .csv or .json go to your service with the text when you tap a prompt. Up to 10 pictures at a time, made smaller first and without their location and camera details. Your model has to be one that reads pictures. View-once and timed media never goes.	Fotos und Textdateien wie .txt, .csv oder .json gehen mit dem Text an deinen Dienst, wenn du auf einen Prompt tippst. Bis zu 10 Bilder auf einmal, vorher verkleinert und ohne Standort und Kameradaten. Dein Modell muss Bilder lesen können. Einmal ansehbare und zeitlich begrenzte Medien gehen nie mit.
+# context: Text on the answer sheet the first time pictures or files would go to an address, above a Send button. %1$s is the host name of the AI service the person added
+The pictures or files you picked leave this phone with their text and go to %1$s, the service you set up. With more than one message, the senders' names go too. What the service does with it is up to whoever runs it.	Die ausgewählten Bilder oder Dateien verlassen dieses Telefon mit ihrem Text und gehen an %1$s, den Dienst, den du eingerichtet hast. Bei mehr als einer Nachricht gehen auch die Namen der Absender mit. Was der Dienst damit macht, entscheidet, wer ihn betreibt.
+# context: toast when more than 10 pictures are selected for Ask assistant. Two lines of 28 characters at most
+Select 10 pictures or fewer.	Wähle höchstens 10 Bilder.
+# context: toast over the list of prompts when some of the selected pictures or files are not on the phone yet, so they do not go. Two lines of 28 characters at most
+Left out what isn't downloaded	Nicht Geladenes fehlt dabei
+# context: on the answer sheet when the file of the picture asked about is damaged
+That picture couldn't be opened.	Das Bild konnte nicht geöffnet werden.
+# context: on the answer sheet when the AI service refuses a question with pictures. %1$d is the HTTP status, like 400. A model here is an AI model
+The service answered with error %1$d. Its model may not read pictures.	Der Dienst hat mit Fehler %1$d geantwortet. Sein Modell kann vielleicht keine Bilder lesen.

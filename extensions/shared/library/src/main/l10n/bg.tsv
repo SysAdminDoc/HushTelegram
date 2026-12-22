@@ -3587,3 +3587,17 @@ the chats and accounts you picked	чатовете и акаунтите, кои
 the pictures you picked	картините, които сте избрали
 # context: stands in for a chat's name in Forwarding rules, like 'A hidden chat to Bob', while the hidden chats ask for a passcode
 A hidden chat	Скрит чат
+# context: Conversations page switch under Ask assistant (#133). With it on, photos and text files go to the AI service along with the text
+Let Ask assistant see pictures and files	Попитай асистента вижда снимки и файлове
+# context: the line under Let Ask assistant see pictures and files. A model here is an AI model; some only take text
+Photos and text files like .txt, .csv or .json go to your service with the text when you tap a prompt. Up to 10 pictures at a time, made smaller first and without their location and camera details. Your model has to be one that reads pictures. View-once and timed media never goes.	Снимките и текстовите файлове като .txt, .csv или .json отиват до услугата ви заедно с текста, когато докоснете заявка. До 10 снимки наведнъж, първо смалени и без местоположението и данните за камерата. Моделът ви трябва да може да чете снимки. Медия за еднократно преглеждане или с таймер никога не се изпраща.
+# context: Text on the answer sheet the first time pictures or files would go to an address, above a Send button. %1$s is the host name of the AI service the person added
+The pictures or files you picked leave this phone with their text and go to %1$s, the service you set up. With more than one message, the senders' names go too. What the service does with it is up to whoever runs it.	Избраните снимки или файлове напускат този телефон заедно с текста си и отиват до %1$s, услугата, която сте настроили. При повече от едно съобщение отиват и имената на подателите. Какво прави услугата с тях, зависи от този, който я управлява.
+# context: toast when more than 10 pictures are selected for Ask assistant. Two lines of 28 characters at most
+Select 10 pictures or fewer.	Изберете до 10 снимки.
+# context: toast over the list of prompts when some of the selected pictures or files are not on the phone yet, so they do not go. Two lines of 28 characters at most
+Left out what isn't downloaded	Без неизтегленото
+# context: on the answer sheet when the file of the picture asked about is damaged
+That picture couldn't be opened.	Тази снимка не може да се отвори.
+# context: on the answer sheet when the AI service refuses a question with pictures. %1$d is the HTTP status, like 400. A model here is an AI model
+The service answered with error %1$d. Its model may not read pictures.	Услугата отговори с грешка %1$d. Моделът ѝ може да не чете снимки.

@@ -11,7 +11,11 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.os.Looper;
+import android.util.Base64;
 import android.util.SparseArray;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,7 +31,10 @@ import app.hushtelegram.extension.shared.settings.PauseForTests;
 import app.hushtelegram.extension.telegram.settings.PatchFamily;
 import app.hushtelegram.extension.telegram.settings.PatchFamilyForTests;
 import app.hushtelegram.extension.telegram.settings.Settings;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -49,6 +56,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.shadows.ShadowDialog;
@@ -70,6 +78,14 @@ public class AssistantTest {
         final long sender;
         final String text;
         long dialog = CHAT;
+        boolean photo;
+        boolean blocked;
+        String mime;
+        String fileName;
+        File file;
+        int type;
+        /** Read by its name in Telegram's source, like the real one. */
+        public Object messageOwner;
 
         Message(int id, int date, long sender, String text) {
             this.id = id;
@@ -77,6 +93,34 @@ public class AssistantTest {
             this.sender = sender;
             this.text = text;
         }
+
+        Message photo(File file) {
+            this.file = file;
+            photo = true;
+            messageOwner = new Owner();
+            return this;
+        }
+
+        Message document(String mime, String fileName, File file) {
+            this.mime = mime;
+            this.fileName = fileName;
+            this.file = file;
+            messageOwner = new Owner();
+            return this;
+        }
+
+        Media media() {
+            return ((Owner) messageOwner).media;
+        }
+    }
+
+    public static final class Owner {
+        public final Media media = new Media();
+    }
+
+    public static final class Media {
+        public int ttl_seconds;
+        public Object webpage;
     }
 
     @Implements(value = MessageMenu.class, isInAndroidSdk = false)
@@ -84,6 +128,7 @@ public class AssistantTest {
         static Activity activity;
         static Object selected;
         static boolean canSend = true;
+        static ArrayList<Object> album;
 
         @Implementation protected static Object selected(Object chat) { return selected; }
         @Implementation protected static Activity activity(Object chat) { return activity; }
@@ -96,6 +141,14 @@ public class AssistantTest {
         @Implementation protected static String title(int account, long dialog) { return dialog == ANN ? "Ann Lee" : null; }
         @Implementation protected static boolean secret(long dialog) { return dialog == SECRET; }
         @Implementation protected static boolean canSend(Object message) { return canSend; }
+        @Implementation protected static ArrayList<?> grouped(Object chat) { return album; }
+        @Implementation protected static boolean photo(Object message) { return ((Message) message).photo; }
+        @Implementation protected static boolean blocked(Object message) { return ((Message) message).blocked; }
+        @Implementation protected static String mime(Object message) { return ((Message) message).mime; }
+        @Implementation protected static String documentName(Object message) { return ((Message) message).fileName; }
+        @Implementation protected static int type(Object message) { return ((Message) message).type; }
+        @Implementation protected static String attachPath(Object message) { return null; }
+        @Implementation protected static File photoFile(Object message) { return ((Message) message).file; }
     }
 
     @Implements(value = SelectBetween.class, isInAndroidSdk = false)
@@ -142,10 +195,12 @@ public class AssistantTest {
         Assistant.work = work;
         PauseForTests.resume();
         Settings.MESSAGE_MENU_ASSISTANT.resetToDefault();
+        Settings.MESSAGE_MENU_ASSISTANT_FILES.resetToDefault();
         PatchFamilyForTests.resetCapabilities();
         Menu.activity = null;
         Menu.selected = null;
         Menu.canSend = true;
+        Menu.album = null;
         Selection.selected = null;
         Box.text = null;
         Box.there = true;
@@ -276,6 +331,7 @@ public class AssistantTest {
 
     @Test public void theSwitchStartsOff() {
         assertFalse(Settings.MESSAGE_MENU_ASSISTANT.defaultValue);
+        assertFalse(Settings.MESSAGE_MENU_ASSISTANT_FILES.defaultValue);
     }
 
     @Test public void withNoServiceItSaysWhereToAddOneAndAsksNothing() throws Exception {
@@ -332,7 +388,7 @@ public class AssistantTest {
 
     @Test(timeout = 60_000) public void aSelectionGoesOldestFirstWithWhoWroteEach() throws Exception {
         serviceSaying("They'll meet.");
-        AssistantStore.markTold(AssistantStore.service());
+        AssistantStore.markTold(AssistantStore.service(), false);
         select(new Message(9, 30, ANN, "At five?"), new Message(7, 10, SELF, " When? "), new Message(8, 20, ANN, null), new Message(11, 30, 77L, "Fine"));
         assertEquals("the bar leaves selection", SelectionScreenshot.BACK, SelectBetween.clicked(chat, Assistant.SELECTION_ITEM));
         settle();
@@ -363,7 +419,7 @@ public class AssistantTest {
 
     @Test(timeout = 60_000) public void theAnswerWaitsInTheMessageBoxUnderWhatWasTyped() throws Exception {
         serviceSaying("Two points.");
-        AssistantStore.markTold(AssistantStore.service());
+        AssistantStore.markTold(AssistantStore.service(), false);
         Dialog sheet = ask(new Message(1, 10, ANN, "Hello"), "Summarize");
         part(sheet, "draft").performClick();
         assertEquals("Two points.", Box.text.toString());
@@ -384,7 +440,7 @@ public class AssistantTest {
 
     @Test(timeout = 60_000) public void aChatThatTakesNoMessagesOnlyOffersCopy() throws Exception {
         serviceSaying("Two points.");
-        AssistantStore.markTold(AssistantStore.service());
+        AssistantStore.markTold(AssistantStore.service(), false);
         Menu.canSend = false;
         Dialog sheet = ask(new Message(1, 10, ANN, "Hello"), "Summarize");
         assertActions(sheet, "copy");
@@ -402,7 +458,7 @@ public class AssistantTest {
                 ? LocalServiceForTests.answer("200 OK", "application/json", "{\"choices\":[{\"message\":{\"content\":\"Now it works\"},\"finish_reason\":\"stop\"}]}")
                 : LocalServiceForTests.answer("401 Unauthorized", "application/json", "{\"error\":{\"message\":\"bad key " + KEY + "\"}}")));
         Assistant.work = Runnable::run;
-        AssistantStore.markTold(AssistantStore.service());
+        AssistantStore.markTold(AssistantStore.service(), false);
         Dialog sheet = ask(new Message(1, 10, ANN, "Hello"), "Summarize");
         assertEquals("Your AI service didn't accept the key", part(sheet, "status").getText().toString());
         assertActions(sheet, "retry");
@@ -432,7 +488,7 @@ public class AssistantTest {
             task.run();
             ended.countDown();
         }).start();
-        AssistantStore.markTold(AssistantStore.service());
+        AssistantStore.markTold(AssistantStore.service(), false);
         Dialog sheet = ask(new Message(1, 10, ANN, "Hello"), "Summarize");
         assertTrue(first.await(10, TimeUnit.SECONDS));
         for (int i = 0; i < 100 && !"Some of it".contentEquals(part(sheet, "text").getText()); i++) {
@@ -453,7 +509,7 @@ public class AssistantTest {
 
     @Test(timeout = 60_000) public void aSheetOverAProtectedChatCantBeScreenshottedEither() throws Exception {
         serviceSaying("Two points.");
-        AssistantStore.markTold(AssistantStore.service());
+        AssistantStore.markTold(AssistantStore.service(), false);
         Dialog open = ask(new Message(1, 10, ANN, "Hello"), "Summarize");
         assertEquals(0, open.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE);
         open.dismiss();
@@ -462,8 +518,237 @@ public class AssistantTest {
         assertNotEquals(0, guarded.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE);
     }
 
+    private static File file(String name, byte[] bytes) throws Exception {
+        File folder = new File(RuntimeEnvironment.getApplication().getCacheDir(), "assistant");
+        assertTrue(folder.mkdirs() || folder.isDirectory());
+        File file = new File(folder, name);
+        Files.write(file.toPath(), bytes);
+        return file;
+    }
+
+    /** A see-through picture with a red block in its top left corner. */
+    private static File picture(String name, int width, int height) throws Exception {
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        for (int x = 0; x < width / 2; x++) for (int y = 0; y < height / 2; y++) bitmap.setPixel(x, y, Color.RED);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+        return file(name, out.toByteArray());
+    }
+
+    private static final String HIDDEN = "GPS 52.5163 SM-S901B";
+
+    /** A JPEG with a note in it the way a camera leaves one. */
+    private static File cameraPhoto(String name) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Bitmap.createBitmap(40, 30, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, out);
+        byte[] plain = out.toByteArray(), note = HIDDEN.getBytes(StandardCharsets.US_ASCII);
+        ByteArrayOutputStream all = new ByteArrayOutputStream();
+        all.write(plain, 0, 2);
+        all.write(new byte[]{(byte) 0xff, (byte) 0xfe, 0, (byte) (note.length + 2)});
+        all.write(note);
+        all.write(plain, 2, plain.length - 2);
+        return file(name, all.toByteArray());
+    }
+
+    /** What the last question held as the person's message. */
+    private Object sent() throws Exception {
+        return new JSONObject(service.seen.get(service.seen.size() - 1).body).getJSONArray("messages").getJSONObject(1).get("content");
+    }
+
+    /** The parts of it in a line each, a picture as its size. */
+    private static List<String> parts(Object content) throws Exception {
+        List<String> parts = new ArrayList<>();
+        for (int i = 0; i < ((JSONArray) content).length(); i++) {
+            JSONObject part = ((JSONArray) content).getJSONObject(i);
+            if (part.getString("type").equals("text")) {
+                parts.add(part.getString("text"));
+            } else {
+                assertEquals("image_url", part.getString("type"));
+                byte[] jpeg = jpeg(part);
+                Bitmap seen = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
+                parts.add(seen.getWidth() + "x" + seen.getHeight());
+            }
+        }
+        return parts;
+    }
+
+    private static byte[] jpeg(JSONObject part) throws Exception {
+        String link = part.getJSONObject("image_url").getString("url"), start = "data:image/jpeg;base64,";
+        assertTrue(link.substring(0, 40), link.startsWith(start));
+        return Base64.decode(link.substring(start.length()), Base64.DEFAULT);
+    }
+
+    private void lettingItSeeFiles() {
+        Settings.MESSAGE_MENU_ASSISTANT_FILES.save(true);
+        AssistantStore.markTold(AssistantStore.service(), true);
+    }
+
+    @Test public void aPictureOrTextFileIsOfferedOnlyWithItsSwitchAndNeverAViewOnceOne() throws Exception {
+        File there = file("any.bin", new byte[]{1});
+        Message photo = new Message(1, 10, ANN, null).photo(there);
+        assertFalse("off", offered(photo).contains(MessageMenuTools.ASSISTANT));
+        Settings.MESSAGE_MENU_ASSISTANT_FILES.save(true);
+        assertTrue(offered(photo).contains(MessageMenuTools.ASSISTANT));
+        for (String[] each : new String[][]{{"image/png", "a.png"}, {"image/heic", null}, {"text/plain", "a"}, {"application/json", null},
+                {"application/octet-stream", "Notes.CSV"}}) {
+            assertTrue(Arrays.toString(each), offered(new Message(2, 10, ANN, null).document(each[0], each[1], there)).contains(MessageMenuTools.ASSISTANT));
+        }
+        for (String[] each : new String[][]{{"video/mp4", "a.mp4"}, {"application/pdf", "a.pdf"}, {"image/gif", "a.gif"}, {"application/zip", "txt"}, {null, "a.txt"}}) {
+            assertFalse(Arrays.toString(each), offered(new Message(2, 10, ANN, null).document(each[0], each[1], there)).contains(MessageMenuTools.ASSISTANT));
+        }
+        Message sticker = new Message(3, 10, ANN, null).document("image/webp", "sticker.webp", there);
+        assertTrue(offered(sticker).contains(MessageMenuTools.ASSISTANT));
+        sticker.type = 13;
+        assertFalse("a sticker", offered(sticker).contains(MessageMenuTools.ASSISTANT));
+
+        photo.media().ttl_seconds = Integer.MAX_VALUE;
+        assertFalse("view once", offered(photo).contains(MessageMenuTools.ASSISTANT));
+        photo.media().ttl_seconds = 0;
+        photo.media().webpage = new Object();
+        assertFalse("a link's preview", offered(photo).contains(MessageMenuTools.ASSISTANT));
+        photo.media().webpage = null;
+        photo.blocked = true;
+        assertFalse("paid or hidden", offered(photo).contains(MessageMenuTools.ASSISTANT));
+        photo.blocked = false;
+        photo.dialog = SECRET;
+        assertFalse(offered(photo).contains(MessageMenuTools.ASSISTANT));
+        photo.dialog = CHAT;
+        assertTrue(offered(photo).contains(MessageMenuTools.ASSISTANT));
+        photo.messageOwner = new Object();
+        assertFalse("its timer can't be read", offered(photo).contains(MessageMenuTools.ASSISTANT));
+
+        photo.messageOwner = new Owner();
+        Settings.MESSAGE_MENU_ASSISTANT.save(false);
+        assertFalse("no assistant at all", offered(photo).contains(MessageMenuTools.ASSISTANT));
+    }
+
+    @Test(timeout = 60_000) @GraphicsMode(GraphicsMode.Mode.NATIVE) public void aPictureGoesSmallerOnWhiteAfterItsOwnNotice() throws Exception {
+        serviceSaying("A red block.");
+        Settings.MESSAGE_MENU_ASSISTANT_FILES.save(true);
+        AssistantStore.markTold(AssistantStore.service(), false);
+        Message photo = new Message(1, 10, ANN, "What's this?").photo(picture("wide.png", 2000, 500));
+        Dialog sheet = ask(photo, "Explain");
+        String notice = part(sheet, "text").getText().toString();
+        assertTrue(notice, notice.startsWith("The pictures or files you picked leave this phone") && notice.contains("127.0.0.1"));
+        assertActions(sheet, "send");
+        assertEquals("told about text only, so nothing went out yet", 0, service.seen.size());
+        part(sheet, "send").performClick();
+        settle();
+        assertEquals("A red block.", part(sheet, "text").getText().toString());
+        assertEquals(Arrays.asList("What's this?", "1568x392"), parts(sent()));
+        assertTrue("the rules cover words inside a picture", new JSONObject(service.seen.get(0).body).getJSONArray("messages").getJSONObject(0)
+                .getString("content").startsWith(AssistantClient.PICTURE_RULES + AssistantClient.RULES));
+        byte[] jpeg = jpeg(((JSONArray) sent()).getJSONObject(1));
+        Bitmap seen = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
+        assertTrue("red stays red", Color.red(seen.getPixel(50, 50)) > 200 && Color.green(seen.getPixel(50, 50)) < 60);
+        assertTrue("see-through turns white", Color.green(seen.getPixel(1500, 350)) > 240);
+        assertFalse("told once", ask(photo, "Explain") == null || service.seen.size() != 2);
+        assertTrue(report(), report().contains("assistant asked with files"));
+        assertFalse(report(), report().contains("wide.png") || report().contains("block"));
+    }
+
+    @Test(timeout = 60_000) @GraphicsMode(GraphicsMode.Mode.NATIVE) public void whereAPhotoWasTakenNeverGoes() throws Exception {
+        serviceSaying("Nothing much.");
+        lettingItSeeFiles();
+        File taken = cameraPhoto("taken.jpg");
+        assertTrue("the file has it", new String(Files.readAllBytes(taken.toPath()), StandardCharsets.ISO_8859_1).contains(HIDDEN));
+        ask(new Message(1, 10, ANN, null).photo(taken), "Explain");
+        assertEquals("a picture alone goes without words", Collections.singletonList("40x30"), parts(sent()));
+        assertFalse(new String(jpeg(((JSONArray) sent()).getJSONObject(0)), StandardCharsets.ISO_8859_1).contains(HIDDEN));
+    }
+
+    @Test(timeout = 60_000) @GraphicsMode(GraphicsMode.Mode.NATIVE) public void aSelectionKeepsWordsAndPicturesInTheirOrder() throws Exception {
+        serviceSaying("Fine.");
+        lettingItSeeFiles();
+        select(new Message(5, 50, SELF, "Nice"),
+                new Message(2, 20, ANN, "Look").photo(picture("one.png", 20, 10)),
+                new Message(3, 30, ANN, null).photo(picture("two.png", 10, 20)),
+                new Message(1, 10, SELF, "Show me"),
+                new Message(4, 40, ANN, null).photo(null));
+        assertEquals(SelectionScreenshot.BACK, SelectBetween.clicked(chat, Assistant.SELECTION_ITEM));
+        settle();
+        assertEquals("Left out what isn't downloaded", ShadowToast.getTextOfLatestToast());
+        pick("Explain");
+        assertEquals(Arrays.asList("Me: Show me\n\nAnn Lee: Look", "20x10", "Ann Lee: (a picture)", "10x20", "Me: Nice"), parts(sent()));
+    }
+
+    @Test(timeout = 60_000) @GraphicsMode(GraphicsMode.Mode.NATIVE) public void anAlbumGoesWholeFromAnyOfItsPictures() throws Exception {
+        serviceSaying("Fine.");
+        lettingItSeeFiles();
+        Message first = new Message(1, 10, ANN, "The trip").photo(picture("one.png", 20, 10)), second = new Message(2, 10, ANN, null).photo(picture("two.png", 10, 20));
+        Menu.album = new ArrayList<>(Arrays.asList(first, second));
+        ask(second, "Explain");
+        assertEquals(Arrays.asList("The trip", "20x10", "10x20"), parts(sent()));
+    }
+
+    @Test(timeout = 60_000) public void withTheSwitchOffAPhotosCaptionGoesAlone() throws Exception {
+        serviceSaying("Fine.");
+        AssistantStore.markTold(AssistantStore.service(), false);
+        ask(new Message(1, 10, ANN, "The trip").photo(file("trip.jpg", new byte[]{1})), "Explain");
+        assertEquals("The trip", sent());
+        select(new Message(1, 10, ANN, "The trip").photo(file("trip.jpg", new byte[]{1})), new Message(2, 20, ANN, null).document("text/plain", "a.txt", file("a.txt", "secret".getBytes())));
+        SelectBetween.clicked(chat, Assistant.SELECTION_ITEM);
+        settle();
+        pick("Explain");
+        assertEquals("The trip", sent());
+    }
+
+    @Test(timeout = 60_000) public void aTextFileGoesAsItsWords() throws Exception {
+        serviceSaying("Fine.");
+        lettingItSeeFiles();
+        ask(new Message(1, 10, ANN, "Our costs").document("text/csv", "costs.csv", file("costs.csv", "a,b\n1,2\n".getBytes())), "Explain");
+        assertEquals("Our costs\n\nFile costs.csv:\na,b\n1,2", sent());
+
+        // Notepad's two-byte kind, marked at the front.
+        byte[] wide = ((char) 0xfeff + "caf" + (char) 0xe9).getBytes(StandardCharsets.UTF_16LE);
+        select(new Message(1, 10, ANN, null).document("application/octet-stream", "menu.txt", file("menu.txt", wide)), new Message(2, 20, SELF, "Thanks"));
+        SelectBetween.clicked(chat, Assistant.SELECTION_ITEM);
+        settle();
+        pick("Explain");
+        assertEquals("Ann Lee: File menu.txt:\ncaf" + (char) 0xe9 + "\n\nMe: Thanks", sent());
+    }
+
+    @Test public void whatCantGoIsRefusedWithTheReason() throws Exception {
+        assertTrue(AssistantStore.saveService(-1, new AssistantStore.Service("", "https://ai.example.com", "m", KEY)));
+        lettingItSeeFiles();
+        Message[] many = new Message[11];
+        for (int i = 0; i < many.length; i++) many[i] = new Message(i + 1, 10, ANN, null).photo(file("same.jpg", new byte[]{1}));
+        Message[][] picked = {
+                {new Message(1, 10, ANN, null).photo(null)},
+                {new Message(1, 10, ANN, null).document("text/plain", "zip.txt", file("zip.txt", new byte[]{'P', 'K', 0, 3}))},
+                {new Message(1, 10, ANN, "Hi").document("text/plain", "long.txt", file("long.txt", "a".repeat(AssistantFiles.MAX_FILE + 1).getBytes()))},
+                {new Message(1, 10, ANN, null).document("text/plain", "long.txt", file("long2.txt", "a".repeat(Assistant.MAX_TEXT + 1).getBytes()))},
+                many};
+        String[] said = {"Open it first to download it", "There's no text in that", "That's too much text. Select fewer messages.",
+                "That's too much text. Select fewer messages.", "Select 10 pictures or fewer."};
+        for (int i = 0; i < picked.length; i++) {
+            ShadowToast.reset();
+            select(picked[i]);
+            assertEquals(said[i], SelectBetween.TAKEN, SelectBetween.clicked(chat, Assistant.SELECTION_ITEM));
+            settle();
+            assertEquals(said[i], ShadowToast.getTextOfLatestToast());
+            assertNull(ShadowDialog.getLatestDialog());
+        }
+    }
+
+    @Test(timeout = 60_000) @GraphicsMode(GraphicsMode.Mode.NATIVE) public void aModelThatRefusesAPictureIsNamedAsTheLikelyReason() throws Exception {
+        service((request, out) -> out.write(LocalServiceForTests.answer("400 Bad Request", "application/json", "{\"error\":{\"message\":\"no images\"}}")));
+        Assistant.work = Runnable::run;
+        lettingItSeeFiles();
+        Dialog sheet = ask(new Message(1, 10, ANN, null).photo(picture("one.png", 20, 10)), "Explain");
+        assertEquals("The service answered with error 400. Its model may not read pictures.", part(sheet, "status").getText().toString());
+        assertActions(sheet, "retry");
+        sheet = ask(new Message(1, 10, ANN, "Hello"), "Explain");
+        assertEquals("The service answered with error 400.", part(sheet, "status").getText().toString());
+
+        int before = service.seen.size();
+        sheet = ask(new Message(1, 10, ANN, "Look").photo(file("broken.jpg", new byte[]{1, 2, 3})), "Explain");
+        assertEquals("That picture couldn't be opened.", part(sheet, "status").getText().toString());
+        assertEquals("nothing goes without it", before, service.seen.size());
+    }
+
     @Test public void everyToastFitsTwoShortLinesInEveryLanguage() {
-        for (String toast : new String[]{"There's no text in that", "That's too much text. Select fewer messages.", "Not in secret chats",
+        for (String toast : new String[]{"There's no text in that", "Left out what isn't downloaded", "Select 10 pictures or fewer.", "Open it first to download it", "That's too much text. Select fewer messages.", "Not in secret chats",
                 "Add an assistant service in settings first", "Text copied", "Removed.", "Saved.", "Couldn't save that. Try again.",
                 "Couldn't copy that. Try again.", "Couldn't complete that action. Try again."}) {
             assertFitsATwoLineToast("en", toast);

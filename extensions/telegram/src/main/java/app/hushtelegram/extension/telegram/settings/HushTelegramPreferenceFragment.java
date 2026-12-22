@@ -1384,6 +1384,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "message box. Not in secret chats.")));
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(assistantServiceRow(context));
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(assistantPromptsRow(context));
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_ASSISTANT_FILES,
+                        L10n.t("Let Ask assistant see pictures and files"),
+                        L10n.t("Photos and text files like .txt, .csv or .json go to your service with the text when you tap a prompt. Up to 10 "
+                                + "pictures at a time, made smaller first and without their location and camera details. Your model has to be one "
+                                + "that reads pictures. View-once and timed media never goes.")));
             }
             if (PatchFamily.Capability.VIEW_THREAD.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_VIEW_THREAD,

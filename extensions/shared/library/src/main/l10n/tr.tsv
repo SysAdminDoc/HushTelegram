@@ -3591,3 +3591,17 @@ the chats and accounts you picked	seçtiğiniz sohbetler ve hesaplar
 the pictures you picked	seçtiğiniz resimler
 # context: stands in for a chat's name in Forwarding rules, like 'A hidden chat to Bob', while the hidden chats ask for a passcode
 A hidden chat	Gizli bir sohbet
+# context: Conversations page switch under Ask assistant (#133). With it on, photos and text files go to the AI service along with the text
+Let Ask assistant see pictures and files	Asistana sor resimleri ve dosyaları görsün
+# context: the line under Let Ask assistant see pictures and files. A model here is an AI model; some only take text
+Photos and text files like .txt, .csv or .json go to your service with the text when you tap a prompt. Up to 10 pictures at a time, made smaller first and without their location and camera details. Your model has to be one that reads pictures. View-once and timed media never goes.	Bir isteme dokunduğunda fotoğraflar ve .txt, .csv veya .json gibi metin dosyaları metinle birlikte hizmetine gider. Bir seferde en fazla 10 resim, önce küçültülür, konumu ve kamera bilgileri olmadan gider. Modelin resim okuyabilmeli. Tek seferlik ve süreli medya hiçbir zaman gitmez.
+# context: Text on the answer sheet the first time pictures or files would go to an address, above a Send button. %1$s is the host name of the AI service the person added
+The pictures or files you picked leave this phone with their text and go to %1$s, the service you set up. With more than one message, the senders' names go too. What the service does with it is up to whoever runs it.	Seçtiğin resimler veya dosyalar metinleriyle birlikte bu telefondan çıkar ve ayarladığın hizmete, %1$s adresine gider. Birden fazla mesajda gönderenlerin adları da gider. Hizmetin bunlarla ne yapacağı, onu işletene kalmıştır.
+# context: toast when more than 10 pictures are selected for Ask assistant. Two lines of 28 characters at most
+Select 10 pictures or fewer.	En fazla 10 resim seç.
+# context: toast over the list of prompts when some of the selected pictures or files are not on the phone yet, so they do not go. Two lines of 28 characters at most
+Left out what isn't downloaded	İndirilmemiş olanlar atlandı
+# context: on the answer sheet when the file of the picture asked about is damaged
+That picture couldn't be opened.	Bu resim açılamadı.
+# context: on the answer sheet when the AI service refuses a question with pictures. %1$d is the HTTP status, like 400. A model here is an AI model
+The service answered with error %1$d. Its model may not read pictures.	Hizmet %1$d hatasıyla yanıt verdi. Modeli resimleri okuyamıyor olabilir.

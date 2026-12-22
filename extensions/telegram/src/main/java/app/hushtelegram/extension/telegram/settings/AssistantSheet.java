@@ -177,8 +177,12 @@ public final class AssistantSheet {
         from.setTextColor(colors.summary);
 
         if (question.needsNotice()) {
-            text.setText(L10n.f("The text you picked leaves this phone and goes to %1$s, the service you set up. With more than one "
-                    + "message, the senders' names go too. What the service does with it is up to whoever runs it.", L10n.isolate(question.host())));
+            String host = L10n.isolate(question.host());
+            text.setText(question.files()
+                    ? L10n.f("The pictures or files you picked leave this phone with their text and go to %1$s, the service you set up. With more "
+                            + "than one message, the senders' names go too. What the service does with it is up to whoever runs it.", host)
+                    : L10n.f("The text you picked leaves this phone and goes to %1$s, the service you set up. With more than one "
+                            + "message, the senders' names go too. What the service does with it is up to whoever runs it.", host));
             say(status, "", colors.summary);
             only(actions, send);
         } else {

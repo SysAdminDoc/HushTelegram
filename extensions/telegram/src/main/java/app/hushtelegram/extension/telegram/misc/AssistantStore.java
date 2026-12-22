@@ -219,20 +219,24 @@ public final class AssistantStore {
         return starters;
     }
 
-    /** Whether the person has been told that messages go to this address. */
-    static boolean told(Service service) {
-        return state().told.contains(service.address);
+    /** Follows an address told about pictures and files too. An address never holds a space. */
+    private static final String FILES = " files";
+
+    /** Whether the person has been told that messages, and with [files] pictures and files, go to this address. */
+    static boolean told(Service service, boolean files) {
+        return state().told.contains(files ? service.address + FILES : service.address);
     }
 
     /** Remembers that they have. A service at another address says it again. */
-    static boolean markTold(Service service) {
+    static boolean markTold(Service service, boolean files) {
         return change(next -> {
             next.told.add(service.address);
+            if (files) next.told.add(service.address + FILES);
             // Only the addresses still saved matter, so the list can't grow without end.
             Set<String> saved = new LinkedHashSet<>();
             for (Service each : next.services) saved.add(each.address);
             saved.add(service.address);
-            next.told.retainAll(saved);
+            next.told.removeIf(each -> !saved.contains(each.endsWith(FILES) ? each.substring(0, each.length() - FILES.length()) : each));
             return true;
         });
     }

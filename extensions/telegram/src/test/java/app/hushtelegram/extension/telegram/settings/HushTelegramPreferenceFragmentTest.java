@@ -2468,6 +2468,10 @@ public class HushTelegramPreferenceFragmentTest {
             assertEquals("Add Ask assistant to the message menu", String.valueOf(row.getTitle()));
             assertTrue(String.valueOf(row.getSummary()).contains("The text goes to the service you set up below and nowhere else."));
             assertFalse(row.isChecked());
+            SwitchPreference files = (SwitchPreference) page.findPreference(Settings.MESSAGE_MENU_ASSISTANT_FILES.key);
+            assertEquals("Let Ask assistant see pictures and files", String.valueOf(files.getTitle()));
+            assertTrue(String.valueOf(files.getSummary()).contains("View-once and timed media never goes."));
+            assertFalse(files.isChecked());
             Preference service = page.findPreference(AssistantEditor.SERVICE_KEY);
             assertEquals("None yet. Tap to add one with its address and your own key.", String.valueOf(service.getSummary()));
             assertEquals("Summarize, Explain, Fact-check", String.valueOf(page.findPreference(AssistantEditor.PROMPTS_KEY).getSummary()));
@@ -2481,6 +2485,7 @@ public class HushTelegramPreferenceFragmentTest {
             assertNull(page.findPreference(Settings.MESSAGE_MENU_ASSISTANT.key));
             assertNull(page.findPreference(AssistantEditor.SERVICE_KEY));
             assertNull(page.findPreference(AssistantEditor.PROMPTS_KEY));
+            assertNull(page.findPreference(Settings.MESSAGE_MENU_ASSISTANT_FILES.key));
         }
     }
 
