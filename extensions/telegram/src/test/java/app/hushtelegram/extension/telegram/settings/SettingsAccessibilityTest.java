@@ -288,22 +288,28 @@ public class SettingsAccessibilityTest {
         HushTelegramPreferenceFragment page = (HushTelegramPreferenceFragment) dialog.getChildFragmentManager().findFragmentById(SettingsDialog.CONTAINER_ID);
         String id = first.getKey().substring("section_".length());
         assertFalse(page.navigation.showing(id));
+        assertEquals("the main page's toolbar has no Pause", View.VISIBLE, dialog.pauseAction.getVisibility());
+        assertTrue("a keyboard can't reach Pause", dialog.pauseAction.isFocusable());
         press(root, android.view.KeyEvent.KEYCODE_ENTER);
         assertTrue("Enter didn't open the page", page.navigation.showing(id));
         assertEquals("Enter moved the keyboard out of the list", list, root.findFocus());
+        // A section's page keeps only Back in its bar, and Pause comes back with the main page.
+        assertEquals("the page's bar has more than Back", View.GONE, dialog.pauseAction.getVisibility());
+        assertTrue(page.navigation.back());
         assertEquals(View.VISIBLE, dialog.pauseAction.getVisibility());
-        assertTrue(dialog.pauseAction.isFocusable());
     }
 
     /**
      * The opened screen holds focus itself so the search box doesn't raise the keyboard, and keeps
      * it when a keyboard takes over. On the S22 every DOWN from there went nowhere, since nothing
-     * lies below a view as tall as the screen. The first DOWN now lands on the status card.
+     * lies below a view as tall as the screen. The first DOWN now lands on the first section's row,
+     * past its group's name.
      */
     @Test
-    public void theFirstDownFromTheOpenedScreenStopsOnTheStatusCard() throws Exception {
+    public void theFirstDownFromTheOpenedScreenStopsOnTheFirstSection() throws Exception {
         SettingsDialog dialog = SettingsL10nTest.show(controller.get());
-        View screen = dialog.getView();
+        // The column over the restart and Undo bars holds the page, so it holds the focus too.
+        View screen = ((android.view.ViewGroup) dialog.getView()).getChildAt(0);
         ListView list = screen.findViewById(android.R.id.list);
         screen.requestFocus();
         leaveTouchMode(list);
@@ -313,8 +319,9 @@ public class SettingsAccessibilityTest {
 
         assertTrue("the screen didn't take DOWN", press(root, android.view.KeyEvent.KEYCODE_DPAD_DOWN));
         assertEquals("DOWN didn't reach the list", list, root.findFocus());
-        assertEquals("the keyboard's first stop isn't the status card", 0, list.getSelectedItemPosition());
-        assertTrue("the status card shows no ring", ringShows(list.getSelectedView().getBackground()));
+        assertEquals("the keyboard's first stop isn't the first section", 1, list.getSelectedItemPosition());
+        assertTrue(((Preference) list.getSelectedItem()).getKey().startsWith("section_"));
+        assertTrue("the first section shows no ring", ringShows(list.getSelectedView().getBackground()));
         assertFalse("a key that doesn't move focus was taken", SettingsDialog.movesFocus(android.view.KeyEvent.KEYCODE_ENTER));
     }
 

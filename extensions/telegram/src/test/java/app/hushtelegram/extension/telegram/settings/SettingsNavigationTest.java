@@ -214,10 +214,23 @@ public class SettingsNavigationTest {
                         assertEquals(page.findPreference(group[i]) instanceof SwitchPreference
                                 ? android.widget.Switch.class.getName() : android.widget.Button.class.getName(), info.getClassName());
                         TextView title = row.findViewById(android.R.id.title);
-                        assertEquals(page.findPreference(group[i]).getTitle(), title.getText());
-                        assertNotEquals(heading.getText().toString(), title.getText().toString());
+                        TextView summary = row.findViewById(android.R.id.summary);
+                        String name = String.valueOf(page.findPreference(group[i]).getTitle());
+                        assertNotEquals(heading.getText().toString(), name);
                         assertCompleteText(title);
-                        assertCompleteText(row.findViewById(android.R.id.summary));
+                        if (page.findPreference(group[i]) instanceof SwitchPreference) {
+                            // A switch's description sits behind the ? at its name's end, and a
+                            // screen reader hears the name alone.
+                            android.text.Spanned shown = (android.text.Spanned) title.getText();
+                            assertEquals(name, shown.toString().substring(0, name.length()));
+                            assertEquals(group[i] + " has no ? after its name", 1,
+                                    shown.getSpans(name.length(), shown.length(), android.text.style.ImageSpan.class).length);
+                            assertEquals(name, String.valueOf(title.getContentDescription()));
+                            assertEquals(View.GONE, summary.getVisibility());
+                        } else {
+                            assertEquals(name, title.getText().toString());
+                            assertCompleteText(summary);
+                        }
                     }
                 }
             }
@@ -410,7 +423,7 @@ public class SettingsNavigationTest {
     }
 
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    public void theBorderlessSupportRowShowsKeyboardSelection() {
+    public void theSupportRowIsACardThatShowsKeyboardSelection() {
         View row = list().getAdapter().getView(list().getCount() - 1, null, list());
         row.measure(View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(96, View.MeasureSpec.EXACTLY));
@@ -420,7 +433,8 @@ public class SettingsNavigationTest {
         row.getBackground().draw(new Canvas(idle));
         // The ring runs along the card's inset from the row's edge.
         int ringX = Math.round(ScreenColors.CARD_INSET * list().getResources().getDisplayMetrics().density) + 1;
-        assertEquals("the link should be borderless until selected", 0, idle.getPixel(ringX, 48));
+        assertEquals("the row isn't a card of its own", ScreenColors.DEFAULT.card, idle.getPixel(390, 48));
+        assertNotEquals("the ring shows before a keyboard selects the row", ScreenColors.DEFAULT.accent, idle.getPixel(ringX, 48));
         row.setSelected(true);
         Bitmap selected = Bitmap.createBitmap(780, 96, Bitmap.Config.ARGB_8888);
         row.getBackground().draw(new Canvas(selected));
@@ -547,6 +561,26 @@ public class SettingsNavigationTest {
         assertEquals(position, list().getFirstVisiblePosition());
         assertEquals(offset, list().getChildAt(0).getTop());
         assertTrue("Undo closed the section", page.navigation.showing("Conversations"));
+    }
+
+    /** The paused line's double tap presses the button it shows, so a screen reader can Resume and Undo from the line. */
+    @Test public void aScreenReadersDoubleTapOnThePausedLinePressesItsButton() {
+        BaseSettings.PAUSED.save(true);
+        PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+        recreate();
+        page.navigation.navigate("Conversations");
+        layout(dialog.getView());
+        assertEquals("Resume", pageAction().getText().toString());
+        int click = android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK;
+        assertTrue("the line took no double tap", list().getChildAt(1).performAccessibilityAction(click, null));
+        ShadowLooper.idleMainLooper();
+        layout(dialog.getView());
+        assertFalse("the double tap didn't Resume", BaseSettings.PAUSED.savedValue());
+        assertEquals("Undo", pageAction().getText().toString());
+        assertTrue(list().getChildAt(1).performAccessibilityAction(click, null));
+        ShadowLooper.idleMainLooper();
+        assertTrue("the double tap didn't Undo", BaseSettings.PAUSED.savedValue());
+        assertTrue(page.navigation.showing("Conversations"));
     }
 
     /** Cancelling a pending Pause must not clamp the list after its status card or line disappears. */
@@ -784,7 +818,8 @@ public class SettingsNavigationTest {
      * Tap to apply changes is green in every look with white bold text in its middle, which reads
      * at 4.5:1 or better, and a screen reader calls it a button.
      */
-    @Test public void theRestartBarIsAGreenButtonWithReadableText() {
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theRestartBarIsAGreenButtonWithReadableText() {
         TextView bar = dialog.getView().findViewWithTag(SettingsDialog.RESTART_BAR);
         assertEquals("Tap to apply changes", String.valueOf(bar.getText()));
         assertEquals(android.graphics.Color.WHITE, bar.getCurrentTextColor());
@@ -914,10 +949,12 @@ public class SettingsNavigationTest {
             page.navigation.navigate("Privacy");
             layout(dialog.getView());
             assertUncutText(dialog.getView());
-            // The card keeps its whole line at the top of the list too.
+            // The page's line, under its name, keeps every word at the top of the list too.
             list().setSelection(0);
             layout(dialog.getView());
-            assertSame(page.getPreferenceScreen().getPreference(0), list().getItemAtPosition(0));
+            assertTrue(list().getItemAtPosition(0) instanceof SettingsNavigation.Hero);
+            assertEquals(L10n.t("HushTelegram is paused"), String.valueOf(((Preference) list().getItemAtPosition(1)).getTitle()));
+            assertEquals(L10n.t("Resume"), pageAction().getText().toString());
             assertUncutText(dialog.getView());
             capture("large-rtl-paused-privacy");
         } finally {
@@ -925,9 +962,13 @@ public class SettingsNavigationTest {
         }
     }
 
-    /** The button Pause, Resume or Undo is on: the status card's or search line's when one is drawn first, else the toolbar's. */
+    /** The Resume or Undo on a page's or a search's paused line, which has to be laid out. */
     private android.widget.Button pageAction() {
-        return statusAction();
+        for (int i = 0; i < list().getChildCount(); i++) {
+            View action = list().getChildAt(i).findViewWithTag("hushtelegram_status_action");
+            if (action != null) return (android.widget.Button) action;
+        }
+        throw new AssertionError("No paused line on screen in " + titles());
     }
 
     /**
@@ -1035,8 +1076,8 @@ public class SettingsNavigationTest {
     }
 
     /**
-     * The button on the first row when that row is the status card or a page's pause line, else
-     * the toolbar's Pause, Resume or Undo, which is what shows when no card is drawn.
+     * The main page's button: the status card's when one is drawn, else the toolbar's Pause,
+     * Resume or Undo.
      */
     private android.widget.Button statusAction() {
         View first = list().getChildAt(0);
@@ -1634,7 +1675,9 @@ public class SettingsNavigationTest {
         assertEquals("Every switch is the way it started.", changedLine());
         tap(SettingsNavigation.CHANGED);
         assertEquals("Changed switches", pageTitle().getText().toString());
-        assertEquals(Collections.singletonList("No changed switches"), titles());
+        // Its page opens with its name, as a section's does.
+        assertTrue(list().getItemAtPosition(0) instanceof SettingsNavigation.Hero);
+        assertEquals(Arrays.asList("Changed switches", "No changed switches"), titles());
         assertTrue(page.navigation.back());
 
         Settings.HIDE_ADS.save(false);
@@ -1697,6 +1740,7 @@ public class SettingsNavigationTest {
     /** Report a problem opens GitHub's bug form in a browser with the versions and switches filled in. */
     @Test public void reportAProblemOpensAFilledInGitHubForm() throws Exception {
         Map<String, Object> before = savedValues();
+        List<String> home = titles();
         assertEquals("Opens a GitHub report with your versions and settings filled in. Add what happened.",
                 String.valueOf(((Preference) list().getItemAtPosition(position(SettingsNavigation.REPORT))).getSummary()));
         tap(SettingsNavigation.REPORT);
@@ -1720,7 +1764,7 @@ public class SettingsNavigationTest {
         String switches = decoded.substring(decoded.indexOf("&additional_context=Switches on: "));
         assertTrue(switches, switches.contains("Hide ads"));
         assertFalse(switches, switches.contains("Hide contacts on Telegram"));
-        assertEquals("the tap left the home page", 17, list().getCount());
+        assertEquals("the tap left the home page", home, titles());
 
         org.robolectric.shadows.ShadowApplication application =
                 org.robolectric.Shadows.shadowOf(org.robolectric.RuntimeEnvironment.getApplication());
@@ -1848,6 +1892,14 @@ public class SettingsNavigationTest {
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
     public void switchDescriptionsUseTheRowWidthAndTheRowStillChangesTheSavedChoice() {
         page.navigation.navigate("Ads");
+        layout(dialog.getView());
+        // Behind the ? for most people, a description stays under its title for a screen reader.
+        assertEquals(View.GONE, list().getChildAt(position(Settings.HIDE_ADS.key) - list().getFirstVisiblePosition())
+                .findViewById(android.R.id.summary).getVisibility());
+        android.view.accessibility.AccessibilityManager a11y = controller.get().getSystemService(android.view.accessibility.AccessibilityManager.class);
+        org.robolectric.Shadows.shadowOf(a11y).setEnabled(true);
+        org.robolectric.Shadows.shadowOf(a11y).setTouchExplorationEnabled(true);
+        page.navigation.restartChanged();
         layout(dialog.getView());
         // The first switch under the Ads page's name.
         int at = position(Settings.HIDE_ADS.key);

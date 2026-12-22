@@ -67,7 +67,7 @@ public class SettingsL10nTest {
 
     /** Text that stays as it is in every language: the product's name and its source's address. */
     private static final Set<String> AS_IS = new LinkedHashSet<>(Arrays.asList(
-            "HushTelegram", "github.com/SysAdminDoc/HushTelegram"));
+            "HushTelegram", "github.com/SysAdminDoc/HushTelegram", "telegram.org/faq_spam"));
 
     @Before
     public void everyPatchIn() {
@@ -665,8 +665,17 @@ public class SettingsL10nTest {
         return (android.widget.ImageButton) bar.getChildAt(0);
     }
 
-    /** The words of every text view in [view]'s tree, shown or waiting to be, and its spoken labels. */
+    /**
+     * The words of every text view in [view]'s tree, shown or waiting to be, and its spoken labels.
+     * Android's own layout for a preference list ends in the Back, Skip and Next buttons of a setup
+     * wizard, worded in the activity's language. Nobody sees those here, so all they have to do is
+     * stay hidden.
+     */
     private static void addTexts(android.view.View view, Set<String> shown) {
+        if (view.getId() == android.content.res.Resources.getSystem().getIdentifier("button_bar", "id", "android")) {
+            assertEquals("Android's own wizard buttons came up", android.view.View.GONE, view.getVisibility());
+            return;
+        }
         if (view instanceof android.widget.EditText) {
             CharSequence hint = ((android.widget.EditText) view).getHint();
             if (hint != null) shown.add(String.valueOf(hint));
