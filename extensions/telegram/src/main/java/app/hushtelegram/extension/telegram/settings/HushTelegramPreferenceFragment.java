@@ -4074,7 +4074,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static String storageKindsSummary() {
         String leftOut = Settings.STORAGE_KINDS_LEFT_OUT.savedValue();
         String moving = StorageFolder.kindsLeftOut(leftOut).isEmpty() ? L10n.t("Every folder moves to internal storage.")
-                : L10n.f("Only %1$s move. The others stay in Android/data, where only Telegram can open them.", storageKindsLabel(leftOut));
+                : L10n.f("Moves to internal storage: %1$s. The rest stays in Android/data, where only Telegram can open it.",
+                        storageKindsLabel(leftOut));
         return moving + " " + L10n.t("Photos and videos you save to the gallery are copied there either way.");
     }
 

@@ -1993,6 +1993,8 @@ final class L10nTranslationsZh_Hans {
                 "\u4e0a\u79fb");
         table.put("Moves the folder tabs from the top of the chat list to just above the bottom bar, where your thumb can reach them.",
                 "\u628a\u6587\u4ef6\u5939\u6807\u7b7e\u9875\u4ece\u804a\u5929\u5217\u8868\u9876\u90e8\u79fb\u5230\u5e95\u90e8\u680f\u6b63\u4e0a\u65b9\uff0c\u8ba9\u62c7\u6307\u591f\u5f97\u7740.");
+        table.put("Moves to internal storage: %1$s. The rest stays in Android/data, where only Telegram can open it.",
+                "\u79fb\u5230\u5185\u90e8\u5b58\u50a8\uff1a%1$s\u3002\u5176\u4f59\u7559\u5728 Android/data \u4e2d\uff0c\u53ea\u6709 Telegram \u80fd\u6253\u5f00.");
         table.put("Music",
                 "\u97f3\u4e50");
         table.put("Mute button on the channel bar",
@@ -2025,11 +2027,11 @@ final class L10nTranslationsZh_Hans {
                 "\u5168\u5e74\u65b0\u5e74\u88c5\u626e");
         table.put("New chats are blocked in HushTelegram settings.",
                 "\u65b0\u804a\u5929\u5df2\u5728 HushTelegram \u8bbe\u7f6e\u4e2d\u88ab\u963b\u6b62.");
-        table.put("New messages in a chat are forwarded to another chat by the rules below. Your own forwards are never forwarded again, and at most 20 go out a minute.",
-                "\u804a\u5929\u4e2d\u7684\u65b0\u6d88\u606f\u4f1a\u6309\u4e0b\u65b9\u89c4\u5219\u8f6c\u53d1\u5230\u53e6\u4e00\u4e2a\u804a\u5929\u3002\u4f60\u81ea\u5df1\u8f6c\u53d1\u7684\u6d88\u606f\u4e0d\u4f1a\u88ab\u518d\u6b21\u8f6c\u53d1\uff0c\u6bcf\u5206\u949f\u6700\u591a\u8f6c\u53d1 20 \u6761.");
     }
 
     private static void fill16(Map<String, String> table) {
+        table.put("New messages in a chat are forwarded to another chat by the rules below. Your own forwards are never forwarded again, and at most 20 go out a minute.",
+                "\u804a\u5929\u4e2d\u7684\u65b0\u6d88\u606f\u4f1a\u6309\u4e0b\u65b9\u89c4\u5219\u8f6c\u53d1\u5230\u53e6\u4e00\u4e2a\u804a\u5929\u3002\u4f60\u81ea\u5df1\u8f6c\u53d1\u7684\u6d88\u606f\u4e0d\u4f1a\u88ab\u518d\u6b21\u8f6c\u53d1\uff0c\u6bcf\u5206\u949f\u6700\u591a\u8f6c\u53d1 20 \u6761.");
         table.put("New photos, videos and files Telegram downloads go to the folder below in Internal storage, where file managers and other apps can open them, instead of Android/data. Files downloaded before stay where they are, and Telegram still opens them from there. Needs All files access and a restart.",
                 "Telegram \u65b0\u4e0b\u8f7d\u7684\u7167\u7247\u3001\u89c6\u9891\u548c\u6587\u4ef6\u4f1a\u5b58\u5230\u4e0b\u65b9\u201c\u5185\u90e8\u5b58\u50a8\u201d\u4e2d\u7684\u6587\u4ef6\u5939\uff0c\u800c\u4e0d\u662f Android/data\uff0c\u6587\u4ef6\u7ba1\u7406\u5668\u548c\u5176\u4ed6\u5e94\u7528\u90fd\u80fd\u6253\u5f00\u3002\u4e4b\u524d\u4e0b\u8f7d\u7684\u6587\u4ef6\u7559\u5728\u539f\u5904\uff0cTelegram \u4ecd\u4f1a\u4ece\u90a3\u91cc\u6253\u5f00\u3002\u9700\u8981\u201c\u6240\u6709\u6587\u4ef6\u8bbf\u95ee\u6743\u9650\u201d\u5e76\u91cd\u542f.");
         table.put("News tab",
@@ -2148,11 +2150,11 @@ final class L10nTranslationsZh_Hans {
                 "\u4e0d\u8c03\u6697");
         table.put("Not in secret chats",
                 "\u79c1\u5bc6\u804a\u5929\u4e2d\u4e0d\u53ef\u7528");
-        table.put("Not tested yet. Tap to pick a server or test them now.",
-                "\u5c1a\u672a\u6d4b\u8bd5\u3002\u70b9\u6309\u5373\u53ef\u9009\u62e9\u670d\u52a1\u5668\u6216\u7acb\u5373\u6d4b\u8bd5.");
     }
 
     private static void fill17(Map<String, String> table) {
+        table.put("Not tested yet. Tap to pick a server or test them now.",
+                "\u5c1a\u672a\u6d4b\u8bd5\u3002\u70b9\u6309\u5373\u53ef\u9009\u62e9\u670d\u52a1\u5668\u6216\u7acb\u5373\u6d4b\u8bd5.");
         table.put("Nothing hidden yet",
                 "\u8fd8\u6ca1\u6709\u9690\u85cf\u4efb\u4f55\u5185\u5bb9");
         table.put("Nothing in between to select",
@@ -2197,8 +2199,6 @@ final class L10nTranslationsZh_Hans {
                 "\u6bcf\u884c\u4e00\u6761\u89c4\u5219\uff0c\u4f8b\u5982 x.com/*/status -> fixupx.com");
         table.put("One way always stays on, so you can always get back here.",
                 "\u81f3\u5c11\u4f1a\u4fdd\u7559\u4e00\u79cd\u65b9\u5f0f\uff0c\u786e\u4fdd\u4f60\u968f\u65f6\u90fd\u80fd\u56de\u5230\u8fd9\u91cc.");
-        table.put("Only %1$s move. The others stay in Android/data, where only Telegram can open them.",
-                "\u53ea\u79fb\u52a8 %1$s\u3002\u5176\u4f59\u6587\u4ef6\u5939\u7559\u5728 Android/data \u4e2d\uff0c\u53ea\u6709 Telegram \u80fd\u6253\u5f00.");
         table.put("Only %1$s. Goes for the reactions under messages and the picker.",
                 "\u4ec5\u9650%1$s\u3002\u5bf9\u6d88\u606f\u4e0b\u65b9\u7684\u8868\u60c5\u56de\u5e94\u548c\u9009\u62e9\u5668\u90fd\u6709\u6548.");
         table.put("Only %1$s. The rest stay in Telegram.",

@@ -1993,6 +1993,8 @@ final class L10nTranslationsIn {
                 "Pindah ke atas");
         table.put("Moves the folder tabs from the top of the chat list to just above the bottom bar, where your thumb can reach them.",
                 "Memindahkan tab folder dari atas daftar obrolan ke tepat di atas bilah bawah, jadi mudah dijangkau ibu jarimu.");
+        table.put("Moves to internal storage: %1$s. The rest stays in Android/data, where only Telegram can open it.",
+                "Pindah ke penyimpanan internal: %1$s. Sisanya tetap di Android/data, tempat hanya Telegram yang bisa membukanya.");
         table.put("Music",
                 "Musik");
         table.put("Mute button on the channel bar",
@@ -2025,11 +2027,11 @@ final class L10nTranslationsIn {
                 "Tampilan Tahun Baru sepanjang tahun");
         table.put("New chats are blocked in HushTelegram settings.",
                 "Obrolan baru diblokir di pengaturan HushTelegram.");
-        table.put("New messages in a chat are forwarded to another chat by the rules below. Your own forwards are never forwarded again, and at most 20 go out a minute.",
-                "Pesan baru di satu obrolan diteruskan ke obrolan lain menurut aturan di bawah. Pesan yang Anda teruskan sendiri tidak pernah diteruskan lagi, dan paling banyak 20 terkirim per menit.");
     }
 
     private static void fill16(Map<String, String> table) {
+        table.put("New messages in a chat are forwarded to another chat by the rules below. Your own forwards are never forwarded again, and at most 20 go out a minute.",
+                "Pesan baru di satu obrolan diteruskan ke obrolan lain menurut aturan di bawah. Pesan yang Anda teruskan sendiri tidak pernah diteruskan lagi, dan paling banyak 20 terkirim per menit.");
         table.put("New photos, videos and files Telegram downloads go to the folder below in Internal storage, where file managers and other apps can open them, instead of Android/data. Files downloaded before stay where they are, and Telegram still opens them from there. Needs All files access and a restart.",
                 "Foto, video, dan file baru yang diunduh Telegram masuk ke folder di bawah ini di Penyimpanan internal, tempat pengelola file dan aplikasi lain bisa membukanya, bukan ke Android/data. File yang diunduh sebelumnya tetap di tempatnya, dan Telegram tetap membukanya dari sana. Perlu Akses semua file dan mulai ulang.");
         table.put("News tab",
@@ -2148,11 +2150,11 @@ final class L10nTranslationsIn {
                 "Tidak diredupkan");
         table.put("Not in secret chats",
                 "Tidak di obrolan rahasia");
-        table.put("Not tested yet. Tap to pick a server or test them now.",
-                "Belum diuji. Ketuk untuk memilih server atau mengujinya sekarang.");
     }
 
     private static void fill17(Map<String, String> table) {
+        table.put("Not tested yet. Tap to pick a server or test them now.",
+                "Belum diuji. Ketuk untuk memilih server atau mengujinya sekarang.");
         table.put("Nothing hidden yet",
                 "Belum ada yang disembunyikan");
         table.put("Nothing in between to select",
@@ -2197,8 +2199,6 @@ final class L10nTranslationsIn {
                 "Satu aturan per baris, misalnya x.com/*/status -> fixupx.com");
         table.put("One way always stays on, so you can always get back here.",
                 "Satu cara selalu tetap aktif, jadi Anda selalu bisa kembali ke sini.");
-        table.put("Only %1$s move. The others stay in Android/data, where only Telegram can open them.",
-                "Hanya %1$s yang pindah. Sisanya tetap di Android/data, tempat hanya Telegram yang bisa membukanya.");
         table.put("Only %1$s. Goes for the reactions under messages and the picker.",
                 "Hanya %1$s. Berlaku untuk reaksi di bawah pesan dan pemilih reaksi.");
         table.put("Only %1$s. The rest stay in Telegram.",

@@ -1385,7 +1385,7 @@ Folders to keep in shared storage	Папки в общей памяти
 # context: First sentence of the summary under Folders to keep in shared storage when every folder is ticked.
 Every folder moves to internal storage.	Все папки переносятся во внутреннюю память.
 # context: First sentence of the summary under Folders to keep in shared storage when some folders are unticked. %1$s is the ticked folder names, like Telegram Images and Telegram Video, which stay as they are. Android/data is a folder name on the phone, keep it as it is.
-Only %1$s move. The others stay in Android/data, where only Telegram can open them.	Переносятся только %1$s. Остальные остаются в Android/data, где их может открыть только Telegram.
+Moves to internal storage: %1$s. The rest stays in Android/data, where only Telegram can open it.	Во внутреннюю память переносится: %1$s. Остальное остаётся в Android/data, где его может открыть только Telegram.
 # context: Second sentence of the summary under Folders to keep in shared storage. Telegram's own Save to Gallery copies a photo or video to the phone's gallery whether or not its folder is ticked.
 Photos and videos you save to the gallery are copied there either way.	Фото и видео, которые вы сохраняете в галерею, копируются туда в любом случае.
 # context: Label in the settings import preview for Folders to keep in shared storage when every folder is ticked.

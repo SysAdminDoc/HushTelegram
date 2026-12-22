@@ -1993,6 +1993,8 @@ final class L10nTranslationsIt {
                 "Sposta su");
         table.put("Moves the folder tabs from the top of the chat list to just above the bottom bar, where your thumb can reach them.",
                 "Sposta le schede delle cartelle dalla parte alta della lista chat a subito sopra la barra inferiore, dove il pollice le raggiunge.");
+        table.put("Moves to internal storage: %1$s. The rest stays in Android/data, where only Telegram can open it.",
+                "Passa nella memoria interna: %1$s. Il resto rimane in Android/data, dove solo Telegram pu\u00f2 aprirlo.");
         table.put("Music",
                 "Musica");
         table.put("Mute button on the channel bar",
@@ -2025,11 +2027,11 @@ final class L10nTranslationsIt {
                 "Aspetto di Capodanno tutto l'anno");
         table.put("New chats are blocked in HushTelegram settings.",
                 "Le nuove chat sono bloccate nelle impostazioni di HushTelegram.");
-        table.put("New messages in a chat are forwarded to another chat by the rules below. Your own forwards are never forwarded again, and at most 20 go out a minute.",
-                "I nuovi messaggi in una chat vengono inoltrati a un'altra chat secondo le regole qui sotto. I tuoi inoltri non vengono mai inoltrati di nuovo, e al massimo ne partono 20 al minuto.");
     }
 
     private static void fill16(Map<String, String> table) {
+        table.put("New messages in a chat are forwarded to another chat by the rules below. Your own forwards are never forwarded again, and at most 20 go out a minute.",
+                "I nuovi messaggi in una chat vengono inoltrati a un'altra chat secondo le regole qui sotto. I tuoi inoltri non vengono mai inoltrati di nuovo, e al massimo ne partono 20 al minuto.");
         table.put("New photos, videos and files Telegram downloads go to the folder below in Internal storage, where file managers and other apps can open them, instead of Android/data. Files downloaded before stay where they are, and Telegram still opens them from there. Needs All files access and a restart.",
                 "Le nuove foto, i video e i file che Telegram scarica vanno nella cartella qui sotto nella memoria interna, dove i gestori file e le altre app possono aprirli, invece di Android/data. I file scaricati in precedenza restano dove sono e Telegram continua ad aprirli da l\u00ec. Richiede l'accesso a tutti i file e un riavvio.");
         table.put("News tab",
@@ -2148,11 +2150,11 @@ final class L10nTranslationsIt {
                 "Non oscurata");
         table.put("Not in secret chats",
                 "Non nelle chat segrete");
-        table.put("Not tested yet. Tap to pick a server or test them now.",
-                "Non ancora provati. Tocca per scegliere un server o provali ora.");
     }
 
     private static void fill17(Map<String, String> table) {
+        table.put("Not tested yet. Tap to pick a server or test them now.",
+                "Non ancora provati. Tocca per scegliere un server o provali ora.");
         table.put("Nothing hidden yet",
                 "Ancora niente di nascosto");
         table.put("Nothing in between to select",
@@ -2197,8 +2199,6 @@ final class L10nTranslationsIt {
                 "Una regola per riga, come x.com/*/status -> fixupx.com");
         table.put("One way always stays on, so you can always get back here.",
                 "Un modo resta sempre attivo, cos\u00ec puoi sempre tornare qui.");
-        table.put("Only %1$s move. The others stay in Android/data, where only Telegram can open them.",
-                "Si spostano solo %1$s. Le altre restano in Android/data, dove solo Telegram pu\u00f2 aprirle.");
         table.put("Only %1$s. Goes for the reactions under messages and the picker.",
                 "Solo %1$s. Vale per le reazioni sotto i messaggi e il selettore.");
         table.put("Only %1$s. The rest stay in Telegram.",

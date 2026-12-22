@@ -1993,6 +1993,8 @@ final class L10nTranslationsTr {
                 "Yukar\u0131 ta\u015f\u0131");
         table.put("Moves the folder tabs from the top of the chat list to just above the bottom bar, where your thumb can reach them.",
                 "Klas\u00f6r sekmelerini sohbet listesinin \u00fcst\u00fcnden alt \u00e7ubu\u011fun hemen \u00fczerine ta\u015f\u0131r, b\u00f6ylece ba\u015fparma\u011f\u0131n onlara yeti\u015fir.");
+        table.put("Moves to internal storage: %1$s. The rest stays in Android/data, where only Telegram can open it.",
+                "Dahili depolamaya ta\u015f\u0131nan: %1$s. Geri kalan\u0131 yaln\u0131zca Telegram'\u0131n a\u00e7abildi\u011fi Android/data i\u00e7inde kal\u0131r.");
         table.put("Music",
                 "M\u00fczik");
         table.put("Mute button on the channel bar",
@@ -2025,11 +2027,11 @@ final class L10nTranslationsTr {
                 "Y\u0131l boyu y\u0131lba\u015f\u0131 g\u00f6r\u00fcn\u00fcm\u00fc");
         table.put("New chats are blocked in HushTelegram settings.",
                 "Yeni sohbetler HushTelegram ayarlar\u0131nda engellendi.");
-        table.put("New messages in a chat are forwarded to another chat by the rules below. Your own forwards are never forwarded again, and at most 20 go out a minute.",
-                "Bir sohbetteki yeni mesajlar a\u015fa\u011f\u0131daki kurallara g\u00f6re ba\u015fka bir sohbete iletilir. Kendi ilettikleriniz asla yeniden iletilmez ve dakikada en fazla 20 ileti g\u00f6nderilir.");
     }
 
     private static void fill16(Map<String, String> table) {
+        table.put("New messages in a chat are forwarded to another chat by the rules below. Your own forwards are never forwarded again, and at most 20 go out a minute.",
+                "Bir sohbetteki yeni mesajlar a\u015fa\u011f\u0131daki kurallara g\u00f6re ba\u015fka bir sohbete iletilir. Kendi ilettikleriniz asla yeniden iletilmez ve dakikada en fazla 20 ileti g\u00f6nderilir.");
         table.put("New photos, videos and files Telegram downloads go to the folder below in Internal storage, where file managers and other apps can open them, instead of Android/data. Files downloaded before stay where they are, and Telegram still opens them from there. Needs All files access and a restart.",
                 "Telegram'\u0131n indirdi\u011fi yeni foto\u011fraf, video ve dosyalar Android/data yerine, dosya y\u00f6neticilerinin ve di\u011fer uygulamalar\u0131n a\u00e7abildi\u011fi Dahili depolama i\u00e7indeki a\u015fa\u011f\u0131daki klas\u00f6re gider. \u00d6nceden indirilen dosyalar oldu\u011fu yerde kal\u0131r ve Telegram onlar\u0131 oradan a\u00e7maya devam eder. T\u00fcm dosyalara eri\u015fim ve yeniden ba\u015flatma gerekir.");
         table.put("News tab",
@@ -2148,11 +2150,11 @@ final class L10nTranslationsTr {
                 "Karartma yok");
         table.put("Not in secret chats",
                 "Gizli sohbetlerde olmaz");
-        table.put("Not tested yet. Tap to pick a server or test them now.",
-                "Hen\u00fcz test edilmedi. Bir sunucu se\u00e7mek veya \u015fimdi test etmek i\u00e7in dokunun.");
     }
 
     private static void fill17(Map<String, String> table) {
+        table.put("Not tested yet. Tap to pick a server or test them now.",
+                "Hen\u00fcz test edilmedi. Bir sunucu se\u00e7mek veya \u015fimdi test etmek i\u00e7in dokunun.");
         table.put("Nothing hidden yet",
                 "Hen\u00fcz gizlenen bir \u015fey yok");
         table.put("Nothing in between to select",
@@ -2197,8 +2199,6 @@ final class L10nTranslationsTr {
                 "Her sat\u0131ra bir kural, \u00f6rne\u011fin x.com/*/status -> fixupx.com");
         table.put("One way always stays on, so you can always get back here.",
                 "Bir yol her zaman a\u00e7\u0131k kal\u0131r, b\u00f6ylece buraya her zaman d\u00f6nebilirsiniz.");
-        table.put("Only %1$s move. The others stay in Android/data, where only Telegram can open them.",
-                "Yaln\u0131zca %1$s ta\u015f\u0131n\u0131r. Di\u011ferleri yaln\u0131zca Telegram'\u0131n a\u00e7abildi\u011fi Android/data i\u00e7inde kal\u0131r.");
         table.put("Only %1$s. Goes for the reactions under messages and the picker.",
                 "Yaln\u0131zca %1$s. Mesajlar\u0131n alt\u0131ndaki tepkiler ve tepki se\u00e7ici i\u00e7in ge\u00e7erlidir.");
         table.put("Only %1$s. The rest stay in Telegram.",

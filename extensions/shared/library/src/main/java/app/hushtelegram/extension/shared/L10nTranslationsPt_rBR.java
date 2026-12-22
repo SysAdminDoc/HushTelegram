@@ -1993,6 +1993,8 @@ final class L10nTranslationsPt_rBR {
                 "Mover para cima");
         table.put("Moves the folder tabs from the top of the chat list to just above the bottom bar, where your thumb can reach them.",
                 "Move as abas de pastas do topo da lista de conversas para logo acima da barra inferior, onde seu polegar alcan\u00e7a.");
+        table.put("Moves to internal storage: %1$s. The rest stays in Android/data, where only Telegram can open it.",
+                "Vai para o armazenamento interno: %1$s. O resto fica em Android/data, onde s\u00f3 o Telegram consegue abrir.");
         table.put("Music",
                 "M\u00fasicas");
         table.put("Mute button on the channel bar",
@@ -2025,11 +2027,11 @@ final class L10nTranslationsPt_rBR {
                 "Visual de Ano Novo o ano todo");
         table.put("New chats are blocked in HushTelegram settings.",
                 "Novas conversas est\u00e3o bloqueadas nas configura\u00e7\u00f5es do HushTelegram.");
-        table.put("New messages in a chat are forwarded to another chat by the rules below. Your own forwards are never forwarded again, and at most 20 go out a minute.",
-                "Mensagens novas em uma conversa s\u00e3o encaminhadas para outra conversa pelas regras abaixo. Seus pr\u00f3prios encaminhamentos nunca s\u00e3o encaminhados de novo, e no m\u00e1ximo 20 saem por minuto.");
     }
 
     private static void fill16(Map<String, String> table) {
+        table.put("New messages in a chat are forwarded to another chat by the rules below. Your own forwards are never forwarded again, and at most 20 go out a minute.",
+                "Mensagens novas em uma conversa s\u00e3o encaminhadas para outra conversa pelas regras abaixo. Seus pr\u00f3prios encaminhamentos nunca s\u00e3o encaminhados de novo, e no m\u00e1ximo 20 saem por minuto.");
         table.put("New photos, videos and files Telegram downloads go to the folder below in Internal storage, where file managers and other apps can open them, instead of Android/data. Files downloaded before stay where they are, and Telegram still opens them from there. Needs All files access and a restart.",
                 "Novas fotos, v\u00eddeos e arquivos que o Telegram baixa v\u00e3o para a pasta abaixo em Armazenamento interno, onde gerenciadores de arquivos e outros apps podem abri-los, em vez de Android/data. Os arquivos baixados antes continuam onde est\u00e3o, e o Telegram ainda os abre de l\u00e1. Precisa de Acesso a todos os arquivos e de reiniciar.");
         table.put("News tab",
@@ -2148,11 +2150,11 @@ final class L10nTranslationsPt_rBR {
                 "Sem escurecer");
         table.put("Not in secret chats",
                 "N\u00e3o em chats secretos");
-        table.put("Not tested yet. Tap to pick a server or test them now.",
-                "Ainda n\u00e3o testados. Toque para escolher um servidor ou test\u00e1-los agora.");
     }
 
     private static void fill17(Map<String, String> table) {
+        table.put("Not tested yet. Tap to pick a server or test them now.",
+                "Ainda n\u00e3o testados. Toque para escolher um servidor ou test\u00e1-los agora.");
         table.put("Nothing hidden yet",
                 "Nada oculto ainda");
         table.put("Nothing in between to select",
@@ -2197,8 +2199,6 @@ final class L10nTranslationsPt_rBR {
                 "Uma regra por linha, como x.com/*/status -> fixupx.com");
         table.put("One way always stays on, so you can always get back here.",
                 "Uma forma sempre fica ativa, para voc\u00ea poder voltar aqui quando quiser.");
-        table.put("Only %1$s move. The others stay in Android/data, where only Telegram can open them.",
-                "S\u00f3 %1$s mudam de lugar. As outras ficam em Android/data, onde s\u00f3 o Telegram consegue abrir.");
         table.put("Only %1$s. Goes for the reactions under messages and the picker.",
                 "S\u00f3 %1$s. Vale para as rea\u00e7\u00f5es abaixo das mensagens e o seletor.");
         table.put("Only %1$s. The rest stay in Telegram.",

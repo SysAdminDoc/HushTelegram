@@ -2761,9 +2761,9 @@ public class HushTelegramPreferenceFragmentTest {
             settle();
             assertFalse(list.isShowing());
             assertEquals("VIDEO,STORIES", Settings.STORAGE_KINDS_LEFT_OUT.savedValue());
-            assertTrue(String.valueOf(kinds.getSummary()), String.valueOf(kinds.getSummary()).startsWith("Only Telegram Images,"
-                    + " Telegram Audio, Telegram Documents, and Telegram Files move. The others stay in Android/data, where only"
-                    + " Telegram can open them."));
+            assertTrue(String.valueOf(kinds.getSummary()), String.valueOf(kinds.getSummary()).startsWith("Moves to internal storage:"
+                    + " Telegram Images, Telegram Audio, Telegram Documents, and Telegram Files. The rest stays in Android/data,"
+                    + " where only Telegram can open it."));
             assertTrue("Telegram reads its folders once", AbstractPreferenceFragment.restartPending.contains(Settings.STORAGE_KINDS_LEFT_OUT.key));
             assertFalse("ticking folders leaves the switch alone", Settings.STORAGE_FOLDER.savedValue());
 
