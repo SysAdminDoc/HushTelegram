@@ -129,6 +129,25 @@ public final class MediaSizes {
         }
     }
 
+    /**
+     * The same text where Telegram only measures it, to fit the bubble. A song's time moves to a
+     * line of its own when the length comes near it, but Telegram leaves no room for the ticks an
+     * outgoing message has there, so a length with the size after it ran into the time (#169).
+     */
+    public static String measured(Object cell, String length) {
+        String text = length(cell, length);
+        if (text == length) return text;
+        try {
+            return host.type(host.message(cell)) == MUSIC ? text + TICKS : text;
+        } catch (Throwable failure) {
+            HookStatus.threw(FAMILY, "media size after a length", failure);
+            return text;
+        }
+    }
+
+    /** Three em spaces, 36 dp at the length's 12 dp: the ticks' 26 and a gap. Only ever measured. */
+    private static final String TICKS = new String(new char[]{(char) 0x2003, (char) 0x2003, (char) 0x2003});
+
     /** Whether media of this kind has a picture the label is drawn on. */
     static boolean drawnOn(int type) {
         return type == PHOTO || type == VIDEO || type == GIF || isSticker(type);

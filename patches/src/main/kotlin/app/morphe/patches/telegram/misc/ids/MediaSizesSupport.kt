@@ -43,6 +43,7 @@ internal const val MEDIA_SIZES = "$EXTENSION_PACKAGE/misc/MediaSizes;"
 internal const val MS_LABEL_AT = "$MEDIA_SIZES->labelAt(Landroid/graphics/RectF;)V"
 internal const val MS_DRAW = "$MEDIA_SIZES->draw(Ljava/lang/Object;Landroid/graphics/Canvas;)V"
 internal const val MS_LENGTH = "$MEDIA_SIZES->length(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;"
+internal const val MS_MEASURED = "$MEDIA_SIZES->measured(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;"
 internal const val MS_IMAGE = "Lorg/telegram/messenger/ImageReceiver;"
 internal const val MS_LABEL_PAINT = "paintChatTimeBackground"
 internal const val MS_RECT_SET = "Landroid/graphics/RectF;->set(FFFF)V"
@@ -57,8 +58,8 @@ private const val MS_TEXT_PAINT = "Landroid/text/TextPaint;"
 internal val MS_TYPES = setOf(FD_MESSAGE, FD_TL_MESSAGE, MS_MEDIA, MS_PHOTO, MS_PHOTO_SIZE, MS_DOCUMENT, MS_IMAGE, MS_UTILITIES)
 private val MS_JUMPS = setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32)
 
-/** One place a message writes a length: the instruction after the text comes back, `this`, and the text. */
-internal class LengthSite(val at: Int, val self: Int, val text: Int)
+/** One place a message writes a length: the instruction after the text comes back, `this`, the text, and the hook it goes through. */
+internal class LengthSite(val at: Int, val self: Int, val text: Int, val hook: String)
 
 /**
  * Where a message cell's sizes go. [overlays] draws what goes over a cell's picture: its own label
@@ -100,7 +101,7 @@ internal class MediaSizesPlan(
 
     private fun insertInto(target: MutableMethod, sites: List<LengthSite>) {
         for (site in sites.sortedByDescending { it.at }) target.addInstructionsAtControlFlowLabel(site.at, """
-            invoke-static {v${site.self}, v${site.text}}, $MS_LENGTH
+            invoke-static {v${site.self}, v${site.text}}, ${site.hook}
             move-result-object v${site.text}
         """)
     }
@@ -123,7 +124,7 @@ private fun <T> Collection<T>.onlySize(why: String): T {
  * cell, inside a rectangle it rounds like the picture, with a paint it asks for by name. The size
  * goes on right after, with the same paints, wherever that label ended up. Lengths are written by
  * the method that follows playback and measured by the one that lays a document out, so both get the
- * same text and the bubble stays wide enough. A build where any of it can't be found keeps the rest
+ * same text, a song's with room for the ticks where it's measured, and the bubble stays wide enough. A build where any of it can't be found keeps the rest
  * of the patch.
  *
  * @return the plan, and null; or null and why there's none
@@ -258,7 +259,7 @@ private fun BytecodePatchContext.mediaSizesPlan(): MediaSizesPlan {
             val self = method.thisAt(paths, place.at)
             sizesNeed(self != null && place.text <= 15, "a message's length is written without its cell at hand")
             sizesNeed(paths.entersOnlyFrom(place.at, place.at - 1), "something jumps past a message's length")
-            LengthSite(place.at, self!!, place.text)
+            LengthSite(place.at, self!!, place.text, if (method == laidOut) MS_MEASURED else MS_LENGTH)
         }
     }
 

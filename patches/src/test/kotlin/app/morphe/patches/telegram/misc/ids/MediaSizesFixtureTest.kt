@@ -118,7 +118,9 @@ class MediaSizesFixtureTest {
                 val case = "${build.name}: ${method.name}"
                 val after = method.controlBody()
                 val flow = ControlFlow.of(method)
-                val hooks = after.indices.filter { after[it].controlRef() == MS_LENGTH }
+                val hook = if (method.returnType == "I") MS_MEASURED else MS_LENGTH
+                val hooks = after.indices.filter { after[it].controlRef() == hook }
+                assertTrue("$case: only its own hook", after.none { it.controlRef() in setOf(MS_MEASURED, MS_LENGTH) - hook })
                 assertTrue("$case: a length", hooks.isNotEmpty())
                 for (at in hooks) {
                     val (cell, text) = after[at].namedRegisters()

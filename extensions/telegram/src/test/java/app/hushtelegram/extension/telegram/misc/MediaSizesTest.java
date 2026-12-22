@@ -216,6 +216,23 @@ public class MediaSizesTest {
         }
     }
 
+    /** The size ran into a sent song's time, since Telegram's own room there leaves out the ticks (S22, 2026-12-22). */
+    @Test
+    public void aSongIsMeasuredWithRoomForTheTicksAndNothingElseIs() {
+        Cell song = new Cell(new Message(MediaSizes.MUSIC, 4_000_000));
+        assertEquals("the switch off", "0:00 / 3:45", MediaSizes.measured(song, "0:00 / 3:45"));
+        Settings.MEDIA_SIZES.save(true);
+        String written = MediaSizes.length(song, "0:00 / 3:45"), measured = MediaSizes.measured(song, "0:00 / 3:45");
+        assertTrue(measured, measured.startsWith(written));
+        String room = measured.substring(written.length());
+        assertEquals(3, room.length());
+        for (char each : room.toCharArray()) assertEquals("an em space", 0x2003, each);
+        assertEquals("0:12 · 45 KB", MediaSizes.measured(new Cell(new Message(MediaSizes.VOICE, 45_000)), "0:12"));
+        assertEquals("0:30 · 1200 KB", MediaSizes.measured(new Cell(new Message(MediaSizes.ROUND, 1_200_000)), "0:30"));
+        assertEquals("no size to add", "0:12", MediaSizes.measured(new Cell(new Message(MediaSizes.MUSIC, 0)), "0:12"));
+        assertNull(MediaSizes.measured(song, null));
+    }
+
     @Test
     public void aMessageWithoutASizeIsLeftAlone() {
         Settings.MEDIA_SIZES.save(true);

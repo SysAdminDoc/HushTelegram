@@ -570,7 +570,7 @@ public final class SelectionCheck {
         hook(calls, flags, "alwaysShowDownloadsButton", "misc/MainTabs", "downloadsWanted", "downloadsKept");
         hook(calls, flags, "keepSearchField", "misc/PinnedSearch", "offset");
         hook(calls, flags, "forwardDates", "misc/ForwardDates", "header", "compact");
-        hook(calls, flags, "mediaSizes", "misc/MediaSizes", "labelAt", "draw", "length");
+        hook(calls, flags, "mediaSizes", "misc/MediaSizes", "labelAt", "draw", "length", "measured");
         hook(calls, flags, "localNames", "misc/LocalNames", "user", "chat", "updates", "storedUser", "storedChat", "outgoing",
                 "mentionName", "phoneBookUser");
         hook(calls, flags, "hiddenPhotos", "misc/HiddenPhotos", "photo", "fullPhoto", "pager", "pagerFull");
