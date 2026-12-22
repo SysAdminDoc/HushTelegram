@@ -83,7 +83,7 @@ public final class SettingsEntry {
      * Telegram's exported launcher activity. The patch's App info alias points at it too, so both
      * ways in arrive at the activity Telegram itself starts from the icon.
      */
-    static final String LAUNCHER_ACTIVITY = "org.telegram.ui.LaunchActivity";
+    public static final String LAUNCHER_ACTIVITY = "org.telegram.ui.LaunchActivity";
     private static final String DIALOG_TAG = "hushtelegram_settings";
 
     /** A request older than this is dropped rather than opened over some later screen. */

@@ -343,6 +343,7 @@ public class SettingsNavigationTest {
         assertEquals(position(Settings.PLAIN_REPLIES.key) + 1, position(Settings.DYNAMIC_COLORS.key));
         assertEquals(position(Settings.USE_SYSTEM_FONT.key) + 1, position(HushTelegramPreferenceFragment.FONT_FILE_ROW));
         assertEquals(position(Settings.COPY_PROFILE_NAME.key) + 1, position(Settings.ADMIN_LIST.key));
+        assertEquals(position(Settings.ADMIN_LIST.key) + 1, position(Settings.SHOW_PACK_CREATOR.key));
         assertTrue(page.navigation.open(page.findPreference(Settings.HIDE_TRANSLATE_BAR.key)));
         layout(dialog.getView());
         assertEquals("Translation", String.valueOf(((Preference) list().getItemAtPosition(list().getFirstVisiblePosition())).getTitle()));

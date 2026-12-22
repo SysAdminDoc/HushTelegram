@@ -3130,3 +3130,13 @@ Hide channel bell	Ocultar la campana de los canales
 In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send button still sends one post without sound. A channel picks this up the next time you open it.	En los canales en los que publicas, la campana junto al cuadro de mensaje desaparece y conserva el ajuste que tenía. Si mantienes pulsado el botón de enviar, puedes seguir enviando una publicación sin sonido. Un canal lo aplica la próxima vez que lo abras.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding buttons next to the message box	ocultar botones junto al cuadro de mensaje
+# context: a switch on the Look and feel page, under Profiles. A pack is a set of stickers or custom emoji somebody made
+Show who made a sticker pack	Mostrar quién creó un paquete de stickers
+# context: under Show who made a sticker pack. Pack creator is the row the menu gets
+A sticker or emoji pack's menu gets Pack creator. It opens a chat with the account that made the pack when Telegram already knows them on this phone, and copies their ID when it doesn't. Nothing is asked of Telegram. Telegram's own packs don't get it.	El menú de un paquete de stickers o emojis recibe «Creador del paquete». Abre un chat con la cuenta que creó el paquete si Telegram ya la conoce en este teléfono, y si no, copia su ID. No se le pide nada a Telegram. Los paquetes propios de Telegram no lo tienen.
+# context: a row in the menu of a sticker or emoji pack. Tapping it opens a chat with the account that made the pack
+Pack creator	Creador del paquete
+# context: a toast after Pack creator, when Telegram has never seen the account that made the pack. It must fit two lines of 28 characters
+Unknown on this phone. ID copied	Desconocido en este teléfono. ID copiado
+# context: names a part of the patch in a list of what this build has or is missing
+sticker pack creators	creadores de paquetes de stickers

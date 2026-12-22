@@ -3130,3 +3130,13 @@ Hide channel bell	Sembunyikan lonceng kanal
 In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send button still sends one post without sound. A channel picks this up the next time you open it.	Di kanal tempat Anda memposting, lonceng di samping kotak pesan hilang dan setelannya tetap seperti sebelumnya. Menahan tombol kirim tetap bisa mengirim satu postingan tanpa suara. Kanal akan menerapkannya saat Anda membukanya lagi.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding buttons next to the message box	penyembunyian tombol di samping kotak pesan
+# context: a switch on the Look and feel page, under Profiles. A pack is a set of stickers or custom emoji somebody made
+Show who made a sticker pack	Tampilkan pembuat paket stiker
+# context: under Show who made a sticker pack. Pack creator is the row the menu gets
+A sticker or emoji pack's menu gets Pack creator. It opens a chat with the account that made the pack when Telegram already knows them on this phone, and copies their ID when it doesn't. Nothing is asked of Telegram. Telegram's own packs don't get it.	Menu paket stiker atau emoji mendapat Pembuat paket. Menu ini membuka obrolan dengan akun yang membuat paket itu jika Telegram sudah mengenalnya di ponsel ini, dan menyalin ID-nya jika belum. Tidak ada yang diminta ke Telegram. Paket milik Telegram sendiri tidak mendapatkannya.
+# context: a row in the menu of a sticker or emoji pack. Tapping it opens a chat with the account that made the pack
+Pack creator	Pembuat paket
+# context: a toast after Pack creator, when Telegram has never seen the account that made the pack. It must fit two lines of 28 characters
+Unknown on this phone. ID copied	Belum dikenal di ponsel ini. ID disalin
+# context: names a part of the patch in a list of what this build has or is missing
+sticker pack creators	pembuat paket stiker

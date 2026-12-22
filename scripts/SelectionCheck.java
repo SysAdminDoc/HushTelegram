@@ -557,6 +557,7 @@ public final class SelectionCheck {
         hook(calls, flags, "localNames", "misc/LocalNames", "user", "chat", "updates", "storedUser", "storedChat", "outgoing",
                 "mentionName", "phoneBookUser");
         hook(calls, flags, "profileNamePress", "misc/ProfileNames", "bindName");
+        hook(calls, flags, "packCreator", "misc/PackCreator", "opened");
         hook(calls, flags, "fasterDownloads", "misc/DownloadSpeed", "fast");
         hook(calls, flags, "dataSaverDownloads", "misc/DataSaverDownloads", "hold", "holdMask");
         hook(calls, flags, "fasterUploads", "misc/UploadSpeed", "requests");

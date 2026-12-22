@@ -210,6 +210,13 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting ADMIN_LIST =
             new BooleanSetting("hushtelegram_admin_list", FALSE);
 
+    /**
+     * A sticker or emoji pack's menu gets Pack creator, a chat with the account that made it when this
+     * phone knows them, or their ID ({@link app.hushtelegram.extension.telegram.misc.PackCreator}).
+     */
+    public static final BooleanSetting SHOW_PACK_CREATOR =
+            new BooleanSetting("hushtelegram_show_pack_creator", FALSE);
+
     /** The names Rename on this phone gave, one "dialog id, tab, name" line each, the same on every account. */
     public static final StringSetting LOCAL_NAME_LIST =
             new StringSetting("hushtelegram_local_name_list", "");

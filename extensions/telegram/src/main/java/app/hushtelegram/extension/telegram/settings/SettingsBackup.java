@@ -149,6 +149,7 @@ public final class SettingsBackup {
             Settings.LOCAL_NAMES,
             Settings.COPY_PROFILE_NAME,
             Settings.ADMIN_LIST,
+            Settings.SHOW_PACK_CREATOR,
             Settings.DISABLE_DOUBLE_TAP_REACTIONS,
             Settings.HIDE_REACTION_ROWS,
             Settings.HIDE_REACTION_PICKER,

@@ -3130,3 +3130,13 @@ Hide channel bell	隐藏频道铃铛
 In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send button still sends one post without sound. A channel picks this up the next time you open it.	在你发帖的频道里，消息框旁的铃铛会消失，并保留原来的设置。长按发送按钮仍可无声发送一条帖子。下次打开频道时生效.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding buttons next to the message box	隐藏消息框旁的按钮
+# context: a switch on the Look and feel page, under Profiles. A pack is a set of stickers or custom emoji somebody made
+Show who made a sticker pack	显示贴纸包的制作者
+# context: under Show who made a sticker pack. Pack creator is the row the menu gets
+A sticker or emoji pack's menu gets Pack creator. It opens a chat with the account that made the pack when Telegram already knows them on this phone, and copies their ID when it doesn't. Nothing is asked of Telegram. Telegram's own packs don't get it.	贴纸包或表情包的菜单中会多出“贴纸包作者”。如果 Telegram 在这部手机上已经认识制作该包的账号，点按会打开与对方的聊天，否则会复制其 ID。不会向 Telegram 请求任何内容。Telegram 官方的包没有这一项.
+# context: a row in the menu of a sticker or emoji pack. Tapping it opens a chat with the account that made the pack
+Pack creator	贴纸包作者
+# context: a toast after Pack creator, when Telegram has never seen the account that made the pack. It must fit two lines of 28 characters
+Unknown on this phone. ID copied	这部手机上没有此人。已复制 ID
+# context: names a part of the patch in a list of what this build has or is missing
+sticker pack creators	贴纸包作者信息

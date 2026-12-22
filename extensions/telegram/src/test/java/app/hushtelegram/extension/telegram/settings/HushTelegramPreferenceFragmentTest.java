@@ -3187,6 +3187,34 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Pack creator gets its own switch, off until turned on, under the administrators list, only in a build where its hooks went in. */
+    @Test
+    public void packCreatorHasItsOwnSwitchWhenItsHooksAreIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SHOW_LOCAL_IDS);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.ADMIN_LIST);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull("a build without the hooks has no switch", pageOf(controller).findPreference(Settings.SHOW_PACK_CREATOR.key));
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.ADMIN_LIST,
+                    PatchFamily.Capability.PACK_CREATOR);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.SHOW_PACK_CREATOR.key);
+                assertEquals("Show who made a sticker pack", String.valueOf(toggle.getTitle()));
+                assertEquals("A sticker or emoji pack's menu gets Pack creator. It opens a chat with the account that "
+                        + "made the pack when Telegram already knows them on this phone, and copies their ID when it "
+                        + "doesn't. Nothing is asked of Telegram. Telegram's own packs don't get it.", String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                Preference admins = page.findPreference(Settings.ADMIN_LIST.key);
+                assertSame(admins.getParent(), toggle.getParent());
+                assertEquals(admins.getOrder() + 1, toggle.getOrder());
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
     /**
      * Copy profile names gets its own switch, off until turned on, last on the IDs section. Its menu
      * row rides on the ID rows, so every build has it; the summary names the long press only in a

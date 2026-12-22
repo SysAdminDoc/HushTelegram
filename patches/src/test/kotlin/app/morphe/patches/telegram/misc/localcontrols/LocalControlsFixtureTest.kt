@@ -138,7 +138,9 @@ class LocalControlsFixtureTest {
                 // And file sizes on media, which MediaSizesFixtureTest holds to it.
                 context.resolveMediaSizes().first!!.methods +
                 // And Rename on this phone's, which LocalNamesFixtureTest holds to the stock code.
-                context.resolveLocalNames().first!!.methods
+                context.resolveLocalNames().first!!.methods +
+                // And Pack creator's, which its own test below holds to it.
+                context.resolvePackCreator(plan).first!!.methods
             // The long press on the profile's name goes in as the profile's view returns.
             val (press, pressMissing) = context.resolveProfileNamePress(plan)
             assertNull("${build.name}: $pressMissing", pressMissing)
@@ -254,6 +256,61 @@ class LocalControlsFixtureTest {
         }
     }
 
+    @Test fun `both pack sheets hand their menu, pack and holder over right before the menu opens`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val context = context(build)
+            val (plan, missing) = context.resolvePackCreator(context.resolveLocalIds())
+            assertNull("${build.name}: $missing", missing)
+            val stock = plan!!.sites.map { ImmutableMethod.of(it.method) }
+            assertEquals(build.name, emptyList<String>(), PatchLogCapture.warnings { showLocalIdsPatch.execute(context) })
+            assertEquals("${build.name}: a sticker pack's sheet and an emoji pack's header", 2, plan.sites.map { it.pack.definingClass }.toSet().size)
+            for ((site, old) in plan.sites.zip(stock)) {
+                val case = "${build.name} ${site.pack.definingClass}"
+                assertStockAt(case, old, site.method, mapOf(site.index to 3))
+                val body = site.method.controlBody()
+                val call = body.indices.single { body[it].controlRef() == PACK_CREATOR_HOOK }
+                val hook = body.subList(call - 2, call + 1)
+                assertEquals(case, listOf(Opcode.IGET_OBJECT, Opcode.IGET_OBJECT, Opcode.INVOKE_STATIC), hook.map { it.opcode })
+                assertEquals(case, listOf(site.menu.toString(), site.pack.toString()), hook.take(2).map { it.controlField()!!.toString() })
+                val (menu, pack, holder) = hook.last().namedRegisters()
+                assertEquals(case, listOf(listOf(menu, holder), listOf(pack, holder)), hook.take(2).map { it.namedRegisters() })
+                assertEquals("$case: three registers of their own", 3, setOf(menu, pack, holder).size)
+                // Telegram's own read of the menu, off the same holder, comes right after.
+                assertEquals(case, site.menu.toString(), body[call + 1].controlField()!!.toString())
+                assertEquals(case, holder, body[call + 1].namedRegisters()[1])
+            }
+            val stubs = context.tgMutableClassDefBy(PACK_CREATOR).methods.associateBy { it.origName }
+            val add = stubs.getValue("addRow").controlBody()
+            val icon = if (add.getOrNull(2)?.opcode == Opcode.CONST) Opcode.CONST else Opcode.SGET
+            assertEquals(build.name, listOf(Opcode.CHECK_CAST, Opcode.CONST, icon, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT), add.map { it.opcode })
+            assertEquals(0x48545043L, (add[1] as WideLiteralInstruction).wideLiteral)
+            assertEquals("Lorg/telegram/messenger/R\$drawable;->msg_openprofile:I", add[2].controlRef())
+            assertEquals(plan.ids.addRow.toString(), add[3].controlRef())
+            val close = stubs.getValue("closeMenu").controlBody()
+            assertEquals(build.name, listOf(Opcode.CHECK_CAST, Opcode.INVOKE_VIRTUAL, Opcode.RETURN_VOID), close.map { it.opcode })
+            assertEquals(plan.ids.dismiss.toString(), close[1].controlRef())
+            flags(context, ID_FLAGS, true)
+        }
+    }
+
+    @Test fun `profile IDs go in without pack creators when a sheet no longer keeps its pack`() {
+        for (build in Fixtures.declaredBuilds()) for (sheet in 0..1) {
+            val context = context(build)
+            val sites = context.resolvePackCreator(context.resolveLocalIds()).first!!.sites
+            val stock = sites.map { ImmutableMethod.of(it.method) }
+            context.tgMutableClassDefBy(sites[sheet].pack.definingClass).fields.removeAll { it.origType == PACK_TYPE }
+            val warnings = PatchLogCapture.warnings { showLocalIdsPatch.execute(context) }
+            assertEquals("${build.name}: $warnings", 1, warnings.size)
+            assertTrue("${build.name}: $warnings", "without sticker pack creators" in warnings.single())
+            sites.zip(stock).forEach { (site, old) -> assertStockAt("${build.name}: neither sheet is touched", old, site.method, emptyMap()) }
+            val stubs = context.tgMutableClassDefBy(PACK_CREATOR).methods.associateBy { it.origName }
+            assertEquals(build.name, listOf(Opcode.CONST_4, Opcode.RETURN_OBJECT), stubs.getValue("addRow").controlBody().map { it.opcode })
+            assertEquals(build.name, listOf(Opcode.RETURN_VOID), stubs.getValue("closeMenu").controlBody().map { it.opcode })
+            flags(context, ID_FLAGS - "packCreator", true)
+            flags(context, listOf("packCreator"), false)
+        }
+    }
+
     @Test fun `profile IDs go in without Special contacts when its hooks have nowhere to go`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = context(build)
@@ -318,7 +375,8 @@ class LocalControlsFixtureTest {
             val stock = plan.methods.associate { key(it) to ImmutableMethod.of(it) }
             val sites = plan.methods.associate { key(it) to plan.sites(it) }
             val hooked = setOf(local, special.putUser, special.updates) + plan.methods + context.resolveForwardDates().first!!.methods + context.resolveMediaSizes().first!!.methods +
-                context.resolveLocalNames().first!!.methods + context.resolveProfileNamePress(context.resolveLocalIds()).first!!.method
+                context.resolveLocalNames().first!!.methods + context.resolveProfileNamePress(context.resolveLocalIds()).first!!.method +
+                context.resolvePackCreator(context.resolveLocalIds()).first!!.methods
             val untouched = hostState(build, context, hooked)
             assertEquals(emptyList<String>(), PatchLogCapture.warnings { showLocalIdsPatch.execute(context) })
             val page = plan.binders.first()
@@ -475,7 +533,7 @@ class LocalControlsFixtureTest {
             val stock = plan.methods.associate { key(it) to ImmutableMethod.of(it) }
             val sites = plan.methods.associate { key(it) to plan.sites(it) }
             val hooked = setOf(local, special.putUser, special.updates) + joinDates.methods + plan.methods + context.resolveLocalNames().first!!.methods + context.resolveMediaSizes().first!!.methods +
-                context.resolveProfileNamePress(context.resolveLocalIds()).first!!.method
+                context.resolveProfileNamePress(context.resolveLocalIds()).first!!.method + context.resolvePackCreator(context.resolveLocalIds()).first!!.methods
             val untouched = hostState(build, context, hooked)
             assertEquals(emptyList<String>(), PatchLogCapture.warnings { showLocalIdsPatch.execute(context) })
 
@@ -774,7 +832,7 @@ class LocalControlsFixtureTest {
         // getString(int) wrapper whose forwarded call 13.2 inlined into the profile's Send Gram title.
         result.putAll(FixtureDex.classes(build, setOf(boundMenu, "Lorg/telegram/messenger/R\$drawable;", "Lorg/telegram/messenger/MediaDataController;",
             "Lorg/telegram/messenger/LocaleController;", LN_STORAGE, LN_CONTACTS, "Lorg/telegram/tgnet/ConnectionsManager;") + PROFILE_DC_TYPES + JD_TYPES + setOf(FD_MESSAGE, FD_TL_MESSAGE, FD_FWD_HEADER) + MS_TYPES +
-            ADMIN_LIST_TYPES))
+            ADMIN_LIST_TYPES + setOf(PACK_TYPE, PACK_BASE, PACK_SET)))
         // Rename on this phone's mentions, with only the methods that make one: the rest of the chat
         // screen's classes would hand the other patches here places whose own classes this slice leaves out.
         for (host in mentionHosts(build)) result.putIfAbsent(host.type, ImmutableClassDef(host.type, host.accessFlags, host.superclass,
@@ -787,7 +845,19 @@ class LocalControlsFixtureTest {
             .map { it.returnType }.filter { it.inTelegramPackage("Lorg/telegram/") }.toSet()
         result.putAll(FixtureDex.classes(build, rows))
         loadAncestors(build, result)
+        for (host in packMenuHosts(build)) result.putIfAbsent(host.type, host)
         return result.values.map(ImmutableClassDef::of)
+    }
+
+    /** The two sheets that show a sticker or emoji pack and the listeners that open their menu, with only the methods Pack creator reads. */
+    private fun packMenuHosts(build: File): List<ClassDef> {
+        val sheets = FixtureDex.classesWhere(build, { true }) { it.buildsPackMenu() }.filter { it.packField() != null }
+        val holders = sheets.map { it.type }.toSet()
+        fun opens(method: Method) = method.controlBody().any { it.opcode == Opcode.IGET_OBJECT && it.controlField()?.definingClass in holders &&
+            it.controlField()?.type?.inTelegramPackage("Lorg/telegram/ui/ActionBar/") == true }
+        val openers = FixtureDex.classesWhere(build, { true }) { it.name == "onClick" && opens(it) }
+        return (sheets + openers).distinctBy { it.type }.map { host -> ImmutableClassDef(host.type, host.accessFlags, host.superclass, host.interfaces,
+            host.sourceFile, host.annotations, host.fields, host.methods.filter { it.buildsPackMenu() || opens(it) }) }
     }
 
     /** Member join dates' hosts: the Members page, the profile's member lists, the rows that write last seen and the saved list's reader. */
@@ -890,7 +960,7 @@ class LocalControlsFixtureTest {
     companion object {
         private val HOSTS = mutableMapOf<String, SoftReference<List<ClassDef>>>()
         private val PASTE_FLAGS = listOf("normalPaste", "composePlainPaste", "captionPlainPaste")
-        private val ID_FLAGS = listOf("showLocalIds", "profileLocalIds", "registrationDate", "memberJoinDates", "forwardDates", "mediaSizes", "adminList")
+        private val ID_FLAGS = listOf("showLocalIds", "profileLocalIds", "registrationDate", "memberJoinDates", "forwardDates", "mediaSizes", "adminList", "packCreator")
         private val REACTION_FLAGS = listOf("disableDoubleTapReactions", "chatDoubleTapReaction", "previewDoubleTapReaction")
         private val REACTION_CHOICE_FLAGS = listOf("reactionRows", "reactionPicker", "reactionChats")
         private const val OVERFLOW_ICON = "Lorg/telegram/messenger/R\$drawable;->ic_ab_other:I"

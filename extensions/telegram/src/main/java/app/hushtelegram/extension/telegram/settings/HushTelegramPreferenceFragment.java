@@ -1929,6 +1929,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "Telegram reports for them. Telegram is asked for the list when you open it. Some chats only "
                                 + "share it with their admins.")));
             }
+            if (PatchFamily.Capability.PACK_CREATOR.installed()) {
+                on(pages, PatchFamily.SHOW_LOCAL_IDS).addPreference(toggle(context, Settings.SHOW_PACK_CREATOR, L10n.t("Show who made a sticker pack"),
+                        L10n.t("A sticker or emoji pack's menu gets Pack creator. It opens a chat with the account that "
+                                + "made the pack when Telegram already knows them on this phone, and copies their ID when it "
+                                + "doesn't. Nothing is asked of Telegram. Telegram's own packs don't get it.")));
+            }
         }
         if (build.contains(PatchFamily.HOLIDAY_LOOK)) {
             on(pages, PatchFamily.HOLIDAY_LOOK).addPreference(toggle(context, Settings.HOLIDAY_LOOK, L10n.t("New Year look all year"),

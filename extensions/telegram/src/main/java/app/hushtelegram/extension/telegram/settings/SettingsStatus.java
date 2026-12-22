@@ -81,6 +81,7 @@ public final class SettingsStatus {
     public static boolean localNames() { return false; }
     public static boolean profileNamePress() { return false; }
     public static boolean adminList() { return false; }
+    public static boolean packCreator() { return false; }
     public static boolean chatDoubleTapReaction() { return false; }
     public static boolean previewDoubleTapReaction() { return false; }
     public static boolean reactionRows() { return false; }

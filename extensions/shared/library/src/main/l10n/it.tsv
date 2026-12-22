@@ -3129,3 +3129,13 @@ Hide channel bell	Nascondi la campanella dei canali
 In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send button still sends one post without sound. A channel picks this up the next time you open it.	Nei canali in cui pubblichi, la campanella accanto alla casella di messaggio scompare e mantiene l'impostazione che aveva. Tenendo premuto il pulsante di invio puoi comunque inviare un post senza suono. Un canale lo applica la prossima volta che lo apri.
 # context: names a part of the patch in a list of what this build has or is missing
 hiding buttons next to the message box	nascondere i pulsanti accanto alla casella di messaggio
+# context: a switch on the Look and feel page, under Profiles. A pack is a set of stickers or custom emoji somebody made
+Show who made a sticker pack	Mostra chi ha creato un pacchetto di sticker
+# context: under Show who made a sticker pack. Pack creator is the row the menu gets
+A sticker or emoji pack's menu gets Pack creator. It opens a chat with the account that made the pack when Telegram already knows them on this phone, and copies their ID when it doesn't. Nothing is asked of Telegram. Telegram's own packs don't get it.	Il menu di un pacchetto di sticker o emoji riceve «Creatore del pacchetto». Apre una chat con l'account che ha creato il pacchetto se Telegram lo conosce già su questo telefono, altrimenti ne copia l'ID. A Telegram non viene chiesto nulla. I pacchetti di Telegram non lo ricevono.
+# context: a row in the menu of a sticker or emoji pack. Tapping it opens a chat with the account that made the pack
+Pack creator	Creatore del pacchetto
+# context: a toast after Pack creator, when Telegram has never seen the account that made the pack. It must fit two lines of 28 characters
+Unknown on this phone. ID copied	Sconosciuto su questo telefono. ID copiato
+# context: names a part of the patch in a list of what this build has or is missing
+sticker pack creators	i creatori dei pacchetti di sticker

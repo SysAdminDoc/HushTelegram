@@ -71,6 +71,8 @@ val showLocalIdsPatch = bytecodePatch(
         val (namePress, namePressMissing) = resolveProfileNamePress(plan)
         // And the administrators list, whose stubs are rehearsed here and written last.
         val adminList = resolveAdminList()
+        // And Pack creator, on the menus of the two sheets that show a sticker or emoji pack.
+        val (packCreator, packCreatorMissing) = resolvePackCreator(plan)
         plan.insert(MutableMethod(ImmutableMethod.of(plan.method)))
         val runtime = tgMutableClassDefBy(LOCAL_IDS)
         // Compile both bridges before changing any host method, runtime body or build flag.
@@ -137,6 +139,12 @@ val showLocalIdsPatch = bytecodePatch(
         } else {
             patchLog.warning("Show user and chat IDs: ${adminList.missing}. The patch goes on without the administrators list.")
         }
+        if (packCreator != null) {
+            packCreator.applyTo(this)
+            enableCapability("packCreator")
+        } else {
+            patchLog.warning("Show user and chat IDs: $packCreatorMissing. The patch goes on without sticker pack creators.")
+        }
         enableStatus("showLocalIds")
     }
 }
@@ -170,7 +178,7 @@ internal data class LocalIdsPlan(
 }
 
 internal fun BytecodePatchContext.resolveLocalIds(): LocalIdsPlan {
-    listOf("showLocalIds", "profileLocalIds", "registrationDate", "memberJoinDates", "forwardDates", "mediaSizes", "adminList").forEach(::requireStatusMethod)
+    listOf("showLocalIds", "profileLocalIds", "registrationDate", "memberJoinDates", "forwardDates", "mediaSizes", "adminList", "packCreator").forEach(::requireStatusMethod)
     controlHook(LOCAL_IDS, "addToProfile", listOf("Landroid/view/View;", "J", "J"), "V")
     controlHook(LOCAL_IDS, "nativeAddRow", listOf("Ljava/lang/Object;", "Ljava/lang/String;"), "Landroid/view/View;")
     controlHook(LOCAL_IDS, "nativeDismiss", listOf("Ljava/lang/Object;"), "V")

@@ -489,6 +489,8 @@
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/messagemenu/MessageMenuGroupSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/AdminList.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/ids/AdminListSupport.kt",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/PackCreator.java",
+        "patches/src/main/kotlin/app/morphe/patches/telegram/misc/ids/PackCreatorSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/AppPasscode.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/AdminChats.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/folders/AdminChatsSupport.kt",
