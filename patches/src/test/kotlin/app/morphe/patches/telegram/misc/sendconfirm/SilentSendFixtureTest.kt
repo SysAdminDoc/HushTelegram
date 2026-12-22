@@ -37,9 +37,9 @@ class SilentSendFixtureTest {
     private val forward = SILENT_STORES[1]
     private val game = SILENT_STORES[2]
 
-    private fun context(build: File, change: (ImmutableClassDef) -> ImmutableClassDef = { it }): BytecodePatchContext {
+    private fun context(build: File, change: (FixtureDex.FixtureClassDef) -> ImmutableClassDef = { it }): BytecodePatchContext {
         val classes = FixtureDex.classes(build, setOf(SEND_HELPER, enterView)).values + FixtureDex.classesWhere(build, { true }, ::isJoinedRead)
-        return PatchContexts.of(ExtensionDex.classes() + classes.distinctBy { it.type }.map { change(ImmutableClassDef.of(it)) })
+        return PatchContexts.of(ExtensionDex.classes() + classes.distinctBy { it.type }.map { change(it as FixtureDex.FixtureClassDef) })
     }
 
     private fun signature(m: Method) = "${m.definingClass}->${m.name}(${m.parameterTypes.joinToString("")})${m.returnType}"
@@ -94,8 +94,9 @@ class SilentSendFixtureTest {
             val readers = stock.filter { it.store == lost || (lost == enterView && it.hook == SILENT_BELL) }.map { signature(it.method) }.toSet()
             assertTrue("$lost: found", readers.isNotEmpty())
             val context = context(build) { host ->
-                ImmutableClassDef(host.type, host.accessFlags, host.superclass, host.interfaces, host.sourceFile, host.annotations, host.fields,
-                    host.methods.filter { signature(it) !in readers })
+                // Still a class of this build, or its names would be read as Telegram's own.
+                FixtureDex.FixtureClassDef(host.versionCode, ImmutableClassDef(host.type, host.accessFlags, host.superclass, host.interfaces,
+                    host.sourceFile, host.annotations, host.fields, host.methods.filter { signature(it) !in readers }))
             }
             val site = context.resolveSilentSend()
             assertEquals(why, site.missing)

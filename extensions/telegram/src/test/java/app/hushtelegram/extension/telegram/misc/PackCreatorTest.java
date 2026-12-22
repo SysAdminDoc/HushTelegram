@@ -41,7 +41,7 @@ import org.robolectric.shadows.ShadowToast;
 
 /** Pack creator: which packs get the row, whose ID it reads, and what a tap opens or copies. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 30, shadows = PackCreatorTest.PackMenu.class, instrumentedPackages = "app.hushtelegram.extension.telegram.misc")
+@Config(sdk = 30, shadows = {PackCreatorTest.PackMenu.class, PackCreatorTest.FirstAccount.class}, instrumentedPackages = "app.hushtelegram.extension.telegram.misc")
 public class PackCreatorTest {
     private static final String UNKNOWN = "Unknown on this phone. ID copied";
 
@@ -61,6 +61,12 @@ public class PackCreatorTest {
             return row;
         }
         @Implementation protected static void closeMenu(Object menu) { closed++; }
+    }
+
+    /** There's no UserConfig here to ask which account is showing. */
+    @Implements(value = Accounts.class, isInAndroidSdk = false)
+    public static class FirstAccount {
+        @Implementation protected static int selected() { return 0; }
     }
 
     /** Named the way Telegram's TL classes name them. */
@@ -174,7 +180,7 @@ public class PackCreatorTest {
             PackCreator.opened(menu, pack(PACK), sheet);
             PauseForTests.resume();
         }
-        PatchFamilyForTests.resetCapabilities();
+        PatchFamilyForTests.installed();
         PackCreator.opened(menu, pack(PACK), sheet);
         assertEquals(0, menu.getChildCount());
         // A row that's already there goes out of sight, and a tap that beats it does nothing.
