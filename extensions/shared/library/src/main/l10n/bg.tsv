@@ -3136,3 +3136,79 @@ Pack creator	Създател на пакета
 Unknown on this phone. ID copied	Непознат на този телефон. ID е копирано
 # context: names a part of the patch in a list of what this build has or is missing
 sticker pack creators	създатели на пакети стикери
+# context: Row in a message's long-press menu and item in the bar over selected messages (#133). It lists the person's own prompts and asks an AI service they set up themselves. Also the title of that list.
+Ask assistant	Попитай асистента
+# context: Switch title on the Messages page that adds Ask assistant to the message menu (#133). Written the way Ask assistant itself is.
+Add Ask assistant to the message menu	Добавяне на Попитай асистента в менюто на съобщението
+# context: that switch's summary. Summarize, Explain and Fact-check are the three prompts it starts with, written here the way their own rows translate them. "The service you set up below" is the Assistant service row under the switch.
+Runs a prompt like Summarize, Explain or Fact-check on a message, or on several you select. The text goes to the service you set up below and nowhere else. Only you see the answer, and you can copy it or put it in the message box. Not in secret chats.	Изпълнява подкана като Обобщи, Обясни или Провери фактите върху съобщение или върху няколко избрани. Текстът отива само до услугата, която настроите по-долу. Само вие виждате отговора и можете да го копирате или да го поставите в полето за съобщение. Не и в тайни чатове.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Ask assistant in the message menu (#133).
+asking your own assistant about messages	питането на ваш собствен асистент за съобщения
+# context: Row under Ask assistant (#133), its dialog's title and the title of its editor. It holds the AI services the person added themselves, each with an address, a model and a key.
+Assistant service	Услуга на асистента
+# context: Row under Ask assistant (#133), its dialog's title and the title of its editor. It holds the prompts the message menu lists.
+Assistant prompts	Подкани за асистента
+# context: Short toast when Ask assistant was tapped for messages without any words, at most two short lines
+There's no text in that	В това няма текст
+# context: Short toast when the messages picked for Ask assistant hold too much text, at most two short lines
+That's too much text. Select fewer messages.	Текстът е твърде дълъг. Изберете по-малко.
+# context: Short toast when Ask assistant was tapped before any service was added in HushTelegram settings, at most two short lines
+Add an assistant service in settings first	Първо добавете услуга в настройките
+# context: Line in the Assistant service editor after Fetch models, when the service answered with an empty list. The name goes in the Model field.
+The service lists no models. Type the name yourself.	Услугата не посочва модели. Въведете името сами.
+# context: Line on the answer sheet or in the service editor. %1$d is an HTTP status number, such as 404 or 500.
+The service answered with error %1$d.	Услугата отговори с грешка %1$d.
+# context: Line on the answer sheet or in the service editor when what came back held no usable answer
+No answer came back. Try again.	Не дойде отговор. Опитайте отново.
+# context: Line under an answer on the answer sheet that broke off before its end. What did arrive is still shown.
+The answer stopped early.	Отговорът прекъсна по-рано.
+# context: Line on the answer sheet or in the service editor when the service at the person's address didn't answer
+Couldn't reach the service. Check its address.	Услугата е недостъпна. Проверете адреса ѝ.
+# context: Under the Base URL field of the Assistant service editor when the address can't be used. "This phone" is a server running on the phone itself (localhost), "your own network" the home or office network.
+Start with https://. Plain http:// only works for this phone or an IP address on your own network.	Започнете с https://. Обикновен http:// работи само за този телефон или за IP адрес в собствената ви мрежа.
+# context: Under the API key field of the Assistant service editor when the key holds a space or a letter outside plain English ones
+The key can't hold spaces or special letters.	Ключът не може да съдържа интервали или специални букви.
+# context: Name of the first starter prompt, a row in the Ask assistant list
+Summarize	Обобщи
+# context: The words of that prompt, sent to the AI service with the messages. The person can edit them. Written in the language the answer should be in.
+Summarize these messages in a few short points. Keep names, dates and decisions.	Обобщи тези съобщения в няколко кратки точки на български. Запази имената, датите и решенията.
+# context: Name of the second starter prompt, a row in the Ask assistant list
+Explain	Обясни
+# context: The words of that prompt, sent to the AI service with the messages. The person can edit them. Written in the language the answer should be in.
+Explain what these messages mean in plain words, including any slang, jargon or references.	Обясни на български с прости думи какво означават тези съобщения, включително жаргон, термини и препратки.
+# context: Name of the third starter prompt, a row in the Ask assistant list
+Fact-check	Провери фактите
+# context: The words of that prompt, sent to the AI service with the messages. The person can edit them. Written in the language the answer should be in.
+List the factual claims in these messages. Say for each one if it looks true, false or unclear, and why.	Изброй на български фактическите твърдения в тези съобщения. За всяко кажи дали изглежда вярно, невярно или неясно и защо.
+# context: Summary of the Assistant service row before any service was added
+None yet. Tap to add one with its address and your own key.	Още няма. Докоснете, за да добавите услуга с адреса ѝ и собствен ключ.
+# context: Button in the Assistant service list. It opens the editor for the service that's checked.
+Edit	Редактиране
+# context: Button in the Assistant service list and the title of the editor it opens for a new service
+Add a service	Добавяне на услуга
+# context: First field in the Assistant service editor: what the person calls the service. It may stay empty.
+Name (optional)	Име (по избор)
+# context: Field in the Assistant service editor for the address of the service, the name AI services use for it in their own settings
+Base URL	Основен URL
+# context: Text above the fields of the Assistant service editor. /v1/chat/completions is a technical path and stays as it is.
+Any service that takes /v1/chat/completions works, one on your own computer too. Messages go there only when you pick a prompt. The key stays on this phone and never goes in a settings file. Leave it empty if the service needs none.	Работи всяка услуга, която приема /v1/chat/completions, и такава на собствения ви компютър. Съобщения отиват там само когато изберете подкана. Ключът остава на този телефон и никога не влиза във файл с настройки. Оставете го празен, ако услугата не изисква ключ.
+# context: Button in the Assistant service editor that asks the service which AI models it offers and lists them
+Fetch models	Извличане на модели
+# context: Short toast after a saved service or prompt was removed, at most two short lines
+Removed.	Премахнато.
+# context: Button in the Assistant prompts list and the title of the editor it opens for a new prompt
+Add a prompt	Добавяне на подкана
+# context: Field in the prompt editor for the instructions sent to the AI service with the messages
+Prompt	Подкана
+# context: Text above the fields of the prompt editor
+The name shows in the message menu. The prompt goes to your service with the messages you picked.	Името се показва в менюто на съобщението. Подканата отива до вашата услуга заедно с избраните съобщения.
+# context: Under the Name field of the prompt editor when it was left empty
+Type a name.	Въведете име.
+# context: Under the Prompt field of the prompt editor when it was left empty
+Type a prompt.	Въведете подкана.
+# context: Line under the title of the answer sheet. %1$s is the name the person gave the AI service, or its host name.
+From %1$s. Only you can see this.	От %1$s. Само вие виждате това.
+# context: Button on the answer sheet. It puts the answer in the chat's message box as a draft and sends nothing.
+Put in the message box	Поставяне в полето за съобщение
+# context: Text on the answer sheet the first time messages would go to an address, above a Send button. %1$s is the host name of the AI service the person added.
+The text you picked leaves this phone and goes to %1$s, the service you set up. With more than one message, the senders' names go too. What the service does with it is up to whoever runs it.	Избраният текст напуска този телефон и отива до %1$s, услугата, която сте настроили. При повече от едно съобщение отиват и имената на подателите. Какво прави услугата с него, зависи от този, който я управлява.

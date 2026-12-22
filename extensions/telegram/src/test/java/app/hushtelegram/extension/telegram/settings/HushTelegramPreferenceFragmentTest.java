@@ -2124,6 +2124,33 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Ask assistant has its own switch, off at first, with the service and the prompts under it, on builds that wrote its stubs (#133). */
+    @Test
+    public void theAssistantRowsAreOffAndEmptyAndOnlyOnBuildsThatFoundTheMessageBox() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.ASSISTANT);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.MESSAGE_MENU_ASSISTANT.key);
+            assertEquals("Add Ask assistant to the message menu", String.valueOf(row.getTitle()));
+            assertTrue(String.valueOf(row.getSummary()).contains("The text goes to the service you set up below and nowhere else."));
+            assertFalse(row.isChecked());
+            Preference service = page.findPreference(AssistantEditor.SERVICE_KEY);
+            assertEquals("None yet. Tap to add one with its address and your own key.", String.valueOf(service.getSummary()));
+            assertEquals("Summarize, Explain, Fact-check", String.valueOf(page.findPreference(AssistantEditor.PROMPTS_KEY).getSummary()));
+            service.getOnPreferenceClickListener().onPreferenceClick(service);
+            assertEquals("Add a service", String.valueOf(org.robolectric.Shadows.shadowOf(
+                    (android.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog()).getTitle()));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNull(page.findPreference(Settings.MESSAGE_MENU_ASSISTANT.key));
+            assertNull(page.findPreference(AssistantEditor.SERVICE_KEY));
+            assertNull(page.findPreference(AssistantEditor.PROMPTS_KEY));
+        }
+    }
+
     /** View Thread on every reply in a group without a linked channel has its own switch, off at first, on builds that hooked the menu (#161). */
     @Test
     public void theViewThreadRowIsOffAndOnlyOnBuildsWhoseMenuTookTheHook() throws Exception {

@@ -111,7 +111,7 @@ internal const val APPLICATION_ID = "Lorg/telegram/messenger/ApplicationLoader;-
 private const val NAME = "Add Repeat to the message menu"
 
 /** The extension's option numbers, from Repeat, Message details, Copy photo and Quick forward to More, which Telegram's own may never use. */
-internal val MENU_OPTIONS = listOf(0x48544d01, 0x48544d02, 0x48544d03, 0x48544d04, 0x48544d05, 0x48544d06, 0x48544d07, 0x48544d08, 0x48544d09, 0x48544d0a, 0x48544d0b, 0x48544d0c, 0x48544d0d, 0x48544d0e, 0x48544d0f, 0x48544d18)
+internal val MENU_OPTIONS = listOf(0x48544d01, 0x48544d02, 0x48544d03, 0x48544d04, 0x48544d05, 0x48544d06, 0x48544d07, 0x48544d08, 0x48544d09, 0x48544d0a, 0x48544d0b, 0x48544d0c, 0x48544d0d, 0x48544d0e, 0x48544d0f, 0x48544d18, 0x48544d19)
 private val MOVES = setOf(Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_WIDE, Opcode.MOVE_WIDE_FROM16)
 
 @Suppress("unused")
@@ -234,6 +234,13 @@ val messageMenuPatch = bytecodePatch(
             enableCapability("viewJson")
         } else {
             patchLog.warning("Add Repeat to the message menu: ${viewJson.missing}. The patch goes on without View JSON.")
+        }
+        val assistant = resolveAssistant(site.chat)
+        if (assistant.missing == null) {
+            assistant.apply(this)
+            enableCapability("assistant")
+        } else {
+            patchLog.warning("Add Repeat to the message menu: ${assistant.missing}. The patch goes on without Ask assistant.")
         }
         val viewThread = resolveViewThread(site.fill, site.choose, site.chat)
         if (viewThread.missing == null) {

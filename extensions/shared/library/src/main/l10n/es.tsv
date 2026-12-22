@@ -3140,3 +3140,79 @@ Pack creator	Creador del paquete
 Unknown on this phone. ID copied	Desconocido en este teléfono. ID copiado
 # context: names a part of the patch in a list of what this build has or is missing
 sticker pack creators	creadores de paquetes de stickers
+# context: Row in a message's long-press menu and item in the bar over selected messages (#133). It lists the person's own prompts and asks an AI service they set up themselves. Also the title of that list.
+Ask assistant	Preguntar al asistente
+# context: Switch title on the Messages page that adds Ask assistant to the message menu (#133). Written the way Ask assistant itself is.
+Add Ask assistant to the message menu	Añadir Preguntar al asistente al menú del mensaje
+# context: that switch's summary. Summarize, Explain and Fact-check are the three prompts it starts with, written here the way their own rows translate them. "The service you set up below" is the Assistant service row under the switch.
+Runs a prompt like Summarize, Explain or Fact-check on a message, or on several you select. The text goes to the service you set up below and nowhere else. Only you see the answer, and you can copy it or put it in the message box. Not in secret chats.	Ejecuta un prompt como Resumir, Explicar o Verificar datos sobre un mensaje o sobre varios que selecciones. El texto va solo al servicio que configures abajo. Solo tú ves la respuesta, y puedes copiarla o ponerla en el cuadro de mensaje. No en chats secretos.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Ask assistant in the message menu (#133).
+asking your own assistant about messages	preguntar a tu propio asistente sobre mensajes
+# context: Row under Ask assistant (#133), its dialog's title and the title of its editor. It holds the AI services the person added themselves, each with an address, a model and a key.
+Assistant service	Servicio del asistente
+# context: Row under Ask assistant (#133), its dialog's title and the title of its editor. It holds the prompts the message menu lists.
+Assistant prompts	Prompts del asistente
+# context: Short toast when Ask assistant was tapped for messages without any words, at most two short lines
+There's no text in that	Ahí no hay texto
+# context: Short toast when the messages picked for Ask assistant hold too much text, at most two short lines
+That's too much text. Select fewer messages.	Es demasiado texto. Elige menos mensajes.
+# context: Short toast when Ask assistant was tapped before any service was added in HushTelegram settings, at most two short lines
+Add an assistant service in settings first	Primero añade un servicio en los ajustes
+# context: Line in the Assistant service editor after Fetch models, when the service answered with an empty list. The name goes in the Model field.
+The service lists no models. Type the name yourself.	El servicio no indica modelos. Escribe el nombre tú.
+# context: Line on the answer sheet or in the service editor. %1$d is an HTTP status number, such as 404 or 500.
+The service answered with error %1$d.	El servicio respondió con el error %1$d.
+# context: Line on the answer sheet or in the service editor when what came back held no usable answer
+No answer came back. Try again.	No llegó ninguna respuesta. Inténtalo de nuevo.
+# context: Line under an answer on the answer sheet that broke off before its end. What did arrive is still shown.
+The answer stopped early.	La respuesta se cortó antes de tiempo.
+# context: Line on the answer sheet or in the service editor when the service at the person's address didn't answer
+Couldn't reach the service. Check its address.	No se pudo contactar con el servicio. Comprueba su dirección.
+# context: Under the Base URL field of the Assistant service editor when the address can't be used. "This phone" is a server running on the phone itself (localhost), "your own network" the home or office network.
+Start with https://. Plain http:// only works for this phone or an IP address on your own network.	Empieza por https://. Un http:// sin cifrar solo vale para este teléfono o una dirección IP de tu propia red.
+# context: Under the API key field of the Assistant service editor when the key holds a space or a letter outside plain English ones
+The key can't hold spaces or special letters.	La clave no puede llevar espacios ni letras especiales.
+# context: Name of the first starter prompt, a row in the Ask assistant list
+Summarize	Resumir
+# context: The words of that prompt, sent to the AI service with the messages. The person can edit them. Written in the language the answer should be in.
+Summarize these messages in a few short points. Keep names, dates and decisions.	Resume estos mensajes en español en unos pocos puntos breves. Conserva los nombres, las fechas y las decisiones.
+# context: Name of the second starter prompt, a row in the Ask assistant list
+Explain	Explicar
+# context: The words of that prompt, sent to the AI service with the messages. The person can edit them. Written in the language the answer should be in.
+Explain what these messages mean in plain words, including any slang, jargon or references.	Explica en español con palabras sencillas qué significan estos mensajes, incluida la jerga, los tecnicismos y las referencias.
+# context: Name of the third starter prompt, a row in the Ask assistant list
+Fact-check	Verificar datos
+# context: The words of that prompt, sent to the AI service with the messages. The person can edit them. Written in the language the answer should be in.
+List the factual claims in these messages. Say for each one if it looks true, false or unclear, and why.	Enumera en español las afirmaciones de hechos en estos mensajes. Di de cada una si parece verdadera, falsa o dudosa, y por qué.
+# context: Summary of the Assistant service row before any service was added
+None yet. Tap to add one with its address and your own key.	Aún no hay ninguno. Toca para añadir uno con su dirección y tu propia clave.
+# context: Button in the Assistant service list. It opens the editor for the service that's checked.
+Edit	Editar
+# context: Button in the Assistant service list and the title of the editor it opens for a new service
+Add a service	Añadir un servicio
+# context: First field in the Assistant service editor: what the person calls the service. It may stay empty.
+Name (optional)	Nombre (opcional)
+# context: Field in the Assistant service editor for the address of the service, the name AI services use for it in their own settings
+Base URL	URL base
+# context: Text above the fields of the Assistant service editor. /v1/chat/completions is a technical path and stays as it is.
+Any service that takes /v1/chat/completions works, one on your own computer too. Messages go there only when you pick a prompt. The key stays on this phone and never goes in a settings file. Leave it empty if the service needs none.	Funciona cualquier servicio que acepte /v1/chat/completions, también uno en tu propio ordenador. Los mensajes van allí solo cuando eliges un prompt. La clave se queda en este teléfono y nunca va a un archivo de ajustes. Déjala vacía si el servicio no la necesita.
+# context: Button in the Assistant service editor that asks the service which AI models it offers and lists them
+Fetch models	Obtener modelos
+# context: Short toast after a saved service or prompt was removed, at most two short lines
+Removed.	Quitado.
+# context: Button in the Assistant prompts list and the title of the editor it opens for a new prompt
+Add a prompt	Añadir un prompt
+# context: Field in the prompt editor for the instructions sent to the AI service with the messages
+Prompt	Prompt
+# context: Text above the fields of the prompt editor
+The name shows in the message menu. The prompt goes to your service with the messages you picked.	El nombre aparece en el menú del mensaje. El prompt va a tu servicio con los mensajes que elegiste.
+# context: Under the Name field of the prompt editor when it was left empty
+Type a name.	Escribe un nombre.
+# context: Under the Prompt field of the prompt editor when it was left empty
+Type a prompt.	Escribe un prompt.
+# context: Line under the title of the answer sheet. %1$s is the name the person gave the AI service, or its host name.
+From %1$s. Only you can see this.	De %1$s. Solo tú ves esto.
+# context: Button on the answer sheet. It puts the answer in the chat's message box as a draft and sends nothing.
+Put in the message box	Poner en el cuadro de mensaje
+# context: Text on the answer sheet the first time messages would go to an address, above a Send button. %1$s is the host name of the AI service the person added.
+The text you picked leaves this phone and goes to %1$s, the service you set up. With more than one message, the senders' names go too. What the service does with it is up to whoever runs it.	El texto que elegiste sale de este teléfono y va a %1$s, el servicio que configuraste. Con más de un mensaje, también van los nombres de quienes los enviaron. Lo que el servicio haga con él depende de quien lo gestione.

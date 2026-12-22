@@ -164,6 +164,7 @@ public final class SettingsStatus {
     public static boolean photoEdit() { return false; }
     public static boolean linkPreviewPhoto() { return false; }
     public static boolean viewJson() { return false; }
+    public static boolean assistant() { return false; }
     public static boolean viewThread() { return false; }
     public static boolean chatButtons() { return false; }
     public static boolean messageMenuGroup() { return false; }

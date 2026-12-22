@@ -1278,6 +1278,15 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "Show user and chat IDs is in. It shows the Telegram data this phone holds for it, IDs, flags, entities, "
                                 + "media and rights included, with a search box, Copy and Share as a .json file.")));
             }
+            if (PatchFamily.Capability.ASSISTANT.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_ASSISTANT,
+                        L10n.t("Add Ask assistant to the message menu"),
+                        L10n.t("Runs a prompt like Summarize, Explain or Fact-check on a message, or on several you select. The text goes to the "
+                                + "service you set up below and nowhere else. Only you see the answer, and you can copy it or put it in the "
+                                + "message box. Not in secret chats.")));
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(assistantServiceRow(context));
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(assistantPromptsRow(context));
+            }
             if (PatchFamily.Capability.VIEW_THREAD.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_VIEW_THREAD,
                         L10n.t("Add View Thread to replies in every group"),
@@ -5732,6 +5741,38 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             Activity activity = getActivity();
             if (SettingsLock.refuses()) return true;
             if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) own(TranslateServiceEditor.open(activity, p));
+            return true;
+        });
+        return row;
+    }
+
+    /** Where Ask assistant sends messages: the row names the service in use, and a tap lists the saved ones or adds the first. */
+    private Preference assistantServiceRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(AssistantEditor.SERVICE_KEY);
+        row.setTitle(L10n.t("Assistant service"));
+        row.setPersistent(false);
+        row.setSummary(AssistantEditor.serviceSummary());
+        row.setOnPreferenceClickListener(p -> {
+            Activity activity = getActivity();
+            if (SettingsLock.refuses()) return true;
+            if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) AssistantEditor.openServices(activity, p, this::own);
+            return true;
+        });
+        return row;
+    }
+
+    /** What Ask assistant can ask: the row names the prompts, and a tap lists them to change or add to. */
+    private Preference assistantPromptsRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(AssistantEditor.PROMPTS_KEY);
+        row.setTitle(L10n.t("Assistant prompts"));
+        row.setPersistent(false);
+        row.setSummary(AssistantEditor.promptsSummary());
+        row.setOnPreferenceClickListener(p -> {
+            Activity activity = getActivity();
+            if (SettingsLock.refuses()) return true;
+            if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) AssistantEditor.openPrompts(activity, p, this::own);
             return true;
         });
         return row;

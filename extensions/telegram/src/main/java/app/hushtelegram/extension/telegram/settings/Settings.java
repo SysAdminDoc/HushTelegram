@@ -1494,6 +1494,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting VIEW_JSON =
             new BooleanSetting("hushtelegram_view_json", FALSE);
 
+    /** Ask assistant in the message menu and the selection bar (#133): the person's own prompts, answered by the service they set up ({@link app.hushtelegram.extension.telegram.misc.Assistant}). */
+    public static final BooleanSetting MESSAGE_MENU_ASSISTANT =
+            new BooleanSetting("hushtelegram_message_menu_assistant", FALSE);
+
     /** View Thread on any reply in a group without a linked channel (#161): Telegram's own menu row and thread view ({@link app.hushtelegram.extension.telegram.misc.ViewThread}). */
     public static final BooleanSetting MESSAGE_MENU_VIEW_THREAD =
             new BooleanSetting("hushtelegram_message_menu_view_thread", FALSE);

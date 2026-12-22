@@ -316,6 +316,7 @@ public final class SettingsBackup {
             Settings.MESSAGE_MENU_EDIT_COPY,
             Settings.LINK_PREVIEW_PHOTO,
             Settings.VIEW_JSON,
+            Settings.MESSAGE_MENU_ASSISTANT,
             Settings.HIDE_PICKED,
             Settings.MESSAGE_MENU_VIEW_THREAD,
             Settings.CHAT_SEARCH_BUTTON,

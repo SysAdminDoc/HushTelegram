@@ -84,6 +84,11 @@ final class EditorForm extends ScrollView {
         });
     }
 
+    /** Puts a control under the fields added so far. */
+    void add(View control) {
+        fields.addView(control, fields.getChildCount() - 1, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+    }
+
     void refuse(EditText field, String reason) {
         if (invalid != null && invalid != field) {
             invalid.setTag(null);
