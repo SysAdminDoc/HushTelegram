@@ -141,7 +141,7 @@ final class HelpSheet {
             sheet.setCornerRadii(new float[]{round, round, round, round, 0, 0, 0, 0});
             window.setBackgroundDrawable(sheet);
             window.setGravity(Gravity.BOTTOM);
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            window.setLayout(ScreenColors.sheetWidth(themed), ViewGroup.LayoutParams.WRAP_CONTENT);
             window.setWindowAnimations(android.R.style.Animation_InputMethod);
         }
         // The dialog's own frame keeps a margin round a custom view; the sheet's text has its own.

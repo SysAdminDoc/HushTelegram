@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** Settings dialogs, help sheets, AI answers and the side menu fit tablets and unfolded phones better, and they follow the screen when you turn or unfold it. A saved API ID is also ready for Android 17.
 * **Telegram:** Two new switches on the Conversations page, both off by default. **Hide replies to hidden people** also leaves out what others in a group write in reply to someone you've blocked or ignored there, and it doesn't notify you. **Go back after a pinned message** lets Back take you to where you were reading after a tap on the pinned message bar moved the chat.
 * **Telegram:** New **Hide AI buttons** switch on the Look and feel page, off by default. It takes Telegram's AI button off the message box, captions and the format editor, along with Rewrite with AI on the send button and Enhance on voice recordings and dictation. Open a chat again to see it.
 * **Telegram:** **Sort files by type** adds a search box and a row of types to the Files tab in a chat's shared media: documents, ebooks, archives, APKs, playlists and everything else. Pick a type and older files keep loading until the screen is full, or search inside the type you picked. It's off by default, under Save downloaded files. (#103)

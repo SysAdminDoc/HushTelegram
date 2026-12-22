@@ -165,7 +165,7 @@ public final class AssistantSheet {
             sheet.setCornerRadii(new float[]{round, round, round, round, 0, 0, 0, 0});
             window.setBackgroundDrawable(sheet);
             window.setGravity(Gravity.BOTTOM);
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            window.setLayout(ScreenColors.sheetWidth(themed), ViewGroup.LayoutParams.WRAP_CONTENT);
             window.setWindowAnimations(android.R.style.Animation_InputMethod);
             // A chat that can't be screenshotted stays that way under its answer.
             if ((activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) != 0) {

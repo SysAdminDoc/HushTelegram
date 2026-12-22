@@ -189,6 +189,24 @@ public class SwitchHelpTest {
         assertEquals(analytics.getSummary() + "\n" + LINE, words);
     }
 
+    /** The sheet fills a phone's width, and stops where the dialogs do on a tablet or an unfolded phone. */
+    @Test public void theSheetFillsAPhonesWidth() {
+        assertEquals(android.view.ViewGroup.LayoutParams.MATCH_PARENT, sheetWidth());
+    }
+
+    @Test @Config(qualifiers = "w900dp-h700dp-night-xhdpi") public void theSheetStopsAtAReadableWidthOnAWideScreen() {
+        assertEquals(Math.round(560 * controller.get().getResources().getDisplayMetrics().density), sheetWidth());
+    }
+
+    private int sheetWidth() {
+        DescriptionInfo.open(controller.get(), page.findPreference(Settings.HIDE_ADS.key));
+        ShadowLooper.idleMainLooper();
+        Dialog sheet = ShadowDialog.getLatestDialog();
+        int width = sheet.getWindow().getAttributes().width;
+        sheet.dismiss();
+        return width;
+    }
+
     /** A switch that doesn't change how Telegram looks gets its sheet without a picture. */
     @Test public void aSwitchWithNoPictureGetsItsSheetWithout() {
         Preference row = page.findPreference(Settings.HIDE_ADS.key);

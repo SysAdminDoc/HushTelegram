@@ -92,6 +92,8 @@ final class ScreenColors {
     final int ripple;
     /** A card's outer corners. The rows inside one meet square, with a line between them. */
     static final int CARD_RADIUS = 14;
+    /** The widest a dialog or a sheet gets. A line of text runs on too long past it on a tablet or an unfolded phone. */
+    static final int WIDEST = 560;
     /** How far a card sits in from the screen's sides. */
     static final int CARD_INSET = 18;
     /** A switch: a 52 by 32 pill with a round 24 dp knob 4 dp in from its ends. */
@@ -804,7 +806,7 @@ final class ScreenColors {
             panel.setStroke(dp(window.getDecorView(), 1), outline);
             window.setBackgroundDrawable(panel);
             int width = Math.min(dialog.getContext().getResources().getDisplayMetrics().widthPixels
-                    - dp(window.getDecorView(), 32), dp(window.getDecorView(), 560));
+                    - dp(window.getDecorView(), 32), dp(window.getDecorView(), WIDEST));
             window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         @SuppressWarnings("DiscouragedApi")
@@ -959,6 +961,13 @@ final class ScreenColors {
             size.setMarginStart(margin);
             view.setLayoutParams(size);
         }
+    }
+
+    /** How wide a sheet along the bottom is: the whole width on an upright phone, {@link #WIDEST} where there's more. */
+    static int sheetWidth(Context context) {
+        android.util.DisplayMetrics screen = context.getResources().getDisplayMetrics();
+        int widest = Math.round(WIDEST * screen.density);
+        return screen.widthPixels > widest ? widest : ViewGroup.LayoutParams.MATCH_PARENT;
     }
 
     private static int dp(View view, int value) {
