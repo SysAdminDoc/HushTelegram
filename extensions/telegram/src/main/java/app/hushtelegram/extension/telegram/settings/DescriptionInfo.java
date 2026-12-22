@@ -69,7 +69,9 @@ final class DescriptionInfo {
     /**
      * Puts the ? at the end of a bound [view]'s title, opening [row]'s sheet, and hides the
      * description under it unless a screen reader is on or the row is greyed out, where the
-     * description says what to turn on first.
+     * description says what to turn on first. The ? draws over an object replacement character: over
+     * a space it vanished whenever something after it wrapped, since a line doesn't draw the spaces
+     * at its end (S22, 2026-12-22).
      */
     static void bind(View view, Preference row, ScreenColors colors) {
         TextView title = view.findViewById(android.R.id.title);
@@ -77,7 +79,7 @@ final class DescriptionInfo {
         int size = Math.round(title.getTextSize());
         Mark mark = new Mark(colors, size);
         mark.setBounds(0, 0, size, size);
-        SpannableStringBuilder text = new SpannableStringBuilder(row.getTitle()).append("  ");
+        SpannableStringBuilder text = new SpannableStringBuilder(row.getTitle()).append((char) 0xA0).append(NewRowDots.HOLDER);
         text.setSpan(new ImageSpan(mark, DynamicDrawableSpan.ALIGN_BASELINE), text.length() - 1, text.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         title.setText(text);
@@ -115,15 +117,24 @@ final class DescriptionInfo {
         return L10n.t("Show description");
     }
 
-    /** Whether a touch at [x], [y] on [title] lands within [reach] of the ? at its end. */
+    /** Where the ? sits in a title's [text], or -1 when it has none. */
+    static int markAt(CharSequence text) {
+        if (!(text instanceof Spanned)) return -1;
+        Spanned spanned = (Spanned) text;
+        for (ImageSpan span : spanned.getSpans(0, spanned.length(), ImageSpan.class)) {
+            if (span.getDrawable() instanceof Mark) return spanned.getSpanStart(span);
+        }
+        return -1;
+    }
+
+    /** Whether a touch at [x], [y] on [title] lands within [reach] of its ?. */
     static boolean onMark(TextView title, float x, float y, int size, int reach) {
         Layout layout = title.getLayout();
-        CharSequence text = title.getText();
-        if (layout == null || text.length() == 0) return false;
-        int last = text.length() - 1;
-        int line = layout.getLineForOffset(last);
-        float edge = layout.getPrimaryHorizontal(last) + title.getTotalPaddingLeft() - title.getScrollX();
-        float centre = layout.isRtlCharAt(last) ? edge - size / 2f : edge + size / 2f;
+        int mark = markAt(title.getText());
+        if (layout == null || mark < 0) return false;
+        int line = layout.getLineForOffset(mark);
+        float edge = layout.getPrimaryHorizontal(mark) + title.getTotalPaddingLeft() - title.getScrollX();
+        float centre = layout.isRtlCharAt(mark) ? edge - size / 2f : edge + size / 2f;
         float top = layout.getLineTop(line) + title.getTotalPaddingTop() - title.getScrollY();
         float bottom = layout.getLineBottom(line) + title.getTotalPaddingTop() - title.getScrollY();
         float slack = Math.max(0, (reach - (bottom - top)) / 2f);
