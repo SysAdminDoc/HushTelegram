@@ -148,6 +148,7 @@ public final class SettingsStatus {
     public static boolean voiceSkip() { return false; }
     public static boolean selectBetween() { return false; }
     public static boolean selectionScreenshot() { return false; }
+    public static boolean selectionRedaction() { return false; }
     public static boolean selectAll() { return false; }
     public static boolean sharedMediaSelectAll() { return false; }
     public static boolean hideForMe() { return false; }

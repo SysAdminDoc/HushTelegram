@@ -40,7 +40,7 @@ internal class SelectionScreenshotSites(
     val missing: String?,
     private val chat: String = "",
     private val fragmentView: String = "",
-    private val cell: String = "",
+    val cell: String = "",
     private val cellMessage: String = "",
 ) {
     fun apply(context: BytecodePatchContext) = context.writeStubs()

@@ -1280,6 +1280,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Adds a Screenshot button to the bar that shows while you pick messages. It saves a picture of them as the chat"
                                 + " shows them, background, dates and times included, to Pictures/Telegram.")));
             }
+            if (PatchFamily.Capability.SELECTION_REDACTION.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.SELECTION_REDACTION,
+                        L10n.t("Hide names and photos in the screenshot"),
+                        L10n.t("The saved picture shows Person 1, Person 2 and Me instead of names, and plain circles instead of profile photos."
+                                + " Phone numbers and usernames are blocked out. The chat itself doesn't change. Works while Screenshot selected"
+                                + " messages is on.")));
+            }
             if (PatchFamily.Capability.SELECT_ALL.installed() || PatchFamily.Capability.SHARED_MEDIA_SELECT_ALL.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.SELECT_ALL, L10n.t("Select all"),
                         L10n.t("Adds a Select all button to the bar that shows while you pick messages, in chats and in a chat's shared media."

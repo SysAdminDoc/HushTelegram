@@ -3030,6 +3030,34 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Hide names and photos in the screenshot sits under Screenshot selected messages, off until turned on, only where its hooks went in (#130). */
+    @Test
+    public void hidingNamesInTheScreenshotHasItsOwnSwitchOnlyWhereItsHooksWentIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.SELECTION_SCREENSHOT, PatchFamily.Capability.SELECT_ALL);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull("a build that can't hide names has no switch", pageOf(controller).findPreference(Settings.SELECTION_REDACTION.key));
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.SELECTION_SCREENSHOT, PatchFamily.Capability.SELECT_ALL,
+                    PatchFamily.Capability.SELECTION_REDACTION);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.SELECTION_REDACTION.key);
+                assertEquals("Hide names and photos in the screenshot", String.valueOf(toggle.getTitle()));
+                assertEquals("The saved picture shows Person 1, Person 2 and Me instead of names, and plain circles instead of profile"
+                        + " photos. Phone numbers and usernames are blocked out. The chat itself doesn't change. Works while Screenshot"
+                        + " selected messages is on.", String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                Preference shot = page.findPreference(Settings.SELECTION_SCREENSHOT.key);
+                assertSame(shot.getParent(), toggle.getParent());
+                assertEquals(shot.getOrder() + 1, toggle.getOrder());
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
     /** Hide selected messages gets its own switch under Select all, off until turned on, only where the bar's Hide for me went in (#129). */
     @Test
     public void hideSelectedMessagesHasItsOwnSwitchOnlyWhereTheBarsHideWentIn() throws Exception {

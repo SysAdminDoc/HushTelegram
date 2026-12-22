@@ -207,6 +207,7 @@ public final class SettingsBackup {
             Settings.SONG_DATES,
             Settings.SELECT_BETWEEN,
             Settings.SELECTION_SCREENSHOT,
+            Settings.SELECTION_REDACTION,
             Settings.SELECT_ALL,
             Settings.SELECTION_HIDE,
             Settings.SILENCE_NON_CONTACTS,

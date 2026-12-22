@@ -55,7 +55,7 @@ class MessageMenuFixtureTest {
         "Lorg/telegram/messenger/FileLoader;", "Lorg/telegram/messenger/ApplicationLoader;", "Landroidx/core/content/FileProvider;",
         "Lorg/telegram/messenger/SendMessagesHelper;", "Lorg/telegram/messenger/AccountInstance;", "Lorg/telegram/tgnet/TLRPC\$Dialog;", "Lorg/telegram/tgnet/TLRPC\$Chat;",
         "Lorg/telegram/messenger/LocaleController;", "Lorg/telegram/messenger/R\$string;",
-        "Lorg/telegram/tgnet/TLObject;", "Lorg/telegram/messenger/ImageLocation;", "Lorg/telegram/messenger/NotificationCenter;",
+        "Lorg/telegram/tgnet/TLObject;", "Lorg/telegram/messenger/ImageLocation;", "Lorg/telegram/messenger/ImageReceiver;", "Lorg/telegram/messenger/NotificationCenter;",
         "Lorg/telegram/tgnet/TLRPC\$DocumentAttribute;", "Lorg/telegram/tgnet/TLRPC\$TL_documentAttributeVideo;",
         "Lorg/telegram/tgnet/TLRPC\$TL_documentAttributeAudio;", "Lorg/telegram/tgnet/TLRPC\$TL_documentAttributeFilename;",
         // View JSON's profile objects.

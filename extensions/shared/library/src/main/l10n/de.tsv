@@ -2151,6 +2151,20 @@ Not in secret chats	Nicht in geheimen Chats
 This chat doesn't allow saving	Dieser Chat erlaubt kein Speichern
 # context: Toast once the Screenshot button's picture is saved. Pictures is the phone's pictures folder. Two short lines at most.
 Screenshot saved to Pictures	Screenshot in Bilder gespeichert
+# context: Title of a switch right under Screenshot selected messages (#130). The screenshot is the picture that switch's button saves.
+Hide names and photos in the screenshot	Namen und Fotos im Screenshot ausblenden
+# context: Summary of that switch. Person 1, Person 2 and Me are the labels drawn in the picture, worded like the two rows below. Screenshot selected messages is the title of the switch above it.
+The saved picture shows Person 1, Person 2 and Me instead of names, and plain circles instead of profile photos. Phone numbers and usernames are blocked out. The chat itself doesn't change. Works while Screenshot selected messages is on.	Das gespeicherte Bild zeigt Person 1, Person 2 und Ich statt Namen und einfache Kreise statt Profilfotos. Telefonnummern und Benutzernamen werden abgedeckt. Der Chat selbst ändert sich nicht. Funktioniert, solange „Screenshot der ausgewählten Nachrichten“ an ist.
+# context: Drawn in the saved picture where your own name would be. Keep it as short as you can.
+Me	Ich
+# context: Drawn in the saved picture where someone's name would be. %1$d is a number, the same one for the same person. Keep it as short as you can.
+Person %1$d	Person %1$d
+# context: Toast when the picture can't be made without the names, so nothing is saved. Two short lines at most.
+Can't hide the names in these messages	Die Namen hier lassen sich nicht ausblenden
+# context: Toast after the picture is saved without some of the messages, since their names couldn't be hidden. Two short lines at most.
+Some messages were left out	Einige Nachrichten fehlen im Bild
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names hiding names in the pictures the Screenshot button saves.
+hiding names in those screenshots	das Ausblenden der Namen in diesen Screenshots
 
 # context: Title of a settings row and of its dialog: type a user, group or channel ID and that chat opens
 Open a chat by ID	Chat per ID öffnen

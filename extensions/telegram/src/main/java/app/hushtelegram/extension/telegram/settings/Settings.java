@@ -641,6 +641,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SELECTION_SCREENSHOT =
             new BooleanSetting("hushtelegram_selection_screenshot", FALSE);
 
+    /** That picture shows Person 1, Person 2 and Me for names, plain circles for photos and blocks over numbers and usernames (#130). */
+    public static final BooleanSetting SELECTION_REDACTION =
+            new BooleanSetting("hushtelegram_selection_redaction", FALSE);
+
     /** A Select all button in the same bar, in chats and in a chat's shared media, that selects everything loaded (#73). */
     public static final BooleanSetting SELECT_ALL =
             new BooleanSetting("hushtelegram_select_all", FALSE);

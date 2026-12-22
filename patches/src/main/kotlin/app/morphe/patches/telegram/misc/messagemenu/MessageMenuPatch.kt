@@ -163,6 +163,13 @@ val messageMenuPatch = bytecodePatch(
             if (shot.missing == null) {
                 shot.apply(this)
                 enableCapability("selectionScreenshot")
+                val redaction = resolveSelectionRedaction(site.chat, shot.cell)
+                if (redaction.missing == null) {
+                    redaction.apply(this)
+                    enableCapability("selectionRedaction")
+                } else {
+                    patchLog.warning("Add Repeat to the message menu: ${redaction.missing}. The patch goes on without hiding names in the Screenshot button's pictures.")
+                }
             } else {
                 patchLog.warning("Add Repeat to the message menu: ${shot.missing}. The patch goes on without the Screenshot button.")
             }
