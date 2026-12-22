@@ -285,7 +285,9 @@ class IgnoreListFixtureTest {
         private const val PRINTING_STRING = "$CONTROLLER->getPrintingString(JJZ)Ljava/lang/CharSequence;"
         private const val ENTRY_VALUE = "Ljava/util/Map\$Entry;->getValue()Ljava/lang/Object;"
         private const val POPUP = "Lorg/telegram/ui/ActionBar/ActionBarPopupWindow\$ActionBarPopupWindowLayout;"
-        private val FIXED = setOf(MESSAGE_OBJECT, CONTROLLER, PRINTING_USER, USER, CHAT, PEER, PEER_REACTION, REACTIONS, REACTIONS_LIST, POPUP)
+        /** Hide replies to hidden people, in the same patch, reads this one off a message. */
+        private const val REPLY_HEADER = "Lorg/telegram/tgnet/TLRPC\$MessageReplyHeader;"
+        private val FIXED = setOf(MESSAGE_OBJECT, CONTROLLER, PRINTING_USER, USER, CHAT, PEER, PEER_REACTION, REACTIONS, REACTIONS_LIST, POPUP, REPLY_HEADER)
 
         private val cache = KeptClasses<String, ClassDef>()
 
