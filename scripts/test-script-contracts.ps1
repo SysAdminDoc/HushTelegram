@@ -2686,8 +2686,6 @@ $routingFixtures = $null
 $savedSkip = $env:HUSHTELEGRAM_SKIP_PRE_PUSH
 $savedRoutingWrapper = $env:HUSHTELEGRAM_BUILD_WRAPPER
 $savedRoutingFixtures = $env:HUSHTELEGRAM_FIXTURE_DIR
-$savedRoutingActor = $env:GITHUB_ACTOR
-$savedRoutingToken = $env:GITHUB_TOKEN
 $savedHookGit = @{}
 # These cases invoke another hook against a foreign repository. Git's own hook environment
 # must not leak into that repository or its local bare transport, including GIT_EXEC_PATH.
@@ -2749,8 +2747,9 @@ try {
         'exit 0')
     # The runtime tests start through HUSHTELEGRAM_BUILD_WRAPPER, which the hook reads from the
     # user's environment when this process lacks it, so a stub stands in for it here: it records
-    # that the tests were asked for and builds nothing. The credentials the build path wants first
-    # are dummies. The build sections further down put stubs of their own in its place.
+    # that the tests were asked for and builds nothing. The build sections further down put stubs of
+    # their own in its place, and a case that must see the build branch reached uses the second one,
+    # which stops the hook by name the moment the build starts.
     $buildMarker = Join-Path $hookRoot 'build-ran.txt'
     $routingBuild = Join-Path $hookRoot 'routing-build.ps1'
     Set-Content -LiteralPath $routingBuild -Encoding UTF8 -Value @(
@@ -2758,8 +2757,10 @@ try {
         "Set-Content -LiteralPath '$buildMarker' -Value 'ran'",
         'exit 0')
     $env:HUSHTELEGRAM_BUILD_WRAPPER = $routingBuild
-    $env:GITHUB_ACTOR = 'contract'
-    $env:GITHUB_TOKEN = 'contract'
+    $stoppingBuild = Join-Path $hookRoot 'stopping-build.ps1'
+    Set-Content -LiteralPath $stoppingBuild -Encoding UTF8 -Value @(
+        'param([string]$ProjectDir, [string[]]$Tasks)',
+        "throw 'The stand-in build started.'")
 
     function Invoke-Hook {
         param([string[]]$Paths)
@@ -3153,21 +3154,13 @@ try {
     # that commit from a new branch push. The destination advertises this branch as new.
     & git -C $hookRoot update-ref refs/remotes/origin/stale $firstCommit
     $newBranchRefs = "refs/heads/new $newBranchHead refs/heads/new $('0' * 40)"
-    $savedNewBranchPath = $env:PATH
-    $savedNewBranchActor = $env:GITHUB_ACTOR
-    $savedNewBranchToken = $env:GITHUB_TOKEN
     try {
-        $env:PATH = Split-Path -Parent (Get-Command git).Source
-        $env:GITHUB_ACTOR = $null
-        $env:GITHUB_TOKEN = $null
+        $env:HUSHTELEGRAM_BUILD_WRAPPER = $stoppingBuild
         Assert-Throws { & $prePushScript -Root $hookRoot -PushedRefs $newBranchRefs 6> $null } `
-            '*GITHUB_ACTOR*' 'A new branch checked only its documentation tip and skipped earlier code.'
+            '*stand-in build started*' 'A new branch checked only its documentation tip and skipped earlier code.'
     } finally {
-        $env:PATH = $savedNewBranchPath
-        $env:GITHUB_ACTOR = $savedNewBranchActor
-        $env:GITHUB_TOKEN = $savedNewBranchToken
+        $env:HUSHTELEGRAM_BUILD_WRAPPER = $routingBuild
     }
-
 
     # A release tag can name the exact tree already on a remote branch. It adds a pointer,
     # not a new index: treating it as a first branch push creates a publication deadlock.
@@ -3177,19 +3170,8 @@ try {
     & git -C $hookRoot tag -a release-same-tree -m 'release' $newBranchHead
     $tagObject = (& git -C $hookRoot rev-parse refs/tags/release-same-tree).Trim()
     $tagRefs = "refs/tags/release-same-tree $tagObject refs/tags/release-same-tree $('0' * 40)"
-    # Git hooks put git-core first. Keeping only that directory breaks Windows Git's local
-    # transport because its runtime DLLs live elsewhere. Hide gh, not Git's dependencies.
-    $pathWithoutGh = (@($savedNewBranchPath -split [IO.Path]::PathSeparator | Where-Object {
-        $directory = $_.Trim('"')
-        $directory -and -not (@('gh', 'gh.exe', 'gh.cmd', 'gh.bat') | Where-Object {
-            Test-Path -LiteralPath (Join-Path $directory $_) -PathType Leaf
-        })
-    }) -join [IO.Path]::PathSeparator)
     try {
-        $env:PATH = $pathWithoutGh
-        Assert-True (-not (Get-Command gh -ErrorAction SilentlyContinue)) 'The tag fixture still exposes gh.'
-        $env:GITHUB_ACTOR = $null
-        $env:GITHUB_TOKEN = $null
+        $env:HUSHTELEGRAM_BUILD_WRAPPER = $stoppingBuild
         & $prePushScript -Root $hookRoot -RemoteUrl $tagRemote -PushedRefs $tagRefs 6> $null
         Assert-True ($LASTEXITCODE -eq 0) 'An annotated tag of the advertised remote tree reran file-change gates.'
         $lightTagRefs = "refs/tags/light $newBranchHead refs/tags/light $('0' * 40)"
@@ -3200,15 +3182,13 @@ try {
         # remote advertisement above can qualify; unknown targets retain the full-tree gate.
         $unknownTagRefs = "refs/tags/unknown $firstCommit refs/tags/unknown $('0' * 40)"
         Assert-Throws { & $prePushScript -Root $hookRoot -RemoteUrl $tagRemote -PushedRefs $unknownTagRefs 6> $null } `
-            '*GITHUB_ACTOR*' 'A tag not matching an advertised remote branch skipped code checks.'
+            '*stand-in build started*' 'A tag not matching an advertised remote branch skipped code checks.'
         Assert-Throws { & $prePushScript -Root $hookRoot -RemoteUrl $tagRemote -PushedRefs "$tagRefs`n$newBranchRefs" 6> $null } `
-            '*GITHUB_ACTOR*' 'A known tag suppressed checks for a new branch in the same push.'
+            '*stand-in build started*' 'A known tag suppressed checks for a new branch in the same push.'
         Assert-Throws { & $prePushScript -Root $hookRoot -RemoteUrl (Join-Path $hookRoot 'missing-remote.git') -PushedRefs $tagRefs 6> $null } `
             '*remote branches*' 'An unavailable remote was treated as proof that a tag target was already hosted.'
     } finally {
-        $env:PATH = $savedNewBranchPath
-        $env:GITHUB_ACTOR = $savedNewBranchActor
-        $env:GITHUB_TOKEN = $savedNewBranchToken
+        $env:HUSHTELEGRAM_BUILD_WRAPPER = $routingBuild
     }
 
     # A record that isn't one git writes stops the hook before it asks git anything. A line of
@@ -3350,14 +3330,9 @@ try {
         }
     }
     # A new branch is checked from its whole tree, code included, so a scan that let it through
-    # would reach the build gates. With no credentials and no gh they refuse by name instead.
-    $savedScanPath = $env:PATH
-    $savedScanActor = $env:GITHUB_ACTOR
-    $savedScanToken = $env:GITHUB_TOKEN
+    # would reach the build gates. The stand-in build stops those by another name.
     try {
-        $env:PATH = $pathWithoutGh
-        $env:GITHUB_ACTOR = $null
-        $env:GITHUB_TOKEN = $null
+        $env:HUSHTELEGRAM_BUILD_WRAPPER = $stoppingBuild
         foreach ($refs in @("refs/heads/main $droppedSerial refs/heads/main $cleanCommit",
                 "refs/heads/topic $droppedSerial refs/heads/topic $('0' * 40)")) {
             Assert-Throws { & $prePushScript -Root $hookRoot -RemoteUrl $scanRemote -PushedRefs $refs 6> $null } `
@@ -3365,9 +3340,7 @@ try {
                 "A push went through with a phone serial in an earlier commit than its tip: $refs"
         }
     } finally {
-        $env:PATH = $savedScanPath
-        $env:GITHUB_ACTOR = $savedScanActor
-        $env:GITHUB_TOKEN = $savedScanToken
+        $env:HUSHTELEGRAM_BUILD_WRAPPER = $routingBuild
     }
 
     # Commits that cancel each other out change no file, and each still goes out. The scan runs
@@ -3387,7 +3360,7 @@ try {
     # A remote-tracking ref can outlive its branch on the remote, deleted there and never pruned
     # here, and a commit only it held is still published by a new branch that reaches it. What the
     # remote holds is read off the remote. The whole tree of a new branch reaches the build gates,
-    # so they refuse by name again if the scan ever lets it through. The remote's main moves on by
+    # so the stand-in build stops it by another name if the scan ever lets it through. The remote's main moves on by
     # its ref file, since only what the remote advertises is read and git won't push to a remote
     # whose other branches name commits it doesn't have.
     [IO.File]::WriteAllText((Join-Path $scanRemote 'refs/heads/main'), "$cancelledOut`n")
@@ -3401,17 +3374,13 @@ try {
     & git -C $hookRoot commit --quiet -m 'takes it out on a new branch'
     $staleDropped = (& git -C $hookRoot rev-parse HEAD).Trim()
     try {
-        $env:PATH = $pathWithoutGh
-        $env:GITHUB_ACTOR = $null
-        $env:GITHUB_TOKEN = $null
+        $env:HUSHTELEGRAM_BUILD_WRAPPER = $stoppingBuild
         Assert-Throws { & $prePushScript -Root $hookRoot -RemoteUrl $scanRemote `
                 -PushedRefs "refs/heads/topic2 $staleDropped refs/heads/topic2 $('0' * 40)" 6> $null } `
             "*commit $staleNamed name*${staleNamed}:docs/phone.md:1:*" `
             'A new branch went through with a commit only a stale remote-tracking ref held.'
     } finally {
-        $env:PATH = $savedScanPath
-        $env:GITHUB_ACTOR = $savedScanActor
-        $env:GITHUB_TOKEN = $savedScanToken
+        $env:HUSHTELEGRAM_BUILD_WRAPPER = $routingBuild
     }
 
     # The scan hands git grep its commits a batch at a time. Batches of two over five commits
@@ -3480,42 +3449,29 @@ try {
     & git -C $hookRoot commit --quiet -m 'takes the wide text out'
 
     # The build branch, which runs the Gradle gates that hold the Bouncy Castle graphs to the
-    # reviewed release. Starting a real build from a contract test would be absurd, so the case
-    # reads the first thing that branch does instead: with no GitHub credentials and no gh on
-    # the path, it refuses by name, and nothing else in the hook says that. A push that moved
-    # only a pin used to take the release path and never reach this. Git stays on the path for
-    # the scan every push makes; only gh goes.
-    $savedPath = $env:PATH
-    $savedActor = $env:GITHUB_ACTOR
-    $savedToken = $env:GITHUB_TOKEN
+    # reviewed release. Starting a real build from a contract test would be absurd, so a stand-in
+    # stops the hook by name when that branch starts one, and nothing else in the hook says that.
+    # A push that moved only a pin used to take the release path and never reach this.
     try {
-        $env:PATH = $pathWithoutGh
-        $env:GITHUB_ACTOR = $null
-        $env:GITHUB_TOKEN = $null
+        $env:HUSHTELEGRAM_BUILD_WRAPPER = $stoppingBuild
         foreach ($pin in @('gradle/libs.versions.toml', 'gradle/verification-metadata.xml',
                 'settings.gradle.kts', 'build.gradle.kts', 'patches/build.gradle.kts')) {
             Assert-Throws { & $prePushScript -Root $hookRoot -ChangedPaths @($pin) 6> $null } `
-                '*GITHUB_ACTOR*' "A push that changed $pin did not reach the build gates."
+                '*stand-in build started*' "A push that changed $pin did not reach the build gates."
         }
         # And the control: a file the build branch has no interest in must not reach it.
         & $prePushScript -Root $hookRoot -ChangedPaths @('CONTRIBUTING.md') 6> $null
         Assert-True ($LASTEXITCODE -eq 0 -or $null -eq $LASTEXITCODE) `
             'A file no gate reads was routed into the build gates.'
     } finally {
-        $env:PATH = $savedPath
-        $env:GITHUB_ACTOR = $savedActor
-        $env:GITHUB_TOKEN = $savedToken
+        $env:HUSHTELEGRAM_BUILD_WRAPPER = $routingBuild
     }
 
     # The build wrapper. HUSHTELEGRAM_BUILD_WRAPPER names the script that runs Gradle on this
     # machine, and the hook hands it the repository and the tasks. A stub stands in for it and
     # records what it was given, so no build starts.
     $savedWrapper = $env:HUSHTELEGRAM_BUILD_WRAPPER
-    $savedActor = $env:GITHUB_ACTOR
-    $savedToken = $env:GITHUB_TOKEN
     try {
-        $env:GITHUB_ACTOR = 'contract'
-        $env:GITHUB_TOKEN = 'contract'
         $wrapperMarker = Join-Path $hookRoot 'wrapper-ran.txt'
         $wrapperStub = Join-Path $hookRoot 'build-wrapper.ps1'
         Set-Content -LiteralPath $wrapperStub -Encoding UTF8 -Value @(
@@ -3860,15 +3816,11 @@ try {
         }
     } finally {
         $env:HUSHTELEGRAM_BUILD_WRAPPER = $savedWrapper
-        $env:GITHUB_ACTOR = $savedActor
-        $env:GITHUB_TOKEN = $savedToken
     }
 } finally {
     $env:HUSHTELEGRAM_SKIP_PRE_PUSH = $savedSkip
     $env:HUSHTELEGRAM_BUILD_WRAPPER = $savedRoutingWrapper
     $env:HUSHTELEGRAM_FIXTURE_DIR = $savedRoutingFixtures
-    $env:GITHUB_ACTOR = $savedRoutingActor
-    $env:GITHUB_TOKEN = $savedRoutingToken
     foreach ($name in $savedHookGit.Keys) { Set-Item -LiteralPath ('Env:\' + $name) -Value $savedHookGit[$name] }
     Remove-Item -LiteralPath $hookRoot -Recurse -Force -ErrorAction SilentlyContinue
     if ($routingFixtures) { Remove-Item -LiteralPath $routingFixtures -Recurse -Force -ErrorAction SilentlyContinue }
