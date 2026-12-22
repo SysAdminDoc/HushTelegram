@@ -106,6 +106,7 @@ public class PatchFamilyTest {
         Settings.AMOLED_BLACK.resetToDefault();
         Settings.LIST_BACKGROUND.resetToDefault();
         Settings.LIST_BACKGROUND_DIM.resetToDefault();
+        Settings.IGNORE_CHAT_WALLPAPERS.resetToDefault();
         Settings.HIDE_TRANSLATE_BAR.resetToDefault();
         Settings.HIDE_PINNED_BAR.resetToDefault();
         Settings.ALWAYS_SHOW_TRANSLATE_BAR.resetToDefault();
@@ -1388,14 +1389,18 @@ public class PatchFamilyTest {
     public void amoledBlackHasItsOwnOffByDefaultSwitchThatWaitsForARestart() {
         PatchFamily family = PatchFamily.AMOLED_BLACK;
         assertEquals("AMOLED black", family.patchName);
-        // The picture behind the lists (#88) rides along under the same patch and shows at once.
-        assertEquals(Arrays.asList(Settings.AMOLED_BLACK, Settings.LIST_BACKGROUND), family.switches);
+        // The picture behind the lists (#88) and other people's wallpapers ride along under the same patch and need no restart.
+        assertEquals(Arrays.asList(Settings.AMOLED_BLACK, Settings.LIST_BACKGROUND, Settings.IGNORE_CHAT_WALLPAPERS), family.switches);
+        assertFalse(Settings.IGNORE_CHAT_WALLPAPERS.defaultValue);
+        assertFalse(Settings.IGNORE_CHAT_WALLPAPERS.rebootApp);
         assertFalse(Settings.AMOLED_BLACK.defaultValue);
         assertTrue(Settings.AMOLED_BLACK.rebootApp);
         assertFalse(Settings.LIST_BACKGROUND.defaultValue);
         assertFalse(Settings.LIST_BACKGROUND.rebootApp);
         assertEquals(40, (int) Settings.LIST_BACKGROUND_DIM.defaultValue);
-        assertEquals(EnumSet.of(PatchFamily.Capability.LIST_BACKGROUND), family.expectedCapabilities());
+        assertEquals(EnumSet.of(PatchFamily.Capability.LIST_BACKGROUND, PatchFamily.Capability.CHAT_WALLPAPERS), family.expectedCapabilities());
+        assertEquals("ignoreChatWallpapers", PatchFamily.Capability.CHAT_WALLPAPERS.statusMethod);
+        assertTrue(PatchFamily.Capability.CHAT_WALLPAPERS.rowOnly);
         assertEquals("listBackground", PatchFamily.Capability.LIST_BACKGROUND.statusMethod);
         assertOnItsPage(family);
     }

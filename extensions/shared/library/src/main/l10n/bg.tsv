@@ -3080,3 +3080,9 @@ Send without sound	Изпращане без звук
 Everything you send arrives without a sound for the other person, as if you'd picked Send without sound each time. In a channel you post in, the bell in the message box still decides, and starts out silent.	Всичко, което изпращате, пристига при другия човек без звук, сякаш всеки път сте избрали „Изпрати без звук“. В канал, в който публикувате, пак решава камбанката в полето за съобщение, а в началото тя е без звук.
 # context: names a part of the patch in a list of what this build has or is missing
 sending everything without a sound	изпращането на всичко без звук
+# context: a switch on the Look and feel page, about chat wallpapers
+Ignore wallpapers others set	Без тапети, избрани от други
+# context: under Ignore wallpapers others set
+A wallpaper the other person picked for your chat, or one an admin set for a group or channel, doesn't show. Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.	Тапетът, който другият човек е избрал за чата ви, или този, който администратор е задал за група или канал, не се показва. Вместо него се вижда вашият тапет, а при тях нищо не се променя. Важи за чатовете, които отворите след включването.
+# context: names a part of the patch in a list of what this build has or is missing
+ignoring wallpapers others set	скриването на тапети, избрани от други

@@ -1968,6 +1968,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 on(pages, PatchFamily.AMOLED_BLACK).addPreference(lists);
                 on(pages, PatchFamily.AMOLED_BLACK).addPreference(listBackgroundRow(context));
             }
+            if (PatchFamily.Capability.CHAT_WALLPAPERS.installed()) {
+                on(pages, PatchFamily.AMOLED_BLACK).addPreference(toggle(context, Settings.IGNORE_CHAT_WALLPAPERS, L10n.t("Ignore wallpapers others set"),
+                        L10n.t("A wallpaper the other person picked for your chat, or one an admin set for a group or channel, doesn't show. "
+                                + "Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.")));
+            }
         }
         if (build.contains(PatchFamily.DYNAMIC_COLORS)) {
             SwitchPreference dynamic = toggle(context, Settings.DYNAMIC_COLORS, L10n.t("Dynamic colors"), DynamicColors.supported()

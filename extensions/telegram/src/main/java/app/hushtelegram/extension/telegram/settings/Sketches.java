@@ -112,6 +112,7 @@ final class Sketches {
         put(sketches, Settings.AMOLED_BLACK, Sketches::amoledBlack);
         put(sketches, Settings.DYNAMIC_COLORS, Sketches::dynamicColors);
         put(sketches, Settings.LIST_BACKGROUND, Sketches::listBackground);
+        put(sketches, Settings.IGNORE_CHAT_WALLPAPERS, Sketches::chatWallpaper);
         put(sketches, Settings.HIDE_CHANNEL_MUTE, Sketches::channelMute);
         put(sketches, Settings.HIDE_CHANNEL_SHARE, Sketches::channelShare);
         put(sketches, Settings.USE_SYSTEM_FONT, Sketches::systemFont);
@@ -865,6 +866,21 @@ final class Sketches {
         }
         listTop(p);
         chats(p, 0.11f, 7);
+    }
+
+    /** A chat over the wallpaper the other person picked, a moon and two hills, or over your own plain one. */
+    private static void chatWallpaper(PicturePair.Pen p, boolean on) {
+        if (!on) {
+            int accent = p.palette.changed;
+            p.dot(0.78f, 0.24f, 0.09f, accent);
+            p.box(0, 0.66f, 0.6f, 0.34f, 0.3f, accent);
+            p.box(0.42f, 0.74f, 0.58f, 0.26f, 0.3f, accent);
+        }
+        chatTop(p);
+        bubble(p, 0.14f, 0.56f, 2, false, p.palette.quiet);
+        bubble(p, 0.36f, 0.5f, 1, true, p.palette.quiet);
+        bubble(p, 0.5f, 0.6f, 2, false, p.palette.quiet);
+        composer(p);
     }
 
     /** The chat list with an emoji status after some names, or the Premium star in its place. */

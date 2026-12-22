@@ -330,6 +330,10 @@ public class Settings extends BaseSettings {
     public static final IntegerSetting LIST_BACKGROUND_DIM =
             new IntegerSetting("hushtelegram_list_background_dim", 40).withRange(0, 90);
 
+    /** Chats draw your own wallpaper where the other person, or an admin of a group or channel, picked another one. */
+    public static final BooleanSetting IGNORE_CHAT_WALLPAPERS =
+            new BooleanSetting("hushtelegram_ignore_chat_wallpapers", FALSE);
+
     /** No translate bar at the top of a chat in another language unless the chat is being translated. */
     public static final BooleanSetting HIDE_TRANSLATE_BAR =
             new BooleanSetting("hushtelegram_hide_translate_bar", FALSE);

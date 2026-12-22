@@ -3083,3 +3083,9 @@ Send without sound	Invia senza suono
 Everything you send arrives without a sound for the other person, as if you'd picked Send without sound each time. In a channel you post in, the bell in the message box still decides, and starts out silent.	Tutto ciò che invii arriva all'altra persona senza suono, come se scegliessi ogni volta Invia senza suono. In un canale in cui pubblichi decide ancora la campanella nella casella di messaggio, che all'inizio è silenziosa.
 # context: names a part of the patch in a list of what this build has or is missing
 sending everything without a sound	l'invio di tutto senza suono
+# context: a switch on the Look and feel page, about chat wallpapers
+Ignore wallpapers others set	Ignora gli sfondi scelti da altri
+# context: under Ignore wallpapers others set
+A wallpaper the other person picked for your chat, or one an admin set for a group or channel, doesn't show. Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.	Lo sfondo che l'altra persona ha scelto per la vostra chat, o quello che un amministratore ha impostato per un gruppo o un canale, non viene mostrato. Al suo posto vedi il tuo sfondo, e per gli altri non cambia nulla. Vale per le chat che apri dopo averlo attivato.
+# context: names a part of the patch in a list of what this build has or is missing
+ignoring wallpapers others set	ignorare gli sfondi scelti da altri

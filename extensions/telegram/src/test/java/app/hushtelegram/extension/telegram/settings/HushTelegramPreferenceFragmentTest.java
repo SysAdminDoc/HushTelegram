@@ -665,6 +665,11 @@ public class HushTelegramPreferenceFragmentTest {
             // background row (theBackgroundPictureRowPicksDimsAndRemovesThePicture reads them on 13).
             assertNull(page.findPreference(Settings.LIST_BACKGROUND.key));
             assertNull(page.findPreference(HushTelegramPreferenceFragment.LIST_BACKGROUND_ROW));
+            assertEquals("Ignore wallpapers others set", String.valueOf(page.findPreference(Settings.IGNORE_CHAT_WALLPAPERS.key).getTitle()));
+            assertEquals("A wallpaper the other person picked for your chat, or one an admin set for a group or channel, doesn't "
+                    + "show. Your own wallpaper shows instead, and nothing changes for them. Applies to chats you open after turning it on.",
+                    String.valueOf(page.findPreference(Settings.IGNORE_CHAT_WALLPAPERS.key).getSummary()));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.IGNORE_CHAT_WALLPAPERS.key)).isChecked());
             assertEquals("Hide translate bar", String.valueOf(page.findPreference(Settings.HIDE_TRANSLATE_BAR.key).getTitle()));
             assertEquals("Chats in another language stop showing the translate bar at the top. Translate moves to the "
                     + "chat's menu, and a chat you're translating keeps its bar.",
@@ -5034,6 +5039,21 @@ public class HushTelegramPreferenceFragmentTest {
             assertNotNull(page.findPreference(Settings.RECORD_VOICE_ONLY.key));
             assertNotNull(page.findPreference(Settings.RECORD_ROUND_ONLY.key));
             assertNotNull(page.findPreference(Settings.SEND_SILENTLY.key));
+        }
+    }
+
+    @Test
+    public void theWallpaperSwitchShowsOnlyWhenItsHookWasPatchedIn() {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.AMOLED_BLACK);
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNotNull(page.findPreference(Settings.AMOLED_BLACK.key));
+            assertNull(page.findPreference(Settings.IGNORE_CHAT_WALLPAPERS.key));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CHAT_WALLPAPERS);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNotNull(pageOf(controller).findPreference(Settings.IGNORE_CHAT_WALLPAPERS.key));
         }
     }
 

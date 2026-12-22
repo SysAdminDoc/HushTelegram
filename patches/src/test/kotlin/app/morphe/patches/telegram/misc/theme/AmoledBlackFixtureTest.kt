@@ -65,7 +65,8 @@ class AmoledBlackFixtureTest {
             val oldWallpaper = ImmutableMethod.of(site.wallpaper)
             val lists = context.resolveListBackground(site.method)
             val fade = context.resolveBarFade()
-            val hooked = setOf(reader, wallpaper, key(lists.refresh), key(lists.colors), key(lists.holders), key(fade.draw))
+            val hooked = setOf(reader, wallpaper, key(lists.refresh), key(lists.colors), key(lists.holders), key(fade.draw),
+                key(context.resolveChatWallpapers().method))
             val untouched = hostState(build, context, hooked)
             assertEquals(emptyList<String>(), PatchLogCapture.warnings { amoledBlackPatch.execute(context) })
 
@@ -238,7 +239,7 @@ class AmoledBlackFixtureTest {
             assertTrue("$name: holders are fields of the layout", lists.pages.all { it.definingClass == ACTION_BAR_LAYOUT })
             assertEquals(key(lists.rebuild), stub("rebuild").single { it.opcode == Opcode.INVOKE_VIRTUAL }.controlRef())
             assertTrue("$name: the rebuild clears each screen", lists.rebuild.controlBody().any { it.call()?.name == "clearViews" })
-            for (flag in listOf("amoledBlack", "listBackground")) {
+            for (flag in listOf("amoledBlack", "listBackground", "ignoreChatWallpapers")) {
                 val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == flag }.controlBody()
                 assertEquals("$name: $flag", 1L, (status.first() as WideLiteralInstruction).wideLiteral)
             }
@@ -476,7 +477,8 @@ class AmoledBlackFixtureTest {
 
     /**
      * Every class with a method that parses theme text, the owner of each String-to-int lookup the
-     * reader calls, the page layout with the classes its holder setup makes, and the bar fade.
+     * reader calls, the page layout with the classes its holder setup makes, the bar fade and the
+     * class that says which wallpaper a chat has.
      */
     private fun loadHosts(build: File): List<ClassDef> {
         fun Instruction.fadeStep() = opcode == Opcode.DIV_INT_LIT16 && (this as WideLiteralInstruction).wideLiteral == 285L
@@ -489,10 +491,11 @@ class AmoledBlackFixtureTest {
             .mapNotNull { it.call() }.filter { it.origReturnType == "I" && it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/lang/String;") }
             .map { it.definingClass }.filter { it.inTelegramPackage("Lorg/telegram/") }.toSet()
         val layout = FixtureDex.classes(build, setOf(ACTION_BAR_LAYOUT)).values
+        val wallpapers = FixtureDex.classes(build, setOf(THEME_CONTROLLER)).values
         val holders = layout.flatMap { it.methods }.filter { it.name == "setFragmentStack" }.flatMap { it.controlBody() }
             .filter { it.opcode == Opcode.NEW_INSTANCE }.map { (it as ReferenceInstruction).reference.toString() }
             .filter { it.inTelegramPackage("Lorg/telegram/") }.toSet()
-        return (parsers + FixtureDex.classes(build, lookups).values + layout + FixtureDex.classes(build, holders).values + fades)
+        return (parsers + FixtureDex.classes(build, lookups).values + layout + FixtureDex.classes(build, holders).values + fades + wallpapers)
             .associateBy { it.type }.values.map(ImmutableClassDef::of)
     }
 
