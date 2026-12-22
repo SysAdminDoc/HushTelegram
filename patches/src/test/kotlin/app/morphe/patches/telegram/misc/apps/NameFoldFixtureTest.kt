@@ -109,15 +109,14 @@ class NameFoldFixtureTest {
         }
     }
 
-    /** smali drops an instruction it can't build and only logs it; the rehearsal counts what went in. */
+    /** The patcher refuses an instruction it can't build; the rehearsal turns that into a reason. */
     @Test fun `a fold that can't reach its register is caught by the rehearsal`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = PatchContexts.of(ExtensionDex.classes() + nameFoldHosts(build))
             val method = padded(context.full(), 256)
             val stock = method.body().map(::operands)
             val failed = assertThrows(build.name, Exception::class.java) { NameFoldPlan(method, null).rehearse() }
-            // The count catches it, not a register guard or anything else on the way.
-            assertTrue("${build.name}: ${failed.message}", failed.message.orEmpty().contains("didn't compile whole"))
+            assertTrue("${build.name}: ${failed.message}", failed.message.orEmpty().startsWith("the name fold doesn't compile"))
             assertEquals("${build.name}: the rehearsal works on a copy", stock, method.body().map(::operands))
         }
     }

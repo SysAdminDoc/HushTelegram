@@ -249,7 +249,7 @@ class NewChatsBlockFixtureTest {
         }
     }
 
-    /** smali drops an instruction it can't build and only logs it; the rehearsal counts what went in. */
+    /** The patcher refuses an instruction it can't build; the rehearsal turns that into a reason. */
     @Test fun `a check that loses an instruction is caught by the rehearsal and the screen stays stock`() {
         for (build in Fixtures.declaredBuilds()) {
             val context = contextFor(build)
@@ -258,7 +258,7 @@ class NewChatsBlockFixtureTest {
             val site = NewChatOpenSite(topics, 0, 2) { "const/4 v0, 0x0\nconst/4 v16, 0x0" }
             val failed = site.rehearse()
             assertNotNull(build.name, failed)
-            assertTrue("${build.name}: $failed", failed!!.contains("doesn't compile") && failed.contains("didn't compile whole"))
+            assertTrue("${build.name}: $failed", failed!!.contains("doesn't compile"))
             assertEquals("${build.name}: the rehearsal works on a copy", stock, topics.operations())
         }
     }

@@ -183,7 +183,7 @@ private fun BytecodePatchContext.callAudioTap(engine: CallAudioEngine): CallAudi
     try {
         MutableMethod(ImmutableMethod.of(recordMethod)).addInstructions(recordIndex, tap.recordCode)
         MutableMethod(ImmutableMethod.of(playMethod)).addInstructions(playIndex, tap.playCode)
-    } catch (refused: RuntimeException) {
+    } catch (refused: Exception) {
         missingCallAudio("the ${engine.label} engine's taps don't assemble: ${refused.message}")
     }
     return tap
@@ -216,7 +216,7 @@ private fun BytecodePatchContext.recordHelper(engine: CallAudioEngine): MutableM
                 return-void
             """,
         )
-    } catch (refused: RuntimeException) {
+    } catch (refused: Exception) {
         missingCallAudio("the ${engine.label} engine's recorder helper doesn't assemble: ${refused.message}")
     }
     // ART verifies the whole class when it loads, and a refused helper would take WebRTC's recorder down with it.

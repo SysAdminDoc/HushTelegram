@@ -97,7 +97,7 @@ internal class VideoFilesPlan(val entries: List<VideoFilesEntry>, val swaps: Lis
             val target = into(entry.method)
             val before = target.realInstructions()
             target.addInstructionsAtControlFlowLabel(0, entry.code, ExternalLabel(VF_LABEL, target.getInstruction(0)))
-            // smali drops an instruction it can't build and only logs it.
+            // A patcher before 2.9 drops an instruction it can't build and only logs it.
             videoFilesFit(target.realInstructions() - before == VIDEO_FILES_ENTRY_SIZE, "the video file hooks didn't compile whole")
         }
     }
