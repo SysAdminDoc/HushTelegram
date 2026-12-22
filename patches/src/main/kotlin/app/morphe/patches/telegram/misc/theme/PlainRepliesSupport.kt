@@ -124,8 +124,11 @@ internal fun BytecodePatchContext.resolvePlainReplies(): PlainRepliesSite {
 
     val asks = body.indices.filter { i ->
         body[i].opcode == Opcode.IF_EQZ && picked(i + 1) != null && holds(i, body[i].namedRegisters()[0], "I") &&
-            // Both answers start with the color Telegram's color page is trying out.
-            flow.normal[i].filter { it != i + 1 }.singleOrNull()?.let { picked(it)?.controlField() == picked(i + 1)?.controlField() } == true
+            // Both answers start with the color Telegram's color page is trying out. A reply's asks for the kind of line once more first.
+            flow.normal[i].filter { it != i + 1 }.singleOrNull()?.let { reply ->
+                val again = body[reply].opcode == Opcode.IF_NEZ && body[reply].namedRegisters() == body[i].namedRegisters()
+                picked(if (again) reply + 1 else reply)?.controlField() == picked(i + 1)?.controlField()
+            } == true
     }
     val at = asks.singleOrNull() ?: throw PatchException("a reply's color lookup asks which kind of line it is another way (${asks.size})")
     val color = picked(at + 1)!!
