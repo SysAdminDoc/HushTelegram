@@ -15,6 +15,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.telegram.misc.extension.EXTENSION_PACKAGE
+import app.morphe.patches.telegram.misc.extension.enableCapability
 import app.morphe.patches.telegram.misc.extension.enableStatus
 import app.morphe.patches.telegram.misc.extension.liveAcrossInjection
 import app.morphe.patches.telegram.misc.extension.localRegisterCount
@@ -165,7 +166,7 @@ val hideBlockedInGroupsPatch = bytecodePatch(
         insertReplyCheck(reply.method, reply)
         // The ignore list's own places, each one left out with a warning where this build doesn't fit it.
         applyIgnoreListPlaces()
-        applyHiddenReplies()
+        if (applyHiddenReplies()) enableCapability("hiddenReplies")
         applyListedMessages(sites.first().first.definingClass)
         applyQuotedText()
         enableStatus("hideBlockedInGroups")

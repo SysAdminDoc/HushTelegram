@@ -8,7 +8,6 @@ import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.telegram.misc.extension.EXTENSION_PACKAGE
-import app.morphe.patches.telegram.misc.extension.enableCapability
 import app.morphe.patches.telegram.misc.extension.freeLocalsAt
 import app.morphe.patches.telegram.misc.extension.localRegisterCount
 import app.morphe.patches.telegram.misc.extension.patchLog
@@ -92,8 +91,8 @@ internal class PinnedTaps(val method: MutableMethod, val taps: List<PinnedTap>, 
 /** Where the chat's onBackPressed has nothing of its own left to close, in front of [at], with this in [chat] and its argument in [invoked]. */
 internal class PinnedBack(val method: MutableMethod, val at: Int, val chat: Int, val invoked: Int)
 
-/** Puts the switch in, or warns and leaves the patch as it is where this build doesn't fit it. */
-internal fun BytecodePatchContext.applyPinnedReturn(chat: String, group: FieldReference) {
+/** Puts the switch in, or warns and leaves the patch as it is where this build doesn't fit it. Answers whether it went in. */
+internal fun BytecodePatchContext.applyPinnedReturn(chat: String, group: FieldReference): Boolean {
     try {
         val scroll = resolvePinnedScroll(chat)
         val taps = resolvePinnedTaps(chat, scroll)
@@ -104,9 +103,10 @@ internal fun BytecodePatchContext.applyPinnedReturn(chat: String, group: FieldRe
         writePinnedStubs(chat, group, scroll, taps.id, install = true)
         insertPinnedTaps(taps.method, taps)
         insertPinnedBack(back.method, back)
-        enableCapability("pinnedReturn")
+        return true
     } catch (unfit: PatchException) {
         patchLog.warning("Disable pull to next channel: ${unfit.message}. The patch goes on without Back from a pinned message.")
+        return false
     }
 }
 

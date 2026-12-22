@@ -9,7 +9,6 @@ import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.telegram.misc.extension.EXTENSION_PACKAGE
-import app.morphe.patches.telegram.misc.extension.enableCapability
 import app.morphe.patches.telegram.misc.extension.patchLog
 import app.morphe.patches.telegram.misc.extension.requireParameterIntact
 import app.morphe.patches.telegram.misc.extension.requireStatusMethod
@@ -46,26 +45,27 @@ private val STATIC_CALLS = setOf(Opcode.INVOKE_STATIC, Opcode.INVOKE_STATIC_RANG
 
 /**
  * The options that change how kept messages look and which ones are kept. Each stands on its own: a
- * build where one of them can't go in does without it, and the page leaves its row out.
+ * build where one of them can't go in does without it, and the page leaves its row out. Answers the
+ * flags of the ones that went in.
  *
  * @param layout the bubble's layout
  * @param format where the bubble's time text is put together
  */
-internal fun BytecodePatchContext.applyKeptLook(layout: Method, format: MutableMethod) {
-    option("editedMark", "your own word for edited") { applyEditedMark(format) }
-    option("fadeKept", "Fade deleted messages") { applyFade(layout) }
-    option("keepDeletedSkipBots", "Leave out messages from bots") { requireSenders() }
-}
+internal fun BytecodePatchContext.applyKeptLook(layout: Method, format: MutableMethod): Set<String> = listOf(
+    option("editedMark", "your own word for edited") { applyEditedMark(format) },
+    option("fadeKept", "Fade deleted messages") { applyFade(layout) },
+    option("keepDeletedSkipBots", "Leave out messages from bots") { requireSenders() },
+).filterNotNull().toSet()
 
-private fun BytecodePatchContext.option(status: String, name: String, apply: () -> Unit) {
+private fun BytecodePatchContext.option(status: String, name: String, apply: () -> Unit): String? {
     requireStatusMethod(status)
     try {
         apply()
     } catch (missing: PatchException) {
         patchLog.warning("$PATCH: ${missing.message}. The patch goes on without $name.")
-        return
+        return null
     }
-    enableCapability(status)
+    return status
 }
 
 /** The answer of the call that reads Telegram's word goes to the extension, and its answer takes the word's place. */

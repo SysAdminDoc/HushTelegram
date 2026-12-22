@@ -13,6 +13,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.telegram.misc.extension.EXTENSION_PACKAGE
+import app.morphe.patches.telegram.misc.extension.enableCapability
 import app.morphe.patches.telegram.misc.extension.enableStatus
 import app.morphe.patches.telegram.misc.extension.freeLocalsAt
 import app.morphe.patches.telegram.misc.extension.requireStatusMethod
@@ -78,7 +79,7 @@ val disableChannelPullPatch = bytecodePatch(
         sites.insert(sites.scroll, sites.touch)
         enableStatus("disableChannelPull")
         // A switch of its own that a build may not fit, which leaves the pulls alone.
-        applyPinnedReturn(sites.chat.definingClass, sites.chat)
+        if (applyPinnedReturn(sites.chat.definingClass, sites.chat)) enableCapability("pinnedReturn")
     }
 }
 
