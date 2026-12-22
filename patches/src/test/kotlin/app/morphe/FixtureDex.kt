@@ -52,6 +52,13 @@ internal inline fun <K : Any> KeptClasses<K, ClassDef>.hostsOf(key: K, read: () 
     }
 
 /**
+ * A short stand-in for what a test read off a method, the same for the same instructions. Every
+ * instruction of every host class, kept as lists before and after a patch, ran past the heap.
+ */
+internal fun stateDigest(state: List<Any?>): String =
+    MessageDigest.getInstance("SHA-256").digest(state.toString().toByteArray()).joinToString("") { "%02x".format(it) }
+
+/**
  * Reads the classes a fixture test needs out of a Telegram build, one dex at a time, so no APK lands
  * on disk and no more than one dex is held at once. A build is an .apkm or .xapk, whose base APK is
  * read from inside it, or a merged .apk. What it hands back are immutable copies, which keep none
