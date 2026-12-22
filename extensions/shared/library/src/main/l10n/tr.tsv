@@ -289,6 +289,21 @@ A message you start but don't send stays on this phone and stops syncing to your
 Keep searches on this phone	Aramaları bu telefonda tut
 # context: Summary under that switch. Chats, Channels, Apps and Posts are tabs in Telegram's search, and the media tabs are Media, Links, Files, Music and Voice, so use Telegram's own words for those tabs in your language. Public accounts means people, bots and channels found by username.
 What you type in the main search isn't sent to Telegram, except in the Posts tab. The Chats tab finds your chats and contacts on this phone, plus recent searches, but not messages or public accounts. Channels, Apps, the media tabs and chat or date filters don't search for typed text. Search inside a chat still goes to Telegram.	Ana aramaya yazdıklarınız, Yayınlar sekmesi dışında Telegram'a gönderilmez. Sohbetler sekmesi bu telefondaki sohbetlerinizi ve kişilerinizi, ayrıca son aramaları bulur ama mesajları ve herkese açık hesapları bulmaz. Kanallar, Uygulamalar, medya sekmeleri ve sohbet ya da tarih filtreleri yazdığınız metni aramaz. Sohbet içindeki arama yine Telegram'a gider.
+# context: a switch (#139). Operators are words like from:@name typed in the search bar; regex is a regular expression
+Search operators and regex	Arama işleçleri ve regex
+search operators	arama işleçleri
+# context: the summary of that switch, in three parts. from:, type:, ext:, after:, before: and the kinds after type: are typed as they are in every language; keep them in English. Regex and Match case are the two buttons below
+Message search takes from:@name, type:photo (or video, voice, round, music, gif, sticker, file, link, forwarded), ext:pdf, after:2026-01-31, before:2026-02-28, -word and "exact phrase". Search bars get a Regex and a Match case button.	Mesaj araması from:@ad, type:photo (ya da video, voice, round, music, gif, sticker, file, link, forwarded), ext:pdf, after:2026-01-31, before:2026-02-28, -kelime ve "tam ifade" kabul eder. Arama çubuklarına Regex ve Büyük/küçük harf düğmeleri gelir.
+Telegram's server handles the words, the dates, one type and, inside a chat, the sender. This phone checks the rest on the results as they load, in file names and link addresses too. Regex and searches without a word also look through messages saved on this phone.	Kelimelere, tarihlere, tek bir türe ve sohbet içinde gönderene Telegram'ın sunucusu bakar. Kalanını bu telefon, sonuçlar yüklendikçe denetler; dosya adları ve bağlantı adresleri de buna dahildir. Regex ve kelimesiz aramalar bu telefonda kayıtlı mesajlara da bakar.
+While Keep searches on this phone is on, the main search still finds no messages.	Aramaları bu telefonda tut açıkken ana arama yine mesaj bulmaz.
+# context: a small button in the search bar, read by a screen reader; it shows .*
+Regex	Regex
+# context: a small button in the search bar, read by a screen reader; it shows Aa. On, capital and small letters have to match
+Match case	Büyük/küçük harf
+# context: a toast about a regular expression typed in the search bar; two lines of 28 characters
+That pattern can't be read. Check its brackets.	Bu desen okunamıyor. Ayraçlarını kontrol et.
+# context: the same, for one that would hold up the phone
+That pattern is too slow to use. Try a simpler one.	Bu desen çok yavaş. Daha basitini dene.
 # context: Extra line under Telegram's "No results" message in the Chats tab of search, shown while Keep searches on this phone is on. It explains why nothing from Telegram's server turned up.
 Only chats and contacts on this phone were searched.	Yalnızca bu telefondaki sohbetler ve kişiler arandı.
 Draft link previews	Taslaklarda bağlantı önizlemeleri

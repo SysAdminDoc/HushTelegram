@@ -289,6 +289,21 @@ A message you start but don't send stays on this phone and stops syncing to your
 Keep searches on this phone	搜索只在本机进行
 # context: Summary under that switch. Chats, Channels, Apps and Posts are tabs in Telegram's search, and the media tabs are Media, Links, Files, Music and Voice, so use Telegram's own words for those tabs in your language. Public accounts means people, bots and channels found by username.
 What you type in the main search isn't sent to Telegram, except in the Posts tab. The Chats tab finds your chats and contacts on this phone, plus recent searches, but not messages or public accounts. Channels, Apps, the media tabs and chat or date filters don't search for typed text. Search inside a chat still goes to Telegram.	你在主搜索中输入的内容不会发送给 Telegram，“帖子”标签页除外。“聊天”标签页会查找这部手机上的聊天和联系人以及最近的搜索，但不会查找消息或公开账号。“频道”、“应用”、各个媒体标签页以及聊天或日期筛选不会搜索你输入的文字。在聊天内搜索仍会发送给 Telegram.
+# context: a switch (#139). Operators are words like from:@name typed in the search bar; regex is a regular expression
+Search operators and regex	搜索运算符和正则表达式
+search operators	搜索运算符
+# context: the summary of that switch, in three parts. from:, type:, ext:, after:, before: and the kinds after type: are typed as they are in every language; keep them in English. Regex and Match case are the two buttons below
+Message search takes from:@name, type:photo (or video, voice, round, music, gif, sticker, file, link, forwarded), ext:pdf, after:2026-01-31, before:2026-02-28, -word and "exact phrase". Search bars get a Regex and a Match case button.	消息搜索支持 from:@用户名、type:photo（或 video、voice、round、music、gif、sticker、file、link、forwarded）、ext:pdf、after:2026-01-31、before:2026-02-28、-词语 和 "完整短语"。搜索栏会多出“正则表达式”和“区分大小写”两个按钮.
+Telegram's server handles the words, the dates, one type and, inside a chat, the sender. This phone checks the rest on the results as they load, in file names and link addresses too. Regex and searches without a word also look through messages saved on this phone.	词语、日期、一种类型以及聊天内的发送者由 Telegram 服务器查找。其余条件由这部手机在结果加载时检查，文件名和链接地址也包括在内。正则表达式和不带词语的搜索还会查看保存在这部手机上的消息.
+While Keep searches on this phone is on, the main search still finds no messages.	“搜索只在本机进行”打开时，主搜索仍然找不到消息.
+# context: a small button in the search bar, read by a screen reader; it shows .*
+Regex	正则表达式
+# context: a small button in the search bar, read by a screen reader; it shows Aa. On, capital and small letters have to match
+Match case	区分大小写
+# context: a toast about a regular expression typed in the search bar; two lines of 28 characters
+That pattern can't be read. Check its brackets.	无法识别该表达式。请检查括号.
+# context: the same, for one that would hold up the phone
+That pattern is too slow to use. Try a simpler one.	该表达式太慢。请换个简单些的.
 # context: Extra line under Telegram's "No results" message in the Chats tab of search, shown while Keep searches on this phone is on. It explains why nothing from Telegram's server turned up.
 Only chats and contacts on this phone were searched.	只搜索了这部手机上的聊天和联系人.
 Draft link previews	草稿链接预览

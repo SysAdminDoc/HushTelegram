@@ -2370,6 +2370,17 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                     + "messages or public accounts. Channels, Apps, the media tabs and chat or date filters "
                                     + "don't search for typed text. Search inside a chat still goes to Telegram.")));
                 }
+                if (PatchFamily.Capability.ADVANCED_SEARCH.installed()) {
+                    privacy.addPreference(toggle(context, Settings.ADVANCED_SEARCH, L10n.t("Search operators and regex"),
+                            L10n.t("Message search takes from:@name, type:photo (or video, voice, round, music, gif, sticker, "
+                                    + "file, link, forwarded), ext:pdf, after:2026-01-31, before:2026-02-28, -word and "
+                                    + "\"exact phrase\". Search bars get a Regex and a Match case button.") + "\n\n"
+                            + L10n.t("Telegram's server handles the words, the dates, one type and, inside a chat, the "
+                                    + "sender. This phone checks the rest on the results as they load, in file names and "
+                                    + "link addresses too. Regex and searches without a word also look through messages "
+                                    + "saved on this phone.") + "\n\n"
+                            + L10n.t("While Keep searches on this phone is on, the main search still finds no messages.")));
+                }
                 if (PatchFamily.Capability.LINK_PREVIEW_RULES.installed()) {
                     privacy.addPreference(toggle(context, Settings.LINK_PREVIEW_RULES, L10n.t("Fix link previews"),
                             L10n.t("When you send a link to a site in your rules, its preview comes from the other site "

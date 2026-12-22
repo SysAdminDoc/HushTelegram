@@ -80,6 +80,7 @@ final class Sketches {
         put(sketches, Settings.ALWAYS_SHOW_DOWNLOADS_BUTTON, Sketches::alwaysDownloads);
         put(sketches, Settings.CHAT_LIST_AVATAR, Sketches::avatarSize);
         put(sketches, Settings.KEEP_SEARCH_FIELD, Sketches::keepSearchField);
+        put(sketches, Settings.ADVANCED_SEARCH, Sketches::searchOperators);
         // Conversations
         put(sketches, Settings.BOT_TOPICS, Sketches::botTopics);
         put(sketches, Settings.HIDE_GREETING_STICKERS, Sketches::greetingSticker);
@@ -1044,6 +1045,20 @@ final class Sketches {
             y = 0.2f;
         }
         chats(p, y, on ? 6 : 7);
+    }
+
+    /** A chat's search bar with what was typed, and two small buttons at its end while the switch is on. */
+    private static void searchOperators(PicturePair.Pen p, boolean on) {
+        int quiet = p.palette.quiet;
+        p.box(0, 0, 1, 0.1f, 0, p.palette.quieter);
+        p.text(0.06f, 0.045f, 0.06f, quiet);
+        p.text(0.18f, 0.045f, 0.34f, quiet);
+        if (on) {
+            p.box(0.62f, 0.03f, 0.12f, 0.04f, 0.02f, p.palette.changed);
+            p.box(0.77f, 0.03f, 0.12f, 0.04f, 0.02f, p.palette.changed);
+        }
+        for (int i = 0; i < 4; i++) bubble(p, 0.16f + i * 0.17f, 0.6f, 3, i % 2 == 1, quiet);
+        composer(p);
     }
 
     /** Messages with a row of reactions under each. */

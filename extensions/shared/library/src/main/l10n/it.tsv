@@ -289,6 +289,21 @@ A message you start but don't send stays on this phone and stops syncing to your
 Keep searches on this phone	Mantieni le ricerche su questo telefono
 # context: Summary under that switch. Chats, Channels, Apps and Posts are tabs in Telegram's search, and the media tabs are Media, Links, Files, Music and Voice, so use Telegram's own words for those tabs in your language. Public accounts means people, bots and channels found by username.
 What you type in the main search isn't sent to Telegram, except in the Posts tab. The Chats tab finds your chats and contacts on this phone, plus recent searches, but not messages or public accounts. Channels, Apps, the media tabs and chat or date filters don't search for typed text. Search inside a chat still goes to Telegram.	Ciò che digiti nella ricerca principale non viene inviato a Telegram, tranne nella scheda Post. La scheda Chat trova le tue chat e i tuoi contatti su questo telefono, oltre alle ricerche recenti, ma non i messaggi o gli account pubblici. Canali, App, le schede Media, Link, File, Musica e Voce e i filtri per chat o data non cercano il testo digitato. La ricerca all'interno di una chat va comunque a Telegram.
+# context: a switch (#139). Operators are words like from:@name typed in the search bar; regex is a regular expression
+Search operators and regex	Operatori di ricerca e regex
+search operators	gli operatori di ricerca
+# context: the summary of that switch, in three parts. from:, type:, ext:, after:, before: and the kinds after type: are typed as they are in every language; keep them in English. Regex and Match case are the two buttons below
+Message search takes from:@name, type:photo (or video, voice, round, music, gif, sticker, file, link, forwarded), ext:pdf, after:2026-01-31, before:2026-02-28, -word and "exact phrase". Search bars get a Regex and a Match case button.	La ricerca dei messaggi accetta from:@nome, type:photo (o video, voice, round, music, gif, sticker, file, link, forwarded), ext:pdf, after:2026-01-31, before:2026-02-28, -parola e "frase esatta". Le barre di ricerca ricevono i pulsanti Regex e Maiuscole e minuscole.
+Telegram's server handles the words, the dates, one type and, inside a chat, the sender. This phone checks the rest on the results as they load, in file names and link addresses too. Regex and searches without a word also look through messages saved on this phone.	Il server di Telegram gestisce le parole, le date, un tipo e, dentro una chat, il mittente. Questo telefono controlla il resto sui risultati man mano che si caricano, anche nei nomi dei file e negli indirizzi dei link. Regex e le ricerche senza parole guardano anche i messaggi salvati su questo telefono.
+While Keep searches on this phone is on, the main search still finds no messages.	Finché Mantieni le ricerche su questo telefono è attivo, la ricerca principale continua a non trovare messaggi.
+# context: a small button in the search bar, read by a screen reader; it shows .*
+Regex	Regex
+# context: a small button in the search bar, read by a screen reader; it shows Aa. On, capital and small letters have to match
+Match case	Maiuscole e minuscole
+# context: a toast about a regular expression typed in the search bar; two lines of 28 characters
+That pattern can't be read. Check its brackets.	Espressione non leggibile. Controlla le parentesi.
+# context: the same, for one that would hold up the phone
+That pattern is too slow to use. Try a simpler one.	Espressione troppo lenta. Provane una più semplice.
 # context: Extra line under Telegram's "No results" message in the Chats tab of search, shown while Keep searches on this phone is on. It explains why nothing from Telegram's server turned up.
 Only chats and contacts on this phone were searched.	Sono state cercate solo le chat e i contatti su questo telefono.
 Draft link previews	Anteprime dei link nelle bozze

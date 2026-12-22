@@ -355,6 +355,7 @@ public final class SettingsBackup {
             Settings.DISABLE_DRAFT_PREVIEWS,
             Settings.LOCAL_DRAFTS,
             Settings.LOCAL_SEARCH,
+            Settings.ADVANCED_SEARCH,
             Settings.LINK_PREVIEW_RULES,
             Settings.GALLERY_CAMERA_ON_TAP,
             Settings.OPEN_EXTERNAL_LINKS,

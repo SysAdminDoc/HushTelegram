@@ -569,6 +569,18 @@ public class HushTelegramPreferenceFragmentTest {
             // Search keeps asking Telegram's server until someone turns the switch on.
             assertFalse(Settings.LOCAL_SEARCH.key,
                     ((SwitchPreference) page.findPreference(Settings.LOCAL_SEARCH.key)).isChecked());
+            assertEquals("Search operators and regex", String.valueOf(page.findPreference(Settings.ADVANCED_SEARCH.key).getTitle()));
+            assertEquals("Message search takes from:@name, type:photo (or video, voice, round, music, gif, sticker, file, "
+                    + "link, forwarded), ext:pdf, after:2026-01-31, before:2026-02-28, -word and \"exact phrase\". Search "
+                    + "bars get a Regex and a Match case button.\n\n"
+                    + "Telegram's server handles the words, the dates, one type and, inside a chat, the sender. This phone "
+                    + "checks the rest on the results as they load, in file names and link addresses too. Regex and "
+                    + "searches without a word also look through messages saved on this phone.\n\n"
+                    + "While Keep searches on this phone is on, the main search still finds no messages.",
+                    String.valueOf(page.findPreference(Settings.ADVANCED_SEARCH.key).getSummary()));
+            // The search bars are Telegram's own until someone turns the switch on.
+            assertFalse(Settings.ADVANCED_SEARCH.key,
+                    ((SwitchPreference) page.findPreference(Settings.ADVANCED_SEARCH.key)).isChecked());
             assertEquals("Fix link previews", String.valueOf(page.findPreference(Settings.LINK_PREVIEW_RULES.key).getTitle()));
             assertEquals("When you send a link to a site in your rules, its preview comes from the other site the rule "
                     + "names, like fixupx.com for x.com. Your message keeps the link you typed.",

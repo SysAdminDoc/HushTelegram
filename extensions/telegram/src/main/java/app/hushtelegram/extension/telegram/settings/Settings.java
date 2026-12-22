@@ -1820,6 +1820,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_local_search", FALSE);
 
     /**
+     * Message search takes {@code from:}, {@code type:}, {@code ext:}, {@code after:}, {@code before:},
+     * {@code -word} and quoted phrases, and its bars get a Regex and a Match case button
+     * ({@link app.hushtelegram.extension.telegram.misc.AdvancedSearch}).
+     */
+    public static final BooleanSetting ADVANCED_SEARCH =
+            new BooleanSetting("hushtelegram_advanced_search", FALSE);
+
+    /**
      * A sent message's link preview only: a link one of {@link #LINK_PREVIEW_RULE_LIST}'s rules
      * covers gets its preview from the rule's other site, and the text goes out as typed
      * ({@link app.hushtelegram.extension.telegram.misc.LinkPreviewRules}).
