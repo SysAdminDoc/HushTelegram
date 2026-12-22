@@ -51,10 +51,12 @@ class FreeProxiesFixtureTest {
             .map { if (it.type == PROXY_LIST_SCREEN) screenAs(it) else it }
         // Check all now reaches the screen's view through its base, the fragment every screen extends.
         val base = FixtureDex.classes(build, setOf(kept.single { it.type == PROXY_LIST_SCREEN }.superclass!!)).values
+        // The sign-in screens, and the row Check all now has show its state.
         val screens = FixtureDex.classesWhere(build, { true }) { m ->
             m.controlBody().let { body ->
                 body.any { it.controlString() == "proxy_enabled" } && body.any { it.controlRef() == BLOCKED_COUNTRY } &&
-                    body.any { it.controlRef() == CONNECTION_STATE }
+                    body.any { it.controlRef() == CONNECTION_STATE } ||
+                    m.returnType == "V" && m.parameterTypes.isEmpty() && body.any { it.controlRef() == PROXY_CHECKING }
             }
         }
         return PatchContexts.of(ExtensionDex.classes() +
@@ -151,6 +153,14 @@ class FreeProxiesFixtureTest {
             assertEquals(name, listOf(PROXY_CHECKED_AT), checks.getValue("setCheckedAt"))
             assertEquals("$name: updateRows runs the screen's own row update", listOf("$PROXY_LIST_SCREEN->${check.update.name}(Z)V"),
                 checks.getValue("updateRows"))
+            val row = check.row.substringBefore("->")
+            val rowMethods = context.tgMutableClassDefBy(row).methods
+            assertEquals("$name: refreshRow has a row write its state, which it does itself when it comes on screen",
+                listOf(check.row), checks.getValue("refreshRow"))
+            assertTrue("$name: a row writes it as it's attached", rowMethods.single { it.name == "onAttachedToWindow" }
+                .controlBody().any { it.controlRef() == check.row })
+            assertTrue("$name: and only a row is told to", context.tgMutableClassDefBy(PROXY_CHECK).methods
+                .single { it.name == "refreshRow" }.controlBody().first().let { it.opcode == Opcode.INSTANCE_OF && it.controlRef() == row })
 
             for (flag in listOf("freeProxies", "proxyOrder", "v2rayProxies", "proxyCheckAll")) {
                 assertEquals("$name: $flag", 1L, context.flag(flag))

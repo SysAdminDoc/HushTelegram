@@ -57,6 +57,9 @@ public final class ProxyCheck {
 
         /** Has the screen update its rows, which times every proxy that's due. */
         void update(Object screen);
+
+        /** Has [view] show its proxy's state now, when it's one of the screen's proxy rows. */
+        boolean refresh(View view);
     }
 
     static final Host TELEGRAM = new Host() {
@@ -80,6 +83,10 @@ public final class ProxyCheck {
 
         @Override public void update(Object screen) {
             updateRows(screen);
+        }
+
+        @Override public boolean refresh(View view) {
+            return refreshRow(view);
         }
     };
 
@@ -151,18 +158,45 @@ public final class ProxyCheck {
             if (entry != null) host.checkedAt(entry, due);
         }
         host.update(screen);
+        // The row update starts each check, but a row writes its state only when it comes on screen or its answer lands.
+        int shown = refreshRows(host.viewOf(screen));
+        if (shown == 0) HookStatus.counted(FamilyNames.FREE_PROXIES, "Check all now found no proxy row on screen");
         HookStatus.counted(FamilyNames.FREE_PROXIES, "every proxy checked again");
         return true;
     }
 
-    /** The button, bottom right, above the navigation bar. It dims while proxies are being checked. */
-    static final class CheckAll extends TextView implements ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
+    /** Has every proxy row under [view] show its state now, and says how many there were. */
+    private static int refreshRows(@Nullable View view) {
+        if (view == null) return 0;
+        if (host.refresh(view)) return 1;
+        if (!(view instanceof ViewGroup)) return 0;
+        ViewGroup group = (ViewGroup) view;
+        int shown = 0;
+        for (int i = 0; i < group.getChildCount(); i++) shown += refreshRows(group.getChildAt(i));
+        return shown;
+    }
+
+    // White reads on each of these at 4.5 to 1 or better.
+    private static final int IDLE_LIGHT = 0xFF1F74CC;
+    private static final int IDLE_DARK = 0xFF2F6EA5;
+    private static final int BUSY_LIGHT = 0xFF5B6B7C;
+    private static final int BUSY_DARK = 0xFF4A5A68;
+
+    /** The button, bottom right, above the navigation bar. It turns gray while proxies are being checked. */
+    static final class CheckAll extends TextView implements View.OnAttachStateChangeListener {
         private final Object screen;
+        /**
+         * A listener of its own. TextView is one already, and its onPreDraw scrolls a centered
+         * single-line label into view, so taking that method over leaves the button blank (#163).
+         */
+        private final ViewTreeObserver.OnPreDrawListener follow = () -> {
+            update();
+            return true;
+        };
         private final GradientDrawable shape = new GradientDrawable();
         @Nullable
-        private Boolean dark;
-        @Nullable
         private Boolean busy;
+        private int color;
 
         CheckAll(Context context, Object screen) {
             super(context);
@@ -174,6 +208,7 @@ public final class ProxyCheck {
             setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             setGravity(Gravity.CENTER);
             setSingleLine(true);
+            setTextColor(Color.WHITE);
             setMinHeight(Dim.dp(40));
             setPadding(Dim.dp(18), Dim.dp(10), Dim.dp(18), Dim.dp(10));
             shape.setCornerRadius(Dim.dp(20));
@@ -189,19 +224,14 @@ public final class ProxyCheck {
         }
 
         @Override public void onViewAttachedToWindow(View view) {
-            getViewTreeObserver().addOnPreDrawListener(this);
+            getViewTreeObserver().addOnPreDrawListener(follow);
         }
 
         @Override public void onViewDetachedFromWindow(View view) {
-            getViewTreeObserver().removeOnPreDrawListener(this);
+            getViewTreeObserver().removeOnPreDrawListener(follow);
         }
 
-        @Override public boolean onPreDraw() {
-            update();
-            return true;
-        }
-
-        /** Shown while the switch is on and a proxy is saved; dimmed while one is being checked. */
+        /** Shown while the switch is on and a proxy is saved; gray while one is being checked. */
         void update() {
             try {
                 List<?> entries = host.entries();
@@ -209,17 +239,16 @@ public final class ProxyCheck {
                 int visibility = show ? VISIBLE : GONE;
                 if (getVisibility() != visibility) setVisibility(visibility);
                 if (!show) return;
-                boolean nowDark = Utils.isDarkModeEnabled();
-                if (dark == null || dark != nowDark) {
-                    dark = nowDark;
-                    shape.setColor(nowDark ? 0xFF2F6EA5 : 0xFF3390EC);
-                    setTextColor(Color.WHITE);
-                }
                 boolean nowBusy = running(entries);
                 if (busy == null || busy != nowBusy) {
                     busy = nowBusy;
                     setText(nowBusy ? L10n.t("Checking proxies") : L10n.t("Check all now"));
-                    setAlpha(nowBusy ? 0.6f : 1f);
+                }
+                boolean dark = Utils.isDarkModeEnabled();
+                int now = nowBusy ? (dark ? BUSY_DARK : BUSY_LIGHT) : (dark ? IDLE_DARK : IDLE_LIGHT);
+                if (color != now) {
+                    color = now;
+                    shape.setColor(now);
                 }
                 position();
             } catch (Throwable failure) {
@@ -275,5 +304,10 @@ public final class ProxyCheck {
 
     /** The proxy screen's own row update, which times every proxy that's due and redraws the rows. */
     public static void updateRows(Object screen) {
+    }
+
+    /** Has [view] show its proxy's state now, when it's one of the proxy screen's rows. */
+    public static boolean refreshRow(Object view) {
+        return false;
     }
 }
