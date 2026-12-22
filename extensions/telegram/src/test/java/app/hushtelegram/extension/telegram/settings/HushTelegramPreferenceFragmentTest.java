@@ -61,6 +61,7 @@ import app.hushtelegram.extension.shared.settings.preference.AbstractPreferenceF
 import app.hushtelegram.extension.shared.settings.preference.ImmediateAction;
 import app.hushtelegram.extension.shared.settings.preference.LogBufferManager;
 import app.hushtelegram.extension.telegram.misc.AppPasscodeForTests;
+import app.hushtelegram.extension.telegram.misc.CacheLimit;
 import app.hushtelegram.extension.telegram.misc.CallRecorder;
 import app.hushtelegram.extension.telegram.misc.CustomFont;
 import app.hushtelegram.extension.telegram.misc.HiddenAccounts;
@@ -1049,6 +1050,12 @@ public class HushTelegramPreferenceFragmentTest {
                     + "Telegram's servers keep their own limit, and any past it stay on this phone only, where a refresh "
                     + "can drop them.",
                     String.valueOf(page.findPreference(HushTelegramPreferenceFragment.RECENT_STICKERS_ROW).getSummary()));
+            assertEquals("Cache size limit", String.valueOf(page.findPreference(HushTelegramPreferenceFragment.CACHE_SIZE_ROW).getTitle()));
+            // Telegram's own slider stays in charge of the cache until a size is picked here (#166).
+            assertEquals("Telegram's size. Once Telegram's cache of downloaded media grows past this size, its automatic "
+                    + "cleanup deletes the files used longest ago. While a size is picked here, Telegram's own cache size "
+                    + "slider offers these sizes and shows the pick.",
+                    String.valueOf(page.findPreference(HushTelegramPreferenceFragment.CACHE_SIZE_ROW).getSummary()));
             assertEquals("Ignore mentions in muted chats", String.valueOf(page.findPreference(Settings.IGNORE_MUTED_MENTIONS.key).getTitle()));
             assertEquals("Mentions and replies in groups or channels you've muted no longer notify you. Chats you "
                     + "haven't muted notify as before.",
@@ -1817,6 +1824,59 @@ public class HushTelegramPreferenceFragmentTest {
             assertEquals("the panel size stays Telegram's", Integer.valueOf(72), Settings.STICKER_PANEL_SIZE.savedValue());
         } finally {
             Settings.RECENT_STICKERS.resetToDefault();
+        }
+    }
+
+    /**
+     * Change sticker size brings a Cache size limit row right after Recent stickers to keep when the
+     * cache size limit's hooks went in (#166). A tap lists Telegram's size, 300 MB to 20 GB and No
+     * limit with the saved one checked, and a pick saves it at once and closes the list. A build
+     * whose cache couldn't take the hooks has no row.
+     */
+    @Test
+    public void theCacheSizeRowListsTheSizesAndSavesThePick() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.CHANGE_STICKER_SIZE);
+        PatchFamily.capabilitiesForTests = EnumSet.complementOf(EnumSet.of(PatchFamily.Capability.CACHE_SIZE_LIMIT));
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(HushTelegramPreferenceFragment.CACHE_SIZE_ROW));
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.allOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            List<Preference> rows = new ArrayList<>();
+            collect(pageOf(controller).getPreferenceScreen(), rows);
+            int recent = indexOfKey(rows, HushTelegramPreferenceFragment.RECENT_STICKERS_ROW);
+            Preference cache = rows.get(recent + 1);
+            assertEquals(HushTelegramPreferenceFragment.CACHE_SIZE_ROW, cache.getKey());
+            assertEquals("Look and feel", String.valueOf(cache.getParent().getTitle()));
+            assertFalse("it stores nothing itself", cache.isPersistent());
+
+            assertTrue(cache.getOnPreferenceClickListener().onPreferenceClick(cache));
+            ShadowLooper.idleMainLooper();
+            AlertDialog list = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertTrue(list.isShowing());
+            assertEquals("Cache size limit", String.valueOf(shadowOf(list).getTitle()));
+            ListView choices = list.getListView();
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < choices.getCount(); i++) labels.add(String.valueOf(choices.getAdapter().getItem(i)));
+            assertEquals(Arrays.asList("Telegram's size", "300 MB", "500 MB", "1 GB", "2 GB", "3 GB", "5 GB", "10 GB",
+                    "20 GB", "No limit"), labels);
+            assertEquals("the saved size is checked", 0, choices.getCheckedItemPosition());
+
+            shadowOf(list).clickOnItem(3);
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals(1000, (int) Settings.CACHE_SIZE_LIMIT.savedValue());
+            assertEquals("1 GB. Once Telegram's cache of downloaded media grows past this size, its automatic cleanup "
+                    + "deletes the files used longest ago. While a size is picked here, Telegram's own cache size slider "
+                    + "offers these sizes and shows the pick.", String.valueOf(cache.getSummary()));
+            assertFalse("picking a size leaves the switch alone", Settings.CHANGE_STICKER_SIZE.savedValue());
+
+            // Telegram's slider saves here too, and the row reads the size again on the way back.
+            Settings.CACHE_SIZE_LIMIT.save(CacheLimit.NO_LIMIT);
+            controller.pause().resume();
+            assertTrue(String.valueOf(cache.getSummary()), String.valueOf(cache.getSummary()).startsWith("No limit. "));
+        } finally {
+            Settings.CACHE_SIZE_LIMIT.resetToDefault();
         }
     }
 

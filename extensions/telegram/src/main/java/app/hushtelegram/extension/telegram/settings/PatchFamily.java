@@ -471,6 +471,7 @@ public enum PatchFamily {
         KEEP_STICKER_CACHE(CHANGE_STICKER_SIZE, "keepStickerCache", "sticker files kept through cache cleanup", true),
         STICKER_PANEL_SIZE(CHANGE_STICKER_SIZE, "stickerPanelSize", "sticker size in the sticker panel", true),
         RECENT_STICKERS(CHANGE_STICKER_SIZE, "recentStickers", "how many recent stickers the panel shows", true),
+        CACHE_SIZE_LIMIT(CHANGE_STICKER_SIZE, "cacheSizeLimit", "the cache size limit", true),
         ADMIN_CHATS(HIDE_FOLDER_COUNTERS, "adminChats", "the Administrators filter", true),
         ADMIN_TOOLS(MY_MESSAGES, "adminTools", "admin tools in a chat's menu", true),
         ADMIN_FOLDER(CHAT_TYPE_FOLDERS, "adminFolder", "the Admin folder", true),

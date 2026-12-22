@@ -742,6 +742,14 @@ public class Settings extends BaseSettings {
             new IntegerSetting("hushtelegram_recent_stickers", 20).withRange(20, 200);
 
     /**
+     * The most Telegram's media cache may hold, in Telegram's megabytes, or Integer.MAX_VALUE for no
+     * limit: one of CacheLimit.CHOICES. 0 leaves Telegram's own Storage Usage slider in charge
+     * ({@link app.hushtelegram.extension.telegram.misc.CacheLimit}).
+     */
+    public static final IntegerSetting CACHE_SIZE_LIMIT =
+            new IntegerSetting("hushtelegram_cache_size_limit", 0).withRange(0, Integer.MAX_VALUE);
+
+    /**
      * A mention or a reply to you in a muted group or channel stays as quiet as the rest of the chat.
      */
     public static final BooleanSetting IGNORE_MUTED_MENTIONS =

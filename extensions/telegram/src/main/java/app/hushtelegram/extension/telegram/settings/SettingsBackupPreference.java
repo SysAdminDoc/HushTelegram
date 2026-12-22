@@ -58,6 +58,7 @@ import app.hushtelegram.extension.shared.settings.StringSetting;
 import app.hushtelegram.extension.shared.settings.preference.AbstractPreferenceFragment;
 import app.hushtelegram.extension.shared.settings.preference.LogBufferManager;
 import app.hushtelegram.extension.shared.settings.preference.QuickSetups;
+import app.hushtelegram.extension.telegram.misc.CacheLimit;
 import app.hushtelegram.extension.telegram.misc.ChatListAvatar;
 import app.hushtelegram.extension.telegram.misc.IgnoredUsers;
 import app.hushtelegram.extension.telegram.misc.KeepRemoved;
@@ -558,6 +559,9 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Recent stickers to keep"),
                         HushTelegramPreferenceFragment.recentStickersLabel(Settings.RECENT_STICKERS.savedValue()),
                         HushTelegramPreferenceFragment.recentStickersLabel((Integer) change.getValue())));
+            } else if (change.getKey() == Settings.CACHE_SIZE_LIMIT) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Cache size limit"),
+                        CacheLimit.label(Settings.CACHE_SIZE_LIMIT.savedValue()), CacheLimit.label((Integer) change.getValue())));
             } else if (change.getKey() == Settings.LIST_BACKGROUND_DIM) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Background dim"),
                         HushTelegramPreferenceFragment.percent(Settings.LIST_BACKGROUND_DIM.savedValue()),

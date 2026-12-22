@@ -150,6 +150,7 @@ public class PatchFamilyTest {
         Settings.STICKER_SIZE.resetToDefault();
         Settings.STICKER_PANEL_SIZE.resetToDefault();
         Settings.RECENT_STICKERS.resetToDefault();
+        Settings.CACHE_SIZE_LIMIT.resetToDefault();
         Settings.IGNORE_MUTED_MENTIONS.resetToDefault();
         Settings.HIDE_BLOCKED_IN_GROUPS.resetToDefault();
         Settings.IGNORE_LIST.resetToDefault();
@@ -638,9 +639,15 @@ public class PatchFamilyTest {
         assertEquals(20, (int) Settings.RECENT_STICKERS.defaultValue);
         assertEquals(20, Settings.RECENT_STICKERS.minimum());
         assertEquals(200, Settings.RECENT_STICKERS.maximum());
+        // Cache size limit starts with Telegram's own slider in charge (#166).
+        assertEquals(0, (int) Settings.CACHE_SIZE_LIMIT.defaultValue);
+        assertEquals(0, Settings.CACHE_SIZE_LIMIT.minimum());
+        assertEquals(Integer.MAX_VALUE, Settings.CACHE_SIZE_LIMIT.maximum());
         assertEquals(EnumSet.of(PatchFamily.Capability.KEEP_STICKER_CACHE, PatchFamily.Capability.STICKER_PANEL_SIZE,
-                        PatchFamily.Capability.RECENT_STICKERS),
+                        PatchFamily.Capability.RECENT_STICKERS, PatchFamily.Capability.CACHE_SIZE_LIMIT),
                 family.expectedCapabilities());
+        assertEquals("cacheSizeLimit", PatchFamily.Capability.CACHE_SIZE_LIMIT.statusMethod);
+        assertTrue(PatchFamily.Capability.CACHE_SIZE_LIMIT.rowOnly);
         assertEquals("stickerPanelSize", PatchFamily.Capability.STICKER_PANEL_SIZE.statusMethod);
         assertTrue(PatchFamily.Capability.STICKER_PANEL_SIZE.rowOnly);
         assertEquals("recentStickers", PatchFamily.Capability.RECENT_STICKERS.statusMethod);

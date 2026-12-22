@@ -2767,6 +2767,14 @@ Telegram's %1$s	%1$s wie bei Telegram
 sticker size in the sticker panel	Stickergröße im Sticker-Panel
 # context: Lowercase noun phrase in a status line. It names the part of Change sticker size that sets how many stickers the sticker panel's Recently Used section (key RecentStickers) shows.
 how many recent stickers the panel shows	wie viele kürzlich benutzte Sticker das Panel zeigt
+# context: Look and feel page row title and its dialog's title, under Change sticker size (#166). It picks the most Telegram's cache of downloaded photos, videos and files may hold before Telegram's automatic cleanup deletes the oldest ones. Telegram's own Storage Usage page has a slider for the same thing (key MaxCacheSize).
+Cache size limit	Cache-Größenlimit
+# context: The Cache size limit row's summary. %1$s is the size picked: Telegram's size (the row above the sizes, meaning Telegram's own slider decides), 300 MB to 20 GB, or No limit. The cache size slider is the slider on Telegram's own Storage Usage page (key MaxCacheSize).
+%1$s. Once Telegram's cache of downloaded media grows past this size, its automatic cleanup deletes the files used longest ago. While a size is picked here, Telegram's own cache size slider offers these sizes and shows the pick.	%1$s. Sobald Telegrams Cache mit heruntergeladenen Medien über diese Größe wächst, löscht die automatische Bereinigung die am längsten nicht benutzten Dateien. Solange hier eine Größe gewählt ist, bietet Telegrams eigener Regler für die Cache-Größe diese Größen an und zeigt die Auswahl.
+# context: A choice in the Cache size limit dialog, its summary and Telegram's own cache size slider: the cache may grow as big as it likes. Telegram's slider shows its own word for this (key NoLimit, which some languages apply as the ∞ sign to fit); use a word here.
+No limit	Kein Limit
+# context: Lowercase noun phrase in a status line. It names the part of Change sticker size that sets the most Telegram's media cache may hold (#166).
+the cache size limit	das Cache-Größenlimit
 # context: Switch title under Save downloaded files, shown only in a patched Plus Messenger (#125). It brings back Plus Messenger's own storage folder rows, which Plus's Play build hides.
 Plus's own storage folder settings	Plus-eigene Einstellungen für den Speicherordner
 # context: Summary under that switch. Plus Settings, Use external main folder, Use Telegram data path and Move Files Now are Plus Messenger's own labels, which Plus shows in English only: keep them in English. Shared Media is Telegram's applied label for this language (translations.telegram.org key SharedMedia). Internal storage and Android/data are folder places: translate Internal storage as Android's Files app does, keep Android/data as it is. All files access is Android's name for the special app access page.

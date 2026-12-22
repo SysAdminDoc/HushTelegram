@@ -119,6 +119,7 @@ import app.hushtelegram.extension.telegram.misc.OutsideTranslate;
 import app.hushtelegram.extension.telegram.misc.PickedFilters;
 import app.hushtelegram.extension.telegram.misc.ProxyOrder;
 import app.hushtelegram.extension.telegram.misc.RecentStickers;
+import app.hushtelegram.extension.telegram.misc.CacheLimit;
 import app.hushtelegram.extension.telegram.misc.RecordChats;
 import app.hushtelegram.extension.telegram.misc.VoiceChanger;
 import app.hushtelegram.extension.telegram.misc.SaveDownloads;
@@ -175,6 +176,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String STICKER_PANEL_ROW = "action_sticker_panel_size";
     /** The Recent stickers to keep row's key. The number itself is saved under {@link Settings#RECENT_STICKERS}. */
     static final String RECENT_STICKERS_ROW = "action_recent_stickers";
+    /** The Cache size limit row's key. The size itself is saved under {@link Settings#CACHE_SIZE_LIMIT}. */
+    static final String CACHE_SIZE_ROW = "action_cache_size_limit";
     /** The Avatar size row's key. The size itself is saved under {@link Settings#CHAT_LIST_AVATAR_SIZE}. */
     static final String AVATAR_SIZE_ROW = "action_chat_list_avatar_size";
     /** The Gallery folder row's key. The choice itself is saved under {@link Settings#GALLERY_FOLDER}. */
@@ -349,6 +352,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         // And back from a chat where a sticker or source was hidden.
         Preference picked = findPreference(PICKED_FILTERS_ROW);
         if (picked != null) picked.setSummary(PickedFilters.summary());
+        // And back from Storage Usage, whose cache size slider saves its pick here too.
+        Preference cacheSize = findPreference(CACHE_SIZE_ROW);
+        if (cacheSize != null) cacheSize.setSummary(cacheSizeSummary());
     }
 
     @Override
@@ -455,6 +461,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (panelSize != null) panelSize.setSummary(stickerPanelSummary());
         Preference recentStickers = findPreference(RECENT_STICKERS_ROW);
         if (recentStickers != null) recentStickers.setSummary(recentStickersSummary());
+        Preference cacheSize = findPreference(CACHE_SIZE_ROW);
+        if (cacheSize != null) cacheSize.setSummary(cacheSizeSummary());
         Preference emoji = findPreference(TitleEmojiEditor.KEY);
         if (emoji != null) emoji.setSummary(TitleEmojiEditor.summary(Settings.TITLE_EMOJI.savedValue()));
         Preference ownTitle = findPreference(TitleEmojiEditor.TITLE_KEY);
@@ -1953,6 +1961,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             }
             if (PatchFamily.Capability.STICKER_PANEL_SIZE.installed()) page.addPreference(stickerPanelRow(context));
             if (PatchFamily.Capability.RECENT_STICKERS.installed()) page.addPreference(recentStickersRow(context));
+            if (PatchFamily.Capability.CACHE_SIZE_LIMIT.installed()) page.addPreference(cacheSizeRow(context));
         }
         if (build.contains(PatchFamily.HIDE_CHANNEL_BUTTONS)) {
             on(pages, PatchFamily.HIDE_CHANNEL_BUTTONS).addPreference(toggle(context, Settings.HIDE_CHANNEL_BUTTONS, L10n.t("Hide channel bar buttons"),
@@ -3162,6 +3171,65 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         int choice = RecentStickers.choice(count);
         if (choice == RecentStickers.TELEGRAM) return L10n.f("Telegram's %1$s", String.valueOf(RecentStickers.TELEGRAM));
         return String.valueOf(choice);
+    }
+
+    /**
+     * The most Telegram's media cache may hold (#166): the row says the size picked, and a tap lists
+     * the others.
+     */
+    private Preference cacheSizeRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(CACHE_SIZE_ROW);
+        row.setTitle(L10n.t("Cache size limit"));
+        row.setPersistent(false);
+        row.setSummary(cacheSizeSummary());
+        row.setOnPreferenceClickListener(p -> {
+            showCacheSizes(context, p);
+            return true;
+        });
+        return row;
+    }
+
+    /** The cache sizes, picked the way {@link #showRecentStickerCounts} picks a count. */
+    void showCacheSizes(Context context, Preference row) {
+        if (SettingsLock.refuses()) return;
+        CharSequence[] labels = new CharSequence[CacheLimit.CHOICES.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = CacheLimit.label(CacheLimit.CHOICES[i]);
+        show(new AlertDialog.Builder(context)
+                .setTitle(L10n.t("Cache size limit"))
+                .setSingleChoiceItems(labels, savedCacheSizeChoice(), (dialog, which) -> {
+                    boolean started = save((AlertDialog) dialog,
+                            () -> Settings.CACHE_SIZE_LIMIT.saveCommitted(CacheLimit.CHOICES[which]), landed -> {
+                                if (landed) {
+                                    row.setSummary(cacheSizeSummary());
+                                    dialog.dismiss();
+                                } else {
+                                    checkSavedCacheSize((AlertDialog) dialog);
+                                    Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+                                }
+                            });
+                    if (!started) checkSavedCacheSize((AlertDialog) dialog);
+                })
+                .setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    /** Where the saved size sits among the choices. One that's none of them reads as Telegram's. */
+    static int savedCacheSizeChoice() {
+        int saved = CacheLimit.choice(Settings.CACHE_SIZE_LIMIT.savedValue());
+        for (int i = 0; i < CacheLimit.CHOICES.length; i++) {
+            if (CacheLimit.CHOICES[i] == saved) return i;
+        }
+        return -1;
+    }
+
+    private static void checkSavedCacheSize(AlertDialog dialog) {
+        dialog.getListView().setItemChecked(savedCacheSizeChoice(), true);
+    }
+
+    static String cacheSizeSummary() {
+        return L10n.f("%1$s. Once Telegram's cache of downloaded media grows past this size, its automatic cleanup deletes the "
+                + "files used longest ago. While a size is picked here, Telegram's own cache size slider offers these sizes and "
+                + "shows the pick.", CacheLimit.label(Settings.CACHE_SIZE_LIMIT.savedValue()));
     }
 
     /** The size chat list avatars show at: the row says the one picked, and a tap lists the others. */

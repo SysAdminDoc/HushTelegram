@@ -239,7 +239,7 @@ public class SettingsBackupTest {
         assertEquals(Arrays.asList(Settings.MESSAGE_FILTERS_GROUPS, Settings.MESSAGE_FILTERS_CHANNELS), SettingsBackup.FILTER_LISTS);
         assertEquals(Arrays.asList(Settings.STICKER_SIZE, Settings.RECORD_CALLS_KEEP_DAYS, Settings.CHAT_LIST_AVATAR_SIZE, Settings.LIST_BACKGROUND_DIM,
                 Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE, Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM,
-                Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS), SettingsBackup.NUMBERS);
+                Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS, Settings.CACHE_SIZE_LIMIT), SettingsBackup.NUMBERS);
         assertEquals(Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
                 Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT), SettingsBackup.TEXTS);
@@ -770,11 +770,12 @@ public class SettingsBackupTest {
 
         // A saved state is read back as strictly: a size that isn't a choice is left out, and only the
         // days recordings stay, the avatar size, the background's dim, the days kept messages stay, the
-        // sticker panel's size, the banner's opacity and zoom, the double tap skip and the recent
-        // stickers count come back.
+        // sticker panel's size, the banner's opacity and zoom, the double tap skip, the recent
+        // stickers count and the cache size limit come back.
         Set<Object> others = new HashSet<>(Arrays.asList(Settings.RECORD_CALLS_KEEP_DAYS, Settings.CHAT_LIST_AVATAR_SIZE,
                 Settings.LIST_BACKGROUND_DIM, Settings.KEEP_DELETED_DAYS, Settings.STICKER_PANEL_SIZE,
-                Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM, Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS));
+                Settings.CHAT_LIST_BANNER_OPACITY, Settings.CHAT_LIST_BANNER_ZOOM, Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS,
+                Settings.CACHE_SIZE_LIMIT));
         Bundle state = snapshot.toBundle();
         state.getBundle("numbers").putInt(Settings.STICKER_SIZE.key, 100);
         assertEquals(others, new HashSet<Object>(SettingsBackup.Snapshot.fromBundle(state).numbers.keySet()));
@@ -1737,6 +1738,38 @@ public class SettingsBackupTest {
             assertEquals(100, (int) Settings.RECENT_STICKERS.savedValue());
         } finally {
             Settings.RECENT_STICKERS.resetToDefault();
+        }
+    }
+
+    /**
+     * The cache size limit goes out with the switches, comes back only as one of the sizes its row
+     * offers, and shows in the preview (#166).
+     */
+    @Test
+    public void theCacheSizeLimitRoundTripsAsOneOfItsChoicesAndShowsInThePreview() throws Exception {
+        Settings.CACHE_SIZE_LIMIT.save(3000);
+        String file = SettingsBackup.create();
+        assertEquals(3000, new JSONObject(file).getJSONObject("settings").get(Settings.CACHE_SIZE_LIMIT.key));
+        for (Object bad : new Object[]{1, 3, 299, 301, 1024, 4000, 32000, -300, Integer.MAX_VALUE - 1, 3000.5, "3000", true,
+                JSONObject.NULL}) {
+            JSONObject wrong = new JSONObject(file);
+            wrong.getJSONObject("settings").put(Settings.CACHE_SIZE_LIMIT.key, bad);
+            assertEquals(String.valueOf(bad), SettingsBackup.Reason.VALUE, reasonFor(wrong.toString()));
+        }
+
+        Settings.CACHE_SIZE_LIMIT.resetToDefault();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            deliver(activity, tap(activity, page, IMPORT_ROW), file);
+            AlertDialog preview = shownPreview();
+            assertEquals("Cache size limit: Telegram's size to 3 GB", String.valueOf(shadowOf(preview).getMessage()));
+            preview.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("Settings imported.", ShadowToast.getTextOfLatestToast());
+            assertEquals(3000, (int) Settings.CACHE_SIZE_LIMIT.savedValue());
+        } finally {
+            Settings.CACHE_SIZE_LIMIT.resetToDefault();
         }
     }
 
