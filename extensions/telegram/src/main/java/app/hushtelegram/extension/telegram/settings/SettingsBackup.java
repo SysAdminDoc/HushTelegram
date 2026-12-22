@@ -63,6 +63,7 @@ import app.hushtelegram.extension.telegram.misc.PickedFilters;
 import app.hushtelegram.extension.telegram.misc.ReactionChats;
 import app.hushtelegram.extension.telegram.misc.SaveDownloads;
 import app.hushtelegram.extension.telegram.misc.StorageFolder;
+import app.hushtelegram.extension.telegram.misc.SystemFont;
 import app.hushtelegram.extension.telegram.misc.MessageFilters;
 import app.hushtelegram.extension.telegram.misc.OutsideTranslate;
 import app.hushtelegram.extension.telegram.misc.RecentStickers;
@@ -409,7 +410,7 @@ public final class SettingsBackup {
      * The short texts a file carries as they're saved: the emoji beside the chat list's title, the
      * gallery folder choice, the translation language, the folder icon pack, the name of Telegram's
      * own folder, the kinds What to copy leaves out, which calls Record calls saves, the voice in
-     * calls, the text shown in place of Telegram's name, the link preview rules, the chats kept after you were removed
+     * calls, the font for code, the text shown in place of Telegram's name, the link preview rules, the chats kept after you were removed
      * from them, the chat list banner's choice (never its picture) and the names given on this
      * phone, the ignore list and the stickers and sources picked to hide. A build from before them
      * counts the name as unknown and leaves it out.
@@ -420,7 +421,7 @@ public final class SettingsBackup {
             Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS,
             Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT,
             Settings.REACTION_CHATS_LEFT_OUT,
-            Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE);
+            Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT);
 
     /**
      * The longest text a file may hold. The longest this class writes is a full ignore list for
@@ -957,6 +958,7 @@ public final class SettingsBackup {
         if (setting == Settings.READ_AS_TEXT_LANGUAGE) return VoiceText.languageAllowed(value);
         if (setting == Settings.STORAGE_FOLDER_NAME) return StorageFolder.allowedName(value);
         if (setting == Settings.FOLDER_ICON_PACK) return FolderIcons.allowed(value);
+        if (setting == Settings.CODE_FONT) return SystemFont.CODE_FONTS.contains(value);
         if (setting == Settings.SAVE_KINDS_LEFT_OUT) return SaveDownloads.allowedLeftOut(value);
         if (setting == Settings.STORAGE_KINDS_LEFT_OUT) return StorageFolder.allowedKindsLeftOut(value);
         if (setting == Settings.REACTION_CHATS_LEFT_OUT) return ReactionChats.allowedLeftOut(value);

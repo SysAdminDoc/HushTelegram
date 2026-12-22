@@ -3346,3 +3346,13 @@ Type the words to hide.	Escribe las palabras que quieres ocultar.
 That can't be used as a filter. Take off the slashes.	Eso no sirve como filtro. Quita las barras.
 # context: Toast after the filter is saved
 Filter added.	Filtro añadido.
+# context: Row under Use system font, and the title of its list: which font code in messages is drawn in
+Code font	Fuente del código
+# context: Under the Code font row; %1$s is the choice below
+%1$s, used for code in messages while Use system font is on.	%1$s, para el código en los mensajes mientras «Usar fuente del sistema» esté activado.
+# context: Code font choice: the phone's own fixed-width font
+Your phone's monospace	La monoespaciada de tu teléfono
+# context: Code font choice: the font file that comes with Telegram; Roboto Mono is a name
+Telegram's Roboto Mono	Roboto Mono de Telegram
+# context: Code font choice: a fixed-width font with serifs, like an old typewriter
+Typewriter	Máquina de escribir

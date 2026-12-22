@@ -319,6 +319,14 @@ public class Settings extends BaseSettings {
             new StringSetting("hushtelegram_custom_font", "", true);
 
     /**
+     * What code in messages is drawn in while {@link #USE_SYSTEM_FONT} is on: one of
+     * {@link app.hushtelegram.extension.telegram.misc.SystemFont#CODE_FONTS}. Telegram keeps the
+     * face it loaded, so a change waits for a restart.
+     */
+    public static final StringSetting CODE_FONT =
+            new StringSetting("hushtelegram_code_font", "", true);
+
+    /**
      * Pure black backgrounds for Telegram's built-in Night and Dark themes. Telegram keeps the colors
      * it loaded until it applies a theme again, so a change waits for a restart.
      */

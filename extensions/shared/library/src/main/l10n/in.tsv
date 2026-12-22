@@ -3346,3 +3346,13 @@ Type the words to hide.	Ketik kata yang ingin disembunyikan.
 That can't be used as a filter. Take off the slashes.	Itu tidak bisa dipakai sebagai filter. Hapus garis miringnya.
 # context: Toast after the filter is saved
 Filter added.	Filter ditambahkan.
+# context: Row under Use system font, and the title of its list: which font code in messages is drawn in
+Code font	Font kode
+# context: Under the Code font row; %1$s is the choice below
+%1$s, used for code in messages while Use system font is on.	%1$s, dipakai untuk kode dalam pesan selama Gunakan font sistem aktif.
+# context: Code font choice: the phone's own fixed-width font
+Your phone's monospace	Font monospace ponsel Anda
+# context: Code font choice: the font file that comes with Telegram; Roboto Mono is a name
+Telegram's Roboto Mono	Roboto Mono milik Telegram
+# context: Code font choice: a fixed-width font with serifs, like an old typewriter
+Typewriter	Mesin tik

@@ -247,7 +247,7 @@ public class SettingsBackupTest {
                 Settings.VIDEO_SEEK_SECONDS, Settings.RECENT_STICKERS, Settings.CACHE_SIZE_LIMIT, Settings.CALL_VOICE_PITCH), SettingsBackup.NUMBERS);
         assertEquals(Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE), SettingsBackup.TEXTS);
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT), SettingsBackup.TEXTS);
         assertEquals(Arrays.asList(Settings.HIDE_ADS, Settings.HIDE_STORIES, Settings.STORIES_JOINED_ONLY, Settings.HIDE_RECOMMENDATIONS, Settings.HIDE_KEYBOARD_FEATURED, Settings.HIDE_COMMERCE, Settings.HIDE_EMOJI_STATUS, Settings.MOVING_EMOJI_STATUS,
                         Settings.HIDE_PROMOTIONAL_BANNERS, Settings.HIDE_SPONSORED_PROXY, Settings.HIDE_POPULAR_APPS, Settings.SEARCH_ONLY_MY_CHATS, Settings.SEARCH_STYLED_NAMES, Settings.BLOCK_NEW_CHATS, Settings.DISABLE_SECRET_CHATS, Settings.HIDE_CONTACTS_BLOCK,
                         Settings.HIDE_GREETING_STICKERS, Settings.DISABLE_CHAT_SWIPE, Settings.CHAT_PREVIEW_BUTTONS, Settings.DISABLE_CHANNEL_PULL, Settings.DISABLE_TOPIC_PULL, Settings.NORMAL_PASTE, Settings.MENTION_BY_ID, Settings.SHOW_LOCAL_IDS, Settings.PROFILE_DATA_CENTER, Settings.REGISTRATION_DATE, Settings.MEMBER_JOIN_DATES, Settings.FORWARD_DATES, Settings.MEDIA_SIZES, Settings.STICKER_SIZES,
@@ -943,7 +943,7 @@ public class SettingsBackupTest {
         state.getBundle("texts").putString(Settings.TITLE_EMOJI.key, tooLong.toString());
         Set<StringSetting> others = new java.util.HashSet<>(Arrays.asList(Settings.GALLERY_FOLDER, Settings.TRANSLATE_TARGET, Settings.STORAGE_FOLDER_NAME, Settings.FOLDER_ICON_PACK,
                 Settings.SAVE_KINDS_LEFT_OUT, Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS, Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER,
-                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE));
+                Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS, Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT, Settings.REACTION_CHATS_LEFT_OUT, Settings.READ_AS_TEXT_LANGUAGE, Settings.CALL_VOICE, Settings.CODE_FONT));
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
         state.getBundle("texts").putInt(Settings.TITLE_EMOJI.key, 1);
         assertEquals(others, SettingsBackup.Snapshot.fromBundle(state).texts.keySet());
@@ -2294,6 +2294,30 @@ public class SettingsBackupTest {
             assertTrue(AbstractPreferenceFragment.restartPending.isEmpty());
         } finally {
             Settings.SAVE_KINDS_LEFT_OUT.resetToDefault();
+        }
+    }
+
+    /** The code font comes back from a file by its name, and a file can't name one the list doesn't have. */
+    @Test
+    public void theCodeFontTravelsInAFileAndOnlyAListedOneComesBack() throws Exception {
+        assertTrue(SettingsBackup.allowed(Settings.CODE_FONT, ""));
+        assertTrue(SettingsBackup.allowed(Settings.CODE_FONT, "telegram"));
+        assertFalse(SettingsBackup.allowed(Settings.CODE_FONT, "comic"));
+        Settings.CODE_FONT.save("serif");
+        String file = SettingsBackup.create();
+        Settings.CODE_FONT.resetToDefault();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            deliver(activity, tap(activity, page, IMPORT_ROW), file);
+            AlertDialog preview = shownPreview();
+            String says = String.valueOf(shadowOf(preview).getMessage());
+            assertTrue(says, says.startsWith("Code font: Your phone's monospace to Typewriter"));
+            preview.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertEquals("serif", Settings.CODE_FONT.savedValue());
+        } finally {
+            Settings.CODE_FONT.resetToDefault();
         }
     }
 

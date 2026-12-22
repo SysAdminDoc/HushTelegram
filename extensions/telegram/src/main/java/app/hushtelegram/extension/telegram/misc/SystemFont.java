@@ -4,7 +4,15 @@
  */
 package app.hushtelegram.extension.telegram.misc;
 
+import android.content.Context;
+import android.graphics.Paint;
 import android.graphics.Typeface;
+
+import androidx.annotation.Nullable;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.diagnostics.HookStatus;
@@ -24,6 +32,18 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  */
 public final class SystemFont {
     private SystemFont() {}
+
+    /** What code is drawn in while Use system font is on: the phone's monospace, as before there was a choice. */
+    public static final String CODE_PHONE = "";
+    /** Telegram's own Roboto Mono, with the rest of the text in the phone's font. */
+    public static final String CODE_TELEGRAM = "telegram";
+    /** Android's typewriter face. */
+    public static final String CODE_SERIF = "serif";
+    /** The Code font choices, in the order they're listed. */
+    public static final List<String> CODE_FONTS =
+            Collections.unmodifiableList(Arrays.asList(CODE_PHONE, CODE_TELEGRAM, CODE_SERIF));
+
+    private static final String MONO = "fonts/rmono.ttf";
 
     /**
      * Asked before Telegram loads a font from its assets.
@@ -88,13 +108,44 @@ public final class SystemFont {
                 return Typeface.create(null, 800, false);
             case "fonts/rcondensedbold.ttf":
                 return Typeface.create(Typeface.create("sans-serif-condensed", Typeface.NORMAL), 700, false);
-            case "fonts/rmono.ttf":
+            case MONO:
             // Wallet's variable Roboto Mono. The phone's monospace keeps the fixed-width columns
             // its card numbers rely on; the weight Wallet asked for comes from built().
             case "fonts/rmono_var.ttf":
-                return Typeface.MONOSPACE;
+                return code(Settings.CODE_FONT.get());
             default:
                 return null;
+        }
+    }
+
+    /** The face code is drawn in under a saved choice, or null for Telegram's own file. Anything unknown reads as the phone's. */
+    @Nullable
+    private static Typeface code(String choice) {
+        if (CODE_TELEGRAM.equals(choice)) return null;
+        if (CODE_SERIF.equals(choice)) {
+            Typeface serif = Typeface.create("serif-monospace", Typeface.NORMAL);
+            // A phone without that family answers with its regular face, which would break code's columns.
+            if (fixedWidth(serif)) return serif;
+        }
+        return Typeface.MONOSPACE;
+    }
+
+    /** Whether narrow and wide letters take the same room in the face. */
+    static boolean fixedWidth(@Nullable Typeface face) {
+        if (face == null) return false;
+        Paint paint = new Paint();
+        paint.setTextSize(100);
+        paint.setTypeface(face);
+        return Math.abs(paint.measureText("iiii") - paint.measureText("MMMM")) < 1;
+    }
+
+    /** The face a choice stands for, to draw its own name in the list, or null when it can't be loaded. */
+    @Nullable
+    public static Typeface preview(Context context, String choice) {
+        try {
+            return CODE_TELEGRAM.equals(choice) ? Typeface.createFromAsset(context.getAssets(), MONO) : code(choice);
+        } catch (RuntimeException missing) {
+            return null;
         }
     }
 }

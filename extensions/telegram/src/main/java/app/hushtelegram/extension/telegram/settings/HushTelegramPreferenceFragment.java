@@ -134,6 +134,7 @@ import app.hushtelegram.extension.telegram.misc.SpecialContacts;
 import app.hushtelegram.extension.telegram.misc.StickerPanel;
 import app.hushtelegram.extension.telegram.misc.StickerSize;
 import app.hushtelegram.extension.telegram.misc.StorageFolder;
+import app.hushtelegram.extension.telegram.misc.SystemFont;
 import app.hushtelegram.extension.telegram.misc.BottomFolderTabs;
 import app.hushtelegram.extension.telegram.misc.TabFit;
 import app.hushtelegram.extension.telegram.misc.UnifiedPush;
@@ -233,6 +234,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String BANNER_ZOOM_ROW = "action_chat_list_banner_zoom";
     /** The Font file row's key. The file is kept by {@link CustomFont}, its name under {@link Settings#CUSTOM_FONT}. */
     static final String FONT_FILE_ROW = "action_custom_font";
+    /** The Code font row's key. The choice itself is saved under {@link Settings#CODE_FONT}. */
+    static final String CODE_FONT_ROW = "action_code_font";
     /** The file picker for the font file. */
     static final int FONT_FILE_REQUEST = 7316;
     /** The ClearURLs rules file row's key (#142). The file is kept by {@link ClearUrls}. */
@@ -523,6 +526,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (banner != null) banner.setSummary(chatListBannerSummary(getContext()));
         Preference font = findPreference(FONT_FILE_ROW);
         if (font != null) font.setSummary(fontFileSummary(getContext()));
+        Preference code = findPreference(CODE_FONT_ROW);
+        if (code != null) code.setSummary(codeFontSummary());
         refreshClearUrlsRows();
     }
 
@@ -2001,6 +2006,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             if (PatchFamily.Capability.CUSTOM_FONT.installed()) {
                 on(pages, PatchFamily.USE_SYSTEM_FONT).addPreference(fontFileRow(context));
             }
+            on(pages, PatchFamily.USE_SYSTEM_FONT).addPreference(codeFontRow(context));
         }
         if (build.contains(PatchFamily.AMOLED_BLACK)) {
             on(pages, PatchFamily.AMOLED_BLACK).addPreference(toggle(context, Settings.AMOLED_BLACK, L10n.t("AMOLED black"),
@@ -2803,6 +2809,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         choices.put(STORAGE_KINDS_ROW, Settings.STORAGE_KINDS_LEFT_OUT);
         choices.put(GALLERY_FOLDER_ROW, Settings.GALLERY_FOLDER);
         choices.put(FOLDER_ICON_ROW, Settings.FOLDER_ICON_PACK);
+        choices.put(CODE_FONT_ROW, Settings.CODE_FONT);
         choices.put(RECORD_WHICH_ROW, Settings.RECORD_CALLS_WHICH);
         choices.put(RECORD_KEEP_ROW, Settings.RECORD_CALLS_KEEP_DAYS);
         choices.put(VOICE_CHANGER_ROW, Settings.VOICE_CHANGER);
@@ -5255,6 +5262,76 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             return L10n.t("No font file yet. Tap to pick a .ttf or .otf file for all of Telegram's text.");
         }
         return L10n.f("%1$s, used for all of Telegram's text while Use system font is on. Tap to change it.", L10n.isolate(name));
+    }
+
+    /** What code in messages is drawn in: the row names the choice, and a tap lists them. */
+    private Preference codeFontRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(CODE_FONT_ROW);
+        row.setTitle(L10n.t("Code font"));
+        row.setPersistent(false);
+        row.setSummary(codeFontSummary());
+        row.setOnPreferenceClickListener(p -> {
+            showCodeFonts(context, p);
+            return true;
+        });
+        return row;
+    }
+
+    /** The choices with the saved one checked, each name in its own face so the pick is seen before it's made. */
+    void showCodeFonts(Context context, Preference row) {
+        if (SettingsLock.refuses()) return;
+        String before = Settings.CODE_FONT.savedValue();
+        CharSequence[] labels = new CharSequence[SystemFont.CODE_FONTS.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = codeFontLabel(SystemFont.CODE_FONTS.get(i));
+        android.widget.ArrayAdapter<CharSequence> adapter = new android.widget.ArrayAdapter<CharSequence>(
+                context, android.R.layout.simple_list_item_single_choice, labels) {
+            @Override
+            public View getView(int position, View convert, ViewGroup parent) {
+                TextView view = (TextView) super.getView(position, convert, parent);
+                Typeface face = SystemFont.preview(context, SystemFont.CODE_FONTS.get(position));
+                if (face != null) view.setTypeface(face);
+                return view;
+            }
+        };
+        show(new AlertDialog.Builder(context)
+                .setTitle(L10n.t("Code font"))
+                .setSingleChoiceItems(adapter, savedCodeFont(), (dialog, which) -> {
+                    boolean started = save((AlertDialog) dialog,
+                            () -> Settings.CODE_FONT.saveCommitted(SystemFont.CODE_FONTS.get(which)), landed -> {
+                                if (!landed) {
+                                    checkSavedCodeFont((AlertDialog) dialog);
+                                    Utils.showToastLong(L10n.t("Couldn't save the choice. Try again in a moment."));
+                                    return;
+                                }
+                                row.setSummary(codeFontSummary());
+                                dialog.dismiss();
+                                // Telegram's own files are in use while the switch is off, and turning it on asks for a restart itself.
+                                boolean owed = noteRestartPending(Settings.CODE_FONT, before);
+                                if (owed && Settings.USE_SYSTEM_FONT.savedValue()) showRestartDialog(context);
+                            });
+                    if (!started) checkSavedCodeFont((AlertDialog) dialog);
+                })
+                .setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    private static int savedCodeFont() {
+        return Math.max(0, SystemFont.CODE_FONTS.indexOf(Settings.CODE_FONT.savedValue()));
+    }
+
+    private static void checkSavedCodeFont(AlertDialog dialog) {
+        dialog.getListView().setItemChecked(savedCodeFont(), true);
+    }
+
+    /** A choice as the list, the row and an import preview name it; anything unknown reads as the phone's. */
+    static String codeFontLabel(String choice) {
+        if (SystemFont.CODE_TELEGRAM.equals(choice)) return L10n.t("Telegram's Roboto Mono");
+        if (SystemFont.CODE_SERIF.equals(choice)) return L10n.t("Typewriter");
+        return L10n.t("Your phone's monospace");
+    }
+
+    static String codeFontSummary() {
+        return L10n.f("%1$s, used for code in messages while Use system font is on.", codeFontLabel(Settings.CODE_FONT.savedValue()));
     }
 
     /** With no font, straight to the file picker. With one, another font or none. */

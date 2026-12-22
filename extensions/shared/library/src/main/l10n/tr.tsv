@@ -3346,3 +3346,13 @@ Type the words to hide.	Gizlenecek kelimeleri yazın.
 That can't be used as a filter. Take off the slashes.	Bu, filtre olarak kullanılamaz. Eğik çizgileri kaldırın.
 # context: Toast after the filter is saved
 Filter added.	Filtre eklendi.
+# context: Row under Use system font, and the title of its list: which font code in messages is drawn in
+Code font	Kod yazı tipi
+# context: Under the Code font row; %1$s is the choice below
+%1$s, used for code in messages while Use system font is on.	%1$s, Sistem yazı tipini kullan açıkken mesajlardaki kodlarda kullanılır.
+# context: Code font choice: the phone's own fixed-width font
+Your phone's monospace	Telefonunuzun eş aralıklı yazı tipi
+# context: Code font choice: the font file that comes with Telegram; Roboto Mono is a name
+Telegram's Roboto Mono	Telegram'ın Roboto Mono'su
+# context: Code font choice: a fixed-width font with serifs, like an old typewriter
+Typewriter	Daktilo

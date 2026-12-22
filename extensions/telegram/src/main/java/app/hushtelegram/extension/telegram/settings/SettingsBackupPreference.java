@@ -470,6 +470,10 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Folder icons"),
                         HushTelegramPreferenceFragment.folderIconLabel(Settings.FOLDER_ICON_PACK.savedValue()),
                         HushTelegramPreferenceFragment.folderIconLabel((String) change.getValue())));
+            } else if (change.getKey() == Settings.CODE_FONT) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Code font"),
+                        HushTelegramPreferenceFragment.codeFontLabel(Settings.CODE_FONT.savedValue()),
+                        HushTelegramPreferenceFragment.codeFontLabel((String) change.getValue())));
             } else if (change.getKey() == Settings.SAVE_KINDS_LEFT_OUT) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("What to copy"),
                         HushTelegramPreferenceFragment.saveKindsLabel(Settings.SAVE_KINDS_LEFT_OUT.savedValue()),

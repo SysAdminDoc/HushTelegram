@@ -2327,6 +2327,53 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Code font sits under Use system font, lists the three faces with the saved one checked, and a
+     * pick saves at once. A restart is asked for only while the switch that uses it is on.
+     */
+    @Test
+    public void theCodeFontRowListsTheFacesAndSavesThePick() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.USE_SYSTEM_FONT);
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNull("the font file takes its own hooks", page.findPreference(HushTelegramPreferenceFragment.FONT_FILE_ROW));
+            Preference code = page.findPreference(HushTelegramPreferenceFragment.CODE_FONT_ROW);
+            assertNotNull(code);
+            assertFalse("it stores nothing itself", code.isPersistent());
+            assertEquals("Code font", String.valueOf(code.getTitle()));
+            assertEquals("Your phone's monospace, used for code in messages while Use system font is on.", String.valueOf(code.getSummary()));
+
+            assertTrue(code.getOnPreferenceClickListener().onPreferenceClick(code));
+            ShadowLooper.idleMainLooper();
+            AlertDialog list = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            ListView choices = list.getListView();
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < choices.getCount(); i++) labels.add(String.valueOf(choices.getAdapter().getItem(i)));
+            assertEquals(Arrays.asList("Your phone's monospace", "Telegram's Roboto Mono", "Typewriter"), labels);
+            assertEquals("the phone's is checked", 0, choices.getCheckedItemPosition());
+            shadowOf(list).clickOnItem(1);
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals("telegram", Settings.CODE_FONT.savedValue());
+            assertTrue(String.valueOf(code.getSummary()).startsWith("Telegram's Roboto Mono, used for code"));
+            assertSame("nothing on screen uses it while the switch is off", list, ShadowAlertDialog.getLatestDialog());
+
+            Settings.USE_SYSTEM_FONT.save(true);
+            assertTrue(code.getOnPreferenceClickListener().onPreferenceClick(code));
+            ShadowLooper.idleMainLooper();
+            list = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertEquals("the pick is checked", 1, list.getListView().getCheckedItemPosition());
+            shadowOf(list).clickOnItem(2);
+            settle();
+            assertEquals("serif", Settings.CODE_FONT.savedValue());
+            assertTrue(AbstractPreferenceFragment.restartPending.contains(Settings.CODE_FONT.key));
+        } finally {
+            Settings.CODE_FONT.resetToDefault();
+            Settings.USE_SYSTEM_FONT.resetToDefault();
+        }
+    }
+
+    /**
      * The Folder icons row sits with the folder tab rows, says what is picked, lists None and the
      * three packs with the saved one checked, and a pick saves at once and closes the list (#53).
      */

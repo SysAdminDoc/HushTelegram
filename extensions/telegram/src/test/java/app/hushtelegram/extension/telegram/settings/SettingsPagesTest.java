@@ -374,6 +374,8 @@ public class SettingsPagesTest {
                 app.hushtelegram.extension.telegram.misc.GalleryFolder.CHOICES.get(1)));
         picks.put(Settings.FOLDER_ICON_PACK, () -> Settings.FOLDER_ICON_PACK.save(
                 app.hushtelegram.extension.telegram.misc.FolderIcons.CHOICES.get(1)));
+        picks.put(Settings.CODE_FONT, () -> Settings.CODE_FONT.save(
+                app.hushtelegram.extension.telegram.misc.SystemFont.CODE_TELEGRAM));
         picks.put(Settings.RECORD_CALLS_WHICH, () -> Settings.RECORD_CALLS_WHICH.save(
                 HushTelegramPreferenceFragment.recordScopes().get(1)));
         picks.put(Settings.RECORD_CALLS_KEEP_DAYS, () -> Settings.RECORD_CALLS_KEEP_DAYS.save(30));

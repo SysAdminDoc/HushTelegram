@@ -38,6 +38,7 @@ public class SystemFontTest {
         PauseForTests.resume();
         SettingReadsForTests.mend(Settings.USE_SYSTEM_FONT);
         Settings.USE_SYSTEM_FONT.resetToDefault();
+        Settings.CODE_FONT.resetToDefault();
         HookStatus.clear();
     }
 
@@ -96,6 +97,28 @@ public class SystemFontTest {
         SettingReadsForTests.breakReads(Settings.USE_SYSTEM_FONT);
         assertSame("unreadable switch", bold, SystemFont.built("fonts/rmono_var.ttf", bold));
         assertFalse(HookStatus.missing(FamilyNames.USE_SYSTEM_FONT).isEmpty());
+    }
+
+    @Test public void codeFollowsItsOwnPickAndTheRestStaysThePhones() {
+        assertEquals("", Settings.CODE_FONT.defaultValue);
+        Settings.CODE_FONT.save(SystemFont.CODE_TELEGRAM);
+        assertNull("the switch is off", SystemFont.typeface("fonts/rmono.ttf"));
+        Settings.USE_SYSTEM_FONT.save(true);
+        assertNull("Telegram's own file", SystemFont.typeface("fonts/rmono.ttf"));
+        Typeface wallet = Typeface.create(Typeface.SERIF, 500, false);
+        assertSame("and Wallet's own weight of it", wallet, SystemFont.built("fonts/rmono_var.ttf", wallet));
+        assertNotNull("other text is still the phone's", SystemFont.typeface("fonts/rmedium.ttf"));
+        Settings.CODE_FONT.save(SystemFont.CODE_SERIF);
+        Typeface serif = SystemFont.typeface("fonts/rmono.ttf");
+        assertTrue("code keeps its columns", SystemFont.fixedWidth(serif));
+        Settings.CODE_FONT.save("comic");
+        assertSame("a choice from nowhere", Typeface.MONOSPACE, SystemFont.typeface("fonts/rmono.ttf"));
+    }
+
+    @Test public void onlyAFixedWidthFaceDrawsCode() {
+        assertTrue(SystemFont.fixedWidth(Typeface.MONOSPACE));
+        assertFalse(SystemFont.fixedWidth(Typeface.DEFAULT));
+        assertFalse(SystemFont.fixedWidth(null));
     }
 
     @Test public void pausingOrAnEarlyStartKeepsTelegramsFiles() {

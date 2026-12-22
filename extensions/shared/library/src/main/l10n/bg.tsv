@@ -3342,3 +3342,13 @@ Type the words to hide.	Въведете думите за скриване.
 That can't be used as a filter. Take off the slashes.	Това не може да се използва като филтър. Махнете наклонените черти.
 # context: Toast after the filter is saved
 Filter added.	Филтърът е добавен.
+# context: Row under Use system font, and the title of its list: which font code in messages is drawn in
+Code font	Шрифт за код
+# context: Under the Code font row; %1$s is the choice below
+%1$s, used for code in messages while Use system font is on.	%1$s, за кода в съобщенията, докато „Системен шрифт“ е включено.
+# context: Code font choice: the phone's own fixed-width font
+Your phone's monospace	Моноширинният шрифт на телефона
+# context: Code font choice: the font file that comes with Telegram; Roboto Mono is a name
+Telegram's Roboto Mono	Roboto Mono на Telegram
+# context: Code font choice: a fixed-width font with serifs, like an old typewriter
+Typewriter	Пишеща машина

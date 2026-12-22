@@ -3346,3 +3346,13 @@ Type the words to hide.	请输入要隐藏的词.
 That can't be used as a filter. Take off the slashes.	这不能用作过滤条件。请去掉斜杠.
 # context: Toast after the filter is saved
 Filter added.	已添加过滤条件.
+# context: Row under Use system font, and the title of its list: which font code in messages is drawn in
+Code font	代码字体
+# context: Under the Code font row; %1$s is the choice below
+%1$s, used for code in messages while Use system font is on.	%1$s，在“使用系统字体”开启时用于消息中的代码.
+# context: Code font choice: the phone's own fixed-width font
+Your phone's monospace	手机的等宽字体
+# context: Code font choice: the font file that comes with Telegram; Roboto Mono is a name
+Telegram's Roboto Mono	Telegram 自带的 Roboto Mono
+# context: Code font choice: a fixed-width font with serifs, like an old typewriter
+Typewriter	打字机

@@ -2596,7 +2596,7 @@ Font file	File del font
 # context: Summary under the Font file row when no font file is picked yet. Use system font is the switch above it
 No font file yet. Tap to pick a .ttf or .otf file for all of Telegram's text.	Ancora nessun file del font. Tocca per scegliere un file .ttf o .otf per tutto il testo di Telegram.
 # context: Summary under the Font file row once a font file is picked. %1$s is the file's name, such as Inter.ttf. Use system font is the switch above it
-%1$s, used for all of Telegram's text while Use system font is on. Tap to change it.	%1$s, usato per tutto il testo di Telegram finché è attivo Usa font di sistema. Tocca per cambiarlo.
+%1$s, used for all of Telegram's text while Use system font is on. Tap to change it.	%1$s, usato per tutto il testo di Telegram finché è attivo Usa il carattere di sistema. Tocca per cambiarlo.
 # context: Button in the dialog the Font file row opens once a font is picked. It opens the file picker again
 Choose another font	Scegli un altro font
 # context: Button in the dialog the Font file row opens once a font is picked. It deletes the font file so Telegram's text goes back to its usual font after a restart
@@ -3345,3 +3345,13 @@ Type the words to hide.	Scrivi le parole da nascondere.
 That can't be used as a filter. Take off the slashes.	Non si può usare come filtro. Togli le barre.
 # context: Toast after the filter is saved
 Filter added.	Filtro aggiunto.
+# context: Row under Use system font, and the title of its list: which font code in messages is drawn in
+Code font	Font del codice
+# context: Under the Code font row; %1$s is the choice below
+%1$s, used for code in messages while Use system font is on.	%1$s, usato per il codice nei messaggi finché è attivo Usa il carattere di sistema.
+# context: Code font choice: the phone's own fixed-width font
+Your phone's monospace	Monospaziato del telefono
+# context: Code font choice: the font file that comes with Telegram; Roboto Mono is a name
+Telegram's Roboto Mono	Roboto Mono di Telegram
+# context: Code font choice: a fixed-width font with serifs, like an old typewriter
+Typewriter	Macchina da scrivere
