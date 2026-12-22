@@ -122,6 +122,13 @@ class AmoledBlackFixtureTest {
             assertEquals(site.keyLookup.toString(), stub[0].controlRef())
             assertTrue("$name: the lookup is the one before the color put", before.indices.any { i ->
                 before[i].controlRef() == SPARSE_PUT && before.subList(maxOf(0, i - 4), i).any { it.call()?.toString() == site.keyLookup.toString() } })
+            // Every surface and background color the extension asks for by name is one Telegram's table names.
+            val asked = ExtensionDex.classes().single { it.origType == BLACK_THEME }.methods.single { it.origName == "<clinit>" }
+                .controlBody().mapNotNull { it.controlString() }
+            val named = hosts(build).single { it.type == site.keyLookup.definingClass }.methods.flatMap { it.controlBody() }.mapNotNull { it.controlString() }.toSet()
+            assertTrue("$name: the four background colors are asked for", asked.containsAll(listOf("chat_wallpaper", "chat_wallpaper_gradient_to",
+                "key_chat_wallpaper_gradient_to2", "key_chat_wallpaper_gradient_to3")))
+            assertEquals("$name: keys Telegram doesn't name", emptyList<String>(), asked.filterNot { it in named })
             val status = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "amoledBlack" }.controlBody()
             assertEquals(1L, (status.first() as WideLiteralInstruction).wideLiteral)
         }
@@ -386,8 +393,9 @@ class AmoledBlackFixtureTest {
     }
 
     @Test fun `Night and Dark carry every surface and the light themes stay light`() {
+        // The background's other colors are read for the pattern's strength and stay as the theme has them.
         val surfaces = ExtensionDex.classes().single { it.origType == BLACK_THEME }.methods.single { it.origName == "<clinit>" }
-            .controlBody().mapNotNull { it.controlString() }.toSet()
+            .controlBody().mapNotNull { it.controlString() }.filterNot { "chat_wallpaper_gradient" in it }.toSet()
         assertEquals(16, surfaces.size)
         // The runtime's own test pins this one first, as the surface that decides.
         val window = "windowBackgroundWhite"
