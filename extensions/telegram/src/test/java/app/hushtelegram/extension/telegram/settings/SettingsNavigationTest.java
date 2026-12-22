@@ -313,7 +313,7 @@ public class SettingsNavigationTest {
         assertEquals(position(Settings.MESSAGE_MENU_ASSISTANT.key) + 1, position(AssistantEditor.SERVICE_KEY));
         assertEquals(position(AssistantEditor.SERVICE_KEY) + 1, position(AssistantEditor.PROMPTS_KEY));
         assertEquals(position(AssistantEditor.PROMPTS_KEY) + 1, position(Settings.MESSAGE_MENU_ASSISTANT_FILES.key));
-        assertEquals(position(AssistantEditor.PROMPTS_KEY) + 1, position(Settings.MESSAGE_COMBINE.key));
+        assertEquals(position(Settings.MESSAGE_MENU_ASSISTANT_FILES.key) + 1, position(Settings.MESSAGE_COMBINE.key));
         assertEquals(position(HushTelegramPreferenceFragment.SHOW_HIDDEN) + 1, position(Settings.HIDE_PICKED.key));
         assertEquals(position(Settings.HIDE_PICKED.key) + 1, position(HushTelegramPreferenceFragment.PICKED_FILTERS_ROW));
         assertEquals(position(Settings.MESSAGE_MENU_ADD_FILTER.key) + 1, position(Settings.ALSO_DELETE_CHECKED.key));
