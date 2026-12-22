@@ -106,7 +106,7 @@ public final class PasscodePrompt {
     public static AlertDialog chooseDuress(Activity activity, Runnable saved) {
         EditText code = duressField(activity, android.R.id.edit, L10n.t("Duress passcode"));
         EditText again = duressField(activity, android.R.id.text2, L10n.t("Type it again"));
-        EditorForm form = new EditorForm(code.getContext(), Settings.DECOY_ACCOUNTS.get()
+        EditorForm form = new EditorForm(code.getContext(), Settings.DECOY_ACCOUNTS.savedValue()
                 ? L10n.t("Typing this on Telegram's lock screen opens only the accounts you picked. "
                         + "Pick one that's different from your Telegram passcode.")
                 : duressMessage(DuressWipe.action()));

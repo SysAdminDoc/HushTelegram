@@ -527,17 +527,17 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         Preference recordWhich = findPreference(RECORD_WHICH_ROW);
         if (recordWhich != null) recordWhich.setSummary(recordWhichLabel(RecordChats.scope()));
         Preference voiceChanger = findPreference(VOICE_CHANGER_ROW);
-        if (voiceChanger != null) voiceChanger.setSummary(voiceChangerLabel(Settings.VOICE_CHANGER.get()));
+        if (voiceChanger != null) voiceChanger.setSummary(voiceChangerLabel(Settings.VOICE_CHANGER.savedValue()));
         Preference recordKeep = findPreference(RECORD_KEEP_ROW);
-        if (recordKeep != null) recordKeep.setSummary(recordKeepLabel(Settings.RECORD_CALLS_KEEP_DAYS.get()));
+        if (recordKeep != null) recordKeep.setSummary(recordKeepLabel(Settings.RECORD_CALLS_KEEP_DAYS.savedValue()));
         Preference callVoice = findPreference(CALL_VOICE_ROW);
-        if (callVoice != null) callVoice.setSummary(callVoiceLabel(Settings.CALL_VOICE.get()));
+        if (callVoice != null) callVoice.setSummary(callVoiceLabel(Settings.CALL_VOICE.savedValue()));
         Preference callPitch = findPreference(CALL_PITCH_ROW);
-        if (callPitch != null) callPitch.setSummary(callPitchLabel(Settings.CALL_VOICE_PITCH.get()));
+        if (callPitch != null) callPitch.setSummary(callPitchLabel(Settings.CALL_VOICE_PITCH.savedValue()));
         Preference videoSeek = findPreference(VIDEO_SEEK_ROW);
-        if (videoSeek != null) videoSeek.setSummary(videoSeekSummary(Settings.VIDEO_SEEK_SECONDS.get()));
+        if (videoSeek != null) videoSeek.setSummary(videoSeekSummary(Settings.VIDEO_SEEK_SECONDS.savedValue()));
         Preference keptDays = findPreference(KEPT_DAYS_ROW);
-        if (keptDays != null) keptDays.setSummary(keptDaysLabel(Settings.KEEP_DELETED_DAYS.get()));
+        if (keptDays != null) keptDays.setSummary(keptDaysLabel(Settings.KEEP_DELETED_DAYS.savedValue()));
         Preference reactionChats = findPreference(REACTION_CHATS_ROW);
         if (reactionChats != null) reactionChats.setSummary(reactionChatsSummary());
         Preference editMedia = findPreference(EDIT_MEDIA_ROW);
@@ -3369,7 +3369,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         row.setKey(KEPT_DAYS_ROW);
         row.setTitle(L10n.t("Remove kept messages after"));
         row.setPersistent(false);
-        row.setSummary(keptDaysLabel(Settings.KEEP_DELETED_DAYS.get()));
+        row.setSummary(keptDaysLabel(Settings.KEEP_DELETED_DAYS.savedValue()));
         row.setOnPreferenceClickListener(p -> {
             showKeptDays(context, p);
             return true;
@@ -3388,7 +3388,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     boolean started = save((AlertDialog) dialog,
                             () -> Settings.KEEP_DELETED_DAYS.saveCommitted(KeepDeleted.DAYS.get(which)), landed -> {
                                 if (landed) {
-                                    row.setSummary(keptDaysLabel(Settings.KEEP_DELETED_DAYS.get()));
+                                    row.setSummary(keptDaysLabel(Settings.KEEP_DELETED_DAYS.savedValue()));
                                     dialog.dismiss();
                                     int going = KeepDeleted.sweep();
                                     if (going > 0) Utils.showToastLong(KeepDeleted.clearedMessage(going));
@@ -3404,7 +3404,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
 
     /** Where the saved days sit in the list. A number that isn't one of them reads as Never. */
     static int savedKeptDaysChoice() {
-        return Math.max(0, KeepDeleted.DAYS.indexOf(Settings.KEEP_DELETED_DAYS.get()));
+        return Math.max(0, KeepDeleted.DAYS.indexOf(Settings.KEEP_DELETED_DAYS.savedValue()));
     }
 
     static String keptDaysLabel(int days) {
@@ -3464,7 +3464,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         CharSequence[] shown = new CharSequence[choices.size()];
         for (int i = 0; i < shown.length; i++) shown[i] = labels.apply(choices.get(i));
         // A number that isn't one of the choices reads as the first.
-        IntSupplier saved = () -> Math.max(0, choices.indexOf(setting.get()));
+        IntSupplier saved = () -> Math.max(0, choices.indexOf(setting.savedValue()));
         show(new AlertDialog.Builder(context)
                 .setTitle(title)
                 .setSingleChoiceItems(shown, saved.getAsInt(), (dialog, which) -> {
@@ -3504,7 +3504,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     }
 
     static String editMediaSummary() {
-        int megabytes = Settings.KEEP_EDIT_FILES_MB.get();
+        int megabytes = Settings.KEEP_EDIT_FILES_MB.savedValue();
         if (megabytes <= 0 || !KeepEdits.FILES_MB.contains(megabytes)) return L10n.t("Photos only. Videos and files aren't kept.");
         return L10n.f("Photos, and videos and files up to %1$d MB each.", megabytes);
     }
@@ -3581,7 +3581,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     }
 
     static String editHoursSummary() {
-        int hours = Settings.KEEP_EDIT_HOURS.get();
+        int hours = Settings.KEEP_EDIT_HOURS.savedValue();
         if (hours <= 0 || !KeepEdits.HOURS.contains(hours)) return L10n.t("Edit history stays until you clear it.");
         return L10n.f("Edit history is removed after %1$s.", editHoursLabel(hours));
     }
@@ -4658,7 +4658,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
 
     /** Whether the hidden accounts are behind Telegram's passcode: the switch is on and there is a passcode to ask for. */
     private static boolean accountsLockOn() {
-        return Settings.HIDDEN_ACCOUNTS_LOCK.get() && AppPasscode.isSet();
+        return Settings.HIDDEN_ACCOUNTS_LOCK.savedValue() && AppPasscode.isSet();
     }
 
     /** What the Accounts to hide row says: the accounts' names, or only that the list is locked. */
@@ -4722,7 +4722,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
 
     /** Whether the hidden chats are behind Telegram's passcode: the switch is on and there is a passcode to ask for. */
     private static boolean passcodeOn() {
-        return Settings.HIDDEN_CHATS_PASSCODE.get() && AppPasscode.isSet();
+        return Settings.HIDDEN_CHATS_PASSCODE.savedValue() && AppPasscode.isSet();
     }
 
     /** Asks for Telegram's passcode over the page, then runs [granted]. */
@@ -4978,7 +4978,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         row.setKey(VOICE_CHANGER_ROW);
         row.setTitle(L10n.t("Voice changer"));
         row.setPersistent(false);
-        row.setSummary(voiceChangerLabel(Settings.VOICE_CHANGER.get()));
+        row.setSummary(voiceChangerLabel(Settings.VOICE_CHANGER.savedValue()));
         row.setOnPreferenceClickListener(p -> {
             showVoiceChanger(context, p);
             return true;
@@ -4998,7 +4998,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     boolean started = save((AlertDialog) dialog,
                             () -> Settings.VOICE_CHANGER.saveCommitted(choices.get(which)), landed -> {
                                 if (landed) {
-                                    row.setSummary(voiceChangerLabel(Settings.VOICE_CHANGER.get()));
+                                    row.setSummary(voiceChangerLabel(Settings.VOICE_CHANGER.savedValue()));
                                     dialog.dismiss();
                                 } else {
                                     checkSaved((AlertDialog) dialog, savedVoice());
@@ -5011,7 +5011,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     }
 
     private static int savedVoice() {
-        return Math.max(0, VoiceChanger.PRESETS.indexOf(VoiceChanger.normalized(Settings.VOICE_CHANGER.get())));
+        return Math.max(0, VoiceChanger.PRESETS.indexOf(VoiceChanger.normalized(Settings.VOICE_CHANGER.savedValue())));
     }
 
     static String voiceChangerLabel(String preset) {
@@ -5031,11 +5031,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         row.setKey(CALL_VOICE_ROW);
         row.setTitle(L10n.t("Voice in calls"));
         row.setPersistent(false);
-        row.setSummary(callVoiceLabel(Settings.CALL_VOICE.get()));
+        row.setSummary(callVoiceLabel(Settings.CALL_VOICE.savedValue()));
         row.setOnPreferenceClickListener(p -> {
             List<String> voices = CallVoice.voices();
             pickForCalls(context, p, HushTelegramPreferenceFragment::callVoiceLabel, voices,
-                    () -> CallVoice.normalized(Settings.CALL_VOICE.get()), Settings.CALL_VOICE::saveCommitted);
+                    () -> CallVoice.normalized(Settings.CALL_VOICE.savedValue()), Settings.CALL_VOICE::saveCommitted);
             return true;
         });
         return row;
@@ -5047,12 +5047,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         row.setKey(CALL_PITCH_ROW);
         row.setTitle(L10n.t("Pitch in calls"));
         row.setPersistent(false);
-        row.setSummary(callPitchLabel(Settings.CALL_VOICE_PITCH.get()));
+        row.setSummary(callPitchLabel(Settings.CALL_VOICE_PITCH.savedValue()));
         row.setOnPreferenceClickListener(p -> {
             List<Integer> steps = new ArrayList<>();
             for (int step = CallVoice.HIGHEST; step >= CallVoice.LOWEST; step--) steps.add(step);
             pickForCalls(context, p, HushTelegramPreferenceFragment::callPitchLabel, steps,
-                    Settings.CALL_VOICE_PITCH::get, Settings.CALL_VOICE_PITCH::saveCommitted);
+                    Settings.CALL_VOICE_PITCH::savedValue, Settings.CALL_VOICE_PITCH::saveCommitted);
             return true;
         });
         return row;
@@ -5121,7 +5121,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         row.setKey(RECORD_KEEP_ROW);
         row.setTitle(L10n.t("Keep recordings"));
         row.setPersistent(false);
-        row.setSummary(recordKeepLabel(Settings.RECORD_CALLS_KEEP_DAYS.get()));
+        row.setSummary(recordKeepLabel(Settings.RECORD_CALLS_KEEP_DAYS.savedValue()));
         row.setOnPreferenceClickListener(p -> {
             showRecordKeep(context, p);
             return true;
@@ -5139,7 +5139,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     boolean started = save((AlertDialog) dialog,
                             () -> Settings.RECORD_CALLS_KEEP_DAYS.saveCommitted(RECORD_KEEP_DAYS.get(which)), landed -> {
                                 if (landed) {
-                                    row.setSummary(recordKeepLabel(Settings.RECORD_CALLS_KEEP_DAYS.get()));
+                                    row.setSummary(recordKeepLabel(Settings.RECORD_CALLS_KEEP_DAYS.savedValue()));
                                     dialog.dismiss();
                                 } else {
                                     checkSaved((AlertDialog) dialog, savedKeepChoice());
@@ -5153,7 +5153,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
 
     /** Where the saved days sit in the list. A number that isn't one of them reads as keeping them all. */
     static int savedKeepChoice() {
-        return Math.max(0, RECORD_KEEP_DAYS.indexOf(Settings.RECORD_CALLS_KEEP_DAYS.get()));
+        return Math.max(0, RECORD_KEEP_DAYS.indexOf(Settings.RECORD_CALLS_KEEP_DAYS.savedValue()));
     }
 
     static String recordKeepLabel(int days) {
@@ -5168,7 +5168,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         row.setKey(VIDEO_SEEK_ROW);
         row.setTitle(L10n.t("Double tap skips"));
         row.setPersistent(false);
-        row.setSummary(videoSeekSummary(Settings.VIDEO_SEEK_SECONDS.get()));
+        row.setSummary(videoSeekSummary(Settings.VIDEO_SEEK_SECONDS.savedValue()));
         row.setOnPreferenceClickListener(p -> {
             showVideoSeek(context, p);
             return true;
@@ -5186,7 +5186,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     boolean started = save((AlertDialog) dialog,
                             () -> Settings.VIDEO_SEEK_SECONDS.saveCommitted(VideoSeek.CHOICES.get(which)), landed -> {
                                 if (landed) {
-                                    row.setSummary(videoSeekSummary(Settings.VIDEO_SEEK_SECONDS.get()));
+                                    row.setSummary(videoSeekSummary(Settings.VIDEO_SEEK_SECONDS.savedValue()));
                                     dialog.dismiss();
                                 } else {
                                     checkSaved((AlertDialog) dialog, savedSeekChoice());
@@ -5200,7 +5200,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
 
     /** Where the saved length sits in the list. A number that isn't one of them reads as Telegram's 10 seconds. */
     static int savedSeekChoice() {
-        return VideoSeek.CHOICES.indexOf(VideoSeek.choice(Settings.VIDEO_SEEK_SECONDS.get()));
+        return VideoSeek.CHOICES.indexOf(VideoSeek.choice(Settings.VIDEO_SEEK_SECONDS.savedValue()));
     }
 
     /** A length in a few words, for the choice list and a line in the import preview. */
@@ -5275,13 +5275,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
 
     /** With Decoy accounts on the choice waits, so the row says what the passcode does instead. */
     private static String duressActionSummaryNow() {
-        return Settings.DECOY_ACCOUNTS.get() ? L10n.t("Opens the accounts picked below. Nothing is logged out or deleted.")
+        return Settings.DECOY_ACCOUNTS.savedValue() ? L10n.t("Opens the accounts picked below. Nothing is logged out or deleted.")
                 : duressActionSummary(DuressWipe.action());
     }
 
     /** The short warning a deletion gets each time it's picked or the switch goes on with it. */
     static void warnIfDuressDeletes() {
-        if (Settings.DECOY_ACCOUNTS.get() || !DuressWipe.deletes(DuressWipe.action())) return;
+        if (Settings.DECOY_ACCOUNTS.savedValue() || !DuressWipe.deletes(DuressWipe.action())) return;
         Utils.showToastLong(L10n.t("Typed twice, the duress passcode deletes for good."));
     }
 
@@ -5293,7 +5293,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         + "until your Telegram passcode is typed. A fingerprint keeps whichever of the two was used last."));
         decoy.setOnPreferenceChangeListener((row, value) -> {
             boolean on = Boolean.TRUE.equals(value);
-            if (on && !(Settings.DURESS_WIPE.get() && DuressWipe.isSet())) {
+            if (on && !(Settings.DURESS_WIPE.savedValue() && DuressWipe.isSet())) {
                 Utils.showToastLong(L10n.t("Turn on Duress passcode first."));
                 return false;
             }
@@ -5301,7 +5301,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 Preference action = findPreference(DURESS_ACTION_ROW);
                 if (action != null) action.setSummary(duressActionSummaryNow());
                 // Off, the passcode does what's picked above again.
-                if (!on && Settings.DURESS_WIPE.get()) warnIfDuressDeletes();
+                if (!on && Settings.DURESS_WIPE.savedValue()) warnIfDuressDeletes();
             };
             if (on && !DecoyAccounts.anyPicked(HiddenAccounts.accounts())) {
                 // Nothing to open yet: the switch goes on once an account is picked.
@@ -6679,9 +6679,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             row.setSummary(power ? L10n.t("Powered off") : L10n.t("Receive only"));
             row.setChecked(power ? AccountGuard.isListedOff(account.index) : AccountGuard.isListedReceiveOnly(account.index));
             row.setOnPreferenceChangeListener((changed, value) -> {
-                if (power) AccountGuard.setPoweredOff(account.index, Boolean.TRUE.equals(value));
-                else AccountGuard.setReceiveOnly(account.index, Boolean.TRUE.equals(value));
-                return true;
+                boolean on = Boolean.TRUE.equals(value);
+                boolean saved = power ? AccountGuard.setPoweredOff(account.index, on) : AccountGuard.setReceiveOnly(account.index, on);
+                if (!saved) Utils.showToastShort(L10n.t("Couldn't save that. Try again."));
+                return saved;
             });
             page.addPreference(row);
         }

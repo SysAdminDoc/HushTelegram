@@ -198,7 +198,7 @@ public final class DuressWipe {
 
     /** The saved choice of what the code does, the default for anything else. */
     public static String action() {
-        String saved = Settings.DURESS_ACTION.get();
+        String saved = Settings.DURESS_ACTION.savedValue();
         return ACTIONS.contains(saved) ? saved : LOG_OUT_ALL;
     }
 

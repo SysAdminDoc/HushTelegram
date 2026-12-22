@@ -355,46 +355,7 @@ public class SettingsPagesTest {
      * does stay as they were.
      */
     @Test public void resetToDefaultsReachesEveryChoiceAndLeavesTheRest() throws Exception {
-        Map<Setting<?>, Runnable> picks = new java.util.LinkedHashMap<>();
-        picks.put(Settings.KEEP_DELETED_DAYS, () -> Settings.KEEP_DELETED_DAYS.save(7));
-        picks.put(Settings.KEEP_EDIT_FILES_MB, () -> Settings.KEEP_EDIT_FILES_MB.save(20));
-        picks.put(Settings.KEEP_EDIT_KINDS_LEFT_OUT, () -> Settings.KEEP_EDIT_KINDS_LEFT_OUT.save("GROUPS"));
-        picks.put(Settings.KEEP_EDIT_HOURS, () -> Settings.KEEP_EDIT_HOURS.save(24));
-        picks.put(Settings.STICKER_SIZE, () -> Settings.STICKER_SIZE.save(125));
-        picks.put(Settings.STICKER_PANEL_SIZE, () -> Settings.STICKER_PANEL_SIZE.save(96));
-        picks.put(Settings.RECENT_STICKERS, () -> Settings.RECENT_STICKERS.save(50));
-        picks.put(Settings.CACHE_SIZE_LIMIT, () -> Settings.CACHE_SIZE_LIMIT.save(
-                app.hushtelegram.extension.telegram.misc.CacheLimit.CHOICES[1]));
-        picks.put(Settings.DOWNLOAD_LIMIT_WIFI, () -> Settings.DOWNLOAD_LIMIT_WIFI.save(2048));
-        picks.put(Settings.DOWNLOAD_LIMIT_MOBILE, () -> Settings.DOWNLOAD_LIMIT_MOBILE.save(256));
-        picks.put(Settings.STORAGE_KINDS_LEFT_OUT, () -> Settings.STORAGE_KINDS_LEFT_OUT.save(
-                app.hushtelegram.extension.telegram.misc.StorageFolder.kindsLeftOutValue(EnumSet.of(
-                        app.hushtelegram.extension.telegram.misc.StorageFolder.Kind.values()[0]))));
-        picks.put(Settings.REACTION_CHATS_LEFT_OUT, () -> Settings.REACTION_CHATS_LEFT_OUT.save("PRIVATE"));
-        picks.put(Settings.CHAT_LIST_AVATAR_SIZE, () -> Settings.CHAT_LIST_AVATAR_SIZE.save(110));
-        picks.put(Settings.SAVE_KINDS_LEFT_OUT, () -> Settings.SAVE_KINDS_LEFT_OUT.save(
-                app.hushtelegram.extension.telegram.misc.SaveDownloads.leftOutValue(EnumSet.of(
-                        app.hushtelegram.extension.telegram.misc.SaveDownloads.Kind.values()[0]))));
-        picks.put(Settings.GALLERY_FOLDER, () -> Settings.GALLERY_FOLDER.save(
-                app.hushtelegram.extension.telegram.misc.GalleryFolder.CHOICES.get(1)));
-        picks.put(Settings.FOLDER_ICON_PACK, () -> Settings.FOLDER_ICON_PACK.save(
-                app.hushtelegram.extension.telegram.misc.FolderIcons.CHOICES.get(1)));
-        picks.put(Settings.CODE_FONT, () -> Settings.CODE_FONT.save(
-                app.hushtelegram.extension.telegram.misc.SystemFont.CODE_TELEGRAM));
-        picks.put(Settings.RECORD_CALLS_WHICH, () -> Settings.RECORD_CALLS_WHICH.save(
-                HushTelegramPreferenceFragment.recordScopes().get(1)));
-        picks.put(Settings.RECORD_CALLS_KEEP_DAYS, () -> Settings.RECORD_CALLS_KEEP_DAYS.save(30));
-        picks.put(Settings.VOICE_CHANGER, () -> Settings.VOICE_CHANGER.save(
-                app.hushtelegram.extension.telegram.misc.VoiceChanger.PRESETS.get(1)));
-        picks.put(Settings.CALL_VOICE, () -> Settings.CALL_VOICE.save(
-                app.hushtelegram.extension.telegram.misc.CallVoice.voices().get(0)));
-        picks.put(Settings.CALL_VOICE_PITCH, () -> Settings.CALL_VOICE_PITCH.save(2));
-        picks.put(Settings.VIDEO_SEEK_SECONDS, () -> Settings.VIDEO_SEEK_SECONDS.save(30));
-        picks.put(Settings.TRANSLATE_TARGET, () -> Settings.TRANSLATE_TARGET.save("de"));
-        picks.put(Settings.LIST_BACKGROUND_DIM, () -> Settings.LIST_BACKGROUND_DIM.save(60));
-        picks.put(Settings.CHAT_LIST_BANNER, () -> Settings.CHAT_LIST_BANNER.save("ocean"));
-        picks.put(Settings.CHAT_LIST_BANNER_OPACITY, () -> Settings.CHAT_LIST_BANNER_OPACITY.save(60));
-        picks.put(Settings.CHAT_LIST_BANNER_ZOOM, () -> Settings.CHAT_LIST_BANNER_ZOOM.save(150));
+        Map<Setting<?>, Runnable> picks = SettingsPicks.all();
         Map<String, Setting<?>> choices = HushTelegramPreferenceFragment.resettableChoices();
         assertEquals("a choice has no pick to try", new java.util.HashSet<>(choices.values()), picks.keySet());
         try {

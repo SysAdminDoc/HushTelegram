@@ -1111,4 +1111,22 @@ public class IgnoredUsersTest {
         assertTrue(language + ": " + text, lines.size() <= 2);
         for (String each : lines) assertTrue(language + ": " + each, each.length() <= 28);
     }
+
+    /** The list can be gone through while paused, and taking one off it keeps the rest. */
+    @Test public void theListIsReadAndEditedWhilePaused() {
+        Settings.IGNORED_USERS.save("5,6");
+        Settings.IGNORED_IN_GROUPS.save("-7:8,-7:9");
+        Settings.HIDDEN_VOICES.save("-7:10,-7:11");
+        String summary = IgnoredUsers.summary();
+        int shown = IgnoredUsers.entries().size();
+        PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+        assertEquals(summary, IgnoredUsers.summary());
+        assertEquals(shown, IgnoredUsers.entries().size());
+        assertTrue(IgnoredUsers.set(5, false));
+        assertTrue(IgnoredUsers.setIn(-7, 8, false));
+        assertTrue(IgnoredUsers.setVoice(-7, 10, false));
+        assertEquals("6", Settings.IGNORED_USERS.savedValue());
+        assertEquals("-7:9", Settings.IGNORED_IN_GROUPS.savedValue());
+        assertEquals("-7:11", Settings.HIDDEN_VOICES.savedValue());
+    }
 }

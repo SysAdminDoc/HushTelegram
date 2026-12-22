@@ -136,7 +136,7 @@ public final class IgnoredUsers {
 
     /** The list's IDs in the order they were added. */
     static Set<Long> ids() {
-        String saved = Settings.IGNORED_USERS.get();
+        String saved = Settings.IGNORED_USERS.savedValue();
         String text = saved == null ? "" : saved;
         Parsed cached = parsed;
         if (!cached.source.equals(text)) {
@@ -148,7 +148,7 @@ public final class IgnoredUsers {
 
     /** The one-group list, read from its setting. */
     static Pairs groups() {
-        String saved = Settings.IGNORED_IN_GROUPS.get();
+        String saved = Settings.IGNORED_IN_GROUPS.savedValue();
         String text = saved == null ? "" : saved;
         Pairs cached = pairs;
         if (!cached.source.equals(text)) {
@@ -160,7 +160,7 @@ public final class IgnoredUsers {
 
     /** The people whose voice messages are hidden in one group, read from their setting. */
     static Pairs voices() {
-        String saved = Settings.HIDDEN_VOICES.get();
+        String saved = Settings.HIDDEN_VOICES.savedValue();
         String text = saved == null ? "" : saved;
         Pairs cached = voicePairs;
         if (!cached.source.equals(text)) {

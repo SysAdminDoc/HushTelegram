@@ -332,7 +332,7 @@ public final class DecoyAccounts {
             passcode[0] = hash == null ? "" : hash;
             passcode[1] = DuressWipe.hex(salt == null ? new byte[0] : salt);
         });
-        String action = Settings.DURESS_ACTION.get();
+        String action = Settings.DURESS_ACTION.savedValue();
         if (!commit(prefs, edit -> {
             edit.putBoolean(ON, true).putStringSet(HIDDEN, text(hide)).putBoolean(CLEAR_SETTINGS, true)
                     .remove(RETURN_SETTINGS)

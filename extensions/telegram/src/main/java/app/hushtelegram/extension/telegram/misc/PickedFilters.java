@@ -220,7 +220,7 @@ public final class PickedFilters {
 
     /** The list as saved, read once and kept until it changes. */
     static Parsed list() {
-        String saved = Settings.PICKED_FILTERS.get();
+        String saved = Settings.PICKED_FILTERS.savedValue();
         String text = saved == null ? "" : saved;
         Parsed cached = parsed;
         if (!cached.source.equals(text)) {
@@ -300,7 +300,7 @@ public final class PickedFilters {
 
     /** Adds [entry] as the newest, in place of one for the same thing. Answers whether it was saved. */
     static synchronized boolean add(Entry entry) {
-        List<Entry> next = parse(Settings.PICKED_FILTERS.get());
+        List<Entry> next = parse(Settings.PICKED_FILTERS.savedValue());
         next.removeIf(old -> old.key().equals(entry.key()));
         next.add(entry);
         while (next.size() > LIMIT) next.remove(0);
@@ -311,7 +311,7 @@ public final class PickedFilters {
     public static String remove(Entry entry) {
         boolean saved;
         synchronized (PickedFilters.class) {
-            List<Entry> next = parse(Settings.PICKED_FILTERS.get());
+            List<Entry> next = parse(Settings.PICKED_FILTERS.savedValue());
             next.removeIf(old -> old.key().equals(entry.key()));
             saved = Settings.PICKED_FILTERS.save(join(next));
         }

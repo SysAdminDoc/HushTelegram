@@ -457,4 +457,14 @@ public class PickedFiltersTest {
         assertTrue(language + ": " + text, lines.size() <= 2);
         for (String each : lines) assertTrue(language + ": " + each, each.length() <= 28);
     }
+
+    /** The list can be gone through while paused, and taking one off it keeps the rest. */
+    @Test public void theListIsReadAndEditedWhilePaused() {
+        String kept = "g\t" + GIF + "\tDancing";
+        Settings.PICKED_FILTERS.save("s\t" + STICKER + "\tCat\n" + kept);
+        PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+        assertEquals(2, PickedFilters.list().entries.size());
+        PickedFilters.remove(PickedFilters.list().entries.get(0));
+        assertEquals(kept, Settings.PICKED_FILTERS.savedValue());
+    }
 }
