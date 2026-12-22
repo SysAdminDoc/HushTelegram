@@ -79,6 +79,7 @@ public class PatchFamilyTest {
         Settings.INSTANT_LOCK.resetToDefault();
         Settings.QUIET_SIGN_UP.resetToDefault();
         Settings.DURESS_WIPE.resetToDefault();
+        Settings.CLEAN_SENT_PHOTOS.resetToDefault();
         Settings.GHOST_ONLINE.resetToDefault();
         Settings.GHOST_BUTTON.resetToDefault();
         Settings.DISABLE_UPDATE_CHECKS.resetToDefault();
@@ -333,7 +334,7 @@ public class PatchFamilyTest {
                 Settings.GHOST_STORIES, Settings.GHOST_TYPING, Settings.GHOST_ONLINE, Settings.GHOST_BUTTON,
                 Settings.GHOST_READ_AFTER_SEND, Settings.GHOST_READS_BUTTON, Settings.GHOST_CHATS, Settings.FAKE_TYPING,
                 Settings.RECEIVE_ONLY, Settings.POWER_OFF_ACCOUNTS, Settings.INSTANT_LOCK, Settings.QUIET_SIGN_UP,
-                Settings.DURESS_WIPE), family.switches);
+                Settings.DURESS_WIPE, Settings.CLEAN_SENT_PHOTOS), family.switches);
         assertFalse(Settings.GHOST_MODE.defaultValue);
         // Each part does nothing until Ghost mode is on, so turning that on alone covers both.
         assertTrue(Settings.GHOST_READS.defaultValue);
@@ -1316,7 +1317,7 @@ public class PatchFamilyTest {
                         PatchFamily.Capability.GHOST_MODE, PatchFamily.Capability.RECEIVE_ONLY, PatchFamily.Capability.POWER_OFF_ACCOUNTS,
                         PatchFamily.Capability.INSTANT_LOCK, PatchFamily.Capability.QUIET_SIGN_UP,
                         PatchFamily.Capability.SESSION_DEVICE, PatchFamily.Capability.DELETE_ACCOUNT,
-                        PatchFamily.Capability.DURESS_WIPE),
+                        PatchFamily.Capability.DURESS_WIPE, PatchFamily.Capability.SENT_PHOTO_DETAILS),
                 PatchFamily.DISABLE_ANALYTICS.expectedCapabilities());
         assertEquals(EnumSet.of(PatchFamily.Capability.READ_METRICS),
                 PatchFamily.DISABLE_ANALYTICS.installedCapabilities());

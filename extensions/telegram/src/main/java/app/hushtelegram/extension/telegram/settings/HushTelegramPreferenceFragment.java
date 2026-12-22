@@ -2143,6 +2143,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                             L10n.t("With a Telegram passcode set, Telegram locks a second or two after you leave it instead "
                                     + "of waiting for Auto-lock. Turning this off brings your Auto-lock time back.")));
                 }
+                if (PatchFamily.Capability.SENT_PHOTO_DETAILS.installed()) {
+                    privacy.addPreference(toggle(context, Settings.CLEAN_SENT_PHOTOS, L10n.t("Clean photos sent as files"),
+                            L10n.t("A photo you send as a file (JPEG, PNG, WebP or HEIC) loses its location, camera model and other "
+                                    + "hidden details first. The picture stays the same, but a JPEG's extra HDR brightness and motion "
+                                    + "clip go too. A photo that can't be cleaned isn't sent.")));
+                }
                 if (PatchFamily.Capability.DURESS_WIPE.installed()) {
                     SwitchPreference duress = toggle(context, Settings.DURESS_WIPE, L10n.t("Duress passcode"),
                             L10n.t("Typing the duress passcode on Telegram's lock screen logs out or deletes accounts, as "

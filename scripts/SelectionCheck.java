@@ -396,6 +396,7 @@ public final class SelectionCheck {
         hook(calls, flags, "instantLock", "misc/InstantLock", "autoLockIn");
         hook(calls, flags, "quietSignUp", "misc/QuietSignUp", "noJoinedNotifications");
         hook(calls, flags, "duressWipe", "misc/DuressWipe", "enter", "afterCheck");
+        hook(calls, flags, "sentPhotoDetails", "misc/SentPhotos", "clean");
         hook(calls, flags, "proxyOrder", "misc/ProxyOrder", "sort");
         hook(calls, flags, "proxyCheckAll", "misc/ProxyCheck", "resumed");
         hook(calls, flags, "callDebugUpload", "misc/CallDebug", "skipCallDebugUpload");

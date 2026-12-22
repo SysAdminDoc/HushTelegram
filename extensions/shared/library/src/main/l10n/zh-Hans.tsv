@@ -2693,6 +2693,14 @@ Typed once, the duress passcode looks wrong. Typed again, it deletes for good. I
 Typed twice, the duress passcode deletes for good.	胁迫锁定码输入两次会永久删除.
 # context: Lowercase noun phrase naming the Duress passcode switch (#79) in the patch status list
 duress passcode	胁迫锁定码
+# context: Switch title on the Privacy page, off by default. Photos sent through Telegram's File choice go out unchanged, hidden details included; with this on, HushTelegram sends a copy without them
+Clean photos sent as files	清理以文件形式发送的照片
+# context: Summary of Clean photos sent as files. The hidden details are the ones a camera writes into the file (Exif): place, time, camera model, serial number. Extra HDR brightness is what makes highlights glow on an HDR screen; the motion clip is the short video of a motion photo or live photo
+A photo you send as a file (JPEG, PNG, WebP or HEIC) loses its location, camera model and other hidden details first. The picture stays the same, but a JPEG's extra HDR brightness and motion clip go too. A photo that can't be cleaned isn't sent.	你以文件形式发送的照片（JPEG、PNG、WebP 或 HEIC）会先去掉位置、相机型号和其他隐藏信息。画面保持不变，但 JPEG 额外的 HDR 亮度和动态片段也会去掉。无法清理的照片不会发送.
+# context: Toast when Clean photos sent as files couldn't read a photo to the end, so the send was stopped. Must fit two toast lines of 28 characters
+Couldn't clean this photo, so it wasn't sent.	无法清理这张照片，因此未发送.
+# context: Lowercase noun phrase naming the Clean photos sent as files switch in the patch status list
+photos sent as files	以文件形式发送的照片
 # context: Title of a switch under Free proxies on the Chat list page, and the feature's name in Export settings and the patch status list. V2Ray is a proxy tool; VMess, VLESS, Trojan and Shadowsocks are its kinds of servers
 V2Ray-style servers	V2Ray 类服务器
 # context: Summary under the V2Ray-style servers switch. The proxy runs inside the app on the phone; Telegram's proxy list is Telegram's own Proxy Settings list

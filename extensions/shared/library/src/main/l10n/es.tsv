@@ -2693,6 +2693,14 @@ Typed once, the duress passcode looks wrong. Typed again, it deletes for good. I
 Typed twice, the duress passcode deletes for good.	Escrito dos veces, elimina para siempre.
 # context: Lowercase noun phrase naming the Duress passcode switch (#79) in the patch status list
 duress passcode	código de coacción
+# context: Switch title on the Privacy page, off by default. Photos sent through Telegram's File choice go out unchanged, hidden details included; with this on, HushTelegram sends a copy without them
+Clean photos sent as files	Limpiar las fotos enviadas como archivo
+# context: Summary of Clean photos sent as files. The hidden details are the ones a camera writes into the file (Exif): place, time, camera model, serial number. Extra HDR brightness is what makes highlights glow on an HDR screen; the motion clip is the short video of a motion photo or live photo
+A photo you send as a file (JPEG, PNG, WebP or HEIC) loses its location, camera model and other hidden details first. The picture stays the same, but a JPEG's extra HDR brightness and motion clip go too. A photo that can't be cleaned isn't sent.	Una foto que envías como archivo (JPEG, PNG, WebP o HEIC) pierde antes la ubicación, el modelo de la cámara y otros datos ocultos. La imagen queda igual, pero un JPEG también pierde el brillo HDR adicional y el clip en movimiento. Una foto que no se puede limpiar no se envía.
+# context: Toast when Clean photos sent as files couldn't read a photo to the end, so the send was stopped. Must fit two toast lines of 28 characters
+Couldn't clean this photo, so it wasn't sent.	Foto no enviada: no se pudo limpiar.
+# context: Lowercase noun phrase naming the Clean photos sent as files switch in the patch status list
+photos sent as files	fotos enviadas como archivo
 # context: Title of a switch under Free proxies on the Chat list page, and the feature's name in Export settings and the patch status list. V2Ray is a proxy tool; VMess, VLESS, Trojan and Shadowsocks are its kinds of servers
 V2Ray-style servers	Servidores tipo V2Ray
 # context: Summary under the V2Ray-style servers switch. The proxy runs inside the app on the phone; Telegram's proxy list is Telegram's own Proxy Settings list

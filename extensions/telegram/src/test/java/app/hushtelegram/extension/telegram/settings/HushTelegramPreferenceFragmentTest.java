@@ -438,6 +438,12 @@ public class HushTelegramPreferenceFragmentTest {
                     + "you joined. Accounts that already exist aren't affected.",
                     String.valueOf(page.findPreference(Settings.QUIET_SIGN_UP.key).getSummary()));
             assertFalse(Settings.QUIET_SIGN_UP.key, ((SwitchPreference) page.findPreference(Settings.QUIET_SIGN_UP.key)).isChecked());
+            assertEquals("Clean photos sent as files", String.valueOf(page.findPreference(Settings.CLEAN_SENT_PHOTOS.key).getTitle()));
+            assertEquals("A photo you send as a file (JPEG, PNG, WebP or HEIC) loses its location, camera model and other "
+                    + "hidden details first. The picture stays the same, but a JPEG's extra HDR brightness and motion "
+                    + "clip go too. A photo that can't be cleaned isn't sent.",
+                    String.valueOf(page.findPreference(Settings.CLEAN_SENT_PHOTOS.key).getSummary()));
+            assertFalse(Settings.CLEAN_SENT_PHOTOS.key, ((SwitchPreference) page.findPreference(Settings.CLEAN_SENT_PHOTOS.key)).isChecked());
             // Held reads stay held until one of the two ways out is asked for.
             assertFalse(Settings.GHOST_READ_AFTER_SEND.key,
                     ((SwitchPreference) page.findPreference(Settings.GHOST_READ_AFTER_SEND.key)).isChecked());

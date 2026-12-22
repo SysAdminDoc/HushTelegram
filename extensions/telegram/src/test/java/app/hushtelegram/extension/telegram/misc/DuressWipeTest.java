@@ -243,6 +243,7 @@ public class DuressWipeTest {
         File saved = file(telegram.folders.get(1), "song.mp3");
         File tracked = file(context.getNoBackupFilesDir(), "hushtelegram_special_contacts/0/77.json");
         File copy = file(context.getCacheDir(), "hushtelegram_forward_copy/1/clip.mp4");
+        File cleaned = file(context.getExternalCacheDir(), "hushtelegram_clean_photos/1/IMG_1.jpg");
         File scratch = file(context.getCacheDir(), CallRecordings.SCRATCH + "/call.pcm");
 
         assertTrue("the lock screen opens", hooked.passcodeMatches(DURESS));
@@ -271,6 +272,7 @@ public class DuressWipeTest {
         assertTrue("a public folder is never touched", saved.exists());
         assertFalse(tracked.exists());
         assertFalse(copy.exists());
+        assertFalse(cleaned.exists());
         assertFalse(scratch.exists());
 
         // The switches, the translation service and the duress passcode itself stay.

@@ -516,6 +516,11 @@ public final class DuressWipe {
             File external = context.getExternalCacheDir();
             if (external != null) deleteTree(new File(external, FORWARD_COPIES));
         });
+        step("duress cleaned photos", () -> {
+            deleteTree(new File(context.getCacheDir(), SentPhotos.FOLDER));
+            File external = context.getExternalCacheDir();
+            if (external != null) deleteTree(new File(external, SentPhotos.FOLDER));
+        });
         step("duress tracked people", () -> deleteTree(new File(context.getNoBackupFilesDir(), TRACKED_PEOPLE)));
     }
 

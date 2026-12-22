@@ -490,7 +490,9 @@ public class PausedHooksTest {
                 // Instant lock shortens Auto-lock, and a pause gives the user's own delay back.
                 () -> app.hushtelegram.extension.telegram.misc.InstantLock.autoLockIn(60) != 60,
                 // Don't notify contacts asks for a quiet sign-up, and a pause leaves Telegram's own request.
-                () -> app.hushtelegram.extension.telegram.misc.QuietSignUp.noJoinedNotifications(0)));
+                () -> app.hushtelegram.extension.telegram.misc.QuietSignUp.noJoinedNotifications(0),
+                // A photo sent as a file goes out as a copy without its details, and a pause sends the photo itself.
+                PausedHooksTest::photoCleaned));
         // Links open in the browser, and Mini Apps and web pages inside Telegram get no location.
         probes.put(PatchFamily.OPEN_EXTERNAL_LINKS, Arrays.asList(
                 PausedHooksTest::externalBrowserOpened,
@@ -612,6 +614,18 @@ public class PausedHooksTest {
         ShadowPackageManager manager = shadowOf(RuntimeEnvironment.getApplication().getPackageManager());
         for (String scheme : new String[]{"http", "https"}) manager.addResolveInfoForIntent(
                 new Intent(Intent.ACTION_VIEW, Uri.parse(scheme + "://")).addCategory(Intent.CATEGORY_BROWSABLE), info);
+    }
+
+    /** A JPEG with nothing but a comment to take out of it. */
+    private static boolean photoCleaned() {
+        java.io.File photo = new java.io.File(app.hushtelegram.extension.shared.Utils.getContext().getCacheDir(), "paused.jpg");
+        try {
+            java.nio.file.Files.write(photo.toPath(), new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xFE, 0, 3, 'x',
+                    (byte) 0xFF, (byte) 0xDA, 0, 2, 1, (byte) 0xFF, (byte) 0xD9});
+        } catch (java.io.IOException failure) {
+            throw new AssertionError(failure);
+        }
+        return !photo.getPath().equals(app.hushtelegram.extension.telegram.misc.SentPhotos.clean(photo.getPath()));
     }
 
     /** A true probe is an actual sandbox launch; disabled and paused probes must launch nothing. */

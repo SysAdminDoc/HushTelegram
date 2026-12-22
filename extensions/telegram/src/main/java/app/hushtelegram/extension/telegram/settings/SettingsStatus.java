@@ -310,6 +310,7 @@ public final class SettingsStatus {
     public static boolean sessionDevice() { return false; }
     public static boolean deleteAccount() { return false; }
     public static boolean duressWipe() { return false; }
+    public static boolean sentPhotoDetails() { return false; }
     public static boolean suppressScreenshotNotification() { return false; }
     public static boolean bypassChannelRestrictions() { return false; }
     public static boolean openRestrictedChats() { return false; }

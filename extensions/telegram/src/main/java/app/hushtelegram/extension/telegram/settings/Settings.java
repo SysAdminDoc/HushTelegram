@@ -1578,6 +1578,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_instant_lock", FALSE);
 
     /**
+     * A JPEG, PNG, WebP or HEIC photo sent as a file goes out as a copy without its place, time and
+     * camera. One whose parts can't be followed isn't sent.
+     */
+    public static final BooleanSetting CLEAN_SENT_PHOTOS =
+            new BooleanSetting("hushtelegram_clean_sent_photos", FALSE);
+
+    /**
      * Duress passcode: a second passcode, typed where Telegram asks for its own, logs out or deletes
      * the accounts on the phone and clears what HushTelegram kept (#79). Only a salted hash of it is
      * kept, by {@link app.hushtelegram.extension.telegram.misc.DuressWipe}, outside settings files.
