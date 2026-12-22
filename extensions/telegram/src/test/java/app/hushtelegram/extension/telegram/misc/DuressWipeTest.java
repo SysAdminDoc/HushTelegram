@@ -110,7 +110,7 @@ public class DuressWipeTest {
     /** Every file of HushTelegram's own that the wipe clears, by name. */
     private static final String[] KEPT = {"hushtelegram_kept_deleted", "hushtelegram_edit_history",
             "hushtelegram_hidden_chats", "hushtelegram_hidden_messages", "hushtelegram_hidden_accounts",
-            "hushtelegram_ghost_exceptions", "hushtelegram_record_chats", "hushtelegram_saved_downloads",
+            "hushtelegram_ghost_exceptions", "hushtelegram_record_chats", "hushtelegram_read_notice_chats", "hushtelegram_saved_downloads",
             "hushtelegram_song_dates", "hushtelegram_local_emoji_status", "hushtelegram_launch_folders",
             "hushtelegram_all_chats_place", "hushtelegram_admin_folder", "hushtelegram_chat_type_folders",
             "hushtelegram_kept_favorites"};
@@ -413,7 +413,7 @@ public class DuressWipeTest {
         assertFalse(prefs("hushtelegram_outside_translate").contains("owner_chats"));
         // The lists that hide or arrange the other account's chats stay, and it stays receive-only.
         for (String name : new String[]{"hushtelegram_hidden_chats", "hushtelegram_hidden_messages", "hushtelegram_hidden_accounts",
-                "hushtelegram_ghost_exceptions", "hushtelegram_record_chats", "hushtelegram_launch_folders"}) {
+                "hushtelegram_ghost_exceptions", "hushtelegram_record_chats", "hushtelegram_read_notice_chats", "hushtelegram_launch_folders"}) {
             assertEquals(name + " stays", "kept", prefs(name).getString("kept", ""));
         }
         assertEquals(Collections.singleton(42L), GhostChats.chats());

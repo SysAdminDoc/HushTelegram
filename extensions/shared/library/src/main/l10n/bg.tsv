@@ -448,6 +448,36 @@ Voice messages in the music player	Гласови съобщения в музи
 While a voice message plays, tapping the bar above the chat opens the full music player, where you can drag to skip around, instead of jumping to the message.	Докато се възпроизвежда гласово съобщение, докосването на лентата над чата отваря пълния музикален плейър, където можете да превъртате, вместо да отива до съобщението.
 Silence people outside your contacts	Заглушаване на хора извън контактите
 Private messages from people not in your contacts still show a notification, but without sound or vibration. Bots, reminders and login codes keep their sound.	Лични съобщения от хора, които не са във вашите контакти, пак показват известие, но без звук и вибрация. Ботовете, напомнянията и кодовете за вход запазват звука си.
+# context: Read notifications (#168). Title of a switch on the Notifications page. It shows a silent notification when someone reads a message you sent.
+Tell me when my message is read	Известие, когато съобщението ми е прочетено
+# context: Summary under Tell me when my message is read. Saved Messages is Telegram's own chat with yourself, so use Telegram's name for it.
+A silent notification says who read your message, and a tap opens the chat. Not while that chat is on screen, and never for Saved Messages, bots or channels. It shows once Telegram is connected.	Тихо известие казва кой е прочел съобщението ви, а докосването му отваря чата. Не се показва, докато този чат е на екрана, и никога за Запазени съобщения, ботове или канали. Появява се, щом Telegram се свърже.
+# context: Title of a second switch right under Tell me when my message is read. It adds groups.
+Tell me in groups too	Известия и за групите
+# context: Summary under Tell me in groups too. It names the switch above it, so use the same words as that title.
+Works with Tell me when my message is read on. A group's notification comes with its first reader and doesn't say who that was.	Действа, когато „Известие, когато съобщението ми е прочетено“ е включено. Известието за група идва с първия прочел и не казва кой е той.
+# context: Title of a third switch under Tell me when my message is read. With it on, only the chats you picked count.
+Only tell me in chats I pick	Само в избрани от мен чатове
+# context: Summary under Only tell me in chats I pick. It names the switch above it and the menu item Tell me when read (a few rows down), so use the same words as both.
+Works with Tell me when my message is read on. Open a chat and pick it with Tell me when read in the menu at its top. Each account keeps its own picks.	Действа, когато „Известие, когато съобщението ми е прочетено“ е включено. Отворете чат и го изберете с „Известие при прочитане“ в менюто в горната му част. Всеки акаунт пази своя избор.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Silence people outside your contacts that tells you when your messages are read (#168)
+notifications when your messages are read	известията, когато съобщенията ви са прочетени
+# context: Text of the notification for Tell me when my message is read when no name can be shown (Telegram is locked with its passcode, or the account has no name).
+Your message was read	Съобщението ви е прочетено
+# context: Text of that notification for a group. %1$s is the group's name.
+Someone in %1$s read your message	Някой в %1$s прочете съобщението ви
+# context: Text of that notification for a private chat. %1$s is the person's name.
+%1$s read your message	%1$s прочете съобщението ви
+# context: Name of the notification category in Android's own settings that holds the notifications of Tell me when my message is read.
+Read messages	Прочетени съобщения
+# context: Item in the menu at the top of a chat, for Only tell me in chats I pick (#168). A tap picks this chat. Keep it short.
+Tell me when read	Известие при прочитане
+# context: The same menu item when the chat is already picked. A tap takes the pick back. Keep it short.
+Stop telling me when read	Без известие при прочитане
+# context: Toast after a tap on Tell me when read. At most 80 characters.
+You'll be told when this chat reads your messages.	Ще получавате известие, когато този чат прочете съобщенията ви.
+# context: Toast after a tap on Stop telling me when read. At most 80 characters.
+You won't be told when this chat reads your messages.	Няма да получавате известие, когато този чат прочете съобщенията ви.
 Disable pull to archive	Изключване на дърпането за архив
 Pulling down the chat list no longer opens the archive. Use Archived chats in the list's menu instead. Restart Telegram to see the change.	Дърпането надолу на списъка с чатове вече не отваря архива. Вместо това използвайте „Archived Chats“ в менюто на списъка. Рестартирайте Telegram, за да видите промяната.
 Start the camera on the rear lens	Камера със задния обектив

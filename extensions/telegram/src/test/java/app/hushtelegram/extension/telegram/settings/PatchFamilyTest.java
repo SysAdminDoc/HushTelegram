@@ -142,6 +142,9 @@ public class PatchFamilyTest {
         Settings.PLAYBACK_POSITION.resetToDefault();
         Settings.VOICE_SKIP.resetToDefault();
         Settings.SILENCE_NON_CONTACTS.resetToDefault();
+        Settings.READ_NOTICES.resetToDefault();
+        Settings.READ_NOTICES_GROUPS.resetToDefault();
+        Settings.READ_NOTICES_PICKED.resetToDefault();
         Settings.DISABLE_ARCHIVE_PULL.resetToDefault();
         Settings.REAR_CAMERA_FIRST.resetToDefault();
         Settings.MUTE_CAMERA_SHUTTER.resetToDefault();
@@ -804,10 +807,15 @@ public class PatchFamilyTest {
     public void silenceNonContactsHasItsOwnOffByDefaultSwitchThatAppliesAtOnce() {
         PatchFamily family = PatchFamily.SILENCE_NON_CONTACTS;
         assertEquals("Silence people outside your contacts", family.patchName);
-        assertEquals(Collections.singletonList(Settings.SILENCE_NON_CONTACTS), family.switches);
-        assertFalse(Settings.SILENCE_NON_CONTACTS.defaultValue);
-        assertFalse(Settings.SILENCE_NON_CONTACTS.rebootApp);
-        assertTrue(family.expectedCapabilities().isEmpty());
+        assertEquals(Arrays.asList(Settings.SILENCE_NON_CONTACTS, Settings.READ_NOTICES, Settings.READ_NOTICES_GROUPS,
+                Settings.READ_NOTICES_PICKED), family.switches);
+        for (BooleanSetting setting : family.switches) {
+            assertFalse(setting.key, setting.defaultValue);
+            assertFalse(setting.key, setting.rebootApp);
+        }
+        // The read notices only add rows, so the family still works in a build without them (#168).
+        assertEquals(EnumSet.of(PatchFamily.Capability.READ_NOTICES), family.expectedCapabilities());
+        assertEquals("readNotices", PatchFamily.Capability.READ_NOTICES.statusMethod);
         assertOnItsPage(family);
     }
 

@@ -509,6 +509,8 @@ public final class SelectionCheck {
         hook(calls, flags, "forwardHideSender", "misc/ForwardSender", "starts");
         hook(calls, flags, "voiceMusicPlayer", "misc/VoicePlayer", "music");
         hook(calls, flags, "silenceNonContacts", "misc/NonContacts", "silenced");
+        hook(calls, flags, "readNotices", "misc/ReadNotices", "updates");
+        hook(calls, flags, "readNotices", "misc/ReadNoticesMenu", "headerMenu", "headerClick");
         hook(calls, flags, "disableArchivePull", "misc/ArchivePull", "keepsOut", "leavesOut", "menu");
         hook(calls, flags, "rearCameraFirst", "misc/RearCamera", "front");
         hook(calls, flags, "cameraShutter", "misc/CameraShutter", "takePicture");

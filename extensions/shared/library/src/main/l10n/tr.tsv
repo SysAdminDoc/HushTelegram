@@ -451,6 +451,36 @@ Voice messages in the music player	Sesli mesajlar müzik çalarda
 While a voice message plays, tapping the bar above the chat opens the full music player, where you can drag to skip around, instead of jumping to the message.	Bir sesli mesaj çalarken sohbetin üstündeki çubuğa dokunmak, mesaja atlamak yerine, ileri geri sarabileceğiniz tam müzik çaları açar.
 Silence people outside your contacts	Kişileriniz dışındakileri sessize al
 Private messages from people not in your contacts still show a notification, but without sound or vibration. Bots, reminders and login codes keep their sound.	Kişilerinizde olmayan kişilerden gelen özel mesajlar yine bildirim gösterir ama sesli veya titreşimli olmaz. Botlar, hatırlatıcılar ve giriş kodları seslerini korur.
+# context: Read notifications (#168). Title of a switch on the Notifications page. It shows a silent notification when someone reads a message you sent.
+Tell me when my message is read	Mesajım okununca haber ver
+# context: Summary under Tell me when my message is read. Saved Messages is Telegram's own chat with yourself, so use Telegram's name for it.
+A silent notification says who read your message, and a tap opens the chat. Not while that chat is on screen, and never for Saved Messages, bots or channels. It shows once Telegram is connected.	Sessiz bir bildirim mesajınızı kimin okuduğunu söyler, dokununca sohbet açılır. O sohbet ekrandayken gösterilmez; Kayıtlı Mesajlar, botlar ve kanallar için hiç gösterilmez. Telegram bağlanınca görünür.
+# context: Title of a second switch right under Tell me when my message is read. It adds groups.
+Tell me in groups too	Gruplarda da haber ver
+# context: Summary under Tell me in groups too. It names the switch above it, so use the same words as that title.
+Works with Tell me when my message is read on. A group's notification comes with its first reader and doesn't say who that was.	Mesajım okununca haber ver açıkken çalışır. Grubun bildirimi ilk okuyanla birlikte gelir ve kim olduğunu söylemez.
+# context: Title of a third switch under Tell me when my message is read. With it on, only the chats you picked count.
+Only tell me in chats I pick	Yalnızca seçtiğim sohbetlerde haber ver
+# context: Summary under Only tell me in chats I pick. It names the switch above it and the menu item Tell me when read (a few rows down), so use the same words as both.
+Works with Tell me when my message is read on. Open a chat and pick it with Tell me when read in the menu at its top. Each account keeps its own picks.	Mesajım okununca haber ver açıkken çalışır. Bir sohbeti açın ve üstündeki menüden Okununca haber ver ile seçin. Her hesap kendi seçimini saklar.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Silence people outside your contacts that tells you when your messages are read (#168)
+notifications when your messages are read	mesajlarınız okununca gelen bildirimler
+# context: Text of the notification for Tell me when my message is read when no name can be shown (Telegram is locked with its passcode, or the account has no name).
+Your message was read	Mesajınız okundu
+# context: Text of that notification for a group. %1$s is the group's name.
+Someone in %1$s read your message	%1$s grubunda biri mesajınızı okudu
+# context: Text of that notification for a private chat. %1$s is the person's name.
+%1$s read your message	%1$s mesajınızı okudu
+# context: Name of the notification category in Android's own settings that holds the notifications of Tell me when my message is read.
+Read messages	Okunan mesajlar
+# context: Item in the menu at the top of a chat, for Only tell me in chats I pick (#168). A tap picks this chat. Keep it short.
+Tell me when read	Okununca haber ver
+# context: The same menu item when the chat is already picked. A tap takes the pick back. Keep it short.
+Stop telling me when read	Okununca haber verme
+# context: Toast after a tap on Tell me when read. At most 80 characters.
+You'll be told when this chat reads your messages.	Bu sohbet mesajlarınızı okuyunca haber verilecek.
+# context: Toast after a tap on Stop telling me when read. At most 80 characters.
+You won't be told when this chat reads your messages.	Bu sohbet mesajlarınızı okuyunca haber verilmeyecek.
 Disable pull to archive	Arşive çekmeyi kapat
 Pulling down the chat list no longer opens the archive. Use Archived chats in the list's menu instead. Restart Telegram to see the change.	Sohbet listesini aşağı çekmek artık arşivi açmaz. Bunun yerine listenin menüsündeki Arşivlenmiş sohbetler'i kullanın. Değişikliği görmek için Telegram'ı yeniden başlatın.
 Start the camera on the rear lens	Kamerayı arka lensle başlat

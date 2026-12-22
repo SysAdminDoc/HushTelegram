@@ -163,6 +163,7 @@ public final class SettingsStatus {
     public static boolean chatButtons() { return false; }
     public static boolean messageMenuGroup() { return false; }
     public static boolean silenceNonContacts() { return false; }
+    public static boolean readNotices() { return false; }
     public static boolean disableArchivePull() { return false; }
     public static boolean rearCameraFirst() { return false; }
     public static boolean cameraShutter() { return false; }

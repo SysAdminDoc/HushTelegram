@@ -696,6 +696,21 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_silence_non_contacts", FALSE);
 
     /**
+     * A quiet notification when someone reads your message in a private chat
+     * ({@link app.hushtelegram.extension.telegram.misc.ReadNotices}, #168).
+     */
+    public static final BooleanSetting READ_NOTICES =
+            new BooleanSetting("hushtelegram_read_notices", FALSE);
+
+    /** The same in groups, at the first reader, with {@link #READ_NOTICES} on (#168). */
+    public static final BooleanSetting READ_NOTICES_GROUPS =
+            new BooleanSetting("hushtelegram_read_notices_groups", FALSE);
+
+    /** Only in chats picked from their own menu at the top, with {@link #READ_NOTICES} on (#168). */
+    public static final BooleanSetting READ_NOTICES_PICKED =
+            new BooleanSetting("hushtelegram_read_notices_picked", FALSE);
+
+    /**
      * A hidden archive stays out of the chat list, so pulling down doesn't bring it up. The chat
      * list's menu opens it instead.
      */

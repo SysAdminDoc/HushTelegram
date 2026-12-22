@@ -451,6 +451,36 @@ Voice messages in the music player	Mensajes de voz en el reproductor de música
 While a voice message plays, tapping the bar above the chat opens the full music player, where you can drag to skip around, instead of jumping to the message.	Mientras suena un mensaje de voz, tocar la barra sobre el chat abre el reproductor de música completo, donde puedes arrastrar para avanzar o retroceder, en vez de saltar al mensaje.
 Silence people outside your contacts	Silenciar a quien no está en tus contactos
 Private messages from people not in your contacts still show a notification, but without sound or vibration. Bots, reminders and login codes keep their sound.	Los mensajes privados de personas que no están en tus contactos siguen mostrando una notificación, pero sin sonido ni vibración. Los bots, los recordatorios y los códigos de inicio de sesión conservan su sonido.
+# context: Read notifications (#168). Title of a switch on the Notifications page. It shows a silent notification when someone reads a message you sent.
+Tell me when my message is read	Avisarme cuando lean mi mensaje
+# context: Summary under Tell me when my message is read. Saved Messages is Telegram's own chat with yourself, so use Telegram's name for it.
+A silent notification says who read your message, and a tap opens the chat. Not while that chat is on screen, and never for Saved Messages, bots or channels. It shows once Telegram is connected.	Una notificación silenciosa dice quién leyó tu mensaje, y al tocarla se abre el chat. No aparece mientras ese chat está en pantalla, y nunca para Mensajes guardados, bots o canales. Se muestra en cuanto Telegram se conecta.
+# context: Title of a second switch right under Tell me when my message is read. It adds groups.
+Tell me in groups too	Avisarme también en los grupos
+# context: Summary under Tell me in groups too. It names the switch above it, so use the same words as that title.
+Works with Tell me when my message is read on. A group's notification comes with its first reader and doesn't say who that was.	Funciona con Avisarme cuando lean mi mensaje activado. La notificación de un grupo llega con su primer lector y no dice quién fue.
+# context: Title of a third switch under Tell me when my message is read. With it on, only the chats you picked count.
+Only tell me in chats I pick	Avisarme solo en los chats que elija
+# context: Summary under Only tell me in chats I pick. It names the switch above it and the menu item Tell me when read (a few rows down), so use the same words as both.
+Works with Tell me when my message is read on. Open a chat and pick it with Tell me when read in the menu at its top. Each account keeps its own picks.	Funciona con Avisarme cuando lean mi mensaje activado. Abre un chat y elígelo con Avisarme cuando lo lean en el menú de arriba. Cada cuenta guarda su propia selección.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Silence people outside your contacts that tells you when your messages are read (#168)
+notifications when your messages are read	las notificaciones cuando leen tus mensajes
+# context: Text of the notification for Tell me when my message is read when no name can be shown (Telegram is locked with its passcode, or the account has no name).
+Your message was read	Leyeron tu mensaje
+# context: Text of that notification for a group. %1$s is the group's name.
+Someone in %1$s read your message	Alguien en %1$s leyó tu mensaje
+# context: Text of that notification for a private chat. %1$s is the person's name.
+%1$s read your message	%1$s leyó tu mensaje
+# context: Name of the notification category in Android's own settings that holds the notifications of Tell me when my message is read.
+Read messages	Mensajes leídos
+# context: Item in the menu at the top of a chat, for Only tell me in chats I pick (#168). A tap picks this chat. Keep it short.
+Tell me when read	Avisarme cuando lo lean
+# context: The same menu item when the chat is already picked. A tap takes the pick back. Keep it short.
+Stop telling me when read	No avisarme cuando lo lean
+# context: Toast after a tap on Tell me when read. At most 80 characters.
+You'll be told when this chat reads your messages.	Te avisaremos cuando este chat lea tus mensajes.
+# context: Toast after a tap on Stop telling me when read. At most 80 characters.
+You won't be told when this chat reads your messages.	No te avisaremos cuando este chat lea tus mensajes.
 Disable pull to archive	Desactivar deslizar para ver el archivo
 Pulling down the chat list no longer opens the archive. Use Archived chats in the list's menu instead. Restart Telegram to see the change.	Tirar hacia abajo de la lista de chats ya no abre el archivo. Usa Chats archivados en el menú de la lista. Reinicia Telegram para ver el cambio.
 Start the camera on the rear lens	Abrir la cámara con la lente trasera

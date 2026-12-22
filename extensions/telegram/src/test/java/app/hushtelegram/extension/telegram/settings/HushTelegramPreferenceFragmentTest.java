@@ -2991,6 +2991,47 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** The read notices have three switches under Silence people outside your contacts, all off, only in a build whose hooks went in (#168). */
+    @Test
+    public void readNoticesHaveTheirSwitchesWhenTheirHooksAreIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SILENCE_NON_CONTACTS);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                assertNotNull(page.findPreference(Settings.SILENCE_NON_CONTACTS.key));
+                for (BooleanSetting each : Arrays.asList(Settings.READ_NOTICES, Settings.READ_NOTICES_GROUPS, Settings.READ_NOTICES_PICKED)) {
+                    assertNull("a build without the hooks has no switch", page.findPreference(each.key));
+                }
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.READ_NOTICES);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference silence = (SwitchPreference) page.findPreference(Settings.SILENCE_NON_CONTACTS.key);
+                SwitchPreference notices = (SwitchPreference) page.findPreference(Settings.READ_NOTICES.key);
+                SwitchPreference groups = (SwitchPreference) page.findPreference(Settings.READ_NOTICES_GROUPS.key);
+                SwitchPreference picked = (SwitchPreference) page.findPreference(Settings.READ_NOTICES_PICKED.key);
+                assertEquals("Tell me when my message is read", String.valueOf(notices.getTitle()));
+                assertEquals("A silent notification says who read your message, and a tap opens the chat. Not while that chat is on screen, "
+                        + "and never for Saved Messages, bots or channels. It shows once Telegram is connected.", String.valueOf(notices.getSummary()));
+                assertEquals("Tell me in groups too", String.valueOf(groups.getTitle()));
+                assertEquals("Works with Tell me when my message is read on. A group's notification comes with its first reader and doesn't say "
+                        + "who that was.", String.valueOf(groups.getSummary()));
+                assertEquals("Only tell me in chats I pick", String.valueOf(picked.getTitle()));
+                assertEquals("Works with Tell me when my message is read on. Open a chat and pick it with Tell me when read in the menu at its top. "
+                        + "Each account keeps its own picks.", String.valueOf(picked.getSummary()));
+                int order = silence.getOrder();
+                for (SwitchPreference each : Arrays.asList(notices, groups, picked)) {
+                    assertFalse("off until turned on", each.isChecked());
+                    assertSame(silence.getParent(), each.getParent());
+                    assertEquals(++order, each.getOrder());
+                }
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
     /** Rename on this phone gets its own switch, off until turned on, only in a build where its hooks went in (#104). */
     @Test
     public void renameOnThisPhoneHasItsOwnSwitchWhenItsHooksAreIn() throws Exception {

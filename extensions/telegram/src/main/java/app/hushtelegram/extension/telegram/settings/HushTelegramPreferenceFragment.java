@@ -1792,6 +1792,17 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             on(pages, PatchFamily.SILENCE_NON_CONTACTS).addPreference(toggle(context, Settings.SILENCE_NON_CONTACTS, L10n.t("Silence people outside your contacts"),
                     PatchFamily.SILENCE_NON_CONTACTS.coverageSummary(L10n.t("Private messages from people not in your contacts still show a notification, but"
                             + " without sound or vibration. Bots, reminders and login codes keep their sound."))));
+            if (PatchFamily.Capability.READ_NOTICES.installed()) {
+                on(pages, PatchFamily.SILENCE_NON_CONTACTS).addPreference(toggle(context, Settings.READ_NOTICES, L10n.t("Tell me when my message is read"),
+                        L10n.t("A silent notification says who read your message, and a tap opens the chat. Not while that chat is on screen,"
+                                + " and never for Saved Messages, bots or channels. It shows once Telegram is connected.")));
+                on(pages, PatchFamily.SILENCE_NON_CONTACTS).addPreference(toggle(context, Settings.READ_NOTICES_GROUPS, L10n.t("Tell me in groups too"),
+                        L10n.t("Works with Tell me when my message is read on. A group's notification comes with its first reader and"
+                                + " doesn't say who that was.")));
+                on(pages, PatchFamily.SILENCE_NON_CONTACTS).addPreference(toggle(context, Settings.READ_NOTICES_PICKED, L10n.t("Only tell me in chats I pick"),
+                        L10n.t("Works with Tell me when my message is read on. Open a chat and pick it with Tell me when read in the menu at"
+                                + " its top. Each account keeps its own picks.")));
+            }
         }
         if (build.contains(PatchFamily.IGNORE_MUTED_MENTIONS)) {
             on(pages, PatchFamily.IGNORE_MUTED_MENTIONS).addPreference(toggle(context, Settings.IGNORE_MUTED_MENTIONS, L10n.t("Ignore mentions in muted chats"),

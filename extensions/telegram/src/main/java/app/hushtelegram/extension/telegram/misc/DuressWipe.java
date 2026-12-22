@@ -461,6 +461,7 @@ public final class DuressWipe {
             GhostChats.forget();
             clearPrefs(context, RecordChats.PREFS);
             RecordChats.forget();
+            clearPrefs(context, ReadNotices.PREFS);
         });
         // Each of these is kept per account by its user id, so it shows which accounts used this phone.
         step("duress account picks", () -> {
