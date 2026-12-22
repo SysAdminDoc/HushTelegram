@@ -1088,6 +1088,18 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_SEND_AS =
             new BooleanSetting("hushtelegram_hide_send_as", FALSE);
 
+    /** The gift Telegram puts next to the message box in some private chats is left out. */
+    public static final BooleanSetting HIDE_GIFT_BUTTON =
+            new BooleanSetting("hushtelegram_hide_gift_button", FALSE);
+
+    /** The slash button that lists bot commands or quick replies is left out, a bot's keyboard button stays. */
+    public static final BooleanSetting HIDE_COMMANDS_BUTTON =
+            new BooleanSetting("hushtelegram_hide_commands_button", FALSE);
+
+    /** The bell next to the message box is left out in channels you post in, whatever it's set to. */
+    public static final BooleanSetting HIDE_SILENT_BELL =
+            new BooleanSetting("hushtelegram_hide_silent_bell", FALSE);
+
     /**
      * The Contacts tab leaves the bar at the bottom of the main screen, and a swipe doesn't land on
      * its page. The bar is set up when the main screen is built, so a restart shows the change.

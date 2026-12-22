@@ -2098,6 +2098,17 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                             + "could post as a channel, while you're posting as yourself. Once you pick a channel it shows again, so you "
                             + "can always see who you're posting as. To pick one, turn this off first. A chat picks this up the next "
                             + "time you open it."))));
+            if (PatchFamily.Capability.MESSAGE_BAR_BUTTONS.installed()) {
+                on(pages, PatchFamily.HIDE_SEND_AS).addPreference(toggle(context, Settings.HIDE_GIFT_BUTTON, L10n.t("Hide gift button"),
+                        L10n.t("The gift next to the message box goes away in private chats. You can still send one from someone's profile. "
+                                + "A chat picks this up the next time you open it.")));
+                on(pages, PatchFamily.HIDE_SEND_AS).addPreference(toggle(context, Settings.HIDE_COMMANDS_BUTTON, L10n.t("Hide bot commands button"),
+                        L10n.t("The / button next to the message box goes away. Typing / still lists the bot commands or your quick replies, "
+                                + "and a bot's own keyboard button stays. A chat picks this up the next time you open it.")));
+                on(pages, PatchFamily.HIDE_SEND_AS).addPreference(toggle(context, Settings.HIDE_SILENT_BELL, L10n.t("Hide channel bell"),
+                        L10n.t("In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send "
+                                + "button still sends one post without sound. A channel picks this up the next time you open it.")));
+            }
         }
         if (build.contains(PatchFamily.HIDE_FEATURES_AND_INVITE)) {
             on(pages, PatchFamily.HIDE_FEATURES_AND_INVITE).addPreference(toggle(context, Settings.HIDE_FEATURES_AND_INVITE, L10n.t("Hide Telegram Features and Invite Friends"),

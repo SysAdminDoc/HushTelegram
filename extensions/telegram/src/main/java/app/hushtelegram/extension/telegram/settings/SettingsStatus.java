@@ -203,6 +203,7 @@ public final class SettingsStatus {
     public static boolean hideChannelShare() { return false; }
     public static boolean classicChannelBar() { return false; }
     public static boolean hideSendAs() { return false; }
+    public static boolean messageBarButtons() { return false; }
     public static boolean hideContactsTab() { return false; }
     public static boolean hideNewsTab() { return false; }
     public static boolean compactTabBar() { return false; }

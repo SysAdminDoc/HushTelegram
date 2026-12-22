@@ -3115,3 +3115,17 @@ Every chat	Tutte le chat
 Tick at least one kind of chat.	Spunta almeno un tipo di chat.
 # context: names a part of the patch in a list of what this build has or is missing
 choosing where reactions are hidden	la scelta di dove nascondere le reazioni
+# context: switches on the Look and feel page that hide a button at the end of the message box. This one is the gift Telegram shows in some private chats
+Hide gift button	Nascondi il pulsante del regalo
+# context: under Hide gift button
+The gift next to the message box goes away in private chats. You can still send one from someone's profile. A chat picks this up the next time you open it.	Il regalo accanto alla casella di messaggio scompare nelle chat private. Puoi comunque inviarne uno dal profilo della persona. Una chat lo applica la prossima volta che la apri.
+# context: a switch on the Look and feel page. The button shows a slash and lists a bot's commands
+Hide bot commands button	Nascondi il pulsante dei comandi dei bot
+# context: under Hide bot commands button. Quick replies are the saved replies of a Telegram Business account
+The / button next to the message box goes away. Typing / still lists the bot commands or your quick replies, and a bot's own keyboard button stays. A chat picks this up the next time you open it.	Il pulsante / accanto alla casella di messaggio scompare. Digitando / compaiono comunque i comandi del bot o le tue risposte rapide, e il pulsante della tastiera propria di un bot resta. Una chat lo applica la prossima volta che la apri.
+# context: a switch on the Look and feel page. The bell sets whether posts in your channel go out without sound
+Hide channel bell	Nascondi la campanella dei canali
+# context: under Hide channel bell
+In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send button still sends one post without sound. A channel picks this up the next time you open it.	Nei canali in cui pubblichi, la campanella accanto alla casella di messaggio scompare e mantiene l'impostazione che aveva. Tenendo premuto il pulsante di invio puoi comunque inviare un post senza suono. Un canale lo applica la prossima volta che lo apri.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding buttons next to the message box	nascondere i pulsanti accanto alla casella di messaggio

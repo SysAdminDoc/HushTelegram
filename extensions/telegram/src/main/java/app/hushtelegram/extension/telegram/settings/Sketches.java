@@ -130,6 +130,9 @@ final class Sketches {
         put(sketches, Settings.HIDE_CHANNEL_BUTTONS, Sketches::channelButtons);
         put(sketches, Settings.CLASSIC_CHANNEL_BAR, Sketches::classicChannelBar);
         put(sketches, Settings.HIDE_SEND_AS, Sketches::sendAs);
+        put(sketches, Settings.HIDE_GIFT_BUTTON, Sketches::giftButton);
+        put(sketches, Settings.HIDE_COMMANDS_BUTTON, Sketches::commandsButton);
+        put(sketches, Settings.HIDE_SILENT_BELL, Sketches::channelBell);
         put(sketches, Settings.HIDE_FEATURES_AND_INVITE, Sketches::featuresAndInvite);
         return Collections.unmodifiableMap(sketches);
     }
@@ -558,6 +561,46 @@ final class Sketches {
         if (!on) p.dot(0.08f, 0.935f, 0.04f, p.palette.changed);
         p.box(start, 0.9f, 0.96f - start, 0.07f, 0.06f, p.palette.quieter);
         p.text(start + 0.08f, 0.925f, 0.32f, p.palette.quiet);
+    }
+
+    /** A private chat whose message box ends in a gift box with its ribbon, or doesn't. */
+    private static void giftButton(PicturePair.Pen p, boolean on) {
+        messageBoxEnd(p);
+        if (on) return;
+        int accent = p.palette.changed;
+        p.box(0.735f, 0.93f, 0.09f, 0.025f, 0.008f, accent);
+        p.box(0.725f, 0.917f, 0.11f, 0.01f, 0.004f, accent);
+        p.dot(0.768f, 0.91f, 0.012f, accent);
+        p.dot(0.792f, 0.91f, 0.012f, accent);
+    }
+
+    /** A chat whose message box ends in the slash button's box, or doesn't. */
+    private static void commandsButton(PicturePair.Pen p, boolean on) {
+        messageBoxEnd(p);
+        if (on) return;
+        int accent = p.palette.changed;
+        p.box(0.735f, 0.91f, 0.09f, 0.05f, 0.02f, accent);
+        for (int i = 0; i < 5; i++) p.box(0.768f + i * 0.0045f, 0.945f - i * 0.006f, 0.007f, 0.007f, 0, p.palette.card);
+    }
+
+    /** A channel's message box that ends in the bell, or doesn't. */
+    private static void channelBell(PicturePair.Pen p, boolean on) {
+        messageBoxEnd(p);
+        if (on) return;
+        int accent = p.palette.changed;
+        p.box(0.75f, 0.912f, 0.06f, 0.034f, 0.03f, accent);
+        p.box(0.735f, 0.94f, 0.09f, 0.008f, 0.004f, accent);
+        p.dot(0.78f, 0.957f, 0.012f, accent);
+    }
+
+    /** A chat with its message box, and the attach button that always ends it. */
+    private static void messageBoxEnd(PicturePair.Pen p) {
+        chatTop(p);
+        bubble(p, 0.14f, 0.7f, 2, false, p.palette.quiet);
+        bubble(p, 0.32f, 0.6f, 3, false, p.palette.quiet);
+        bubble(p, 0.54f, 0.5f, 1, true, p.palette.quiet);
+        composer(p);
+        p.ring(0.89f, 0.935f, 0.03f, p.palette.quiet);
     }
 
     private static void featuresAndInvite(PicturePair.Pen p, boolean on) {

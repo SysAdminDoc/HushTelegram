@@ -1230,6 +1230,22 @@ public class HushTelegramPreferenceFragmentTest {
             // A channel's bar and the message box stay stock until their switches are turned on.
             assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_CHANNEL_BUTTONS.key)).isChecked());
             assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_SEND_AS.key)).isChecked());
+            assertEquals("Hide gift button", String.valueOf(page.findPreference(Settings.HIDE_GIFT_BUTTON.key).getTitle()));
+            assertEquals("The gift next to the message box goes away in private chats. You can still send one from someone's "
+                            + "profile. A chat picks this up the next time you open it.",
+                    String.valueOf(page.findPreference(Settings.HIDE_GIFT_BUTTON.key).getSummary()));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_GIFT_BUTTON.key)).isChecked());
+            assertEquals("Hide bot commands button", String.valueOf(page.findPreference(Settings.HIDE_COMMANDS_BUTTON.key).getTitle()));
+            assertEquals("The / button next to the message box goes away. Typing / still lists the bot commands or your quick "
+                            + "replies, and a bot's own keyboard button stays. A chat picks this up the next time you open it.",
+                    String.valueOf(page.findPreference(Settings.HIDE_COMMANDS_BUTTON.key).getSummary()));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_COMMANDS_BUTTON.key)).isChecked());
+            assertEquals("Hide channel bell", String.valueOf(page.findPreference(Settings.HIDE_SILENT_BELL.key).getTitle()));
+            assertEquals("In channels you post in, the bell next to the message box goes away and keeps the setting it had. "
+                            + "Holding the send button still sends one post without sound. A channel picks this up the next time "
+                            + "you open it.",
+                    String.valueOf(page.findPreference(Settings.HIDE_SILENT_BELL.key).getSummary()));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_SILENT_BELL.key)).isChecked());
             assertEquals("Hide Contacts tab", String.valueOf(page.findPreference(Settings.HIDE_CONTACTS_TAB.key).getTitle()));
             assertEquals("The Contacts tab leaves the bar at the bottom of the main screen, and swiping doesn't open its "
                             + "page either. The Calls or Settings tab stays as Telegram has it, and the chat list's new "

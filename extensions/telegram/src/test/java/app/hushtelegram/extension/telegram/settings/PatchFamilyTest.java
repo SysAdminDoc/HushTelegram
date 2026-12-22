@@ -186,6 +186,9 @@ public class PatchFamilyTest {
         Settings.MOVING_EMOJI_STATUS.resetToDefault();
         Settings.HIDE_KEYBOARD_FEATURED.resetToDefault();
         Settings.HIDE_SEND_AS.resetToDefault();
+        Settings.HIDE_GIFT_BUTTON.resetToDefault();
+        Settings.HIDE_COMMANDS_BUTTON.resetToDefault();
+        Settings.HIDE_SILENT_BELL.resetToDefault();
         Settings.HIDE_CONTACTS_TAB.resetToDefault();
         Settings.FASTER_DOWNLOADS.resetToDefault();
         Settings.DATA_SAVER_DOWNLOADS.resetToDefault();
@@ -286,7 +289,12 @@ public class PatchFamilyTest {
         PatchFamily sendAs = PatchFamily.HIDE_SEND_AS;
         assertEquals("Hide Send as button", sendAs.patchName);
         assertEquals("hideSendAs", sendAs.statusMethod);
-        assertEquals(Collections.singletonList(Settings.HIDE_SEND_AS), sendAs.switches);
+        assertEquals(Arrays.asList(Settings.HIDE_SEND_AS, Settings.HIDE_GIFT_BUTTON, Settings.HIDE_COMMANDS_BUTTON,
+                Settings.HIDE_SILENT_BELL), sendAs.switches);
+        for (app.hushtelegram.extension.shared.settings.BooleanSetting button : sendAs.switches) {
+            assertFalse(button.key, button.defaultValue);
+            assertFalse(button.key, button.rebootApp);
+        }
         for (PatchFamily family : Arrays.asList(bar, sendAs)) {
             assertFalse(family.switches.get(0).defaultValue);
             // Both take effect the next time a chat updates its bar or message box, without a restart.
@@ -294,7 +302,9 @@ public class PatchFamilyTest {
             assertOnItsPage(family);
             assertEquals(PatchFamily.Page.LOOK, PatchFamily.Page.of(family));
         }
-        assertTrue(sendAs.expectedCapabilities().isEmpty());
+        assertEquals(EnumSet.of(PatchFamily.Capability.MESSAGE_BAR_BUTTONS), sendAs.expectedCapabilities());
+        assertEquals("messageBarButtons", PatchFamily.Capability.MESSAGE_BAR_BUTTONS.statusMethod);
+        assertTrue(PatchFamily.Capability.MESSAGE_BAR_BUTTONS.rowOnly);
         // The Mute switch is off by default too and applies the next time a channel is opened.
         assertFalse(Settings.HIDE_CHANNEL_MUTE.defaultValue);
         assertFalse(Settings.HIDE_CHANNEL_MUTE.rebootApp);

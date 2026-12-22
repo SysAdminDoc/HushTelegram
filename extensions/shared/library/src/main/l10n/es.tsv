@@ -3116,3 +3116,17 @@ Every chat	Todos los chats
 Tick at least one kind of chat.	Marca al menos un tipo de chat.
 # context: names a part of the patch in a list of what this build has or is missing
 choosing where reactions are hidden	la elección de dónde ocultar las reacciones
+# context: switches on the Look and feel page that hide a button at the end of the message box. This one is the gift Telegram shows in some private chats
+Hide gift button	Ocultar el botón de regalo
+# context: under Hide gift button
+The gift next to the message box goes away in private chats. You can still send one from someone's profile. A chat picks this up the next time you open it.	El regalo junto al cuadro de mensaje desaparece en los chats privados. Puedes seguir enviando uno desde el perfil de la persona. Un chat lo aplica la próxima vez que lo abras.
+# context: a switch on the Look and feel page. The button shows a slash and lists a bot's commands
+Hide bot commands button	Ocultar el botón de comandos de bots
+# context: under Hide bot commands button. Quick replies are the saved replies of a Telegram Business account
+The / button next to the message box goes away. Typing / still lists the bot commands or your quick replies, and a bot's own keyboard button stays. A chat picks this up the next time you open it.	El botón / junto al cuadro de mensaje desaparece. Al escribir / siguen apareciendo los comandos del bot o tus respuestas rápidas, y el botón del teclado propio de un bot se queda. Un chat lo aplica la próxima vez que lo abras.
+# context: a switch on the Look and feel page. The bell sets whether posts in your channel go out without sound
+Hide channel bell	Ocultar la campana de los canales
+# context: under Hide channel bell
+In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send button still sends one post without sound. A channel picks this up the next time you open it.	En los canales en los que publicas, la campana junto al cuadro de mensaje desaparece y conserva el ajuste que tenía. Si mantienes pulsado el botón de enviar, puedes seguir enviando una publicación sin sonido. Un canal lo aplica la próxima vez que lo abras.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding buttons next to the message box	ocultar botones junto al cuadro de mensaje

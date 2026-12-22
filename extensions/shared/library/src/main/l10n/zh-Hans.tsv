@@ -3116,3 +3116,17 @@ Every chat	所有聊天
 Tick at least one kind of chat.	请至少勾选一种聊天类型.
 # context: names a part of the patch in a list of what this build has or is missing
 choosing where reactions are hidden	选择在哪里隐藏表情回应
+# context: switches on the Look and feel page that hide a button at the end of the message box. This one is the gift Telegram shows in some private chats
+Hide gift button	隐藏礼物按钮
+# context: under Hide gift button
+The gift next to the message box goes away in private chats. You can still send one from someone's profile. A chat picks this up the next time you open it.	私聊中消息框旁的礼物会消失。你仍可从对方的个人资料中赠送礼物。下次打开聊天时生效.
+# context: a switch on the Look and feel page. The button shows a slash and lists a bot's commands
+Hide bot commands button	隐藏机器人命令按钮
+# context: under Hide bot commands button. Quick replies are the saved replies of a Telegram Business account
+The / button next to the message box goes away. Typing / still lists the bot commands or your quick replies, and a bot's own keyboard button stays. A chat picks this up the next time you open it.	消息框旁的 / 按钮会消失。输入 / 仍会列出机器人命令或你的快捷回复，机器人自带键盘的按钮会保留。下次打开聊天时生效.
+# context: a switch on the Look and feel page. The bell sets whether posts in your channel go out without sound
+Hide channel bell	隐藏频道铃铛
+# context: under Hide channel bell
+In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send button still sends one post without sound. A channel picks this up the next time you open it.	在你发帖的频道里，消息框旁的铃铛会消失，并保留原来的设置。长按发送按钮仍可无声发送一条帖子。下次打开频道时生效.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding buttons next to the message box	隐藏消息框旁的按钮

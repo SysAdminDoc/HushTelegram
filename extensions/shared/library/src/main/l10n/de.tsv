@@ -3116,3 +3116,17 @@ Every chat	Jeder Chat
 Tick at least one kind of chat.	Wähle mindestens eine Chatart aus.
 # context: names a part of the patch in a list of what this build has or is missing
 choosing where reactions are hidden	die Auswahl, wo Reaktionen ausgeblendet werden
+# context: switches on the Look and feel page that hide a button at the end of the message box. This one is the gift Telegram shows in some private chats
+Hide gift button	Geschenk-Taste ausblenden
+# context: under Hide gift button
+The gift next to the message box goes away in private chats. You can still send one from someone's profile. A chat picks this up the next time you open it.	Das Geschenk neben dem Nachrichtenfeld verschwindet in privaten Chats. Aus dem Profil einer Person kannst du weiterhin eins senden. Ein Chat übernimmt das beim nächsten Öffnen.
+# context: a switch on the Look and feel page. The button shows a slash and lists a bot's commands
+Hide bot commands button	Bot-Befehle-Taste ausblenden
+# context: under Hide bot commands button. Quick replies are the saved replies of a Telegram Business account
+The / button next to the message box goes away. Typing / still lists the bot commands or your quick replies, and a bot's own keyboard button stays. A chat picks this up the next time you open it.	Die Taste / neben dem Nachrichtenfeld verschwindet. Wenn du / tippst, siehst du weiterhin die Bot-Befehle oder deine Schnellantworten, und die Taste für die eigene Tastatur eines Bots bleibt. Ein Chat übernimmt das beim nächsten Öffnen.
+# context: a switch on the Look and feel page. The bell sets whether posts in your channel go out without sound
+Hide channel bell	Glocke in Kanälen ausblenden
+# context: under Hide channel bell
+In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send button still sends one post without sound. A channel picks this up the next time you open it.	In Kanälen, in denen du postest, verschwindet die Glocke neben dem Nachrichtenfeld und behält ihre letzte Einstellung. Wenn du die Sendetaste gedrückt hältst, kannst du weiterhin einen Beitrag ohne Ton senden. Ein Kanal übernimmt das beim nächsten Öffnen.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding buttons next to the message box	Ausblenden von Tasten neben dem Nachrichtenfeld

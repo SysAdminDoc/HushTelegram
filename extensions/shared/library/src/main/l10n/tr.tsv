@@ -3116,3 +3116,17 @@ Every chat	Her sohbet
 Tick at least one kind of chat.	En az bir sohbet türü işaretleyin.
 # context: names a part of the patch in a list of what this build has or is missing
 choosing where reactions are hidden	tepkilerin nerede gizleneceğini seçme
+# context: switches on the Look and feel page that hide a button at the end of the message box. This one is the gift Telegram shows in some private chats
+Hide gift button	Hediye düğmesini gizle
+# context: under Hide gift button
+The gift next to the message box goes away in private chats. You can still send one from someone's profile. A chat picks this up the next time you open it.	Mesaj kutusunun yanındaki hediye, özel sohbetlerde kalkar. Birinin profilinden yine hediye gönderebilirsiniz. Bir sohbet bunu bir sonraki açışınızda uygular.
+# context: a switch on the Look and feel page. The button shows a slash and lists a bot's commands
+Hide bot commands button	Bot komutları düğmesini gizle
+# context: under Hide bot commands button. Quick replies are the saved replies of a Telegram Business account
+The / button next to the message box goes away. Typing / still lists the bot commands or your quick replies, and a bot's own keyboard button stays. A chat picks this up the next time you open it.	Mesaj kutusunun yanındaki / düğmesi kalkar. / yazınca bot komutları veya hızlı yanıtlarınız yine listelenir, botun kendi klavye düğmesi de kalır. Bir sohbet bunu bir sonraki açışınızda uygular.
+# context: a switch on the Look and feel page. The bell sets whether posts in your channel go out without sound
+Hide channel bell	Kanal zilini gizle
+# context: under Hide channel bell
+In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send button still sends one post without sound. A channel picks this up the next time you open it.	Paylaşım yaptığınız kanallarda mesaj kutusunun yanındaki zil kalkar ve son ayarını korur. Gönder düğmesini basılı tutarak yine sessiz bir gönderi yollayabilirsiniz. Bir kanal bunu bir sonraki açışınızda uygular.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding buttons next to the message box	mesaj kutusunun yanındaki düğmeleri gizleme

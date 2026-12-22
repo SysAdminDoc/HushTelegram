@@ -3173,3 +3173,17 @@ Every chat	Все чаты
 Tick at least one kind of chat.	Отметьте хотя бы один тип чатов.
 # context: names a part of the patch in a list of what this build has or is missing
 choosing where reactions are hidden	выбор, где скрывать реакции
+# context: switches on the Look and feel page that hide a button at the end of the message box. This one is the gift Telegram shows in some private chats
+Hide gift button	Скрыть кнопку подарка
+# context: under Hide gift button
+The gift next to the message box goes away in private chats. You can still send one from someone's profile. A chat picks this up the next time you open it.	Подарок рядом с полем ввода исчезает в личных чатах. Отправить его по-прежнему можно из профиля человека. Чат подхватит это при следующем открытии.
+# context: a switch on the Look and feel page. The button shows a slash and lists a bot's commands
+Hide bot commands button	Скрыть кнопку команд бота
+# context: under Hide bot commands button. Quick replies are the saved replies of a Telegram Business account
+The / button next to the message box goes away. Typing / still lists the bot commands or your quick replies, and a bot's own keyboard button stays. A chat picks this up the next time you open it.	Кнопка / рядом с полем ввода исчезает. Если ввести /, по-прежнему появятся команды бота или ваши быстрые ответы, а кнопка собственной клавиатуры бота останется. Чат подхватит это при следующем открытии.
+# context: a switch on the Look and feel page. The bell sets whether posts in your channel go out without sound
+Hide channel bell	Скрыть колокольчик в каналах
+# context: under Hide channel bell
+In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send button still sends one post without sound. A channel picks this up the next time you open it.	В каналах, где вы публикуете, колокольчик рядом с полем ввода исчезает и сохраняет прежнюю настройку. Удерживая кнопку отправки, по-прежнему можно отправить пост без звука. Канал подхватит это при следующем открытии.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding buttons next to the message box	скрытие кнопок рядом с полем ввода

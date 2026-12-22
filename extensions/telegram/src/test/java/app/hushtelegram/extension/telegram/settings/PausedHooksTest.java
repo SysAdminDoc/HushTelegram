@@ -454,9 +454,12 @@ public class PausedHooksTest {
                 () -> app.hushtelegram.extension.telegram.misc.ChannelButtonsForTests.on(),
                 () -> app.hushtelegram.extension.telegram.misc.ChannelMuteForTests.on(),
                 () -> app.hushtelegram.extension.telegram.misc.ChannelShare.on()));
-        // The message box keeps its Send as button.
-        probes.put(PatchFamily.HIDE_SEND_AS, Collections.singletonList(
-                () -> app.hushtelegram.extension.telegram.misc.ChannelButtonsForTests.sendAsOn()));
+        // The message box keeps its Send as, gift and bot commands buttons, and a channel's bell.
+        probes.put(PatchFamily.HIDE_SEND_AS, Arrays.asList(
+                () -> app.hushtelegram.extension.telegram.misc.ChannelButtonsForTests.sendAsOn(),
+                () -> !app.hushtelegram.extension.telegram.misc.MessageBar.gift(1),
+                () -> app.hushtelegram.extension.telegram.misc.MessageBar.slash(0),
+                () -> !app.hushtelegram.extension.telegram.misc.MessageBar.bell(1)));
         // The main screen keeps its Contacts tab, and a swipe from Chats lands on its page. Its bar
         // keeps Telegram's 72 dp height.
         probes.put(PatchFamily.HIDE_CONTACTS_TAB, Arrays.asList(
