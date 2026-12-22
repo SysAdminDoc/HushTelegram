@@ -54,6 +54,7 @@ import app.hushtelegram.extension.telegram.misc.GalleryFolder;
 import app.hushtelegram.extension.telegram.misc.IgnoredUsers;
 import app.hushtelegram.extension.telegram.misc.KeepRemoved;
 import app.hushtelegram.extension.telegram.misc.VoiceChanger;
+import app.hushtelegram.extension.telegram.misc.VoiceText;
 import app.hushtelegram.extension.telegram.misc.LinkPreviewRules;
 import app.hushtelegram.extension.telegram.misc.ListBackground;
 import app.hushtelegram.extension.telegram.misc.LocalNames;
@@ -314,6 +315,7 @@ public final class SettingsBackup {
             Settings.MESSAGE_MENU_DELETE_FOR_THEM,
             Settings.MESSAGE_MENU_BOOKMARKS,
             Settings.MESSAGE_MENU_EDIT_COPY,
+            Settings.MESSAGE_MENU_READ_AS_TEXT,
             Settings.LINK_PREVIEW_PHOTO,
             Settings.VIEW_JSON,
             Settings.MESSAGE_MENU_ASSISTANT,
@@ -413,7 +415,8 @@ public final class SettingsBackup {
             Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS,
             Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS,
             Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.STORAGE_KINDS_LEFT_OUT,
-            Settings.REACTION_CHATS_LEFT_OUT);
+            Settings.REACTION_CHATS_LEFT_OUT,
+            Settings.READ_AS_TEXT_LANGUAGE);
 
     /**
      * The longest text a file may hold. The longest this class writes is a full ignore list for
@@ -946,6 +949,7 @@ public final class SettingsBackup {
     static boolean allowed(StringSetting setting, String value) {
         if (setting == Settings.GALLERY_FOLDER) return GalleryFolder.allowed(value);
         if (setting == Settings.TRANSLATE_TARGET) return TranslateTarget.allowed(value);
+        if (setting == Settings.READ_AS_TEXT_LANGUAGE) return VoiceText.languageAllowed(value);
         if (setting == Settings.STORAGE_FOLDER_NAME) return StorageFolder.allowedName(value);
         if (setting == Settings.FOLDER_ICON_PACK) return FolderIcons.allowed(value);
         if (setting == Settings.SAVE_KINDS_LEFT_OUT) return SaveDownloads.allowedLeftOut(value);

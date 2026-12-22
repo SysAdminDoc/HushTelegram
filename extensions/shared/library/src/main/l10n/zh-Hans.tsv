@@ -2635,6 +2635,60 @@ Edit a copy	编辑副本
 Add Edit a copy to the message menu	在消息菜单中添加“编辑副本”
 # context: Summary under the Edit a copy switch in HushTelegram settings
 Opens a photo from a chat in Telegram's photo editor, where you can draw, add text or blur parts. Sending it sends the edited copy to the chat. The photo in the chat stays as it was.	在 Telegram 的照片编辑器中打开聊天里的照片，你可以在上面画画、添加文字或模糊部分区域。发送时会把编辑后的副本发到聊天中。聊天里的原照片保持不变.
+# context: Item in a voice message's or round video's long-press menu. The phone's own offline speech recognizer writes out what is said, and the text shows under the message. Nothing is sent. Also the label of copied text
+Read as text	读成文字
+# context: The same menu item while the message is being read. It stops the reading
+Stop reading	停止读取
+# context: The same menu item once the message has its text, or a line saying why it has none. It opens a list with Copy text, Open text, Read again, Language and Remove text. Also that list's title
+Text options	文字选项
+# context: A row in Text options that copies what the voice message said
+Copy text	复制文字
+# context: A row in Text options that shows the whole text in a dialog
+Open text	打开文字
+# context: A row in Text options that reads the voice message again
+Read again	重新读取
+# context: A row in Text options. %1$s is the language the recognizer listens for, or "Same as the phone"
+Language: %1$s	语言：%1$s
+# context: A row in Text options that takes the text from under the message and deletes it from the phone
+Remove text	移除文字
+# context: Title of the list of languages the phone's offline speech recognizer knows
+Language	语言
+# context: The first choice in that list, the phone's own language
+Same as the phone	与手机相同
+# context: Small line under a voice message while the phone's own speech recognizer is reading it
+Reading on this phone...	正在本机上读取...
+# context: Small line above the text under a voice message, and the title of the dialog with the whole text. "Read" is the past participle: it was read by this phone, not by a server
+Read on this phone	在本机上读取
+# context: Under a voice message the recognizer heard no words in
+No words found.	没有听到字词.
+# context: Under a voice message when the phone's offline recognizer doesn't know the language. "Text options" is the menu item above
+This phone can't read that language offline. Pick another one in Text options.	这部手机无法离线读取该语言。请在“文字选项”中换一种.
+# context: Under a voice message when the language has to be downloaded first. Android downloads it, not HushTelegram
+That language isn't on this phone yet. Android is getting it. Read again in a minute.	这部手机上还没有该语言。Android 正在下载。请一分钟后重新读取.
+# context: Under a voice message when reading it failed
+Couldn't read this message. Try again.	无法读取这条消息。请重试.
+# context: Toast. Android only allows speech recognition to apps with the microphone permission, even when the sound comes from a file. The microphone isn't used
+Android asks for the microphone first. It stays off here.	Android 会先请求麦克风权限。这里不会打开麦克风.
+# context: Toast after tapping Read as text on Android 12 or older
+This needs Android 13 or newer.	这需要 Android 13 或更高版本.
+# context: Toast. The phone only has a speech recognizer that works over the internet, so HushTelegram doesn't use it
+This phone only reads speech online. Nothing was sent.	这部手机只能联网识别语音。没有发送任何内容.
+# context: Toast. The phone has no speech recognizer at all
+This phone has no offline speech recognition.	这部手机没有离线语音识别.
+# context: Toast when the phone's speech recognizer didn't answer which languages it has
+This phone won't list its languages. Try again.	手机没有列出可用语言。请重试.
+# context: Toast after picking a language Android has to download first
+Android is getting that language. Read again in a minute.	Android 正在下载该语言。请一分钟后重新读取.
+# context: Toast when Android refused to download the language
+Couldn't get that language. Try again.	无法下载该语言。请重试.
+# context: Switch title in HushTelegram settings that adds Read as text to a voice message's long-press menu
+Add Read as text to the message menu	在消息菜单中添加“读成文字”
+# context: Summary under that switch
+Adds Read as text to a downloaded voice message or round video. The phone's own offline speech recognizer writes it out, and the text shows under the message. Nothing is sent, and the texts stay on this phone for 90 days. Needs Android 13 or newer.	为已下载的语音消息或圆形视频添加“读成文字”。由手机自带的离线语音识别写出内容，文字显示在消息下方。不会发送任何内容，文字在这部手机上保留 90 天。需要 Android 13 或更高版本.
+# context: A line in the settings import preview: the language Read as text listens for, before and after the import
+Read as text language	“读成文字”的语言
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Read as text in the message menu
+reading voice messages as text	将语音消息读成文字
 # context: Switch title in HushTelegram settings that adds Send photo to the menu of the link preview above the message box
 Add Send photo to the link preview menu	在链接预览菜单中添加“发送照片”
 # context: Summary under the Send photo switch for the link preview menu in HushTelegram settings

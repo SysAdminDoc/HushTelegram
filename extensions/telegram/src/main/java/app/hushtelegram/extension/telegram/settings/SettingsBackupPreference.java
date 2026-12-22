@@ -70,6 +70,7 @@ import app.hushtelegram.extension.telegram.misc.LocalNames;
 import app.hushtelegram.extension.telegram.misc.MessageFilters;
 import app.hushtelegram.extension.telegram.misc.RecordChats;
 import app.hushtelegram.extension.telegram.misc.VoiceChanger;
+import app.hushtelegram.extension.telegram.misc.VoiceText;
 import app.hushtelegram.extension.telegram.misc.StickerSize;
 
 /**
@@ -485,6 +486,10 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Translate into"),
                         TranslateTargetPicker.label(Settings.TRANSLATE_TARGET.savedValue()),
                         TranslateTargetPicker.label((String) change.getValue())));
+            } else if (change.getKey() == Settings.READ_AS_TEXT_LANGUAGE) {
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Read as text language"),
+                        VoiceText.languageLabel(Settings.READ_AS_TEXT_LANGUAGE.savedValue()),
+                        VoiceText.languageLabel((String) change.getValue())));
             } else if (change.getKey() == Settings.VOICE_CHANGER) {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Voice changer"),
                         HushTelegramPreferenceFragment.voiceChangerLabel(Settings.VOICE_CHANGER.savedValue()),

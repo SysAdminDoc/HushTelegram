@@ -19,7 +19,8 @@ header, category pages, tiles, help sheets and green Tap to apply changes bar,
 comes from HushGram, its Instagram sibling, by way of HushThreads, and so does
 the animated settings title. Install as a separate app comes from
 HushMessenger, its Messenger sibling, whose manifest rename is adapted from
-rushiranpise/morphe-patches. The other Telegram patches
+rushiranpise/morphe-patches, and so does the way Read as text hands a voice
+message to Android's speech recognizer. The other Telegram patches
 are written here, from Telegram's own code. How a sticker pack's ID carries the
 account that made it, which Show who made a sticker pack reads, was worked out
 by kotecat for 64Gram and found here through AyuGram Desktop. The notices below are

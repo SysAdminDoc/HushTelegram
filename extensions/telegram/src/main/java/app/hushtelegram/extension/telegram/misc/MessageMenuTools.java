@@ -54,12 +54,14 @@ public final class MessageMenuTools {
     static final int OPENED = 0x48544d17;
     /** Ask assistant, the person's own prompts answered by the service they set up ({@link Assistant}). */
     static final int ASSISTANT = 0x48544d19;
+    /** Read as text, a voice message written out by the phone ({@link VoiceText}). 0x48544d18 is {@link MessageMenuGroup#MORE}. */
+    static final int READ_AS_TEXT = 0x48544d1a;
 
     /** Whether the number is one of this class's. */
     static boolean owns(int option) {
         return option == FAST_FORWARD || option == FORWARD_SAVED || option == SAVE_COVER || option == SAVE_ART || option == CLEAR_CACHE || option == HIDE
                 || option == PLAIN || option == UNSEND || option == READ || option == BOOKMARK || option == EDIT_COPY || option == VIEW_JSON
-                || option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE || option == OPENED || option == ASSISTANT;
+                || option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE || option == OPENED || option == ASSISTANT || option == READ_AS_TEXT;
     }
 
     static BooleanSetting setting(int option) {
@@ -74,6 +76,7 @@ public final class MessageMenuTools {
                 : option == EDIT_COPY ? Settings.MESSAGE_MENU_EDIT_COPY
                 : option == VIEW_JSON ? Settings.VIEW_JSON
                 : option == ASSISTANT ? Settings.MESSAGE_MENU_ASSISTANT
+                : option == READ_AS_TEXT ? Settings.MESSAGE_MENU_READ_AS_TEXT
                 : option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE ? Settings.HIDE_PICKED
                 : option == OPENED ? Settings.KEEP_TIMED_MEDIA
                 : option == READ ? Settings.GHOST_READS : Settings.MESSAGE_MENU_FORWARD_SAVED;
@@ -86,7 +89,7 @@ public final class MessageMenuTools {
                 || MessageMenu.on(Settings.MESSAGE_MENU_CLEAR_CACHE) || MessageMenu.on(Settings.MESSAGE_MENU_HIDE)
                 || MessageMenu.on(Settings.MESSAGE_MENU_PLAIN_FORWARD) || MessageMenu.on(Settings.MESSAGE_MENU_DELETE_FOR_THEM)
                 || MessageMenu.on(Settings.MESSAGE_MENU_BOOKMARKS) || MessageMenu.on(Settings.MESSAGE_MENU_EDIT_COPY) || MessageMenu.on(Settings.VIEW_JSON)
-                || MessageMenu.on(Settings.MESSAGE_MENU_ASSISTANT) || MessageMenu.on(Settings.HIDE_PICKED) || ReadReceipt.on() || KeepTimedMedia.on();
+                || MessageMenu.on(Settings.MESSAGE_MENU_ASSISTANT) || MessageMenu.on(Settings.MESSAGE_MENU_READ_AS_TEXT) || MessageMenu.on(Settings.HIDE_PICKED) || ReadReceipt.on() || KeepTimedMedia.on();
     }
 
     /** One way to forward: a label, and the two flags Telegram's forward takes. */
@@ -117,6 +120,7 @@ public final class MessageMenuTools {
             if (MessageMenu.on(Settings.MESSAGE_MENU_FORWARD_SAVED) && savedAvailable(message)) chosen.add(FORWARD_SAVED);
         }
         if (forwardable && plainAvailable(chat, message)) chosen.add(PLAIN);
+        if (VoiceText.offered(message)) chosen.add(READ_AS_TEXT);
         if (MessageMenu.on(Settings.MESSAGE_MENU_SAVE_COVER) && savable(message) && video(message) && MediaArt.hasVideoArt(message)) chosen.add(SAVE_COVER);
         if (MessageMenu.on(Settings.MESSAGE_MENU_SAVE_ART) && savable(message) && music(message) && MediaArt.hasMusicArt(message)) chosen.add(SAVE_ART);
         if (PhotoEdit.offered(message, forwardable)) chosen.add(EDIT_COPY);
@@ -142,10 +146,11 @@ public final class MessageMenuTools {
                     : option == HIDE || option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE ? HiddenMessages.icon()
                     : option == BOOKMARK ? Bookmarks.icon(message)
                     : option == EDIT_COPY ? PhotoEdit.icon()
+                    : option == READ_AS_TEXT ? VoiceText.icon()
                     : option == VIEW_JSON ? MessageMenu.detailsIcon()
                     : option == ASSISTANT ? Assistant.icon()
                     : option == READ || option == OPENED ? openedIcon() : MessageMenu.quickIcon());
-            items.add(position, option == BOOKMARK ? Bookmarks.label(message) : option == HIDE_MEDIA ? PickedFilters.mediaLabel(picked) : label(option));
+            items.add(position, option == BOOKMARK ? Bookmarks.label(message) : option == READ_AS_TEXT ? VoiceText.label(message) : option == HIDE_MEDIA ? PickedFilters.mediaLabel(picked) : label(option));
             options.add(position, option);
         }
     }
@@ -266,6 +271,10 @@ public final class MessageMenuTools {
         }
         if (option == BOOKMARK) {
             Bookmarks.toggle(context, message);
+            return;
+        }
+        if (option == READ_AS_TEXT) {
+            VoiceText.tapped(context, message);
             return;
         }
         if (option == EDIT_COPY) {

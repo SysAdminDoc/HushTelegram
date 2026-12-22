@@ -245,6 +245,9 @@ public class DuressWipeTest {
         File copy = file(context.getCacheDir(), "hushtelegram_forward_copy/1/clip.mp4");
         File cleaned = file(context.getExternalCacheDir(), "hushtelegram_clean_photos/1/IMG_1.jpg");
         File scratch = file(context.getCacheDir(), CallRecordings.SCRATCH + "/call.pcm");
+        VoiceTextStore.keep(new VoiceTextStore.Key(42, 1, 2), "what it said", false);
+        Utils.awaitBackgroundTasksForTests();
+        assertTrue(context.getDatabasePath(VoiceTextStore.NAME).exists());
 
         assertTrue("the lock screen opens", hooked.passcodeMatches(DURESS));
 
@@ -274,6 +277,7 @@ public class DuressWipeTest {
         assertFalse(copy.exists());
         assertFalse(cleaned.exists());
         assertFalse(scratch.exists());
+        assertFalse("what voice messages said", context.getDatabasePath(VoiceTextStore.NAME).exists());
 
         // The switches, the translation service and the duress passcode itself stay.
         assertTrue(Settings.GHOST_MODE.get());

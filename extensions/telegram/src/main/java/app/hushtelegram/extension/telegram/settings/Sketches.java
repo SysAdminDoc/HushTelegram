@@ -100,6 +100,7 @@ final class Sketches {
         put(sketches, Settings.RED_DELETED_LABEL, Sketches::redDeleted);
         put(sketches, Settings.HIDE_RECORD_BUTTON, Sketches::recordButton);
         put(sketches, Settings.MESSAGE_MENU_GROUP, Sketches::menuGroup);
+        put(sketches, Settings.MESSAGE_MENU_READ_AS_TEXT, Sketches::readAsText);
         put(sketches, Settings.SELECTION_REDACTION, Sketches::namesHidden);
         // Media and storage
         put(sketches, Settings.VIDEO_FILES, Sketches::videoFiles);
@@ -396,6 +397,22 @@ final class Sketches {
         p.text(0.26f, 0.53f, 0.42f, p.palette.quiet);
         p.text(0.26f, 0.565f, 0.1f, p.palette.quiet);
         if (on) p.text(0.39f, 0.565f, 0.16f, p.palette.changed);
+        composer(p);
+    }
+
+    /** A voice message, and what it says in a box under it. */
+    private static void readAsText(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        bubble(p, 0.14f, 0.6f, 1, true, p.palette.quiet);
+        p.box(0.04f, 0.26f, 0.7f, 0.11f, 0.04f, p.palette.quieter);
+        p.dot(0.14f, 0.315f, 0.07f, p.palette.quiet);
+        for (int i = 0; i < 9; i++) {
+            float tall = 0.012f + (i * 5 % 4) * 0.01f;
+            p.box(0.26f + i * 0.045f, 0.325f - tall, 0.02f, tall, 0.01f, p.palette.quiet);
+        }
+        p.text(0.26f, 0.34f, 0.1f, p.palette.quiet);
+        if (on) for (int i = 0; i < 3; i++) p.text(0.08f, 0.395f + i * 0.035f, i == 2 ? 0.3f : 0.6f, p.palette.changed);
+        bubble(p, on ? 0.53f : 0.4f, 0.5f, 2, false, p.palette.quiet);
         composer(p);
     }
 

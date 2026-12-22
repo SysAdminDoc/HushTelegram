@@ -445,6 +445,7 @@ public final class DuressWipe {
             KeepDeleted.forgetAll();
         });
         step("duress edit history", KeepEdits::clear);
+        step("duress voice texts", () -> VoiceTextStore.forgetAll(context));
         step("duress bookmarks", Settings.BOOKMARKS::resetToDefault);
         step("duress download receipts", () -> {
             clearPrefs(context, SaveDownloads.RECEIPTS);

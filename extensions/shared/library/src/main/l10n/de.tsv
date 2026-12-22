@@ -2635,6 +2635,60 @@ Edit a copy	Kopie bearbeiten
 Add Edit a copy to the message menu	Kopie bearbeiten zum Nachrichtenmenü hinzufügen
 # context: Summary under the Edit a copy switch in HushTelegram settings
 Opens a photo from a chat in Telegram's photo editor, where you can draw, add text or blur parts. Sending it sends the edited copy to the chat. The photo in the chat stays as it was.	Öffnet ein Foto aus einem Chat im Fotoeditor von Telegram. Dort kannst du zeichnen, Text hinzufügen oder Teile unscharf machen. Beim Senden geht die bearbeitete Kopie in den Chat. Das Foto im Chat bleibt, wie es war.
+# context: Item in a voice message's or round video's long-press menu. The phone's own offline speech recognizer writes out what is said, and the text shows under the message. Nothing is sent. Also the label of copied text
+Read as text	Als Text lesen
+# context: The same menu item while the message is being read. It stops the reading
+Stop reading	Lesen stoppen
+# context: The same menu item once the message has its text, or a line saying why it has none. It opens a list with Copy text, Open text, Read again, Language and Remove text. Also that list's title
+Text options	Textoptionen
+# context: A row in Text options that copies what the voice message said
+Copy text	Text kopieren
+# context: A row in Text options that shows the whole text in a dialog
+Open text	Text öffnen
+# context: A row in Text options that reads the voice message again
+Read again	Noch einmal lesen
+# context: A row in Text options. %1$s is the language the recognizer listens for, or "Same as the phone"
+Language: %1$s	Sprache: %1$s
+# context: A row in Text options that takes the text from under the message and deletes it from the phone
+Remove text	Text entfernen
+# context: Title of the list of languages the phone's offline speech recognizer knows
+Language	Sprache
+# context: The first choice in that list, the phone's own language
+Same as the phone	Wie das Handy
+# context: Small line under a voice message while the phone's own speech recognizer is reading it
+Reading on this phone...	Wird auf diesem Handy gelesen...
+# context: Small line above the text under a voice message, and the title of the dialog with the whole text. "Read" is the past participle: it was read by this phone, not by a server
+Read on this phone	Auf diesem Handy gelesen
+# context: Under a voice message the recognizer heard no words in
+No words found.	Keine Wörter gefunden.
+# context: Under a voice message when the phone's offline recognizer doesn't know the language. "Text options" is the menu item above
+This phone can't read that language offline. Pick another one in Text options.	Dieses Handy kann diese Sprache nicht offline lesen. Wähle in den Textoptionen eine andere.
+# context: Under a voice message when the language has to be downloaded first. Android downloads it, not HushTelegram
+That language isn't on this phone yet. Android is getting it. Read again in a minute.	Diese Sprache ist noch nicht auf dem Handy. Android lädt sie. Lies in einer Minute noch einmal.
+# context: Under a voice message when reading it failed
+Couldn't read this message. Try again.	Diese Nachricht konnte nicht gelesen werden. Versuche es noch einmal.
+# context: Toast. Android only allows speech recognition to apps with the microphone permission, even when the sound comes from a file. The microphone isn't used
+Android asks for the microphone first. It stays off here.	Android fragt zuerst nach dem Mikrofon. Hier bleibt es aus.
+# context: Toast after tapping Read as text on Android 12 or older
+This needs Android 13 or newer.	Dafür braucht es Android 13 oder neuer.
+# context: Toast. The phone only has a speech recognizer that works over the internet, so HushTelegram doesn't use it
+This phone only reads speech online. Nothing was sent.	Dieses Handy erkennt Sprache nur online. Es wurde nichts gesendet.
+# context: Toast. The phone has no speech recognizer at all
+This phone has no offline speech recognition.	Dieses Handy hat keine Offline-Spracherkennung.
+# context: Toast when the phone's speech recognizer didn't answer which languages it has
+This phone won't list its languages. Try again.	Das Handy nennt seine Sprachen nicht. Versuche es noch einmal.
+# context: Toast after picking a language Android has to download first
+Android is getting that language. Read again in a minute.	Android lädt diese Sprache. Lies in einer Minute noch einmal.
+# context: Toast when Android refused to download the language
+Couldn't get that language. Try again.	Diese Sprache konnte nicht geladen werden. Versuche es noch einmal.
+# context: Switch title in HushTelegram settings that adds Read as text to a voice message's long-press menu
+Add Read as text to the message menu	Als Text lesen zum Nachrichtenmenü hinzufügen
+# context: Summary under that switch
+Adds Read as text to a downloaded voice message or round video. The phone's own offline speech recognizer writes it out, and the text shows under the message. Nothing is sent, and the texts stay on this phone for 90 days. Needs Android 13 or newer.	Fügt bei einer heruntergeladenen Sprachnachricht oder einem Rundvideo Als Text lesen hinzu. Die Offline-Spracherkennung des Handys schreibt mit, und der Text steht unter der Nachricht. Es wird nichts gesendet, und die Texte bleiben 90 Tage auf diesem Handy. Braucht Android 13 oder neuer.
+# context: A line in the settings import preview: the language Read as text listens for, before and after the import
+Read as text language	Sprache für Als Text lesen
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Read as text in the message menu
+reading voice messages as text	das Lesen von Sprachnachrichten als Text
 # context: Switch title in HushTelegram settings that adds Send photo to the menu of the link preview above the message box
 Add Send photo to the link preview menu	Foto senden zum Menü der Linkvorschau hinzufügen
 # context: Summary under the Send photo switch for the link preview menu in HushTelegram settings

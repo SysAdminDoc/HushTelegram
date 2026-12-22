@@ -110,8 +110,8 @@ private const val FILE_LOADER = "Lorg/telegram/messenger/FileLoader;"
 internal const val APPLICATION_ID = "Lorg/telegram/messenger/ApplicationLoader;->getApplicationId()Ljava/lang/String;"
 private const val NAME = "Add Repeat to the message menu"
 
-/** The extension's option numbers, from Repeat, Message details, Copy photo and Quick forward to More, which Telegram's own may never use. */
-internal val MENU_OPTIONS = listOf(0x48544d01, 0x48544d02, 0x48544d03, 0x48544d04, 0x48544d05, 0x48544d06, 0x48544d07, 0x48544d08, 0x48544d09, 0x48544d0a, 0x48544d0b, 0x48544d0c, 0x48544d0d, 0x48544d0e, 0x48544d0f, 0x48544d18, 0x48544d19)
+/** The extension's option numbers, from Repeat, Message details, Copy photo and Quick forward to More and Read as text, which Telegram's own may never use. */
+internal val MENU_OPTIONS = listOf(0x48544d01, 0x48544d02, 0x48544d03, 0x48544d04, 0x48544d05, 0x48544d06, 0x48544d07, 0x48544d08, 0x48544d09, 0x48544d0a, 0x48544d0b, 0x48544d0c, 0x48544d0d, 0x48544d0e, 0x48544d0f, 0x48544d18, 0x48544d19, 0x48544d1a)
 private val MOVES = setOf(Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_WIDE, Opcode.MOVE_WIDE_FROM16)
 
 @Suppress("unused")
@@ -123,7 +123,7 @@ val messageMenuPatch = bytecodePatch(
     default = true,
 ) {
     category("Conversations")
-    dependsOn(settingsPatch, telegramExtensionPatch)
+    dependsOn(settingsPatch, telegramExtensionPatch, speechVisibilityPatch)
     compatibleWith(*AppCompatibilities.telegram())
     execute {
         val site = resolveMessageMenu()
@@ -220,6 +220,13 @@ val messageMenuPatch = bytecodePatch(
             enableCapability("photoEdit")
         } else {
             patchLog.warning("Add Repeat to the message menu: ${photoEdit.missing}. The patch goes on without Edit a copy.")
+        }
+        val voiceText = resolveVoiceText(site.chat)
+        if (voiceText.missing == null) {
+            voiceText.apply(this)
+            enableCapability("readAsText")
+        } else {
+            patchLog.warning("Add Repeat to the message menu: ${voiceText.missing}. The patch goes on without Read as text.")
         }
         val linkPreviewPhoto = resolveLinkPreviewPhoto(site.chat)
         if (linkPreviewPhoto.missing == null) {

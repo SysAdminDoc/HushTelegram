@@ -475,6 +475,11 @@
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/messagemenu/BookmarksSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/PhotoEdit.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/messagemenu/PhotoEditSupport.kt",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VoiceDecoder.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VoicePcm.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VoiceTextStore.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VoiceTextBubble.java",
+        "patches/src/main/kotlin/app/morphe/patches/telegram/misc/messagemenu/VoiceTextSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/LinkPreviewPhoto.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/messagemenu/LinkPreviewPhotoSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/TlJson.java",
@@ -651,6 +656,16 @@
       ],
       "license": "GPL-3.0-only",
       "changes": "The new-setting dots copied from the Instagram sibling: package app.hushtelegram.extension.telegram.settings, owned by the settings list instead of a static page, the dot also on each category's row, tile and chip, and only keys the sections hold can count as new. A new switch keeps its dot for three days from the first time it shows, each with its own start, as Hushfacebook's Mark new settings does with three days picked, and flipping it counts it seen."
+    },
+    {
+      "paths": [
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/VoiceText.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/SysAdminDoc/HushMessenger",
+      "commit": "2c76354be938b6e33b128cc2b3bedca6c2904039",
+      "license": "GPL-3.0-only",
+      "changes": "The way the Messenger sibling's PhoneCaptions hands sound to Android's offline recognizer: the same session extras, a pipe whose reading end stays open until the recognizer is ready, and the language list and download. The rest is new: one recorded message at a time in place of a live call, the message menu's item, its options, and the text under the bubble."
     },
     {
       "paths": [

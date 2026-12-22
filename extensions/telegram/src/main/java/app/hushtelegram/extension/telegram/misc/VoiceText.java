@@ -1,0 +1,718 @@
+/*
+ * Forked from PhoneCaptions.java in https://github.com/SysAdminDoc/HushMessenger at 2c76354b (GPL-3.0),
+ * modified for HushTelegram (Telegram), 2026.
+ */
+package app.hushtelegram.extension.telegram.misc;
+
+import android.Manifest;
+import android.annotation.TargetApi;
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.media.AudioFormat;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelFileDescriptor;
+import android.os.SystemClock;
+import android.speech.RecognitionListener;
+import android.speech.RecognitionSupport;
+import android.speech.RecognitionSupportCallback;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.system.ErrnoException;
+import android.system.Os;
+import android.system.OsConstants;
+import android.system.StructPollfd;
+import android.text.TextUtils;
+import android.util.Pair;
+import android.widget.LinearLayout;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import app.hushtelegram.extension.shared.L10n;
+import app.hushtelegram.extension.shared.Utils;
+import app.hushtelegram.extension.shared.diagnostics.HookStatus;
+import app.hushtelegram.extension.shared.ui.CustomDialog;
+import app.hushtelegram.extension.telegram.settings.FamilyNames;
+import app.hushtelegram.extension.telegram.settings.PatchFamily;
+import app.hushtelegram.extension.telegram.settings.Settings;
+
+/**
+ * Read as text in the message menu (#124): a voice message or round video that's on the phone is
+ * written out by the phone's own offline speech recognizer and shown under its bubble. The sound is
+ * decoded on the phone and handed to the recognizer through a pipe (Android 13 and newer), so
+ * nothing is sent anywhere and the microphone stays off. A phone that only has an online
+ * recognizer is told so and nothing is read.
+ *
+ * <p>This is the phone's recognizer and a table of its own ({@link VoiceTextStore}). Telegram's
+ * transcribe button, its checks and counters, the text it keeps on a message and anything it asks
+ * its server for are never called, read or changed.
+ *
+ * <p>Everything here runs on the main thread, where the recognizer reports, except the decoding.
+ */
+public final class VoiceText {
+    private VoiceText() {}
+
+    /** What {@link #kind} answers for a voice message and a round video; anything else is 0. */
+    static final int VOICE = 1, ROUND = 2;
+
+    /** Android 13 added handing the recognizer sound to read. */
+    static final int FIRST_SDK = 33;
+
+    /** A number no permission request of Telegram's uses. Its answer needs nothing done. */
+    static final int PERMISSION_REQUEST = 0x4854;
+
+    /** Whether this phone can read a voice message, and if not, why. */
+    enum Ready { YES, OLD_ANDROID, ONLINE_ONLY, NOTHING }
+
+    /**
+     * Settles {@link Ready} from what the phone says about itself.
+     *
+     * @param offline whether it has a recognizer that works on the phone
+     * @param any     whether it has any recognizer at all, one that sends the sound away included
+     */
+    static Ready ready(int sdk, boolean offline, boolean any) {
+        if (sdk < FIRST_SDK) return Ready.OLD_ANDROID;
+        if (offline) return Ready.YES;
+        return any ? Ready.ONLINE_ONLY : Ready.NOTHING;
+    }
+
+    private static Ready ready(Context context) {
+        int sdk = Build.VERSION.SDK_INT;
+        if (sdk < FIRST_SDK) return ready(sdk, false, false);
+        return ready(sdk, SpeechRecognizer.isOnDeviceRecognitionAvailable(context), SpeechRecognizer.isRecognitionAvailable(context));
+    }
+
+    /** What's under a bubble: a small line on top, the words, or both. */
+    static final class Shown {
+        final String head;
+        final String body;
+
+        Shown(String head, String body) {
+            this.head = head;
+            this.body = body;
+        }
+
+        @Override public boolean equals(Object other) {
+            return other instanceof Shown && Objects.equals(((Shown) other).head, head) && Objects.equals(((Shown) other).body, body);
+        }
+
+        @Override public int hashCode() {
+            return Objects.hash(head, body);
+        }
+    }
+
+    /** Whether the switch is on in a build that has the patch's part. */
+    static boolean on() {
+        return MessageMenu.on(Settings.MESSAGE_MENU_READ_AS_TEXT) && PatchFamily.Capability.READ_AS_TEXT.installed();
+    }
+
+    /** Whether the menu offers the item for this message. */
+    static boolean offered(Object message) {
+        try {
+            return on() && key(message) != null && MessageMenu.downloaded(message) != null;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "read as text item", failure);
+            return false;
+        }
+    }
+
+    /** The voice message or round video's key, or null for any other message and for one Telegram hasn't stored yet. */
+    static VoiceTextStore.Key key(Object message) {
+        if (message == null || kind(message) == 0) return null;
+        long sound = sound(message);
+        int id = MessageMenu.id(message);
+        return sound == 0 || id == 0 ? null : new VoiceTextStore.Key(MessageMenu.dialog(message), id, sound);
+    }
+
+    /** The item's name: what a tap on it does to this message now. */
+    static String label(Object message) {
+        VoiceTextStore.Key key = key(message);
+        if (jobs.containsKey(key)) return L10n.t("Stop reading");
+        return shown(key) == null ? L10n.t("Read as text") : L10n.t("Text options");
+    }
+
+    // ---- What's under the bubble ------------------------------------------------------------------
+
+    /** The messages being read or waiting for it, in the order they were asked for. */
+    private static final Map<VoiceTextStore.Key, Job> jobs = new LinkedHashMap<>();
+    /** Why the last tries failed, until the app goes. Never saved. */
+    private static final Map<VoiceTextStore.Key, String> failures = new LinkedHashMap<VoiceTextStore.Key, String>() {
+        @Override protected boolean removeEldestEntry(Map.Entry<VoiceTextStore.Key, String> eldest) {
+            return size() > 100;
+        }
+    };
+
+    /** What to show under the message, or null for nothing. */
+    static Shown shown(VoiceTextStore.Key key) {
+        if (key == null) return null;
+        Job job = jobs.get(key);
+        if (job != null) return new Shown(L10n.t("Reading on this phone..."), job.soFar.isEmpty() ? null : job.soFar);
+        String text = VoiceTextStore.text(key);
+        if (text != null) return new Shown(L10n.t("Read on this phone"), text);
+        String failure = failures.get(key);
+        return failure == null ? null : new Shown(null, failure);
+    }
+
+    // ---- The menu's item --------------------------------------------------------------------------
+
+    /** Starts reading, stops it, or opens the options once there's something under the bubble. */
+    static void tapped(Context context, Object message) {
+        VoiceTextStore.Key key = key(message);
+        File file = MessageMenu.downloaded(message);
+        if (key == null || file == null) {
+            MessageMenu.feedback(context, L10n.t(context, "Couldn't open that. Try again."));
+            return;
+        }
+        boolean secret = MessageMenu.secret(key.dialog);
+        boolean copyable = !MessageMenu.restricted(message) || MessageMenu.on(Settings.MESSAGE_MENU_COPY_PROTECTED);
+        Utils.runOnMainThreadNowOrLater(() -> {
+            try {
+                if (stop(key)) return;
+                if (shown(key) != null) options(context, key, file, secret, copyable);
+                else read(context, key, file, secret);
+            } catch (Throwable failure) {
+                HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "read as text", failure);
+                MessageMenu.feedback(context, L10n.t(context, "Couldn't open that. Try again."));
+            }
+        });
+    }
+
+    /** Puts the message in line to be read, or says plainly why this phone can't. */
+    static void read(Context context, VoiceTextStore.Key key, File file, boolean secret) {
+        Ready ready = ready(context);
+        if (ready != Ready.YES) {
+            HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "read as text: " + ready.name().toLowerCase(Locale.ROOT));
+            MessageMenu.feedback(context, ready == Ready.OLD_ANDROID ? L10n.t(context, "This needs Android 13 or newer.")
+                    : ready == Ready.ONLINE_ONLY ? L10n.t(context, "This phone only reads speech online. Nothing was sent.")
+                    : L10n.t(context, "This phone has no offline speech recognition."));
+            return;
+        }
+        if (!allowed(context)) return;
+        failures.remove(key);
+        jobs.put(key, new Job(context.getApplicationContext(), key, file, secret));
+        HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "read as text started");
+        VoiceTextBubble.changed(key);
+        next();
+    }
+
+    /** Android only lets an app that may use the microphone ask for speech, even speech from a file. */
+    private static boolean allowed(Context context) {
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return true;
+        Activity activity = context instanceof Activity ? (Activity) context : Utils.getActivity();
+        if (activity != null) activity.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PERMISSION_REQUEST);
+        MessageMenu.feedback(context, L10n.t(context, "Android asks for the microphone first. It stays off here."));
+        return false;
+    }
+
+    /** Takes the message out of line, whether it's being read or still waiting. */
+    static boolean stop(VoiceTextStore.Key key) {
+        Job job = jobs.remove(key);
+        if (job == null) return false;
+        job.stop();
+        HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "read as text stopped");
+        VoiceTextBubble.changed(key);
+        next();
+        return true;
+    }
+
+    /** Starts the first message in line unless one is being read. The phone's recognizer takes one at a time. */
+    private static void next() {
+        for (Job job : jobs.values()) {
+            if (!job.started) job.start();
+            return;
+        }
+    }
+
+    private static void finished(Job job, String text, String failure) {
+        if (jobs.get(job.key) != job) return;
+        jobs.remove(job.key);
+        if (text != null) {
+            VoiceTextStore.keep(job.key, text, job.secret);
+            HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "read as text done");
+        } else {
+            failures.put(job.key, failure);
+        }
+        VoiceTextBubble.changed(job.key);
+        next();
+    }
+
+    // ---- The options ------------------------------------------------------------------------------
+
+    private static void options(Context context, VoiceTextStore.Key key, File file, boolean secret, boolean copyable) {
+        String text = VoiceTextStore.text(key);
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        if (text != null) {
+            if (copyable) {
+                labels.add(L10n.t(context, "Copy text"));
+                actions.add(() -> copy(context, text));
+            }
+            labels.add(L10n.t(context, "Open text"));
+            actions.add(() -> open(context, text, copyable));
+        }
+        labels.add(L10n.t(context, "Read again"));
+        actions.add(() -> read(context, key, file, secret));
+        labels.add(L10n.f(context, "Language: %1$s", L10n.isolate(languageLabel(Settings.READ_AS_TEXT_LANGUAGE.get()))));
+        actions.add(() -> pickLanguage(context, () -> read(context, key, file, secret)));
+        labels.add(L10n.t(context, "Remove text"));
+        actions.add(() -> {
+            failures.remove(key);
+            VoiceTextStore.remove(key);
+            VoiceTextBubble.changed(key);
+        });
+        MessageMenu.chooseRow(context, L10n.t(context, "Text options"), labels, Settings.MESSAGE_MENU_READ_AS_TEXT, index -> actions.get(index).run());
+    }
+
+    /** The whole text in a dialog, which a screen reader can read and a long one can be scrolled in. */
+    private static void open(Context context, String text, boolean copyable) {
+        Pair<Dialog, LinearLayout> dialog = CustomDialog.create(context, L10n.t(context, "Read on this phone"), text, null, null,
+                () -> {}, null, copyable ? L10n.t(context, "Copy") : null, copyable ? () -> copy(context, text) : null, true);
+        dialog.first.show();
+    }
+
+    private static void copy(Context context, String text) {
+        try {
+            Utils.setClipboard(context, L10n.t(context, "Read as text"), text);
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "read as text copy", failure);
+            MessageMenu.feedback(context, L10n.t(context, "Couldn't copy that. Try again."));
+        }
+    }
+
+    // ---- The language -----------------------------------------------------------------------------
+
+    /** The language the recognizer is asked for: the one picked, else the phone's. */
+    static String language() {
+        String picked = Settings.READ_AS_TEXT_LANGUAGE.get();
+        return picked == null || picked.isEmpty() ? Locale.getDefault().toLanguageTag() : picked;
+    }
+
+    /** The saved language as the options and the settings file preview name it. */
+    public static String languageLabel(String saved) {
+        return saved == null || saved.isEmpty() ? L10n.t("Same as the phone") : languageName(saved);
+    }
+
+    /**
+     * Whether a settings file's language is one the options could have saved: empty, or a language tag
+     * of letters, digits and hyphens whose first part is two to eight letters.
+     */
+    public static boolean languageAllowed(String value) {
+        if (value == null) return false;
+        if (value.isEmpty()) return true;
+        if (value.length() > 35 || value.startsWith("-") || value.endsWith("-") || value.contains("--")) return false;
+        int first = value.indexOf('-') < 0 ? value.length() : value.indexOf('-');
+        if (first < 2 || first > 8) return false;
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            boolean letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+            if (i < first ? !letter : !(letter || (c >= '0' && c <= '9') || c == '-')) return false;
+        }
+        return true;
+    }
+
+    /** A language tag as its name in the phone's language. */
+    static String languageName(String tag) {
+        String name = Locale.forLanguageTag(tag).getDisplayName();
+        return name == null || name.isEmpty() ? tag : name;
+    }
+
+    /** The languages the phone's offline recognizer has or can download, in that order. */
+    @TargetApi(FIRST_SDK)
+    static List<String> languages(RecognitionSupport support) {
+        Set<String> tags = new LinkedHashSet<>(support.getInstalledOnDeviceLanguages());
+        tags.addAll(support.getPendingOnDeviceLanguages());
+        tags.addAll(support.getSupportedOnDeviceLanguages());
+        return new ArrayList<>(tags);
+    }
+
+    /** Lists the phone's offline languages. A pick is saved and the message read again, or the language downloaded first. */
+    private static void pickLanguage(Context context, Runnable again) {
+        Ready ready = ready(context);
+        if (ready != Ready.YES) {
+            again.run();
+            return;
+        }
+        SpeechRecognizer asker = SpeechRecognizer.createOnDeviceSpeechRecognizer(context.getApplicationContext());
+        asker.checkRecognitionSupport(session(language(), null), context.getMainExecutor(), new RecognitionSupportCallback() {
+            @Override public void onSupportResult(RecognitionSupport support) {
+                asker.destroy();
+                offerLanguages(context, languages(support), support.getInstalledOnDeviceLanguages(), again);
+            }
+
+            @Override public void onError(int error) {
+                asker.destroy();
+                HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "speech languages refused with " + error);
+                MessageMenu.feedback(context, L10n.t(context, "This phone won't list its languages. Try again."));
+            }
+        });
+    }
+
+    private static void offerLanguages(Context context, List<String> tags, List<String> installed, Runnable again) {
+        List<String> labels = new ArrayList<>();
+        labels.add(L10n.t(context, "Same as the phone"));
+        for (String tag : tags) labels.add(languageName(tag));
+        MessageMenu.chooseRow(context, L10n.t(context, "Language"), labels, Settings.MESSAGE_MENU_READ_AS_TEXT, position -> {
+            String tag = position == 0 ? "" : tags.get(position - 1);
+            Settings.READ_AS_TEXT_LANGUAGE.save(tag);
+            if (tag.isEmpty() || installed.contains(tag)) {
+                again.run();
+                return;
+            }
+            download(context, SpeechRecognizer.createOnDeviceSpeechRecognizer(context.getApplicationContext()), tag);
+        });
+    }
+
+    /** Has Android fetch a language, with its own screen for it, and lets the recognizer go once it has taken the request. */
+    private static void download(Context context, SpeechRecognizer recognizer, String tag) {
+        try {
+            recognizer.triggerModelDownload(session(tag, null));
+            HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "speech language download");
+            MessageMenu.feedback(context, L10n.t(context, "Android is getting that language. Read again in a minute."));
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "speech language download", failure);
+            MessageMenu.feedback(context, L10n.t(context, "Couldn't get that language. Try again."));
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(recognizer::destroy, 10_000);
+    }
+
+    // ---- One reading ------------------------------------------------------------------------------
+
+    /** What the recognizer is asked to do: read the sound coming through {@code audio}, in {@code language}, to its end. */
+    @TargetApi(FIRST_SDK)
+    static Intent session(String language, ParcelFileDescriptor audio) {
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, language);
+        intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        if (audio != null) {
+            intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, audio);
+            intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1);
+            intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT);
+            intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, VoicePcm.RATE);
+            // One session for the whole message, through every pause, ending when the sound does.
+            intent.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE);
+        }
+        return intent;
+    }
+
+    /** What stands under the bubble for a recognizer error. */
+    static String errorText(int error) {
+        switch (error) {
+            case SpeechRecognizer.ERROR_NO_MATCH:
+            case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
+                return L10n.t("No words found.");
+            case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED:
+                return L10n.t("This phone can't read that language offline. Pick another one in Text options.");
+            case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE:
+                return L10n.t("That language isn't on this phone yet. Android is getting it. Read again in a minute.");
+            case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
+                return L10n.t("Android asks for the microphone first. It stays off here.");
+            default:
+                return L10n.t("Couldn't read this message. Try again.");
+        }
+    }
+
+    /** The end of the pipe the decoded sound goes into. */
+    interface Sink {
+        /** Takes what fits of the bytes from {@code from} to {@code to} and answers how many, 0 after a short wait, or -1 once nobody reads anymore. */
+        int offer(byte[] data, int from, int to) throws IOException;
+
+        void close();
+    }
+
+    /** Both ends of the pipe: the recognizer's and ours. */
+    static final class Pipe {
+        final ParcelFileDescriptor reading;
+        final Sink writing;
+
+        Pipe(ParcelFileDescriptor reading, Sink writing) {
+            this.reading = reading;
+            this.writing = writing;
+        }
+    }
+
+    interface Pipes {
+        Pipe open() throws IOException;
+    }
+
+    static final Pipes PIPES = () -> {
+        ParcelFileDescriptor[] ends = ParcelFileDescriptor.createPipe();
+        return new Pipe(ends[0], new PipeSink(ends[1]));
+    };
+    static Pipes pipes = PIPES;
+
+    /** Decodes, one message at a time, and waits for the recognizer to take the sound. */
+    static Executor work = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "HushTelegram voice text");
+        thread.setDaemon(true);
+        return thread;
+    });
+
+    /** The write end. It waits for room a little at a time, so a reading that's stopped is let go at once. */
+    private static final class PipeSink implements Sink {
+        /** A pipe with room always takes this much without waiting. */
+        private static final int PIECE = 4096;
+        private static final int WAIT_MILLIS = 200;
+        private final ParcelFileDescriptor end;
+        private final StructPollfd[] room;
+
+        PipeSink(ParcelFileDescriptor end) {
+            this.end = end;
+            StructPollfd fd = new StructPollfd();
+            fd.fd = end.getFileDescriptor();
+            fd.events = (short) OsConstants.POLLOUT;
+            room = new StructPollfd[]{fd};
+        }
+
+        @Override public int offer(byte[] data, int from, int to) throws IOException {
+            try {
+                room[0].revents = 0;
+                if (Os.poll(room, WAIT_MILLIS) <= 0) return 0;
+                if ((room[0].revents & (OsConstants.POLLERR | OsConstants.POLLHUP)) != 0) return -1;
+                return Os.write(end.getFileDescriptor(), data, from, Math.min(PIECE, to - from));
+            } catch (ErrnoException failure) {
+                if (failure.errno == OsConstants.EPIPE) return -1;
+                if (failure.errno == OsConstants.EINTR || failure.errno == OsConstants.EAGAIN) return 0;
+                throw new IOException(failure);
+            }
+        }
+
+        @Override public void close() {
+            closeQuietly(end);
+        }
+    }
+
+    private static void closeQuietly(ParcelFileDescriptor end) {
+        if (end == null) return;
+        try {
+            end.close();
+        } catch (IOException ignored) {
+            // Nothing is lost: the pipe only ever held a copy of the sound.
+        }
+    }
+
+    /**
+     * One message being read: its sound decoded into the pipe on {@link #work}, and the recognizer on
+     * the other end, whose pieces are joined in order. Everything it holds is let go when it ends,
+     * fails, stands still or is stopped.
+     */
+    @TargetApi(FIRST_SDK)
+    static final class Job implements RecognitionListener {
+        /** How long nothing may move, neither sound going in nor words coming out. */
+        static final long STILL_MILLIS = 90_000;
+        /** Silence after the sound, so the recognizer finishes the last word. */
+        static final int TAIL_BYTES = VoicePcm.RATE * 2 * 4 / 5;
+
+        final VoiceTextStore.Key key;
+        final boolean secret;
+        private final Context context;
+        private final File file;
+        private final Handler main = new Handler(Looper.getMainLooper());
+        private final AtomicBoolean over = new AtomicBoolean();
+        private final Runnable check = this::check;
+        /** The words so far. */
+        String soFar = "";
+        boolean started;
+        private volatile long moved;
+        private SpeechRecognizer recognizer;
+        /** Ours until the recognizer has its own copy. Closed sooner, it never gets the sound. */
+        private ParcelFileDescriptor reading;
+
+        Job(Context context, VoiceTextStore.Key key, File file, boolean secret) {
+            this.context = context;
+            this.key = key;
+            this.file = file;
+            this.secret = secret;
+        }
+
+        void start() {
+            started = true;
+            moved = SystemClock.elapsedRealtime();
+            Pipe pipe;
+            try {
+                pipe = pipes.open();
+            } catch (Throwable failure) {
+                fail("voice text pipe", failure);
+                return;
+            }
+            reading = pipe.reading;
+            try {
+                recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context);
+                recognizer.setRecognitionListener(this);
+                recognizer.startListening(session(language(), pipe.reading));
+                main.postDelayed(check, STILL_MILLIS);
+                work.execute(() -> feed(pipe.writing));
+            } catch (Throwable failure) {
+                pipe.writing.close();
+                fail("speech recognizer", failure);
+            }
+        }
+
+        /** Stops it without an answer. */
+        void stop() {
+            letGo();
+        }
+
+        private void feed(Sink sink) {
+            long samples = -1;
+            try {
+                samples = VoiceDecoder.decode(file, (data, count) -> push(sink, data, count), over);
+                if (samples > 0) push(sink, new byte[TAIL_BYTES], TAIL_BYTES);
+            } catch (Throwable failure) {
+                samples = -1;
+                if (!over.get()) HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "voice decode", failure);
+            } finally {
+                // The recognizer takes this as the end of the message.
+                sink.close();
+            }
+            if (samples > 0 || over.get()) return;
+            main.post(() -> end(null, errorText(0)));
+        }
+
+        /** Hands all of it over, waiting for the recognizer as long as this reading goes on. */
+        private boolean push(Sink sink, byte[] data, int count) throws IOException {
+            int from = 0;
+            while (from < count) {
+                if (over.get()) return false;
+                int taken = sink.offer(data, from, count);
+                if (taken < 0) return false;
+                if (taken > 0) moved = SystemClock.elapsedRealtime();
+                from += taken;
+            }
+            return true;
+        }
+
+        private void check() {
+            if (over.get()) return;
+            long still = SystemClock.elapsedRealtime() - moved;
+            if (still < STILL_MILLIS) {
+                main.postDelayed(check, STILL_MILLIS - still);
+                return;
+            }
+            HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "speech recognizer stood still");
+            end(null, errorText(0));
+        }
+
+        private void fail(String what, Throwable failure) {
+            HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, what, failure);
+            end(null, errorText(0));
+        }
+
+        private void letGo() {
+            if (over.getAndSet(true)) return;
+            main.removeCallbacks(check);
+            closeQuietly(reading);
+            reading = null;
+            if (recognizer == null) return;
+            try {
+                recognizer.destroy();
+            } catch (Throwable failure) {
+                HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "speech recognizer close", failure);
+            }
+        }
+
+        private void end(String text, String failure) {
+            if (over.get()) return;
+            letGo();
+            finished(this, text, failure);
+        }
+
+        private void finish() {
+            if (soFar.isEmpty()) end(null, errorText(SpeechRecognizer.ERROR_NO_MATCH));
+            else end(soFar, null);
+        }
+
+        private void add(Bundle results) {
+            moved = SystemClock.elapsedRealtime();
+            List<String> heard = results == null ? null : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            if (heard == null || heard.isEmpty() || TextUtils.isEmpty(heard.get(0))) return;
+            String piece = heard.get(0).trim();
+            if (piece.isEmpty()) return;
+            soFar = soFar.isEmpty() ? piece : soFar + " " + piece;
+        }
+
+        @Override public void onReadyForSpeech(Bundle params) {
+            moved = SystemClock.elapsedRealtime();
+            // The recognizer has its own copy now. With ours closed, a write fails once it lets go of that.
+            closeQuietly(reading);
+            reading = null;
+        }
+
+        @Override public void onSegmentResults(Bundle results) {
+            if (over.get()) return;
+            add(results);
+            VoiceTextBubble.changed(key);
+        }
+
+        @Override public void onEndOfSegmentedSession() {
+            finish();
+        }
+
+        @Override public void onResults(Bundle results) {
+            if (over.get()) return;
+            add(results);
+            finish();
+        }
+
+        @Override public void onPartialResults(Bundle results) {
+            moved = SystemClock.elapsedRealtime();
+        }
+
+        @Override public void onError(int error) {
+            if (over.get()) return;
+            HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "speech recognizer error " + error);
+            // The end of the sound can come back as "nothing more heard" once some words were.
+            if (!soFar.isEmpty() && (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) {
+                finish();
+                return;
+            }
+            if (error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) {
+                download(context, SpeechRecognizer.createOnDeviceSpeechRecognizer(context), language());
+            }
+            end(null, errorText(error));
+        }
+
+        @Override public void onBeginningOfSpeech() {}
+        @Override public void onRmsChanged(float rmsdB) {}
+        @Override public void onBufferReceived(byte[] buffer) {}
+        @Override public void onEndOfSpeech() {}
+        @Override public void onEvent(int eventType, Bundle params) {}
+    }
+
+    static void clearForTests() {
+        for (Job job : new ArrayList<>(jobs.values())) job.stop();
+        jobs.clear();
+        failures.clear();
+        pipes = PIPES;
+    }
+
+    /**
+     * What Telegram's message is: {@link #VOICE}, {@link #ROUND}, or 0 for anything else, a
+     * view-once one included. Replaced when patching.
+     */
+    public static int kind(Object message) { return 0; }
+
+    /** Telegram's number for the message's sound, or 0 before it has one. Replaced when patching. */
+    public static long sound(Object message) { return 0L; }
+
+    /** The icon beside the item. Replaced when patching. */
+    public static int icon() { return 0; }
+}

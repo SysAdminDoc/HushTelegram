@@ -170,12 +170,14 @@ class SelectBetweenFixtureTest {
             assertTrue("$name: a message row", rows.isNotEmpty())
             for (row in rows) context.tgMutableClassDefBy(row).methods.removeIf { it.origName == "getCurrentMessagesGroup" }
             val warnings = PatchLogCapture.warnings { messageMenuPatch.execute(context) }
-            assertEquals("$name: $warnings", 1, warnings.size)
-            assertTrue(warnings.single(), "goes on without the Screenshot button" in warnings.single())
+            // Read as text shows its text on that row, so it goes with it (#124).
+            assertEquals("$name: $warnings", 2, warnings.size)
+            assertTrue("$name: $warnings", warnings.any { "goes on without the Screenshot button" in it } && warnings.any { "goes on without Read as text" in it })
             val flag = { n: String -> (context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == n }.controlBody().first() as? WideLiteralInstruction)?.wideLiteral }
             assertEquals("$name: Select between", 1L, flag("selectBetween"))
             assertTrue("$name: the Screenshot flag stays off", flag("selectionScreenshot") != 1L)
             assertTrue("$name: and hiding names with it", flag("selectionRedaction") != 1L)
+            assertTrue("$name: and Read as text", flag("readAsText") != 1L)
         }
     }
 

@@ -1486,6 +1486,14 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MESSAGE_MENU_EDIT_COPY =
             new BooleanSetting("hushtelegram_message_menu_edit_copy", FALSE);
 
+    /** Read as text in the message menu (#124): a voice message or round video written out under its bubble by the phone's own offline speech recognizer ({@link app.hushtelegram.extension.telegram.misc.VoiceText}). */
+    public static final BooleanSetting MESSAGE_MENU_READ_AS_TEXT =
+            new BooleanSetting("hushtelegram_message_menu_read_as_text", FALSE);
+
+    /** The language Read as text asks the recognizer for, as a language tag. Empty is the phone's. */
+    public static final StringSetting READ_AS_TEXT_LANGUAGE =
+            new StringSetting("hushtelegram_read_as_text_language", "");
+
     /** Send photo in the link preview menu (#101): the preview's picture sent to the chat ({@link app.hushtelegram.extension.telegram.misc.LinkPreviewPhoto}). */
     public static final BooleanSetting LINK_PREVIEW_PHOTO =
             new BooleanSetting("hushtelegram_link_preview_photo", FALSE);

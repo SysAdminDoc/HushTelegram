@@ -2106,6 +2106,27 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Read as text has its own switch, off at first, on builds that hooked the message row (#124). */
+    @Test
+    public void theReadAsTextRowIsOffAndOnlyOnBuildsThatCanShowTheText() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.READ_AS_TEXT);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.MESSAGE_MENU_READ_AS_TEXT.key);
+            assertNotNull(row);
+            assertEquals("Add Read as text to the message menu", String.valueOf(row.getTitle()));
+            assertEquals("Adds Read as text to a downloaded voice message or round video. The phone's own offline speech recognizer "
+                    + "writes it out, and the text shows under the message. Nothing is sent, and the texts stay on this phone "
+                    + "for 90 days. Needs Android 13 or newer.", String.valueOf(row.getSummary()));
+            assertFalse(row.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(Settings.MESSAGE_MENU_READ_AS_TEXT.key));
+        }
+    }
+
     /** View JSON in the message and profile menus has its own switch, off at first, on builds that wrote its stubs (#144). */
     @Test
     public void theViewJsonRowIsOffAndOnlyOnBuildsThatCanReadTheObjects() throws Exception {

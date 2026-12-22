@@ -1267,6 +1267,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Opens a photo from a chat in Telegram's photo editor, where you can draw, add text or blur parts. "
                                 + "Sending it sends the edited copy to the chat. The photo in the chat stays as it was.")));
             }
+            if (PatchFamily.Capability.READ_AS_TEXT.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_READ_AS_TEXT,
+                        L10n.t("Add Read as text to the message menu"),
+                        L10n.t("Adds Read as text to a downloaded voice message or round video. The phone's own offline speech recognizer "
+                                + "writes it out, and the text shows under the message. Nothing is sent, and the texts stay on this phone "
+                                + "for 90 days. Needs Android 13 or newer.")));
+            }
             if (PatchFamily.Capability.LINK_PREVIEW_PHOTO.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.LINK_PREVIEW_PHOTO,
                         L10n.t("Add Send photo to the link preview menu"),

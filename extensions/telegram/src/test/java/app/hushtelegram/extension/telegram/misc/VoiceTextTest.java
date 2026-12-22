@@ -1,0 +1,660 @@
+/*
+ * Copyright 2026 HushTelegram contributors
+ * https://github.com/SysAdminDoc/HushTelegram
+ */
+package app.hushtelegram.extension.telegram.misc;
+
+import static org.junit.Assert.*;
+
+import android.Manifest;
+import android.app.Dialog;
+import android.content.ClipboardManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.media.AudioFormat;
+import android.media.MediaFormat;
+import android.os.Bundle;
+import android.os.Looper;
+import android.os.ParcelFileDescriptor;
+import android.speech.RecognitionService;
+import android.speech.RecognitionSupport;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import app.hushtelegram.extension.shared.SettingsContextRule;
+import app.hushtelegram.extension.shared.Utils;
+import app.hushtelegram.extension.shared.diagnostics.HookStatus;
+import app.hushtelegram.extension.shared.settings.HushTelegramPause;
+import app.hushtelegram.extension.shared.settings.PauseForTests;
+import app.hushtelegram.extension.telegram.settings.PatchFamily;
+import app.hushtelegram.extension.telegram.settings.PatchFamilyForTests;
+import app.hushtelegram.extension.telegram.settings.Settings;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.file.Files;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.Executor;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
+import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowMediaCodec;
+import org.robolectric.shadows.ShadowMediaExtractor;
+import org.robolectric.shadows.ShadowPackageManager;
+import org.robolectric.shadows.ShadowSpeechRecognizer;
+import org.robolectric.shadows.ShadowToast;
+import org.robolectric.shadows.util.DataSource;
+
+/** Read as text (#124): when the menu offers it, what the phone can do, and how a voice message reaches its offline recognizer. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 33, shadows = {VoiceTextTest.Menu.class, VoiceTextTest.Kind.class},
+        instrumentedPackages = "app.hushtelegram.extension.telegram.misc")
+public class VoiceTextTest {
+    @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
+
+    private static final int TEXT_ICON = 0x7f010007;
+    private static final long CHAT = -1001234567890L;
+
+    /** A message as the open chat holds it. */
+    static final class Message {
+        int kind = VoiceText.VOICE;
+        int id = 41;
+        long sound = 5_000_000_001L;
+        boolean restricted;
+        boolean secret;
+        File file;
+    }
+
+    @Implements(value = MessageMenu.class, isInAndroidSdk = false)
+    public static class Menu {
+        static Message selected;
+
+        @Implementation protected static Object selected(Object chat) { return selected; }
+        @Implementation protected static boolean restricted(Object message) { return ((Message) message).restricted; }
+        @Implementation protected static int id(Object message) { return ((Message) message).id; }
+        @Implementation protected static long dialog(Object message) { return CHAT; }
+        @Implementation protected static boolean secret(long dialog) { return selected != null && selected.secret; }
+        @Implementation protected static String attachPath(Object message) {
+            File file = ((Message) message).file;
+            return file == null ? null : file.getAbsolutePath();
+        }
+    }
+
+    @Implements(value = VoiceText.class, isInAndroidSdk = false)
+    public static class Kind {
+        @Implementation protected static int kind(Object message) { return ((Message) message).kind; }
+        @Implementation protected static long sound(Object message) { return ((Message) message).sound; }
+        @Implementation protected static int icon() { return TEXT_ICON; }
+    }
+
+    /** Our end of the pipe, which takes a little at a time and keeps what it's given. */
+    private static final class Taken implements VoiceText.Sink {
+        final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        int most = 1500;
+        int waits;
+        boolean gone;
+        boolean closed;
+
+        @Override public int offer(byte[] data, int from, int to) {
+            if (gone) return -1;
+            // Full now and then, as a real pipe is while the recognizer catches up.
+            if (++waits % 3 == 0) return 0;
+            int count = Math.min(most, to - from);
+            bytes.write(data, from, count);
+            return count;
+        }
+
+        @Override public void close() { closed = true; }
+
+        short[] samples() {
+            short[] samples = new short[bytes.size() / 2];
+            ByteBuffer.wrap(bytes.toByteArray()).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(samples);
+            return samples;
+        }
+    }
+
+    private File voice;
+    private final List<Taken> sinks = new ArrayList<>();
+    private final List<ParcelFileDescriptor> ends = new ArrayList<>();
+    private Executor worker;
+
+    @Before public void setUp() throws Exception {
+        worker = VoiceText.work;
+        restore();
+        VoiceText.work = Runnable::run;
+        PatchFamilyForTests.installed(PatchFamily.Capability.READ_AS_TEXT);
+        Settings.MESSAGE_MENU_READ_AS_TEXT.save(true);
+        ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(true);
+        Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO);
+        voice = File.createTempFile("voice-", ".ogg", RuntimeEnvironment.getApplication().getCacheDir());
+        Files.write(voice.toPath(), new byte[] {1, 2, 3});
+        VoiceText.pipes = () -> {
+            ParcelFileDescriptor end = ParcelFileDescriptor.open(voice, ParcelFileDescriptor.MODE_READ_ONLY);
+            Taken sink = new Taken();
+            ends.add(end);
+            sinks.add(sink);
+            return new VoiceText.Pipe(end, sink);
+        };
+    }
+
+    @After public void restore() throws Exception {
+        VoiceText.clearForTests();
+        settle();
+        VoiceTextStore.forgetAll(RuntimeEnvironment.getApplication());
+        VoiceTextStore.restartForTests();
+        VoiceText.work = worker;
+        PauseForTests.resume();
+        Settings.MESSAGE_MENU_READ_AS_TEXT.resetToDefault();
+        Settings.READ_AS_TEXT_LANGUAGE.resetToDefault();
+        Settings.MESSAGE_MENU_COPY_PROTECTED.resetToDefault();
+        PatchFamilyForTests.resetCapabilities();
+        Menu.selected = null;
+        HookStatus.clear();
+        ShadowToast.reset();
+        ShadowSpeechRecognizer.reset();
+        ShadowMediaExtractor.reset();
+        ShadowMediaCodec.clearCodecs();
+        DataSource.reset();
+        ShadowDialog.reset();
+        for (ParcelFileDescriptor end : ends) end.close();
+        ends.clear();
+        sinks.clear();
+        if (voice != null) voice.delete();
+    }
+
+    private static void settle() throws Exception {
+        for (int round = 0; round < 3; round++) {
+            Utils.awaitBackgroundTasksForTests();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
+    }
+
+    private Message message() {
+        Message message = new Message();
+        message.file = voice;
+        return message;
+    }
+
+    private static ShadowSpeechRecognizer recognizer() {
+        SpeechRecognizer latest = ShadowSpeechRecognizer.getLatestSpeechRecognizer();
+        assertNotNull("a recognizer was made", latest);
+        return Shadow.extract(latest);
+    }
+
+    private static Bundle heard(String words) {
+        Bundle bundle = new Bundle();
+        bundle.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, new ArrayList<>(Arrays.asList(words, "a worse guess")));
+        return bundle;
+    }
+
+    /** A 48 kHz mono voice message whose "decoder" hands back its 16-bit samples as they are. */
+    private void voiceFile(int frames) throws Exception {
+        ByteBuffer pcm = ByteBuffer.allocate(frames * 2).order(ByteOrder.nativeOrder());
+        for (int i = 0; i < frames; i++) pcm.putShort((short) Math.round(8000 * Math.sin(2 * Math.PI * 300 * i / 48000.0)));
+        MediaFormat format = MediaFormat.createAudioFormat("audio/opus", 48000, 1);
+        ShadowMediaExtractor.addTrack(DataSource.toDataSource(voice.getAbsolutePath()), format, pcm.array());
+        ShadowMediaCodec.addDecoder("audio/opus", new ShadowMediaCodec.CodecConfig(4096, 4096, (in, out) -> out.put(in)));
+    }
+
+    /** Picks the item for the message, as a tap in the menu does. */
+    private static void tap(Message message) throws Exception {
+        Menu.selected = message;
+        MessageMenu.chosen(new Object(), MessageMenuTools.READ_AS_TEXT);
+        settle();
+    }
+
+    private static VoiceText.Shown under(Message message) {
+        return VoiceText.shown(VoiceText.key(message));
+    }
+
+    private static TextView find(View view, String text) {
+        if (view instanceof TextView && String.valueOf(((TextView) view).getText()).contains(text)) return (TextView) view;
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                TextView found = find(((ViewGroup) view).getChildAt(i), text);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static View dialog() {
+        Dialog dialog = ShadowDialog.getLatestDialog();
+        assertNotNull("a dialog opened", dialog);
+        return dialog.getWindow().getDecorView();
+    }
+
+    private static void choose(String row) throws Exception {
+        TextView found = find(dialog(), row);
+        assertNotNull(row, found);
+        found.performClick();
+        settle();
+    }
+
+    private static boolean open(ParcelFileDescriptor end) {
+        try {
+            end.getFd();
+            return true;
+        } catch (IllegalStateException closed) {
+            return false;
+        }
+    }
+
+    private static String report() {
+        return String.join("\n", HookStatus.report());
+    }
+
+    // ---- The menu's item ----------------------------------------------------------------------
+
+    @Test public void theSwitchStartsOffAndNothingIsOffered() {
+        Settings.MESSAGE_MENU_READ_AS_TEXT.resetToDefault();
+        assertFalse(Settings.MESSAGE_MENU_READ_AS_TEXT.get());
+        assertFalse(VoiceText.offered(message()));
+        List<Object> options = new ArrayList<>(Collections.singletonList(MessageMenu.DETAILS));
+        MessageMenuTools.offer(new Object(), message(), new ArrayList<>(Collections.singletonList(0)),
+                new ArrayList<>(Collections.singletonList("Message details")), options, true);
+        assertEquals(Collections.singletonList(MessageMenu.DETAILS), options);
+    }
+
+    @Test public void offeredOnlyOnAVoiceMessageOrRoundVideoThatsOnThePhone() {
+        assertTrue(VoiceText.offered(message()));
+        Message round = message();
+        round.kind = VoiceText.ROUND;
+        assertTrue("a round video", VoiceText.offered(round));
+        Message other = message();
+        other.kind = 0;
+        assertFalse("music, a file, a view-once voice message", VoiceText.offered(other));
+        Message notDownloaded = message();
+        notDownloaded.file = new File(voice.getParentFile(), "not-downloaded.ogg");
+        assertFalse("not on the phone yet", VoiceText.offered(notDownloaded));
+        Message unsent = message();
+        unsent.sound = 0;
+        assertFalse("not at Telegram yet, so it has no number to keep the text by", VoiceText.offered(unsent));
+        PatchFamilyForTests.installed();
+        assertFalse("a build without the patch's part", VoiceText.offered(message()));
+        PatchFamilyForTests.installed(PatchFamily.Capability.READ_AS_TEXT);
+        PauseForTests.pause(HushTelegramPause.Reason.CRASH_LOOP);
+        assertFalse("paused", VoiceText.offered(message()));
+    }
+
+    @Test public void theMenuOffersReadAsTextBeforeDetails() {
+        assertTrue(MessageMenuTools.any());
+        List<Object> icons = new ArrayList<>(Collections.singletonList(0));
+        List<Object> items = new ArrayList<>(Collections.singletonList("Message details"));
+        List<Object> options = new ArrayList<>(Collections.singletonList(MessageMenu.DETAILS));
+        MessageMenuTools.offer(new Object(), message(), icons, items, options, false);
+        assertEquals("a chat that doesn't allow forwarding still gets it", Arrays.asList(MessageMenuTools.READ_AS_TEXT, MessageMenu.DETAILS), options);
+        assertEquals("Read as text", items.get(0));
+        assertEquals(TEXT_ICON, icons.get(0));
+        assertEquals(Settings.MESSAGE_MENU_READ_AS_TEXT, MessageMenuTools.setting(MessageMenuTools.READ_AS_TEXT));
+        assertTrue(MessageMenuTools.owns(MessageMenuTools.READ_AS_TEXT));
+    }
+
+    // ---- What the phone can do ----------------------------------------------------------------
+
+    @Test public void onlyAnOfflineRecognizerOnAndroid13OrNewerIsEverUsed() {
+        for (boolean any : new boolean[] {false, true}) {
+            assertEquals(VoiceText.Ready.YES, VoiceText.ready(33, true, any));
+            assertEquals(VoiceText.Ready.YES, VoiceText.ready(36, true, any));
+            for (int sdk : new int[] {28, 31, 32}) {
+                assertEquals(VoiceText.Ready.OLD_ANDROID, VoiceText.ready(sdk, true, any));
+                assertEquals(VoiceText.Ready.OLD_ANDROID, VoiceText.ready(sdk, false, any));
+            }
+        }
+        assertEquals("one that sends the sound away doesn't count", VoiceText.Ready.ONLINE_ONLY, VoiceText.ready(34, false, true));
+        assertEquals(VoiceText.Ready.NOTHING, VoiceText.ready(34, false, false));
+    }
+
+    @Test @Config(sdk = 30)
+    public void beforeAndroid13ATapSaysWhatItNeeds() throws Exception {
+        assertTrue(VoiceText.offered(message()));
+        tap(message());
+        assertEquals("This needs Android 13 or newer.", ShadowToast.getTextOfLatestToast());
+        assertNull(under(message()));
+    }
+
+    @Test public void aPhoneThatOnlyReadsOnlineIsToldSoAndNothingIsRead() throws Exception {
+        ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(false);
+        tap(message());
+        assertEquals("This phone has no offline speech recognition.", ShadowToast.getTextOfLatestToast());
+
+        ShadowPackageManager packages = Shadows.shadowOf(RuntimeEnvironment.getApplication().getPackageManager());
+        ComponentName online = new ComponentName("org.example.online", "org.example.online.Speech");
+        packages.addServiceIfNotPresent(online);
+        packages.addIntentFilterForService(online, new IntentFilter(RecognitionService.SERVICE_INTERFACE));
+        tap(message());
+        assertEquals("This phone only reads speech online. Nothing was sent.", ShadowToast.getTextOfLatestToast());
+        assertNull("no recognizer is made", ShadowSpeechRecognizer.getLatestSpeechRecognizer());
+        assertNull(under(message()));
+        assertTrue(sinks.isEmpty());
+    }
+
+    @Test public void withoutTheMicrophonePermissionNothingStartsAndAndroidIsAsked() throws Exception {
+        Shadows.shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.RECORD_AUDIO);
+        tap(message());
+        assertEquals("Android asks for the microphone first. It stays off here.", ShadowToast.getTextOfLatestToast());
+        assertNull(ShadowSpeechRecognizer.getLatestSpeechRecognizer());
+        assertNull(under(message()));
+    }
+
+    // ---- The recognizer -----------------------------------------------------------------------
+
+    @Test public void theRecognizerIsAskedToReadThePipeAndNotTheMicrophone() throws Exception {
+        voiceFile(4800);
+        Settings.READ_AS_TEXT_LANGUAGE.save("de-DE");
+        tap(message());
+        Intent intent = recognizer().getLastRecognizerIntent();
+        assertEquals(RecognizerIntent.ACTION_RECOGNIZE_SPEECH, intent.getAction());
+        assertEquals("de-DE", intent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE));
+        assertTrue(intent.getBooleanExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false));
+        assertSame("the pipe, so the microphone stays off", ends.get(0),
+                intent.getParcelableExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, ParcelFileDescriptor.class));
+        assertEquals(1, intent.getIntExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 0));
+        assertEquals(AudioFormat.ENCODING_PCM_16BIT, intent.getIntExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, 0));
+        assertEquals(16000, intent.getIntExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, 0));
+        assertEquals("one session through every pause, to the sound's end", RecognizerIntent.EXTRA_AUDIO_SOURCE,
+                intent.getStringExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION));
+        // The recognizer copies its end when it gets going. Closed before that, it would hear nothing.
+        assertTrue("open until the recognizer is ready", open(ends.get(0)));
+        recognizer().triggerOnReadyForSpeech(new Bundle());
+        assertFalse("ours is closed once it is", open(ends.get(0)));
+    }
+
+    @Test public void theWholeMessageGoesInAs16kHzSamplesWithQuietAfterItAndThenTheEnd() throws Exception {
+        voiceFile(48000);
+        tap(message());
+        Taken sink = sinks.get(0);
+        short[] samples = sink.samples();
+        int tail = VoiceText.Job.TAIL_BYTES / 2;
+        assertEquals("one second of voice, then the quiet", 16000 + tail, samples.length, 8);
+        int voiced = samples.length - tail;
+        assertEquals("the voice's pitch kept", 300, VoicePcmTest.pitch(samples, voiced, 16000), 5);
+        for (int i = voiced; i < samples.length; i++) assertEquals("quiet at " + i, 0, samples[i]);
+        assertTrue("the end of the sound reaches the recognizer", sink.closed);
+        assertEquals("nothing else is written to the phone", 0,
+                RuntimeEnvironment.getApplication().getCacheDir().listFiles((folder, name) -> name.endsWith(".pcm")).length);
+    }
+
+    @Test public void thePiecesAreJoinedUnderTheBubbleAndKeptWhenTheMessageEnds() throws Exception {
+        voiceFile(4800);
+        Message message = message();
+        tap(message);
+        assertEquals(new VoiceText.Shown("Reading on this phone...", null), under(message));
+        assertEquals("Stop reading", VoiceText.label(message));
+        recognizer().triggerOnSegmentResults(heard("running late"));
+        recognizer().triggerOnSegmentResults(heard(" "));
+        recognizer().triggerOnSegmentResults(heard("be there at six "));
+        assertEquals(new VoiceText.Shown("Reading on this phone...", "running late be there at six"), under(message));
+        assertNull("not kept until it's whole", VoiceTextStore.text(VoiceText.key(message)));
+        recognizer().triggerOnEndOfSegmentedSession();
+        settle();
+        assertEquals(new VoiceText.Shown("Read on this phone", "running late be there at six"), under(message));
+        assertEquals("Text options", VoiceText.label(message));
+        assertTrue("the recognizer is let go", recognizer().isDestroyed());
+        assertTrue(report(), report().contains("read as text done 1"));
+
+        VoiceTextStore.restartForTests();
+        assertNull(under(message));
+        VoiceTextStore.load(() -> {});
+        settle();
+        assertEquals("still there after the app restarts", "running late be there at six", under(message).body);
+    }
+
+    @Test public void aSecretChatsTextIsNeverWrittenDown() throws Exception {
+        voiceFile(4800);
+        Message message = message();
+        message.secret = true;
+        tap(message);
+        recognizer().triggerOnSegmentResults(heard("between us"));
+        recognizer().triggerOnEndOfSegmentedSession();
+        settle();
+        assertEquals("between us", under(message).body);
+        assertFalse(RuntimeEnvironment.getApplication().getDatabasePath(VoiceTextStore.NAME).exists());
+    }
+
+    @Test public void errorsSayWhatHappenedInPlainWords() throws Exception {
+        String[][] cases = {
+                {String.valueOf(SpeechRecognizer.ERROR_NO_MATCH), "No words found."},
+                {String.valueOf(SpeechRecognizer.ERROR_SPEECH_TIMEOUT), "No words found."},
+                {String.valueOf(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED), "This phone can't read that language offline. Pick another one in Text options."},
+                {String.valueOf(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS), "Android asks for the microphone first. It stays off here."},
+                {String.valueOf(SpeechRecognizer.ERROR_SERVER_DISCONNECTED), "Couldn't read this message. Try again."},
+        };
+        voiceFile(4800);
+        for (String[] each : cases) {
+            Message message = message();
+            message.id = 100 + Integer.parseInt(each[0]);
+            tap(message);
+            ShadowSpeechRecognizer used = recognizer();
+            used.triggerOnError(Integer.parseInt(each[0]));
+            settle();
+            assertEquals(new VoiceText.Shown(null, each[1]), under(message));
+            assertEquals("Text options", VoiceText.label(message));
+            assertTrue(used.isDestroyed());
+            assertNull("an error isn't kept", VoiceTextStore.text(VoiceText.key(message)));
+        }
+    }
+
+    @Test public void aLanguageThatIsntOnThePhoneIsAskedOfAndroid() throws Exception {
+        voiceFile(4800);
+        Settings.READ_AS_TEXT_LANGUAGE.save("de-DE");
+        Message message = message();
+        tap(message);
+        ShadowSpeechRecognizer used = recognizer();
+        used.triggerOnError(SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE);
+        settle();
+        assertTrue(used.isDestroyed());
+        ShadowSpeechRecognizer getter = recognizer();
+        assertNotSame(used, getter);
+        assertEquals("de-DE", getter.getLatestModelDownloadIntent().getStringExtra(RecognizerIntent.EXTRA_LANGUAGE));
+        assertNull("only the download is asked for", getter.getLastRecognizerIntent());
+        assertEquals("That language isn't on this phone yet. Android is getting it. Read again in a minute.", under(message).body);
+        assertEquals("Android is getting that language. Read again in a minute.", ShadowToast.getTextOfLatestToast());
+        assertFalse("given time to take the request", getter.isDestroyed());
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(11));
+        assertTrue(getter.isDestroyed());
+    }
+
+    @Test public void theSoundEndingAsNoMoreSpeechKeepsTheWordsAlreadyHeard() throws Exception {
+        voiceFile(4800);
+        Message message = message();
+        tap(message);
+        recognizer().triggerOnSegmentResults(heard("call me back"));
+        recognizer().triggerOnError(SpeechRecognizer.ERROR_NO_MATCH);
+        settle();
+        assertEquals(new VoiceText.Shown("Read on this phone", "call me back"), under(message));
+    }
+
+    @Test public void aFileWithNoSoundIsAFailureAndNotAnEndlessRead() throws Exception {
+        Message message = message();
+        tap(message);
+        assertEquals(new VoiceText.Shown(null, "Couldn't read this message. Try again."), under(message));
+        assertTrue(sinks.get(0).closed);
+        assertTrue(recognizer().isDestroyed());
+    }
+
+    @Test public void aRecognizerThatStandsStillIsGivenUpOn() throws Exception {
+        voiceFile(4800);
+        Message message = message();
+        tap(message);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(60));
+        recognizer().triggerOnPartialResults(heard("still"));
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(60));
+        assertEquals("it moved a minute ago", "Reading on this phone...", under(message).head);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(31));
+        assertEquals(new VoiceText.Shown(null, "Couldn't read this message. Try again."), under(message));
+        assertTrue(recognizer().isDestroyed());
+    }
+
+    @Test public void aSecondTapStopsItAndNothingIsShownOrKept() throws Exception {
+        voiceFile(4800);
+        Message message = message();
+        tap(message);
+        recognizer().triggerOnSegmentResults(heard("never mind"));
+        tap(message);
+        assertNull(under(message));
+        assertEquals("Read as text", VoiceText.label(message));
+        assertTrue(recognizer().isDestroyed());
+        recognizer().triggerOnEndOfSegmentedSession();
+        settle();
+        assertNull("a late answer is dropped", under(message));
+        assertFalse(open(ends.get(0)));
+    }
+
+    @Test public void messagesAreReadOneAtATimeInTheOrderTheyWereAsked() throws Exception {
+        voiceFile(4800);
+        Message first = message();
+        Message second = message();
+        second.id = 42;
+        tap(first);
+        ShadowSpeechRecognizer one = recognizer();
+        tap(second);
+        assertSame("the second waits", one, recognizer());
+        assertEquals("Reading on this phone...", under(second).head);
+        one.triggerOnSegmentResults(heard("first"));
+        one.triggerOnEndOfSegmentedSession();
+        settle();
+        assertNotSame("now it's its turn", one, recognizer());
+        recognizer().triggerOnSegmentResults(heard("second"));
+        recognizer().triggerOnEndOfSegmentedSession();
+        settle();
+        assertEquals("first", under(first).body);
+        assertEquals("second", under(second).body);
+    }
+
+    @Test public void aReadingWhosePipeNobodyReadsStopsDecoding() throws Exception {
+        voiceFile(48000);
+        VoiceText.Pipes usual = VoiceText.pipes;
+        VoiceText.pipes = () -> {
+            VoiceText.Pipe pipe = usual.open();
+            sinks.get(sinks.size() - 1).gone = true;
+            return pipe;
+        };
+        tap(message());
+        assertEquals(0, sinks.get(0).bytes.size());
+        assertTrue(sinks.get(0).closed);
+    }
+
+    // ---- The options --------------------------------------------------------------------------
+
+    private Message read(String words) throws Exception {
+        voiceFile(4800);
+        Message message = message();
+        tap(message);
+        recognizer().triggerOnSegmentResults(heard(words));
+        recognizer().triggerOnEndOfSegmentedSession();
+        settle();
+        return message;
+    }
+
+    @Test public void theOptionsCopyAndRemoveTheText() throws Exception {
+        Message message = read("see you at five");
+        tap(message);
+        choose("Copy text");
+        ClipboardManager clipboard = (ClipboardManager) RuntimeEnvironment.getApplication().getSystemService(Context.CLIPBOARD_SERVICE);
+        assertEquals("see you at five", String.valueOf(clipboard.getPrimaryClip().getItemAt(0).getText()));
+        tap(message);
+        choose("Open text");
+        assertNotNull("the whole text in a dialog", find(dialog(), "see you at five"));
+        ShadowDialog.getLatestDialog().dismiss();
+        tap(message);
+        choose("Remove text");
+        assertNull(under(message));
+        assertEquals("Read as text", VoiceText.label(message));
+        VoiceTextStore.restartForTests();
+        VoiceTextStore.load(() -> {});
+        settle();
+        assertNull("gone from the phone too", under(message));
+    }
+
+    @Test public void aChatThatDoesntAllowCopyingGetsNoCopy() throws Exception {
+        Message message = read("just for here");
+        message.restricted = true;
+        tap(message);
+        assertNull(find(dialog(), "Copy text"));
+        assertNotNull(find(dialog(), "Open text"));
+        ShadowDialog.getLatestDialog().dismiss();
+        Settings.MESSAGE_MENU_COPY_PROTECTED.save(true);
+        tap(message);
+        assertNotNull("unless Copy text from protected chats is on", find(dialog(), "Copy text"));
+    }
+
+    @Test public void aPickedLanguageIsSavedAndTheMessageReadAgain() throws Exception {
+        Message message = read("hallo");
+        tap(message);
+        choose("Language: ");
+        ShadowSpeechRecognizer asker = recognizer();
+        asker.triggerSupportResult(new RecognitionSupport.Builder()
+                .setInstalledOnDeviceLanguages(Collections.singletonList("de-DE"))
+                .setSupportedOnDeviceLanguages(Arrays.asList("de-DE", "es-ES")).build());
+        settle();
+        assertTrue(asker.isDestroyed());
+        assertNotNull(find(dialog(), "Same as the phone"));
+        choose(VoiceText.languageName("de-DE"));
+        assertEquals("de-DE", Settings.READ_AS_TEXT_LANGUAGE.get());
+        assertEquals("de-DE", recognizer().getLastRecognizerIntent().getStringExtra(RecognizerIntent.EXTRA_LANGUAGE));
+        recognizer().triggerOnSegmentResults(heard("guten Tag"));
+        recognizer().triggerOnEndOfSegmentedSession();
+        settle();
+        assertEquals("the new text takes the old one's place", "guten Tag", under(message).body);
+
+        tap(message);
+        choose("Language: ");
+        recognizer().triggerSupportResult(new RecognitionSupport.Builder()
+                .setInstalledOnDeviceLanguages(Collections.singletonList("de-DE"))
+                .setSupportedOnDeviceLanguages(Arrays.asList("de-DE", "es-ES")).build());
+        settle();
+        choose(VoiceText.languageName("es-ES"));
+        assertEquals("one that isn't here yet is downloaded by Android first", "es-ES",
+                recognizer().getLatestModelDownloadIntent().getStringExtra(RecognizerIntent.EXTRA_LANGUAGE));
+        assertEquals("guten Tag", under(message).body);
+    }
+
+    @Test public void theLanguageFollowsThePhoneUntilOneIsPicked() {
+        Locale before = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("pt-BR"));
+            assertEquals("pt-BR", VoiceText.language());
+            Settings.READ_AS_TEXT_LANGUAGE.save("de-DE");
+            assertEquals("de-DE", VoiceText.language());
+            assertEquals("Same as the phone", VoiceText.languageLabel(""));
+        } finally {
+            Locale.setDefault(before);
+        }
+    }
+
+    @Test public void theLanguageListPutsWhatsOnThePhoneFirst() {
+        RecognitionSupport support = new RecognitionSupport.Builder()
+                .setInstalledOnDeviceLanguages(Arrays.asList("en-US", "de-DE"))
+                .setPendingOnDeviceLanguages(Collections.singletonList("fr-FR"))
+                .setSupportedOnDeviceLanguages(Arrays.asList("de-DE", "es-ES", "en-US", "fr-FR"))
+                .build();
+        assertEquals(Arrays.asList("en-US", "de-DE", "fr-FR", "es-ES"), VoiceText.languages(support));
+    }
+
+    @Test public void aSettingsFileCarriesOnlyALanguageTagOrTheDefault() {
+        for (String good : new String[] {"", "en", "en-US", "zh-Hans-CN", "fil-PH"}) assertTrue(good, VoiceText.languageAllowed(good));
+        for (String bad : new String[] {"e", "englishlanguage", "en_US", "-en", "en-", "en--US", "1en", "en US", "en-US\n", null})
+            assertFalse(String.valueOf(bad), VoiceText.languageAllowed(bad));
+    }
+}
