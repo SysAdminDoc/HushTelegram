@@ -343,6 +343,7 @@ public final class SettingsBackup {
             Settings.MESSAGE_MENU_REMIND,
             Settings.MESSAGE_MENU_EDIT_COPY,
             Settings.MESSAGE_MENU_READ_AS_TEXT,
+            Settings.READ_AS_TEXT_SERVICE,
             Settings.LINK_PREVIEW_PHOTO,
             Settings.VIEW_JSON,
             Settings.MESSAGE_MENU_ASSISTANT,

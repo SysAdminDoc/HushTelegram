@@ -38,6 +38,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -84,6 +85,17 @@ public class VoiceTextTest {
         boolean restricted;
         boolean secret;
         File file;
+        /** Read by its name in Telegram's source, like the real one. */
+        public Object messageOwner = new Owner();
+    }
+
+    public static final class Owner {
+        public final Media media = new Media();
+    }
+
+    public static final class Media {
+        public int ttl_seconds;
+        public Object webpage;
     }
 
     @Implements(value = MessageMenu.class, isInAndroidSdk = false)
@@ -92,6 +104,7 @@ public class VoiceTextTest {
 
         @Implementation protected static Object selected(Object chat) { return selected; }
         @Implementation protected static boolean restricted(Object message) { return ((Message) message).restricted; }
+        @Implementation protected static boolean blocked(Object message) { return false; }
         @Implementation protected static int id(Object message) { return ((Message) message).id; }
         @Implementation protected static long dialog(Object message) { return CHAT; }
         @Implementation protected static boolean secret(long dialog) { return selected != null && selected.secret; }
@@ -138,9 +151,12 @@ public class VoiceTextTest {
     private final List<Taken> sinks = new ArrayList<>();
     private final List<ParcelFileDescriptor> ends = new ArrayList<>();
     private Executor worker;
+    private Executor asking;
+    private LocalServiceForTests service;
 
     @Before public void setUp() throws Exception {
         worker = VoiceText.work;
+        asking = Assistant.work;
         restore();
         VoiceText.work = Runnable::run;
         PatchFamilyForTests.installed(PatchFamily.Capability.READ_AS_TEXT);
@@ -164,7 +180,13 @@ public class VoiceTextTest {
         VoiceTextStore.forgetAll(RuntimeEnvironment.getApplication());
         VoiceTextStore.restartForTests();
         VoiceText.work = worker;
+        Assistant.work = asking;
+        if (service != null) service.close();
+        service = null;
+        new File(RuntimeEnvironment.getApplication().getNoBackupFilesDir(), AssistantStore.FILE).delete();
+        AssistantStore.forgetForTests();
         PauseForTests.resume();
+        Settings.READ_AS_TEXT_SERVICE.resetToDefault();
         Settings.MESSAGE_MENU_READ_AS_TEXT.resetToDefault();
         Settings.READ_AS_TEXT_LANGUAGE.resetToDefault();
         SettingsLockForTests.forget();
@@ -671,5 +693,199 @@ public class VoiceTextTest {
         for (String good : new String[] {"", "en", "en-US", "zh-Hans-CN", "fil-PH"}) assertTrue(good, VoiceText.languageAllowed(good));
         for (String bad : new String[] {"e", "englishlanguage", "en_US", "-en", "en-", "en--US", "1en", "en US", "en-US\n", null})
             assertFalse(String.valueOf(bad), VoiceText.languageAllowed(bad));
+    }
+
+    // ---- The person's own AI service --------------------------------------------------------------
+
+    /** Has the service on this computer read voice messages, with a voice message's Opus file on the phone. */
+    private void byService(String voiceModel, String status, String json) throws Exception {
+        service = new LocalServiceForTests((request, out) -> out.write(LocalServiceForTests.answer(status, "application/json", json)));
+        PatchFamilyForTests.installed(PatchFamily.Capability.READ_AS_TEXT, PatchFamily.Capability.ASSISTANT);
+        Settings.READ_AS_TEXT_SERVICE.save(true);
+        Assistant.work = Runnable::run;
+        assertTrue(AssistantStore.saveService(-1, new AssistantStore.Service("", service.address(), "model-1", "", voiceModel)));
+        Files.write(voice.toPath(), "OggS the voice".getBytes(StandardCharsets.US_ASCII));
+    }
+
+    /** As after the first one, so nothing is said again. */
+    private void told() {
+        assertTrue(AssistantStore.markToldOfSound(AssistantStore.voiceService()));
+    }
+
+    @Test public void theFirstOneSaysWhereItGoesAndNothingLeavesBeforeSend() throws Exception {
+        byService("hears-1", "200 OK", "{\"text\":\"be there at six\"}");
+        Message message = message();
+        tap(message);
+        assertNotNull("it names the service", find(dialog(), "leave this phone and go to"));
+        assertNotNull(find(dialog(), "127.0.0.1"));
+        assertEquals("not before Send", 0, service.seen.size());
+        assertNull(under(message));
+        ShadowDialog.getLatestDialog().dismiss();
+        settle();
+        assertEquals("closing it sends nothing", 0, service.seen.size());
+        tap(message);
+        choose("Send");
+        assertEquals(1, service.seen.size());
+        assertEquals("POST /v1/audio/transcriptions", service.seen.get(0).line);
+        assertTrue(service.seen.get(0).body, service.seen.get(0).body.contains("\r\n\r\nOggS the voice\r\n"));
+        assertEquals(new VoiceText.Shown("Read by your AI service", "be there at six"), under(message));
+        assertNull("the phone's recognizer has no part in it", ShadowSpeechRecognizer.getLatestSpeechRecognizer());
+
+        ShadowDialog.reset();
+        Message next = message();
+        next.id = 42;
+        tap(next);
+        assertNull("said once", ShadowDialog.getLatestDialog());
+        assertEquals("be there at six", under(next).body);
+
+        VoiceTextStore.restartForTests();
+        VoiceTextStore.load(() -> {});
+        settle();
+        assertEquals("still told apart after a restart", new VoiceText.Shown("Read by your AI service", "be there at six"), under(message));
+    }
+
+    @Test @Config(sdk = 30)
+    public void theServiceReadsOnAnyAndroidAndNeedsNoMicrophone() throws Exception {
+        Shadows.shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.RECORD_AUDIO);
+        byService("hears-1", "200 OK", "{\"text\":\"hello\"}");
+        told();
+        tap(message());
+        assertEquals("hello", under(message()).body);
+    }
+
+    @Test public void aServiceWithoutAVoiceModelSaysWhatsMissingAndTheresNoQuietSwap() throws Exception {
+        byService("", "200 OK", "{\"text\":\"hello\"}");
+        tap(message());
+        assertEquals("Add a voice model to your service in settings", ShadowToast.getTextOfLatestToast());
+        assertNull(under(message()));
+        assertEquals(0, service.seen.size());
+        assertNull(ShadowSpeechRecognizer.getLatestSpeechRecognizer());
+    }
+
+    @Test public void whatMayNotLeaveThePhoneIsReadOnIt() throws Exception {
+        byService("hears-1", "200 OK", "{\"text\":\"it left\"}");
+        told();
+        Settings.MESSAGE_MENU_COPY_PROTECTED.save(true);
+        voiceFile(4800);
+        List<Message> kept = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            Message message = message();
+            message.id = 60 + i;
+            kept.add(message);
+        }
+        kept.get(0).secret = true;
+        kept.get(1).restricted = true;
+        ((Owner) kept.get(2).messageOwner).media.ttl_seconds = Integer.MAX_VALUE;
+        kept.get(3).messageOwner = new Object();
+        kept.get(4).messageOwner = null;
+        for (Message message : kept) {
+            tap(message);
+            assertEquals(message.id + "", "Reading on this phone...", under(message).head);
+            tap(message);
+            assertNull(under(message));
+        }
+        assertEquals(0, service.seen.size());
+        assertNull(ShadowDialog.getLatestDialog());
+        tap(message());
+        assertEquals("any other one goes", "it left", under(message()).body);
+    }
+
+    @Test public void withTheSwitchOffPausedOrInABuildWithoutAskAssistantThePhoneReads() throws Exception {
+        byService("hears-1", "200 OK", "{\"text\":\"it left\"}");
+        told();
+        voiceFile(4800);
+        Message message = message();
+        Settings.READ_AS_TEXT_SERVICE.save(false);
+        tap(message);
+        assertEquals("Reading on this phone...", under(message).head);
+        tap(message);
+        Settings.READ_AS_TEXT_SERVICE.save(true);
+        PatchFamilyForTests.installed(PatchFamily.Capability.READ_AS_TEXT);
+        tap(message);
+        assertEquals("Reading on this phone...", under(message).head);
+        tap(message);
+        PatchFamilyForTests.installed(PatchFamily.Capability.READ_AS_TEXT, PatchFamily.Capability.ASSISTANT);
+        PauseForTests.pause(HushTelegramPause.Reason.CRASH_LOOP);
+        Menu.selected = message;
+        VoiceText.tapped(RuntimeEnvironment.getApplication(), message);
+        settle();
+        assertEquals(0, service.seen.size());
+    }
+
+    @Test public void ofARoundVideoOnlyTheSoundGoes() throws Exception {
+        byService("hears-1", "200 OK", "{\"text\":\"look at this\"}");
+        told();
+        Files.write(voice.toPath(), "the picture and the sound".getBytes(StandardCharsets.US_ASCII));
+        voiceFile(48000);
+        Message round = message();
+        round.kind = VoiceText.ROUND;
+        tap(round);
+        assertEquals("look at this", under(round).body);
+        LocalServiceForTests.Request request = service.seen.get(0);
+        assertTrue(request.body.contains("filename=\"voice.wav\"\r\nContent-Type: audio/wav\r\n\r\nRIFF"));
+        assertTrue(request.body.contains("WAVEfmt "));
+        assertFalse(request.body.contains("the picture"));
+        int length = Integer.parseInt(request.header("Content-Length"));
+        assertEquals("a second of 16-bit sound at 16 kHz, and the form around it", 32_000, length, 700);
+    }
+
+    @Test public void whatTheServiceCouldntReadIsSaidUnderTheMessageAndNotKept() throws Exception {
+        String[][] answers = {
+                {"400 Bad Request", "{}", "The service answered with error 400. It may not read voice messages."},
+                {"200 OK", "{\"text\":\" \"}", "No words found."},
+                {"200 OK", "{}", "No answer came back. Try again."},
+        };
+        for (String[] each : answers) {
+            byService("hears-1", each[0], each[1]);
+            told();
+            tap(message());
+            assertEquals(new VoiceText.Shown(null, each[2]), under(message()));
+            assertNull(VoiceTextStore.text(VoiceText.key(message())));
+            restore();
+            setUp();
+        }
+        byService("hears-1", "200 OK", "{\"text\":\"hello\"}");
+        told();
+        Files.write(voice.toPath(), new byte[] {1, 2, 3});
+        tap(message());
+        assertEquals("no sound in the file", "Couldn't read this message. Try again.", under(message()).body);
+        assertEquals(0, service.seen.size());
+    }
+
+    @Test public void aSecondTapStopsTheServiceToo() throws Exception {
+        byService("hears-1", "200 OK", "{\"text\":\"never mind\"}");
+        told();
+        List<Runnable> held = new ArrayList<>();
+        Assistant.work = held::add;
+        Message message = message();
+        tap(message);
+        assertEquals(new VoiceText.Shown("Your AI service is reading...", null), under(message));
+        assertEquals("Stop reading", VoiceText.label(message));
+        tap(message);
+        assertNull(under(message));
+        assertEquals(1, held.size());
+        held.get(0).run();
+        settle();
+        assertEquals("stopped before it went", 0, service.seen.size());
+        assertNull(under(message));
+    }
+
+    @Test public void theOptionsNameTheServiceAndHaveNoLanguage() throws Exception {
+        byService("hears-1", "200 OK", "{\"text\":\"hello\"}");
+        told();
+        Message message = message();
+        tap(message);
+        tap(message);
+        assertNull("the service hears which language it is", find(dialog(), "Language"));
+        choose("Read again");
+        assertEquals(2, service.seen.size());
+        tap(message);
+        choose("Open text");
+        assertNotNull(find(dialog(), "Read by your AI service"));
+        ShadowDialog.getLatestDialog().dismiss();
+        Settings.READ_AS_TEXT_SERVICE.save(false);
+        assertEquals("a text keeps saying who read it", "Read by your AI service", under(message).head);
+        tap(message);
+        assertNotNull(find(dialog(), "Language"));
     }
 }

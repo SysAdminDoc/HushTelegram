@@ -3539,7 +3539,7 @@ Name (optional)	Nome (opcional)
 # context: Field in the Assistant service editor for the address of the service, the name AI services use for it in their own settings
 Base URL	URL base
 # context: Text above the fields of the Assistant service editor. /v1/chat/completions is a technical path and stays as it is.
-Any service that takes /v1/chat/completions works, one on your own computer too. Messages go there only when you pick a prompt. The key stays on this phone and never goes in a settings file. Leave it empty if the service needs none.	Qualquer serviço que aceite /v1/chat/completions funciona, inclusive um no seu próprio computador. As mensagens só vão para lá quando você escolhe um prompt. A chave fica neste celular e nunca vai para um arquivo de configurações. Deixe vazia se o serviço não precisar de uma.
+Any service that takes /v1/chat/completions works, one on your own computer too. Messages go there only when you pick a prompt, and voice messages only when you have it read them. The key stays on this phone and never goes in a settings file. Leave it empty if the service needs none.	Qualquer serviço que aceite /v1/chat/completions funciona, inclusive um no seu próprio computador. As mensagens só vão para lá quando você escolhe um prompt, e as mensagens de voz só quando você pede para ele ler. A chave fica neste celular e nunca vai para um arquivo de configurações. Deixe vazia se o serviço não precisar de uma.
 # context: Button in the Assistant service editor that asks the service which AI models it offers and lists them
 Fetch models	Buscar modelos
 # context: Short toast after a saved service or prompt was removed, at most two short lines
@@ -3790,3 +3790,21 @@ Update the Translator app to 0.8.8 or newer	Atualize o app Translator para 0.8.8
 The Translator app doesn't have that language	O app Translator não tem esse idioma
 Get both languages in the Translator app first	Baixe antes os dois idiomas no app Translator
 The Translator app didn't answer. Try again.	O app Translator não respondeu. Tente de novo.
+# context: Conversations page switch under Add Read as text to the message menu (#124). With it on, the person's own AI service writes voice messages out, and the phone's recognizer doesn't
+Read voice messages with your AI service	Ler mensagens de voz com seu serviço de IA
+# context: the line under Read voice messages with your AI service. Read as text and Assistant service are names of a menu item and a settings row, as translated elsewhere
+Read as text sends the sound to a service you set up under Assistant service, so it works on any phone and in more languages. Give the service a model for voice messages first. Of a round video only the sound goes. Secret chats and chats that don't allow saving are still read on the phone.	Ler como texto envia o som para um serviço que você configurou em Serviço do assistente, então funciona em qualquer celular e em mais idiomas. Primeiro dê ao serviço um modelo para mensagens de voz. De um vídeo redondo só vai o som. Chats secretos e chats que não permitem salvar continuam sendo lidos no celular.
+# context: dialog the first time a voice message would go to an address, above a Send button. %1$s is the host name of the AI service the person added
+The voice messages you read as text leave this phone and go to %1$s, the service you set up. Of a round video only the sound goes. What the service does with it is up to whoever runs it.	As mensagens de voz que você lê como texto saem deste celular e vão para %1$s, o serviço que você configurou. De um vídeo redondo só vai o som. O que o serviço faz com isso depende de quem o administra.
+# context: small line under a voice message while the AI service works on it
+Your AI service is reading...	Seu serviço de IA está lendo...
+# context: small line above the text of a voice message that the AI service wrote
+Read by your AI service	Lido pelo seu serviço de IA
+# context: toast when the AI service has no model for voice messages yet. A model here is an AI model. Two lines of 28 characters at most
+Add a voice model to your service in settings	Adicione um modelo de voz ao seu serviço
+# context: name of a field in the editor of an AI service. A model here is an AI model that turns speech into text
+Model for voice messages (optional)	Modelo para mensagens de voz (opcional)
+# context: under a voice message, or as an answer from the AI service, when the file is bigger than the service takes
+This message is too long for the service.	Esta mensagem é longa demais para o serviço.
+# context: under a voice message when the AI service turns it down. %1$d is the HTTP status, like 400
+The service answered with error %1$d. It may not read voice messages.	O serviço respondeu com o erro %1$d. Talvez ele não leia mensagens de voz.

@@ -307,7 +307,8 @@ public class SettingsNavigationTest {
         assertEquals(position(Settings.HIDE_PINNED_BAR.key) + 1, position(Settings.ALWAYS_SHOW_TRANSLATE_BAR.key));
         assertEquals(position(Settings.ALWAYS_SHOW_TRANSLATE_BAR.key) + 1, position(Settings.OUTSIDE_TRANSLATE.key));
         assertEquals(position(Settings.MESSAGE_MENU_EDIT_COPY.key) + 1, position(Settings.MESSAGE_MENU_READ_AS_TEXT.key));
-        assertEquals(position(Settings.MESSAGE_MENU_READ_AS_TEXT.key) + 1, position(Settings.LINK_PREVIEW_PHOTO.key));
+        assertEquals(position(Settings.MESSAGE_MENU_READ_AS_TEXT.key) + 1, position(Settings.READ_AS_TEXT_SERVICE.key));
+        assertEquals(position(Settings.READ_AS_TEXT_SERVICE.key) + 1, position(Settings.LINK_PREVIEW_PHOTO.key));
         assertEquals(position(Settings.LINK_PREVIEW_PHOTO.key) + 1, position(Settings.VIEW_JSON.key));
         assertEquals(position(Settings.VIEW_JSON.key) + 1, position(Settings.MESSAGE_MENU_ASSISTANT.key));
         assertEquals(position(Settings.MESSAGE_MENU_ASSISTANT.key) + 1, position(AssistantEditor.SERVICE_KEY));

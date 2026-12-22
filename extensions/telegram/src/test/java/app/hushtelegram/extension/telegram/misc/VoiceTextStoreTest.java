@@ -83,6 +83,54 @@ public class VoiceTextStoreTest {
         assertEquals("other", VoiceTextStore.text(TWO));
     }
 
+    @Test public void whoReadItIsKeptWithTheText() throws Exception {
+        VoiceTextStore.keep(ONE, "by the service", false, true);
+        VoiceTextStore.keep(TWO, "by the phone", false);
+        assertTrue(VoiceTextStore.byService(ONE));
+        assertFalse(VoiceTextStore.byService(TWO) || VoiceTextStore.byService(null));
+        restart();
+        assertTrue(VoiceTextStore.byService(ONE));
+        assertFalse(VoiceTextStore.byService(TWO));
+        VoiceTextStore.keep(ONE, "by the phone now", false);
+        assertFalse(VoiceTextStore.byService(ONE));
+        restart();
+        assertEquals("by the phone now", VoiceTextStore.text(ONE));
+        assertFalse(VoiceTextStore.byService(ONE));
+        VoiceTextStore.keep(ONE, "by the service again", false, true);
+        VoiceTextStore.remove(ONE);
+        assertFalse(VoiceTextStore.byService(ONE));
+        VoiceTextStore.keep(TWO, "by the service", false, true);
+        VoiceTextStore.forgetAll(context);
+        assertFalse(VoiceTextStore.byService(TWO));
+    }
+
+    /** The table 0.0.29 made has no column for who read it. Its texts stay, and the older app can still use the file after. */
+    @Test public void aTableFromAnOlderBuildKeepsItsTexts() throws Exception {
+        java.io.File file = context.getDatabasePath(VoiceTextStore.NAME);
+        assertTrue(file.getParentFile().isDirectory() || file.getParentFile().mkdirs());
+        String columns = " (dialog, message, sound, text, made) VALUES (?, ?, ?, ?, ?)";
+        try (SQLiteDatabase table = SQLiteDatabase.openOrCreateDatabase(file, null)) {
+            table.execSQL("CREATE TABLE " + VoiceTextStore.TABLE + " (dialog INTEGER NOT NULL, message INTEGER NOT NULL, sound INTEGER NOT NULL, "
+                    + "text TEXT NOT NULL, made INTEGER NOT NULL, PRIMARY KEY (dialog, message, sound))");
+            table.execSQL("INSERT INTO " + VoiceTextStore.TABLE + columns, new Object[] {ONE.dialog, ONE.message, ONE.sound, "from before", System.currentTimeMillis()});
+            table.setVersion(1);
+        }
+        restart();
+        assertEquals("from before", VoiceTextStore.text(ONE));
+        assertFalse(VoiceTextStore.byService(ONE));
+        VoiceTextStore.keep(TWO, "new", false, true);
+        restart();
+        assertEquals("from before", VoiceTextStore.text(ONE));
+        assertTrue(VoiceTextStore.byService(TWO));
+        try (SQLiteDatabase table = SQLiteDatabase.openDatabase(file.getPath(), null, SQLiteDatabase.OPEN_READWRITE)) {
+            assertEquals("an older app refuses a newer version", 1, table.getVersion());
+            table.execSQL("INSERT OR REPLACE INTO " + VoiceTextStore.TABLE + columns, new Object[] {TWO.dialog, TWO.message, TWO.sound, "old app", System.currentTimeMillis()});
+        }
+        restart();
+        assertEquals("old app", VoiceTextStore.text(TWO));
+        assertFalse(VoiceTextStore.byService(TWO));
+    }
+
     @Test public void lookingMakesNoFileAndASecretChatsTextNeverReachesOne() throws Exception {
         restart();
         VoiceTextStore.keep(ONE, "between us", true);
@@ -109,7 +157,8 @@ public class VoiceTextStoreTest {
         try (SQLiteDatabase table = SQLiteDatabase.openDatabase(context.getDatabasePath(VoiceTextStore.NAME).getPath(), null, SQLiteDatabase.OPEN_READWRITE)) {
             table.beginTransaction();
             for (int i = 1; i <= VoiceTextStore.MOST; i++) {
-                table.execSQL("INSERT INTO " + VoiceTextStore.TABLE + " VALUES (5, ?, 6, 'text', ?)", new Object[] {i, now - 1000L * i});
+                table.execSQL("INSERT INTO " + VoiceTextStore.TABLE + " (dialog, message, sound, text, made) VALUES (5, ?, 6, 'text', ?)",
+                        new Object[] {i, now - 1000L * i});
             }
             table.setTransactionSuccessful();
             table.endTransaction();

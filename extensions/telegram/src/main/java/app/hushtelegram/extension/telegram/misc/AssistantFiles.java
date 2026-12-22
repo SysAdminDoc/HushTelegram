@@ -104,7 +104,7 @@ final class AssistantFiles {
      * the switches that also know about one belong to patches this build may not have. One that
      * can't be read counts as set.
      */
-    private static boolean allowed(Object message) {
+    static boolean allowed(Object message) {
         if (MessageMenu.blocked(message)) return false;
         try {
             Object owner = HostNames.field(message.getClass(), "messageOwner").get(message);

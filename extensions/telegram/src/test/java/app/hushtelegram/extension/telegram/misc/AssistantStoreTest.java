@@ -210,4 +210,47 @@ public class AssistantStoreTest {
         assertTrue("the longer notice covers text", AssistantStore.told(second, false));
         assertFalse("an address that's gone is forgotten", AssistantStore.told(first, false) || AssistantStore.told(first, true));
     }
+
+    private static AssistantStore.Service hearing(String name, String voiceModel) {
+        return new AssistantStore.Service(name, "https://" + name + ".example.com/v1", "model-" + name, KEY + name, voiceModel);
+    }
+
+    @Test public void theVoiceModelIsKeptAndTheOneInUseReadsVoiceMessagesWhenItCan() {
+        assertNull(AssistantStore.voiceService());
+        AssistantStore.saveService(-1, service("a"));
+        assertNull("it has no voice model", AssistantStore.voiceService());
+        assertFalse("nothing is written for one without", text().contains("voice_model"));
+        AssistantStore.saveService(-1, hearing("b", " hears-b "));
+        AssistantStore.saveService(-1, hearing("c", "hears-c"));
+        AssistantStore.forgetForTests();
+        assertEquals("", AssistantStore.services().get(0).voiceModel);
+        assertEquals("hears-b", AssistantStore.services().get(1).voiceModel);
+        assertEquals("the one in use", "c", AssistantStore.voiceService().name);
+        AssistantStore.use(0);
+        assertEquals("the first that can, when the one in use can't", "b", AssistantStore.voiceService().name);
+        AssistantStore.saveService(1, service("b"));
+        assertEquals("c", AssistantStore.voiceService().name);
+        AssistantStore.removeService(2);
+        assertNull(AssistantStore.voiceService());
+    }
+
+    @Test public void voiceMessagesHaveANoticeOfTheirOwnPerAddress() {
+        AssistantStore.Service first = hearing("a", "v"), second = hearing("b", "v");
+        AssistantStore.saveService(-1, first);
+        AssistantStore.markTold(first, true);
+        assertFalse("text and pictures were all it said", AssistantStore.toldOfSound(first));
+        assertTrue(AssistantStore.markToldOfSound(first));
+        AssistantStore.markTold(first, false);
+        AssistantStore.forgetForTests();
+        assertTrue("a restart remembers", AssistantStore.toldOfSound(first));
+        assertTrue("and what else it said", AssistantStore.told(first, true));
+        assertFalse("another address says it again", AssistantStore.toldOfSound(second));
+        AssistantStore.saveService(-1, second);
+        assertTrue(AssistantStore.markToldOfSound(second));
+        assertFalse("it says nothing of text", AssistantStore.told(second, false));
+        assertTrue(AssistantStore.toldOfSound(first));
+        AssistantStore.removeService(0);
+        AssistantStore.markToldOfSound(second);
+        assertFalse("an address that's gone is forgotten", AssistantStore.toldOfSound(first));
+    }
 }

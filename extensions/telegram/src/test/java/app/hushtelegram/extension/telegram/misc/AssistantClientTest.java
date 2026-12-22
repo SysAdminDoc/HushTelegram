@@ -7,12 +7,18 @@ package app.hushtelegram.extension.telegram.misc;
 import static org.junit.Assert.*;
 
 import app.hushtelegram.extension.shared.SettingsContextRule;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.RandomAccessFile;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -22,6 +28,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /** Ask assistant's requests (#133): which addresses they may go to, what's in them and how an answer is read. */
@@ -33,13 +40,16 @@ public class AssistantClientTest {
     private static final String KEY = "sk-test-4b1dfe";
 
     private long totalMs;
+    private long soundMs;
 
     @Before public void setUp() {
         totalMs = AssistantClient.totalMs;
+        soundMs = AssistantClient.soundMs;
     }
 
     @After public void tearDown() {
         AssistantClient.totalMs = totalMs;
+        AssistantClient.soundMs = soundMs;
     }
 
     private static AssistantStore.Service at(String address) {
@@ -79,6 +89,9 @@ public class AssistantClientTest {
         assertEquals(0, AssistantClient.validate(new AssistantStore.Service("n".repeat(41), good, "m", KEY)).field);
         assertEquals(1, AssistantClient.validate(new AssistantStore.Service("", good + "/" + "a".repeat(512), "m", KEY)).field);
         assertEquals(3, AssistantClient.validate(new AssistantStore.Service("", good, "m".repeat(513), KEY)).field);
+        assertNull("a voice model is optional", AssistantClient.validate(new AssistantStore.Service("", good, "m", KEY, "")));
+        assertNull(AssistantClient.validate(new AssistantStore.Service("", good, "m", KEY, "v".repeat(512))));
+        assertEquals(4, AssistantClient.validate(new AssistantStore.Service("", good, "m", KEY, "v".repeat(513))).field);
         for (String key : new String[]{"two words", "line\nbreak", "caf" + (char) 0xe9, "tab\tkey", "k".repeat(513)}) {
             AssistantClient.Validation refused = AssistantClient.validate(new AssistantStore.Service("", good, "m", key));
             assertEquals(key, 2, refused.field);
@@ -98,11 +111,13 @@ public class AssistantClientTest {
                 {"https://v1.example.com", "https://v1.example.com/v1"},
                 {"https://ai.example.com/v1/chat/completions", "https://ai.example.com/v1"},
                 {"https://ai.example.com/v1/models/", "https://ai.example.com/v1"},
+                {"https://ai.example.com/v1/audio/transcriptions", "https://ai.example.com/v1"},
                 {"http://192.168.1.20:11434", "http://192.168.1.20:11434/v1"},
         };
         for (String[] each : typed) {
             assertEquals(each[0], each[1] + "/models", AssistantClient.modelsAddress(each[0]));
             assertEquals(each[0], each[1] + "/chat/completions", AssistantClient.chatAddress(each[0]));
+            assertEquals(each[0], each[1] + "/audio/transcriptions", AssistantClient.soundAddress(each[0]));
         }
     }
 
@@ -369,6 +384,141 @@ public class AssistantClientTest {
             assertEquals("what came in is kept", "Some", result.answer);
             assertTrue(result.cutShort);
             hold.countDown();
+        }
+    }
+
+    // ---- A voice message -------------------------------------------------------------------------
+
+    private static final String VOICE = "OggS and what somebody said";
+
+    private static File voice(String bytes) throws Exception {
+        File file = new File(RuntimeEnvironment.getApplication().getCacheDir(), "Anna at the doctor.oga");
+        Files.write(file.toPath(), bytes.getBytes(StandardCharsets.US_ASCII));
+        return file;
+    }
+
+    private static AssistantStore.Service hearing(String address) {
+        return new AssistantStore.Service("", address, "model-1", KEY, "hears-1");
+    }
+
+    private static String transcribe(AssistantStore.Service service) throws Exception {
+        return AssistantClient.transcribe(service, AssistantSound.of(voice(VOICE), new AtomicBoolean()), new AssistantClient.Call());
+    }
+
+    private static AssistantClient.Failed unheard(String address) {
+        return assertThrows(AssistantClient.Failed.class, () -> transcribe(hearing(address)));
+    }
+
+    @Test(timeout = 30_000) public void aVoiceMessageGoesAsItIsToTheServicesVoiceModel() throws Exception {
+        try (LocalServiceForTests service = new LocalServiceForTests((request, out) ->
+                out.write(LocalServiceForTests.answer("200 OK", "application/json", "{\"text\":\" be there at six \",\"usage\":{\"seconds\":2}}")))) {
+            assertEquals("be there at six", transcribe(hearing(service.address())));
+            assertEquals(1, service.seen.size());
+            LocalServiceForTests.Request request = service.seen.get(0);
+            assertEquals("POST /v1/audio/transcriptions", request.line);
+            assertEquals("Bearer " + KEY, request.header("Authorization"));
+            assertEquals("application/json", request.header("Accept"));
+            String type = request.header("Content-Type");
+            assertTrue(type, type.startsWith("multipart/form-data; boundary="));
+            String edge = "--" + type.substring(type.indexOf('=') + 1);
+            assertEquals("the model, the kind of answer and the sound, and nothing else",
+                    edge + "\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\nhears-1\r\n"
+                            + edge + "\r\nContent-Disposition: form-data; name=\"response_format\"\r\n\r\njson\r\n"
+                            + edge + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"voice.ogg\"\r\nContent-Type: audio/ogg\r\n\r\n"
+                            + VOICE + "\r\n" + edge + "--\r\n", request.body);
+            assertEquals("the length it announced", String.valueOf(request.body.length()), request.header("Content-Length"));
+        }
+    }
+
+    @Test public void aLineBreakInTheVoiceModelStaysInItsPartOfTheForm() throws Exception {
+        AssistantSound.Form form = new AssistantSound.Form("a\r\n--x\nb", AssistantSound.of(voice(VOICE), new AtomicBoolean()));
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        form.write(out);
+        assertTrue(out.toString("UTF-8"), out.toString("UTF-8").contains("name=\"model\"\r\n\r\na --x b\r\n"));
+        assertEquals(form.length, out.size());
+    }
+
+    @Test(timeout = 60_000) public void aServiceThatDoesntGiveWordsSaysWhy() throws Exception {
+        String[][] answers = {
+                {"401 Unauthorized", "{}", "KEY_REFUSED", "Your AI service didn't accept the key"},
+                {"403 Forbidden", "{}", "KEY_REFUSED", "Your AI service didn't accept the key"},
+                {"413 Payload Too Large", "{}", "TOO_BIG", "This message is too long for the service."},
+                {"400 Bad Request", "{}", "STATUS", "The service answered with error 400. It may not read voice messages."},
+                {"404 Not Found", "{}", "STATUS", "The service answered with error 404. It may not read voice messages."},
+                {"429 Too Many Requests", "{}", "STATUS", "The service answered with error 429."},
+                {"500 Internal Server Error", "{}", "STATUS", "The service answered with error 500."},
+                {"307 Temporary Redirect", "{}", "STATUS", "The service answered with error 307."},
+                {"200 OK", "{\"error\":{\"message\":\"no " + KEY + "\"},\"text\":\"x\"}", "EMPTY", "No answer came back. Try again."},
+                {"200 OK", "{\"words\":\"x\"}", "EMPTY", "No answer came back. Try again."},
+                {"200 OK", "<html>", "EMPTY", "No answer came back. Try again."},
+        };
+        for (String[] each : answers) {
+            try (LocalServiceForTests service = new LocalServiceForTests((request, out) ->
+                    out.write(LocalServiceForTests.answer(each[0], "application/json", each[1])))) {
+                AssistantClient.Failed failed = unheard(service.address());
+                assertEquals(each[0] + each[1], each[2], failed.why.name());
+                assertEquals(each[0] + each[1], each[3], failed.saidOfSound());
+                assertFalse(failed.toString(), failed.toString().contains(KEY));
+            }
+        }
+        assertEquals("silence is no failure", "", AssistantClient.heard("{\"text\":\" \"}"));
+        assertEquals(AssistantClient.MAX_WORDS, AssistantClient.heard("{\"text\":\"" + "w".repeat(AssistantClient.MAX_WORDS + 5) + "\"}").length());
+    }
+
+    @Test(timeout = 30_000) public void aVoiceMessageNeverFollowsARedirect() throws Exception {
+        try (LocalServiceForTests other = new LocalServiceForTests((request, out) ->
+                out.write(LocalServiceForTests.answer("200 OK", "application/json", "{\"text\":\"elsewhere\"}")));
+             LocalServiceForTests service = new LocalServiceForTests((request, out) ->
+                     out.write(("HTTP/1.1 307 Temporary Redirect\r\nLocation: " + other.address()
+                             + "/v1/audio/transcriptions\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII)))) {
+            assertEquals(307, unheard(service.address()).status);
+            assertEquals(0, other.seen.size());
+        }
+    }
+
+    @Test(timeout = 30_000) public void aVoiceMessageOnItsWayCanBeStoppedAndDoesntWaitForever() throws Exception {
+        CountDownLatch asked = new CountDownLatch(1), over = new CountDownLatch(1);
+        try (LocalServiceForTests service = new LocalServiceForTests((request, out) -> {
+            asked.countDown();
+            try {
+                over.await();
+            } catch (InterruptedException stopped) {
+                Thread.currentThread().interrupt();
+            }
+        })) {
+            AssistantClient.Call call = new AssistantClient.Call();
+            AssistantSound sound = AssistantSound.of(voice(VOICE), new AtomicBoolean());
+            AtomicReference<Throwable> thrown = new AtomicReference<>();
+            Thread asking = new Thread(() -> {
+                try {
+                    AssistantClient.transcribe(hearing(service.address()), sound, call);
+                } catch (Throwable failure) {
+                    thrown.set(failure);
+                }
+            });
+            asking.start();
+            assertTrue(asked.await(10, TimeUnit.SECONDS));
+            call.cancel();
+            asking.join(10_000);
+            assertEquals(AssistantClient.Why.CANCELLED, ((AssistantClient.Failed) thrown.get()).why);
+
+            AssistantClient.soundMs = 700;
+            assertEquals("no answer in the time it has", AssistantClient.Why.UNREACHABLE, unheard(service.address()).why);
+        } finally {
+            over.countDown();
+        }
+    }
+
+    @Test public void aFileTooBigForAServiceIsntSentAtAll() throws Exception {
+        File file = voice(VOICE);
+        try (RandomAccessFile big = new RandomAccessFile(file, "rw")) {
+            big.setLength(AssistantSound.MAX + 1L);
+        }
+        try {
+            AssistantClient.Failed failed = assertThrows(AssistantClient.Failed.class, () -> AssistantSound.of(file, new AtomicBoolean()));
+            assertEquals("This message is too long for the service.", failed.saidOfSound());
+        } finally {
+            assertTrue(file.delete());
         }
     }
 }

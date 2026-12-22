@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpRetryException;
 import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.URI;
@@ -53,7 +54,12 @@ public final class AssistantClient {
     /** The most a whole answer may take, past which its connection is closed. Tests shorten it. */
     static long totalMs = 300_000L;
     private static final long MODELS_MS = 30_000L;
+    /** The same two for a voice message, which goes up whole and comes back once all of it is read. */
+    private static final int SOUND_READ_MS = 300_000;
+    static long soundMs = 600_000L;
     private static final int MAX_ANSWER = 4 * 1024 * 1024;
+    /** The most of a voice message's words that are kept, far past what hours of talk come to. */
+    static final int MAX_WORDS = 200_000;
     /** The most models the picker lists. */
     private static final int MAX_MODELS = 1000;
 
@@ -69,7 +75,7 @@ public final class AssistantClient {
     private static final Pattern DOTTED = Pattern.compile("(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})");
 
     /** What went wrong. */
-    public enum Why { KEY_REFUSED, STATUS, UNREACHABLE, EMPTY, UNREADABLE, CANCELLED }
+    public enum Why { KEY_REFUSED, STATUS, UNREACHABLE, EMPTY, UNREADABLE, TOO_BIG, CANCELLED }
 
     /** A request that didn't work out. Holds the kind and the HTTP status, never the service's words. */
     public static final class Failed extends IOException {
@@ -93,8 +99,15 @@ public final class AssistantClient {
                             : L10n.f("The service answered with error %1$d.", status);
                 case UNREADABLE: return L10n.t("That picture couldn't be opened.");
                 case EMPTY: return L10n.t("No answer came back. Try again.");
+                case TOO_BIG: return L10n.t("This message is too long for the service.");
                 default: return L10n.t("Couldn't reach the service. Check its address.");
             }
+        }
+
+        /** The same for a voice message. Most services that turn one down can't read any. */
+        String saidOfSound() {
+            return why == Why.STATUS && status >= 400 && status < 500 && status != 429
+                    ? L10n.f("The service answered with error %1$d. It may not read voice messages.", status) : said(false);
         }
     }
 
@@ -123,7 +136,7 @@ public final class AssistantClient {
         }
     }
 
-    /** A validation error points the editor to the field that needs attention: 0 name, 1 address, 2 key, 3 model. */
+    /** A validation error points the editor to the field that needs attention: 0 name, 1 address, 2 key, 3 model, 4 voice model. */
     public static final class Validation {
         public final int field;
         public final String message;
@@ -142,6 +155,7 @@ public final class AssistantClient {
         if (service.name.length() > AssistantStore.MAX_NAME) return tooLong(0, AssistantStore.MAX_NAME);
         if (service.model.isEmpty()) return new Validation(3, L10n.t("Type a model name."));
         if (service.model.length() > MAX_FIELD) return tooLong(3, MAX_FIELD);
+        if (service.voiceModel.length() > MAX_FIELD) return tooLong(4, MAX_FIELD);
         return null;
     }
 
@@ -234,7 +248,7 @@ public final class AssistantClient {
      */
     static String root(String address) {
         String base = trimmed(address.trim());
-        for (String end : new String[]{"/chat/completions", "/models"}) {
+        for (String end : new String[]{"/chat/completions", "/audio/transcriptions", "/models"}) {
             if (base.endsWith(end)) base = trimmed(base.substring(0, base.length() - end.length()));
         }
         String path = "";
@@ -258,6 +272,10 @@ public final class AssistantClient {
 
     static String chatAddress(String address) {
         return root(address) + "/chat/completions";
+    }
+
+    static String soundAddress(String address) {
+        return root(address) + "/audio/transcriptions";
     }
 
     /**
@@ -394,7 +412,11 @@ public final class AssistantClient {
         Answer answer = new Answer();
         try {
             byte[] body = body(service.model, prompt, messages).getBytes(StandardCharsets.UTF_8);
-            exchange(service, chatAddress(service.address), body, call, totalMs, line -> {
+            Request request = new Request(chatAddress(service.address), totalMs);
+            request.accept = "text/event-stream, application/json";
+            request.type = "application/json; charset=UTF-8";
+            request.body = out -> out.write(body);
+            exchange(service, request, call, line -> {
                 if (answer.line(line)) grew.accept(answer.soFar());
             });
         } catch (JSONException unwritable) {
@@ -409,8 +431,35 @@ public final class AssistantClient {
     /** The names of the models the service offers, sorted. Empty when it lists none. */
     static List<String> models(AssistantStore.Service service, Call call) throws Failed {
         StringBuilder all = new StringBuilder();
-        exchange(service, modelsAddress(service.address), null, call, MODELS_MS, line -> all.append(line).append('\n'));
+        exchange(service, new Request(modelsAddress(service.address), MODELS_MS), call, line -> all.append(line).append('\n'));
         return parseModels(all.toString());
+    }
+
+    /** Sends the sound to the service's voice model and returns the words it heard, empty when there were none. */
+    static String transcribe(AssistantStore.Service service, AssistantSound sound, Call call) throws Failed {
+        AssistantSound.Form form = new AssistantSound.Form(service.voiceModel, sound);
+        Request request = new Request(soundAddress(service.address), soundMs);
+        request.readMs = SOUND_READ_MS;
+        request.type = form.type;
+        request.body = form::write;
+        request.length = form.length;
+        StringBuilder all = new StringBuilder();
+        exchange(service, request, call, line -> all.append(line).append('\n'));
+        return heard(all.toString());
+    }
+
+    /** The words in a transcription answer. */
+    static String heard(String json) throws Failed {
+        Object words;
+        try {
+            JSONObject answer = new JSONObject(json);
+            words = answer.isNull("error") ? answer.opt("text") : null;
+        } catch (JSONException unreadable) {
+            words = null;
+        }
+        if (!(words instanceof String)) throw new Failed(Why.EMPTY, 0);
+        String text = ((String) words).trim();
+        return text.length() <= MAX_WORDS ? text : text.substring(0, MAX_WORDS);
     }
 
     static List<String> parseModels(String json) throws Failed {
@@ -435,44 +484,67 @@ public final class AssistantClient {
         void line(String line) throws Failed;
     }
 
-    private static void exchange(AssistantStore.Service service, String address, @Nullable byte[] body, Call call, long most, Lines lines) throws Failed {
+    /** One request: where it goes, how long it may take, and what it sends when it isn't a plain question for a list. */
+    private static final class Request {
+        final String address;
+        final long most;
+        int readMs = READ_MS;
+        String accept = "application/json";
+        String type = "";
+        @Nullable AssistantSound.Writer body;
+        /** What a body comes to when it's too big to hold a second time, so it's written straight out. */
+        long length = -1;
+
+        Request(String address, long most) {
+            this.address = address;
+            this.most = most;
+        }
+    }
+
+    private static void exchange(AssistantStore.Service service, Request request, Call call, Lines lines) throws Failed {
         if (!usable(service.address)) throw new Failed(Why.UNREACHABLE, 0);
         HttpURLConnection connection = null;
         ScheduledFuture<?> watchdog = null;
         try {
-            long deadline = GoogleTranslate.deadline(most);
-            connection = (HttpURLConnection) new URL(address).openConnection();
+            long deadline = GoogleTranslate.deadline(request.most);
+            connection = (HttpURLConnection) new URL(request.address).openConnection();
             call.hold(connection);
             watchdog = GoogleTranslate.closeAt(connection, deadline);
             connection.setConnectTimeout(CONNECT_MS);
-            connection.setReadTimeout(READ_MS);
+            connection.setReadTimeout(request.readMs);
             // The key and the messages go to the address the person typed and nowhere else.
             connection.setInstanceFollowRedirects(false);
             connection.setUseCaches(false);
             connection.setRequestProperty("User-Agent", "HushTelegram");
-            connection.setRequestProperty("Accept", body == null ? "application/json" : "text/event-stream, application/json");
+            connection.setRequestProperty("Accept", request.accept);
             // Packed, a stream comes in lumps.
             connection.setRequestProperty("Accept-Encoding", "identity");
             if (!service.key.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + service.key);
-            if (body != null) {
+            if (request.body != null) {
                 connection.setRequestMethod("POST");
                 connection.setDoOutput(true);
-                connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                connection.setRequestProperty("Content-Type", request.type);
+                if (request.length >= 0) connection.setFixedLengthStreamingMode(request.length);
             }
             connection.connect();
             // A cancel that came while connecting had nothing to close yet, so nothing is sent now.
             if (call.cancelled()) throw new Failed(Why.CANCELLED, 0);
-            if (body != null) {
+            if (request.body != null) {
                 try (OutputStream out = connection.getOutputStream()) {
-                    out.write(body);
+                    request.body.to(out);
                 }
             }
             int code = connection.getResponseCode();
             if (code == HttpURLConnection.HTTP_UNAUTHORIZED || code == HttpURLConnection.HTTP_FORBIDDEN) throw new Failed(Why.KEY_REFUSED, code);
+            if (code == HttpURLConnection.HTTP_ENTITY_TOO_LARGE && request.length >= 0) throw new Failed(Why.TOO_BIG, code);
             if (code != HttpURLConnection.HTTP_OK) throw new Failed(Why.STATUS, code);
             read(connection.getInputStream(), lines, call, deadline);
         } catch (Failed failed) {
             throw call.cancelled() ? new Failed(Why.CANCELLED, 0) : failed;
+        } catch (HttpRetryException asked) {
+            // A body written straight out can't be sent again with a sign-in, and that's how a refused key can come back.
+            throw new Failed(call.cancelled() ? Why.CANCELLED : asked.responseCode() == HttpURLConnection.HTTP_UNAUTHORIZED
+                    ? Why.KEY_REFUSED : Why.UNREACHABLE, 0);
         } catch (IOException | RuntimeException unreachable) {
             // Its message can name the host, and a malformed header's can quote the key.
             throw new Failed(call.cancelled() ? Why.CANCELLED : Why.UNREACHABLE, 0);

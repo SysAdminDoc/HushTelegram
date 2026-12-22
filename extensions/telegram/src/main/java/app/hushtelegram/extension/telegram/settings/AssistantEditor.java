@@ -51,6 +51,8 @@ final class AssistantEditor {
     static final String FETCH = "hushtelegram_assistant_fetch";
     static final String MODELS = "hushtelegram_assistant_models";
     static final String MODEL_SEARCH = "hushtelegram_assistant_model_search";
+    /** The voice model field's id. A field's tag is {@link EditorForm}'s, which marks a refused one with it. */
+    static final int VOICE_MODEL = View.generateViewId();
 
     private AssistantEditor() {}
 
@@ -123,14 +125,18 @@ final class AssistantEditor {
         key.setSaveEnabled(false);
         EditText model = field(themed, android.R.id.text2, L10n.t("Model"), saved.model,
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        for (EditText field : new EditText[]{name, address, key}) {
+        EditText voice = field(themed, VOICE_MODEL, L10n.t("Model for voice messages (optional)"), saved.voiceModel,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        EditText[] fields = {name, address, key, model, voice};
+        for (EditText field : new EditText[]{name, address, key, model}) {
             field.setImeOptions(EditorInfo.IME_ACTION_NEXT | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         }
         // The keyboard is asked to learn nothing from it either.
         key.setImeOptions(key.getImeOptions() | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-        model.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        voice.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         EditorForm form = new EditorForm(themed, L10n.t("Any service that takes /v1/chat/completions works, one on your own computer too. "
-                + "Messages go there only when you pick a prompt. The key stays on this phone and never goes in a settings file. "
+                + "Messages go there only when you pick a prompt, and voice messages only when you have it read them. The key stays on "
+                + "this phone and never goes in a settings file. "
                 + "Leave it empty if the service needs none."));
         form.add(name, name.getHint().toString());
         form.add(address, address.getHint().toString());
@@ -138,6 +144,7 @@ final class AssistantEditor {
         form.add(model, model.getHint().toString());
         TextView fetch = textButton(themed, FETCH, L10n.t("Fetch models"));
         form.add(fetch);
+        form.add(voice, voice.getHint().toString());
         TextView answer = form.answer();
 
         AlertDialog.Builder builder = new AlertDialog.Builder(themed)
@@ -159,7 +166,7 @@ final class AssistantEditor {
             AssistantStore.Service typed = new AssistantStore.Service("", text(address), "", text(key));
             AssistantClient.Validation refused = AssistantClient.validateAddress(typed);
             if (refused != null) {
-                form.refuse(new EditText[]{name, address, key, model}[refused.field], refused.message);
+                form.refuse(fields[refused.field], refused.message);
                 return;
             }
             if (fetching[0] != null) fetching[0].cancel();
@@ -186,15 +193,15 @@ final class AssistantEditor {
 
         // Set after show, so a service that can't be saved keeps the dialog and what was typed.
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(tapped -> {
-            AssistantStore.Service typed = new AssistantStore.Service(text(name), text(address), text(model), text(key));
+            AssistantStore.Service typed = new AssistantStore.Service(text(name), text(address), text(model), text(key), text(voice));
             AssistantClient.Validation refused = AssistantClient.validate(typed);
             if (refused != null) {
-                form.refuse(new EditText[]{name, address, key, model}[refused.field], refused.message);
+                form.refuse(fields[refused.field], refused.message);
                 return;
             }
             save(dialog, () -> AssistantStore.saveService(at, typed), L10n.t("Saved."), () -> row.setSummary(serviceSummary()));
         });
-        doneSaves(dialog, model);
+        doneSaves(dialog, voice);
         if (at >= 0) {
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(tapped -> save(dialog,
                     () -> AssistantStore.removeService(at), L10n.t("Removed."), () -> row.setSummary(serviceSummary())));

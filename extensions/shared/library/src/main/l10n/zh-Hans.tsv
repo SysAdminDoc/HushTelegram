@@ -3542,7 +3542,7 @@ Name (optional)	名称（可选）
 # context: Field in the Assistant service editor for the address of the service, the name AI services use for it in their own settings
 Base URL	基础 URL
 # context: Text above the fields of the Assistant service editor. /v1/chat/completions is a technical path and stays as it is.
-Any service that takes /v1/chat/completions works, one on your own computer too. Messages go there only when you pick a prompt. The key stays on this phone and never goes in a settings file. Leave it empty if the service needs none.	任何接受 /v1/chat/completions 的服务都可以，你自己电脑上的也行。只有当你选择提示词时，消息才会发送到那里。密钥只保存在这部手机上，绝不会写入设置文件。如果服务不需要密钥，请留空.
+Any service that takes /v1/chat/completions works, one on your own computer too. Messages go there only when you pick a prompt, and voice messages only when you have it read them. The key stays on this phone and never goes in a settings file. Leave it empty if the service needs none.	任何接受 /v1/chat/completions 的服务都可以，你自己电脑上的也行。只有当你选择提示词时，消息才会发送到那里；只有当你让它读语音消息时，语音消息才会发送过去。密钥只保存在这部手机上，绝不会写入设置文件。如果服务不需要密钥，请留空.
 # context: Button in the Assistant service editor that asks the service which AI models it offers and lists them
 Fetch models	获取模型列表
 # context: Short toast after a saved service or prompt was removed, at most two short lines
@@ -3793,3 +3793,21 @@ Update the Translator app to 0.8.8 or newer	请将 Translator 应用更新到 0.
 The Translator app doesn't have that language	Translator 应用没有该语言
 Get both languages in the Translator app first	请先在 Translator 应用中下载这两种语言
 The Translator app didn't answer. Try again.	Translator 应用没有响应。请重试.
+# context: Conversations page switch under Add Read as text to the message menu (#124). With it on, the person's own AI service writes voice messages out, and the phone's recognizer doesn't
+Read voice messages with your AI service	用你的 AI 服务读语音消息
+# context: the line under Read voice messages with your AI service. Read as text and Assistant service are names of a menu item and a settings row, as translated elsewhere
+Read as text sends the sound to a service you set up under Assistant service, so it works on any phone and in more languages. Give the service a model for voice messages first. Of a round video only the sound goes. Secret chats and chats that don't allow saving are still read on the phone.	“读成文字”会把声音发送到你在“助手服务”里设置的服务，所以在任何手机上都能用，支持的语言也更多。请先为该服务填写语音消息模型。圆形视频只发送声音。私密聊天和不允许保存的聊天仍在手机上读取.
+# context: dialog the first time a voice message would go to an address, above a Send button. %1$s is the host name of the AI service the person added
+The voice messages you read as text leave this phone and go to %1$s, the service you set up. Of a round video only the sound goes. What the service does with it is up to whoever runs it.	你读成文字的语音消息会离开这部手机，发送到 %1$s，也就是你设置的服务。圆形视频只发送声音。服务如何处理这些内容，取决于它的运营者.
+# context: small line under a voice message while the AI service works on it
+Your AI service is reading...	你的 AI 服务正在读取...
+# context: small line above the text of a voice message that the AI service wrote
+Read by your AI service	由你的 AI 服务读取
+# context: toast when the AI service has no model for voice messages yet. A model here is an AI model. Two lines of 28 characters at most
+Add a voice model to your service in settings	请在设置中为服务添加语音模型
+# context: name of a field in the editor of an AI service. A model here is an AI model that turns speech into text
+Model for voice messages (optional)	语音消息模型（可选）
+# context: under a voice message, or as an answer from the AI service, when the file is bigger than the service takes
+This message is too long for the service.	这条消息对该服务来说太长了.
+# context: under a voice message when the AI service turns it down. %1$d is the HTTP status, like 400
+The service answered with error %1$d. It may not read voice messages.	服务返回了错误 %1$d。它可能无法读取语音消息.

@@ -1680,6 +1680,10 @@ public class Settings extends BaseSettings {
     public static final StringSetting READ_AS_TEXT_LANGUAGE =
             new StringSetting("hushtelegram_read_as_text_language", "");
 
+    /** Read as text sends the sound to the AI service set up for Ask assistant, in place of the phone's recognizer. */
+    public static final BooleanSetting READ_AS_TEXT_SERVICE =
+            new BooleanSetting("hushtelegram_read_as_text_service", FALSE);
+
     /** Send photo in the link preview menu (#101): the preview's picture sent to the chat ({@link app.hushtelegram.extension.telegram.misc.LinkPreviewPhoto}). */
     public static final BooleanSetting LINK_PREVIEW_PHOTO =
             new BooleanSetting("hushtelegram_link_preview_photo", FALSE);

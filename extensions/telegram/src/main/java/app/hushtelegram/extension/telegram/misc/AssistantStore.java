@@ -52,6 +52,7 @@ public final class AssistantStore {
 
     static final String FILE = "hushtelegram_assistant.json";
     private static final String KEY = "api_key";
+    private static final String VOICE_MODEL = "voice_model";
 
     /** One saved service. */
     public static final class Service {
@@ -61,12 +62,19 @@ public final class AssistantStore {
         public final String model;
         /** Shown only in the editor's masked field. Empty for a server that takes none. */
         public final String key;
+        /** The model that writes voice messages out, or empty. Without one no sound ever goes there. */
+        public final String voiceModel;
 
         public Service(String name, String address, String model, String key) {
+            this(name, address, model, key, "");
+        }
+
+        public Service(String name, String address, String model, String key, String voiceModel) {
             this.name = name.trim();
             this.address = address.trim();
             this.model = model.trim();
             this.key = key.trim();
+            this.voiceModel = voiceModel.trim();
         }
 
         /** The host the messages go to. Never the key. */
@@ -140,6 +148,18 @@ public final class AssistantStore {
     public static Service service() {
         int at = using();
         return at < 0 ? null : services().get(at);
+    }
+
+    /**
+     * The service that writes voice messages out: the one in use when it has a model for them, else
+     * the first that has, since many that chat can't hear. Null when none has.
+     */
+    @Nullable
+    public static Service voiceService() {
+        Service using = service();
+        if (using != null && !using.voiceModel.isEmpty()) return using;
+        for (Service each : services()) if (!each.voiceModel.isEmpty()) return each;
+        return null;
     }
 
     /** Saves the service at [at], or adds it with -1. It's the one in use from then on. */
@@ -219,24 +239,36 @@ public final class AssistantStore {
         return starters;
     }
 
-    /** Follows an address told about pictures and files too. An address never holds a space. */
-    private static final String FILES = " files";
+    /** Follow an address told about pictures and files, or about voice messages. An address never holds a space. */
+    private static final String FILES = " files", SOUND = " sound";
 
     /** Whether the person has been told that messages, and with [files] pictures and files, go to this address. */
     static boolean told(Service service, boolean files) {
         return state().told.contains(files ? service.address + FILES : service.address);
     }
 
+    /** Whether they've been told that the sound of voice messages goes to this address. */
+    static boolean toldOfSound(Service service) {
+        return state().told.contains(service.address + SOUND);
+    }
+
     /** Remembers that they have. A service at another address says it again. */
     static boolean markTold(Service service, boolean files) {
+        return markTold(service, files ? new String[]{"", FILES} : new String[]{""});
+    }
+
+    static boolean markToldOfSound(Service service) {
+        return markTold(service, new String[]{SOUND});
+    }
+
+    private static boolean markTold(Service service, String[] kinds) {
         return change(next -> {
-            next.told.add(service.address);
-            if (files) next.told.add(service.address + FILES);
+            for (String kind : kinds) next.told.add(service.address + kind);
             // Only the addresses still saved matter, so the list can't grow without end.
             Set<String> saved = new LinkedHashSet<>();
             for (Service each : next.services) saved.add(each.address);
             saved.add(service.address);
-            next.told.removeIf(each -> !saved.contains(each.endsWith(FILES) ? each.substring(0, each.length() - FILES.length()) : each));
+            next.told.removeIf(each -> !saved.contains(each.indexOf(' ') < 0 ? each : each.substring(0, each.indexOf(' '))));
             return true;
         });
     }
@@ -310,8 +342,10 @@ public final class AssistantStore {
     private static String json(State from) throws JSONException {
         JSONArray services = new JSONArray();
         for (Service each : from.services) {
-            services.put(new JSONObject().put("name", each.name).put("address", each.address)
-                    .put("model", each.model).put(KEY, each.key));
+            JSONObject service = new JSONObject().put("name", each.name).put("address", each.address)
+                    .put("model", each.model).put(KEY, each.key);
+            if (!each.voiceModel.isEmpty()) service.put(VOICE_MODEL, each.voiceModel);
+            services.put(service);
         }
         JSONObject json = new JSONObject().put("services", services).put("using", from.using)
                 .put("told", new JSONArray(from.told));
@@ -329,7 +363,8 @@ public final class AssistantStore {
         JSONArray services = json.optJSONArray("services");
         for (int i = 0; services != null && i < services.length() && i < MAX_SERVICES; i++) {
             JSONObject each = services.getJSONObject(i);
-            read.services.add(new Service(each.optString("name"), each.optString("address"), each.optString("model"), each.optString(KEY)));
+            read.services.add(new Service(each.optString("name"), each.optString("address"), each.optString("model"), each.optString(KEY),
+                    each.optString(VOICE_MODEL)));
         }
         read.using = json.optInt("using");
         JSONArray told = json.optJSONArray("told");

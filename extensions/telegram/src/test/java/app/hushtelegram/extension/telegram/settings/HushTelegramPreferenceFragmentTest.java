@@ -2482,6 +2482,28 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Having your AI service read them is a switch of its own, off at first, and only where Ask assistant is in the build too. */
+    @Test
+    public void theServiceRowUnderReadAsTextNeedsBothPartsAndStartsOff() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.READ_AS_TEXT, PatchFamily.Capability.ASSISTANT);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference row = (SwitchPreference) pageOf(controller).findPreference(Settings.READ_AS_TEXT_SERVICE.key);
+            assertNotNull(row);
+            assertEquals("Read voice messages with your AI service", String.valueOf(row.getTitle()));
+            assertEquals("Read as text sends the sound to a service you set up under Assistant service, so it works on any phone and in "
+                    + "more languages. Give the service a model for voice messages first. Of a round video only the sound goes. Secret "
+                    + "chats and chats that don't allow saving are still read on the phone.", String.valueOf(row.getSummary()));
+            assertFalse(row.isChecked());
+        }
+        for (PatchFamily.Capability alone : new PatchFamily.Capability[]{PatchFamily.Capability.READ_AS_TEXT, PatchFamily.Capability.ASSISTANT}) {
+            PatchFamily.capabilitiesForTests = EnumSet.of(alone);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull(alone.name(), pageOf(controller).findPreference(Settings.READ_AS_TEXT_SERVICE.key));
+            }
+        }
+    }
+
     /** Filter these words has its own switch, off at first, on builds that also read the filters it adds. */
     @Test
     public void theFilterTheseWordsRowIsOffAndOnlyBesideHideByKeyword() throws Exception {

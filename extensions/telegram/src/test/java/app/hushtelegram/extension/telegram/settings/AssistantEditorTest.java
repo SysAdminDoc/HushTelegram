@@ -177,6 +177,31 @@ public class AssistantEditorTest {
         assertFalse(shown, shown.contains(KEY));
     }
 
+    private static EditText voiceModel(Dialog editor) {
+        return editor.findViewById(AssistantEditor.VOICE_MODEL);
+    }
+
+    @Test public void theVoiceModelIsOptionalSavedWithTheServiceAndCheckedLikeTheRest() throws Exception {
+        AlertDialog editor = services();
+        assertEquals("", voiceModel(editor).getText().toString());
+        type(editor, "", "https://ai.example.com", KEY, "model-1");
+        voiceModel(editor).setText("v".repeat(513));
+        press(editor, AlertDialog.BUTTON_POSITIVE);
+        assertTrue(editor.isShowing());
+        assertTrue(words(editor), words(editor).contains("This field is too long. Use 512 characters or fewer."));
+        assertNull(AssistantStore.service());
+        voiceModel(editor).setText(" hears-1 ");
+        press(editor, AlertDialog.BUTTON_POSITIVE);
+        assertFalse(editor.isShowing());
+        assertEquals("hears-1", AssistantStore.service().voiceModel);
+        services().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        AlertDialog again = latest();
+        assertEquals("hears-1", voiceModel(again).getText().toString());
+        voiceModel(again).setText("");
+        press(again, AlertDialog.BUTTON_POSITIVE);
+        assertEquals("", AssistantStore.service().voiceModel);
+    }
+
     @Test public void aTapInTheListSwitchesAndEditOpensTheOneChecked() throws Exception {
         for (String name : new String[]{"One", "Two", "Three"}) {
             assertTrue(AssistantStore.saveService(-1, new AssistantStore.Service(name, "https://" + name.toLowerCase() + ".example.com", "m-" + name, KEY + name)));

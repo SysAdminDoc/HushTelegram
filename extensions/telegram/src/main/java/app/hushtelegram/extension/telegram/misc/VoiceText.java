@@ -31,6 +31,8 @@ import android.text.TextUtils;
 import android.util.Pair;
 import android.widget.LinearLayout;
 
+import androidx.annotation.Nullable;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -61,7 +63,11 @@ import app.hushtelegram.extension.telegram.settings.SettingsLock;
  * nothing is sent anywhere and the microphone stays off. A phone that only has an online
  * recognizer is told so and nothing is read.
  *
- * <p>This is the phone's recognizer and a table of its own ({@link VoiceTextStore}). Telegram's
+ * <p>With {@link Settings#READ_AS_TEXT_SERVICE} on, the sound goes to the AI service the person set up
+ * for Ask assistant instead, once they've been told where that is ({@link ServiceJob}). A secret chat's
+ * and one from a chat that doesn't allow saving are still read on the phone.
+ *
+ * <p>This is a recognizer the person picks and a table of its own ({@link VoiceTextStore}). Telegram's
  * transcribe button, its checks and counters, the text it keeps on a message and anything it asks
  * its server for are never called, read or changed.
  *
@@ -152,7 +158,7 @@ public final class VoiceText {
     // ---- What's under the bubble ------------------------------------------------------------------
 
     /** The messages being read or waiting for it, in the order they were asked for. */
-    private static final Map<VoiceTextStore.Key, Job> jobs = new LinkedHashMap<>();
+    private static final Map<VoiceTextStore.Key, Reading> jobs = new LinkedHashMap<>();
     /** Why the last tries failed, until the app goes. Never saved. */
     private static final Map<VoiceTextStore.Key, String> failures = new LinkedHashMap<VoiceTextStore.Key, String>() {
         @Override protected boolean removeEldestEntry(Map.Entry<VoiceTextStore.Key, String> eldest) {
@@ -163,12 +169,20 @@ public final class VoiceText {
     /** What to show under the message, or null for nothing. */
     static Shown shown(VoiceTextStore.Key key) {
         if (key == null) return null;
-        Job job = jobs.get(key);
-        if (job != null) return new Shown(L10n.t("Reading on this phone..."), job.soFar.isEmpty() ? null : job.soFar);
+        Reading job = jobs.get(key);
+        if (job != null) {
+            return new Shown(job.service == null ? L10n.t("Reading on this phone...") : L10n.t("Your AI service is reading..."),
+                    job.soFar.isEmpty() ? null : job.soFar);
+        }
         String text = VoiceTextStore.text(key);
-        if (text != null) return new Shown(L10n.t("Read on this phone"), text);
+        if (text != null) return new Shown(reader(key), text);
         String failure = failures.get(key);
         return failure == null ? null : new Shown(null, failure);
+    }
+
+    /** Who wrote the text kept for the message. */
+    private static String reader(VoiceTextStore.Key key) {
+        return VoiceTextStore.byService(key) ? L10n.t("Read by your AI service") : L10n.t("Read on this phone");
     }
 
     // ---- The menu's item --------------------------------------------------------------------------
@@ -182,11 +196,14 @@ public final class VoiceText {
             return;
         }
         boolean secret = MessageMenu.secret(key.dialog);
-        boolean copyable = !MessageMenu.restricted(message) || MessageMenu.on(Settings.MESSAGE_MENU_COPY_PROTECTED);
+        boolean restricted = MessageMenu.restricted(message);
+        boolean copyable = !restricted || MessageMenu.on(Settings.MESSAGE_MENU_COPY_PROTECTED);
+        boolean away = byService() && !secret && !restricted && AssistantFiles.allowed(message);
         Utils.runOnMainThreadNowOrLater(() -> {
             try {
                 if (stop(key)) return;
-                if (shown(key) != null) options(context, key, file, secret, copyable);
+                if (shown(key) != null) options(context, key, file, secret, copyable, away);
+                else if (away) send(context, key, file);
                 else read(context, key, file, secret);
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "read as text", failure);
@@ -206,10 +223,44 @@ public final class VoiceText {
             return;
         }
         if (!allowed(context)) return;
-        failures.remove(key);
-        jobs.put(key, new Job(context.getApplicationContext(), key, file, secret));
         HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "read as text started");
-        VoiceTextBubble.changed(key);
+        line(new Job(context.getApplicationContext(), key, file, secret));
+    }
+
+    /** Whether the person has their AI service read, in a build that has that part too. */
+    private static boolean byService() {
+        return MessageMenu.on(Settings.READ_AS_TEXT_SERVICE) && PatchFamily.Capability.ASSISTANT.installed();
+    }
+
+    /** Puts the message in line for the person's AI service, which they're told about before the first one goes. */
+    private static void send(Context context, VoiceTextStore.Key key, File file) {
+        AssistantStore.Service service = AssistantStore.voiceService();
+        if (service == null) {
+            MessageMenu.feedback(context, L10n.t(context, "Add a voice model to your service in settings"));
+            return;
+        }
+        Runnable go = () -> {
+            HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "read as text sent to the service");
+            line(new ServiceJob(key, file, service));
+        };
+        if (AssistantStore.toldOfSound(service)) {
+            go.run();
+            return;
+        }
+        CustomDialog.create(context, L10n.t(context, "Read as text"),
+                L10n.f(context, "The voice messages you read as text leave this phone and go to %1$s, the service you set up. Of a round "
+                        + "video only the sound goes. What the service does with it is up to whoever runs it.", L10n.isolate(service.host())),
+                null, L10n.t(context, "Send"), () -> {
+                    // Should the write fail, the next one says it again.
+                    Utils.runInOrderOnBackgroundThread(() -> AssistantStore.markToldOfSound(service));
+                    go.run();
+                }, () -> {}, null, null, true).first.show();
+    }
+
+    private static void line(Reading job) {
+        failures.remove(job.key);
+        jobs.put(job.key, job);
+        VoiceTextBubble.changed(job.key);
         next();
     }
 
@@ -224,7 +275,7 @@ public final class VoiceText {
 
     /** Takes the message out of line, whether it's being read or still waiting. */
     static boolean stop(VoiceTextStore.Key key) {
-        Job job = jobs.remove(key);
+        Reading job = jobs.remove(key);
         if (job == null) return false;
         job.stop();
         HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "read as text stopped");
@@ -235,17 +286,17 @@ public final class VoiceText {
 
     /** Starts the first message in line unless one is being read. The phone's recognizer takes one at a time. */
     private static void next() {
-        for (Job job : jobs.values()) {
+        for (Reading job : jobs.values()) {
             if (!job.started) job.start();
             return;
         }
     }
 
-    private static void finished(Job job, String text, String failure) {
+    private static void finished(Reading job, String text, String failure) {
         if (jobs.get(job.key) != job) return;
         jobs.remove(job.key);
         if (text != null) {
-            VoiceTextStore.keep(job.key, text, job.secret);
+            VoiceTextStore.keep(job.key, text, job.secret, job.service != null);
             HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "read as text done");
         } else {
             failures.put(job.key, failure);
@@ -256,8 +307,9 @@ public final class VoiceText {
 
     // ---- The options ------------------------------------------------------------------------------
 
-    private static void options(Context context, VoiceTextStore.Key key, File file, boolean secret, boolean copyable) {
+    private static void options(Context context, VoiceTextStore.Key key, File file, boolean secret, boolean copyable, boolean away) {
         String text = VoiceTextStore.text(key);
+        String reader = reader(key);
         List<String> labels = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
         if (text != null) {
@@ -266,12 +318,18 @@ public final class VoiceText {
                 actions.add(() -> copy(context, text));
             }
             labels.add(L10n.t(context, "Open text"));
-            actions.add(() -> open(context, text, copyable));
+            actions.add(() -> open(context, reader, text, copyable));
         }
         labels.add(L10n.t(context, "Read again"));
-        actions.add(() -> read(context, key, file, secret));
-        labels.add(L10n.f(context, "Language: %1$s", L10n.isolate(languageLabel(Settings.READ_AS_TEXT_LANGUAGE.get()))));
-        actions.add(() -> pickLanguage(context, () -> read(context, key, file, secret)));
+        actions.add(() -> {
+            if (away) send(context, key, file);
+            else read(context, key, file, secret);
+        });
+        if (!away) {
+            // The service hears for itself which language it is.
+            labels.add(L10n.f(context, "Language: %1$s", L10n.isolate(languageLabel(Settings.READ_AS_TEXT_LANGUAGE.get()))));
+            actions.add(() -> pickLanguage(context, () -> read(context, key, file, secret)));
+        }
         labels.add(L10n.t(context, "Remove text"));
         actions.add(() -> {
             failures.remove(key);
@@ -282,8 +340,8 @@ public final class VoiceText {
     }
 
     /** The whole text in a dialog, which a screen reader can read and a long one can be scrolled in. */
-    private static void open(Context context, String text, boolean copyable) {
-        Pair<Dialog, LinearLayout> dialog = CustomDialog.create(context, L10n.t(context, "Read on this phone"), text, null, null,
+    private static void open(Context context, String reader, String text, boolean copyable) {
+        Pair<Dialog, LinearLayout> dialog = CustomDialog.create(context, reader, text, null, null,
                 () -> {}, null, copyable ? L10n.t(context, "Copy") : null, copyable ? () -> copy(context, text) : null, true);
         dialog.first.show();
     }
@@ -511,41 +569,103 @@ public final class VoiceText {
         }
     }
 
+    /** One message in line or being read. Asked for, started and stopped on the main thread. */
+    abstract static class Reading {
+        final VoiceTextStore.Key key;
+        final boolean secret;
+        /** The AI service that reads it, or null when the phone does. */
+        @Nullable final AssistantStore.Service service;
+        /** The words so far. */
+        String soFar = "";
+        boolean started;
+
+        Reading(VoiceTextStore.Key key, boolean secret, @Nullable AssistantStore.Service service) {
+            this.key = key;
+            this.secret = secret;
+            this.service = service;
+        }
+
+        abstract void start();
+
+        /** Stops it without an answer. */
+        abstract void stop();
+    }
+
+    /** One message the person's AI service reads: its sound goes up once, and all the words come back together. */
+    static final class ServiceJob extends Reading {
+        private final File file;
+        private final AssistantClient.Call call = new AssistantClient.Call();
+        private final AtomicBoolean over = new AtomicBoolean();
+
+        ServiceJob(VoiceTextStore.Key key, File file, AssistantStore.Service service) {
+            super(key, false, service);
+            this.file = file;
+        }
+
+        @Override void start() {
+            started = true;
+            Assistant.work.execute(this::run);
+        }
+
+        @Override void stop() {
+            over.set(true);
+            call.cancel();
+        }
+
+        private void run() {
+            String words = "";
+            String failure = errorText(0);
+            try {
+                AssistantSound sound = AssistantSound.of(file, over);
+                if (over.get()) return;
+                if (sound != null) {
+                    words = AssistantClient.transcribe(service, sound, call);
+                    failure = errorText(SpeechRecognizer.ERROR_NO_MATCH);
+                }
+            } catch (AssistantClient.Failed failed) {
+                if (failed.why == AssistantClient.Why.CANCELLED) return;
+                HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, failed.getMessage());
+                failure = failed.saidOfSound();
+            } catch (Throwable broken) {
+                HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "read as text by the service", broken);
+            }
+            String text = words.isEmpty() ? null : words;
+            String why = failure;
+            Utils.runOnMainThread(() -> {
+                if (!over.get()) finished(this, text, why);
+            });
+        }
+    }
+
     /**
      * One message being read: its sound decoded into the pipe on {@link #work}, and the recognizer on
      * the other end, whose pieces are joined in order. Everything it holds is let go when it ends,
      * fails, stands still or is stopped.
      */
     @TargetApi(FIRST_SDK)
-    static final class Job implements RecognitionListener {
+    static final class Job extends Reading implements RecognitionListener {
         /** How long nothing may move, neither sound going in nor words coming out. */
         static final long STILL_MILLIS = 90_000;
         /** Silence after the sound, so the recognizer finishes the last word. */
         static final int TAIL_BYTES = VoicePcm.RATE * 2 * 4 / 5;
 
-        final VoiceTextStore.Key key;
-        final boolean secret;
         private final Context context;
         private final File file;
         private final Handler main = new Handler(Looper.getMainLooper());
         private final AtomicBoolean over = new AtomicBoolean();
         private final Runnable check = this::check;
-        /** The words so far. */
-        String soFar = "";
-        boolean started;
         private volatile long moved;
         private SpeechRecognizer recognizer;
         /** Ours until the recognizer has its own copy. Closed sooner, it never gets the sound. */
         private ParcelFileDescriptor reading;
 
         Job(Context context, VoiceTextStore.Key key, File file, boolean secret) {
+            super(key, secret, null);
             this.context = context;
-            this.key = key;
             this.file = file;
-            this.secret = secret;
         }
 
-        void start() {
+        @Override void start() {
             started = true;
             moved = SystemClock.elapsedRealtime();
             Pipe pipe;
@@ -568,8 +688,7 @@ public final class VoiceText {
             }
         }
 
-        /** Stops it without an answer. */
-        void stop() {
+        @Override void stop() {
             letGo();
         }
 
@@ -700,7 +819,7 @@ public final class VoiceText {
     }
 
     static void clearForTests() {
-        for (Job job : new ArrayList<>(jobs.values())) job.stop();
+        for (Reading job : new ArrayList<>(jobs.values())) job.stop();
         jobs.clear();
         failures.clear();
         pipes = PIPES;

@@ -1403,6 +1403,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Adds Read as text to a downloaded voice message or round video. The phone's own offline speech recognizer "
                                 + "writes it out, and the text shows under the message. Nothing is sent, and the texts stay on this phone "
                                 + "for 90 days. Needs Android 13 or newer.")));
+                if (PatchFamily.Capability.ASSISTANT.installed()) {
+                    on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.READ_AS_TEXT_SERVICE,
+                            L10n.t("Read voice messages with your AI service"),
+                            L10n.t("Read as text sends the sound to a service you set up under Assistant service, so it works on any phone "
+                                    + "and in more languages. Give the service a model for voice messages first. Of a round video only the "
+                                    + "sound goes. Secret chats and chats that don't allow saving are still read on the phone.")));
+                }
             }
             if (PatchFamily.Capability.LINK_PREVIEW_PHOTO.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.LINK_PREVIEW_PHOTO,
