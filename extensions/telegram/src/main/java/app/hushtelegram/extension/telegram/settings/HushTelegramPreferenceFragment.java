@@ -2248,6 +2248,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("In channels you post in, the bell next to the message box goes away and keeps the setting it had. Holding the send "
                                 + "button still sends one post without sound. A channel picks this up the next time you open it.")));
             }
+            if (PatchFamily.Capability.AI_BUTTONS.installed()) {
+                on(pages, PatchFamily.HIDE_SEND_AS).addPreference(toggle(context, Settings.HIDE_AI_BUTTONS, L10n.t("Hide AI buttons"),
+                        L10n.t("Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI "
+                                + "on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating "
+                                + "and sending stays the same. A chat picks this up the next time you open it.")));
+            }
         }
         if (build.contains(PatchFamily.HIDE_FEATURES_AND_INVITE)) {
             on(pages, PatchFamily.HIDE_FEATURES_AND_INVITE).addPreference(toggle(context, Settings.HIDE_FEATURES_AND_INVITE, L10n.t("Hide Telegram Features and Invite Friends"),

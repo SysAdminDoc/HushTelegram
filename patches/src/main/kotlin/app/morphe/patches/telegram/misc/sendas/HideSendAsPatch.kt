@@ -63,6 +63,12 @@ val hideSendAsPatch = bytecodePatch(
             patchLog.warning("$PATCH: ${unfit.message}. The patch goes on without the message box button switches.")
             null
         }
+        val ai = try {
+            resolveAiButtons().also { it.rehearse() }
+        } catch (unfit: Exception) {
+            patchLog.warning("$PATCH: ${unfit.message}. The patch goes on without the AI button switch.")
+            null
+        }
         writeStub(SEND_AS, "isUser", 1, "instance-of p0, p0, $PEER_USER\nreturn p0")
         gate.method.addInstructionsAtControlFlowLabel(gate.index,
             "invoke-static {v${gate.peer}, v${gate.shown}}, $SHOW_SEND_AS\nmove-result v${gate.shown}")
@@ -70,6 +76,10 @@ val hideSendAsPatch = bytecodePatch(
         if (bar != null) {
             bar.apply()
             enableCapability("messageBarButtons")
+        }
+        if (ai != null) {
+            ai.apply()
+            enableCapability("aiButtons")
         }
     }
 }

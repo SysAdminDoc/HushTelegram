@@ -3491,3 +3491,9 @@ kept messages drawn faded	淡化显示保留的消息
 your own word for edited	自定义的“已编辑”文字
 # context: Part of a list in the patch report: what this build is missing
 leaving bot messages out	不保留机器人的消息
+# context: a switch on the Look and feel page, under Hide channel bell. AI buttons are Telegram's own, they open its AI text editor
+Hide AI buttons	隐藏 AI 按钮
+# context: under Hide AI buttons. Rewrite with AI and Enhance are the names Telegram gives two of its buttons. A caption is the text under a photo or video you send
+Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating and sending stays the same. A chat picks this up the next time you open it.	Telegram 的 AI 按钮会从消息框、媒体说明和格式编辑器中消失，发送按钮上的 AI 改写以及语音录制和听写中的润色也会消失。书写、听写和发送的其他功能保持不变。下次打开聊天时生效.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding Telegram's AI buttons	隐藏 Telegram 的 AI 按钮

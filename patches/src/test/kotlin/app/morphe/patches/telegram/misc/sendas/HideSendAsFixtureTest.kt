@@ -5,7 +5,6 @@
 package app.morphe.patches.telegram.misc.sendas
 
 import app.morphe.ExtensionDex
-import app.morphe.FixtureDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.patcher.patch.BytecodePatchContext
@@ -20,6 +19,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import java.io.File
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -137,12 +137,16 @@ class HideSendAsFixtureTest {
                 val warned = PatchLogCapture.warnings { hideSendAsPatch.execute(context) }
                 assertTrue("${build.name}: $case: $warned", warned.single().endsWith("The patch goes on without the message box button switches."))
                 val calls = context.tgMutableClassDefBy(ENTER_VIEW).methods.flatMap { m -> m.controlBody().mapNotNull { it.controlRef() } }
-                assertEquals("${build.name}: $case", emptyList<String>(), calls.filter { it.startsWith(MESSAGE_BAR) })
+                assertEquals("${build.name}: $case", emptyList<String>(), calls.filter { it in listOf(GIFT_HOOK, SLASH_HOOK, BELL_HOOK) })
                 assertEquals("${build.name}: $case", 1, calls.count { it == SHOW_SEND_AS })
                 assertEquals("${build.name}: $case", 1L, context.flag("hideSendAs"))
                 if (case != "missing build flag") assertEquals("${build.name}: $case", 0L, context.flag("messageBarButtons"))
             }
         }
+    }
+
+    companion object {
+        @AfterClass @JvmStatic fun release() = AiButtonHosts.release()
     }
 
     /** Where Telegram keeps whether you can post in the channel. */
@@ -151,7 +155,7 @@ class HideSendAsFixtureTest {
     }
 
     private fun context(build: File) =
-        PatchContexts.of(ExtensionDex.classes() + FixtureDex.classes(build, setOf(ENTER_VIEW, PEER, PEER_USER)).values)
+        PatchContexts.of(ExtensionDex.classes() + AiButtonHosts.of(build))
 
     private fun BytecodePatchContext.flag(name: String) =
         (tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == name }.controlBody().first() as WideLiteralInstruction).wideLiteral

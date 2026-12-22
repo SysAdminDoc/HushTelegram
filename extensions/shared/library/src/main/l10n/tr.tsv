@@ -3491,3 +3491,9 @@ kept messages drawn faded	saklanan mesajların soluk görünmesi
 your own word for edited	düzenlendi için kendi kelimeniz
 # context: Part of a list in the patch report: what this build is missing
 leaving bot messages out	bot mesajlarını dışarıda bırakma
+# context: a switch on the Look and feel page, under Hide channel bell. AI buttons are Telegram's own, they open its AI text editor
+Hide AI buttons	Yapay zekâ düğmelerini gizle
+# context: under Hide AI buttons. Rewrite with AI and Enhance are the names Telegram gives two of its buttons. A caption is the text under a photo or video you send
+Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating and sending stays the same. A chat picks this up the next time you open it.	Telegram'ın yapay zekâ düğmeleri mesaj kutusundan, açıklamalardan ve biçim düzenleyiciden kalkar. Gönder düğmesindeki yapay zekâyla yeniden yazma ile ses kayıtlarındaki ve diktedeki iyileştirme de kalkar. Yazma, dikte etme ve göndermeyle ilgili diğer her şey aynı kalır. Bir sohbet bunu bir sonraki açışınızda uygular.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding Telegram's AI buttons	Telegram'ın yapay zekâ düğmelerini gizleme

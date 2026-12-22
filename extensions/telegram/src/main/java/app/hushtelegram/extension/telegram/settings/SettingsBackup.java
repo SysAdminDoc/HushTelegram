@@ -262,6 +262,7 @@ public final class SettingsBackup {
             Settings.HIDE_GIFT_BUTTON,
             Settings.HIDE_COMMANDS_BUTTON,
             Settings.HIDE_SILENT_BELL,
+            Settings.HIDE_AI_BUTTONS,
             Settings.HIDE_CONTACTS_TAB,
             Settings.HIDE_NEWS_TAB,
             Settings.COMPACT_TAB_BAR,

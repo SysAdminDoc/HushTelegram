@@ -195,6 +195,7 @@ public class PatchFamilyTest {
         Settings.HIDE_GIFT_BUTTON.resetToDefault();
         Settings.HIDE_COMMANDS_BUTTON.resetToDefault();
         Settings.HIDE_SILENT_BELL.resetToDefault();
+        Settings.HIDE_AI_BUTTONS.resetToDefault();
         Settings.HIDE_CONTACTS_TAB.resetToDefault();
         Settings.FASTER_DOWNLOADS.resetToDefault();
         Settings.DATA_SAVER_DOWNLOADS.resetToDefault();
@@ -299,7 +300,7 @@ public class PatchFamilyTest {
         assertEquals("Hide Send as button", sendAs.patchName);
         assertEquals("hideSendAs", sendAs.statusMethod);
         assertEquals(Arrays.asList(Settings.HIDE_SEND_AS, Settings.HIDE_GIFT_BUTTON, Settings.HIDE_COMMANDS_BUTTON,
-                Settings.HIDE_SILENT_BELL), sendAs.switches);
+                Settings.HIDE_SILENT_BELL, Settings.HIDE_AI_BUTTONS), sendAs.switches);
         for (app.hushtelegram.extension.shared.settings.BooleanSetting button : sendAs.switches) {
             assertFalse(button.key, button.defaultValue);
             assertFalse(button.key, button.rebootApp);
@@ -311,7 +312,9 @@ public class PatchFamilyTest {
             assertOnItsPage(family);
             assertEquals(PatchFamily.Page.LOOK, PatchFamily.Page.of(family));
         }
-        assertEquals(EnumSet.of(PatchFamily.Capability.MESSAGE_BAR_BUTTONS), sendAs.expectedCapabilities());
+        assertEquals(EnumSet.of(PatchFamily.Capability.MESSAGE_BAR_BUTTONS, PatchFamily.Capability.AI_BUTTONS), sendAs.expectedCapabilities());
+        assertEquals("aiButtons", PatchFamily.Capability.AI_BUTTONS.statusMethod);
+        assertTrue(PatchFamily.Capability.AI_BUTTONS.rowOnly);
         assertEquals("messageBarButtons", PatchFamily.Capability.MESSAGE_BAR_BUTTONS.statusMethod);
         assertTrue(PatchFamily.Capability.MESSAGE_BAR_BUTTONS.rowOnly);
         // The Mute switch is off by default too and applies the next time a channel is opened.

@@ -3491,3 +3491,9 @@ kept messages drawn faded	pesan yang disimpan tampil pudar
 your own word for edited	kata Anda sendiri untuk diedit
 # context: Part of a list in the patch report: what this build is missing
 leaving bot messages out	melewati pesan dari bot
+# context: a switch on the Look and feel page, under Hide channel bell. AI buttons are Telegram's own, they open its AI text editor
+Hide AI buttons	Sembunyikan tombol AI
+# context: under Hide AI buttons. Rewrite with AI and Enhance are the names Telegram gives two of its buttons. A caption is the text under a photo or video you send
+Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating and sending stays the same. A chat picks this up the next time you open it.	Tombol AI Telegram hilang dari kotak pesan, keterangan, dan editor format, begitu juga tulis ulang dengan AI pada tombol kirim serta penyempurnaan pada rekaman suara dan dikte. Hal lain saat menulis, mendikte, dan mengirim tetap sama. Obrolan akan menerapkannya saat Anda membukanya lagi.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding Telegram's AI buttons	menyembunyikan tombol AI Telegram

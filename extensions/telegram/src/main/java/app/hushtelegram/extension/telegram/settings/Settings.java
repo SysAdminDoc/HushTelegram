@@ -1154,6 +1154,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_SILENT_BELL =
             new BooleanSetting("hushtelegram_hide_silent_bell", FALSE);
 
+    /** Telegram's AI buttons are left out of the message box, captions, the format editor and dictation. */
+    public static final BooleanSetting HIDE_AI_BUTTONS =
+            new BooleanSetting("hushtelegram_hide_ai_buttons", FALSE);
+
     /**
      * The Contacts tab leaves the bar at the bottom of the main screen, and a swipe doesn't land on
      * its page. The bar is set up when the main screen is built, so a restart shows the change.

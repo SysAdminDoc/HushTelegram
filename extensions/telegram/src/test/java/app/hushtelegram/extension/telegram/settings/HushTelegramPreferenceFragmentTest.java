@@ -1294,6 +1294,12 @@ public class HushTelegramPreferenceFragmentTest {
                             + "you open it.",
                     String.valueOf(page.findPreference(Settings.HIDE_SILENT_BELL.key).getSummary()));
             assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_SILENT_BELL.key)).isChecked());
+            assertEquals("Hide AI buttons", String.valueOf(page.findPreference(Settings.HIDE_AI_BUTTONS.key).getTitle()));
+            assertEquals("Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with "
+                            + "AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, "
+                            + "dictating and sending stays the same. A chat picks this up the next time you open it.",
+                    String.valueOf(page.findPreference(Settings.HIDE_AI_BUTTONS.key).getSummary()));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.HIDE_AI_BUTTONS.key)).isChecked());
             assertEquals("Hide Contacts tab", String.valueOf(page.findPreference(Settings.HIDE_CONTACTS_TAB.key).getTitle()));
             assertEquals("The Contacts tab leaves the bar at the bottom of the main screen, and swiping doesn't open its "
                             + "page either. The Calls or Settings tab stays as Telegram has it, and the chat list's new "

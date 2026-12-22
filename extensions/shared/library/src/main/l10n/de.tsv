@@ -3491,3 +3491,9 @@ kept messages drawn faded	verblasste behaltene Nachrichten
 your own word for edited	dein eigenes Wort für bearbeitet
 # context: Part of a list in the patch report: what this build is missing
 leaving bot messages out	das Auslassen von Bot-Nachrichten
+# context: a switch on the Look and feel page, under Hide channel bell. AI buttons are Telegram's own, they open its AI text editor
+Hide AI buttons	KI-Tasten ausblenden
+# context: under Hide AI buttons. Rewrite with AI and Enhance are the names Telegram gives two of its buttons. A caption is the text under a photo or video you send
+Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating and sending stays the same. A chat picks this up the next time you open it.	Die KI-Tasten von Telegram verschwinden aus dem Nachrichtenfeld, den Bildunterschriften und dem Formateditor, ebenso das Umschreiben mit KI an der Sendetaste und das Verbessern bei Sprachaufnahmen und beim Diktieren. Sonst bleibt beim Schreiben, Diktieren und Senden alles gleich. Ein Chat übernimmt das beim nächsten Öffnen.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding Telegram's AI buttons	Ausblenden der KI-Tasten von Telegram

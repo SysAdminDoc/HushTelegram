@@ -3487,3 +3487,9 @@ kept messages drawn faded	избледняване на запазените с�
 your own word for edited	ваша дума за „редактирано“
 # context: Part of a list in the patch report: what this build is missing
 leaving bot messages out	пропускане на съобщенията от ботове
+# context: a switch on the Look and feel page, under Hide channel bell. AI buttons are Telegram's own, they open its AI text editor
+Hide AI buttons	Скриване на бутоните за ИИ
+# context: under Hide AI buttons. Rewrite with AI and Enhance are the names Telegram gives two of its buttons. A caption is the text under a photo or video you send
+Telegram's AI buttons go away from the message box, captions and the format editor, and so do Rewrite with AI on the send button and Enhance on voice recordings and dictation. Everything else about writing, dictating and sending stays the same. A chat picks this up the next time you open it.	Бутоните за ИИ на Telegram изчезват от полето за съобщение, надписите и редактора за форматиране, както и пренаписването с ИИ от бутона за изпращане и подобряването при гласови записи и диктуване. Всичко останало при писане, диктуване и изпращане е същото. Чатът го отчита при следващото отваряне.
+# context: names a part of the patch in a list of what this build has or is missing
+hiding Telegram's AI buttons	скриване на бутоните за ИИ на Telegram

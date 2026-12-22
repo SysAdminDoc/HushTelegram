@@ -549,6 +549,7 @@ public final class SelectionCheck {
         hook(calls, flags, "hideChannelShare", "misc/ChannelShare", "on", "shown");
         hook(calls, flags, "hideSendAs", "misc/SendAs", "show");
         hook(calls, flags, "messageBarButtons", "misc/MessageBar", "gift", "slash", "bell");
+        hook(calls, flags, "aiButtons", "misc/MessageBar", "ai", "aiView");
         hook(calls, flags, "hideContactsTab", "misc/MainTabs", "tabsShown", "blocksSwipe");
         hook(calls, flags, "compactTabBar", "misc/MainTabs", "barPadding", "barCorner", "barHeight", "barMinWidth");
         hook(calls, flags, "sideMenu", "misc/SideMenu", "swipeStarts", "back");

@@ -139,6 +139,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_GIFT_BUTTON, Sketches::giftButton);
         put(sketches, Settings.HIDE_COMMANDS_BUTTON, Sketches::commandsButton);
         put(sketches, Settings.HIDE_SILENT_BELL, Sketches::channelBell);
+        put(sketches, Settings.HIDE_AI_BUTTONS, Sketches::aiButton);
         put(sketches, Settings.HIDE_FEATURES_AND_INVITE, Sketches::featuresAndInvite);
         return Collections.unmodifiableMap(sketches);
     }
@@ -613,6 +614,22 @@ final class Sketches {
         p.box(0.75f, 0.912f, 0.06f, 0.034f, 0.03f, accent);
         p.box(0.735f, 0.94f, 0.09f, 0.008f, 0.004f, accent);
         p.dot(0.78f, 0.957f, 0.012f, accent);
+    }
+
+    /** A long message being written, with the AI star in the corner over the send button, or without it. */
+    private static void aiButton(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        bubble(p, 0.14f, 0.7f, 2, false, p.palette.quiet);
+        bubble(p, 0.32f, 0.6f, 3, false, p.palette.quiet);
+        p.box(0.03f, 0.7f, 0.94f, 0.28f, 0.05f, p.palette.quieter);
+        for (int i = 0; i < 4; i++) p.text(0.1f, 0.745f + i * 0.055f, i == 3 ? 0.4f : 0.66f, p.palette.quiet);
+        p.dot(0.89f, 0.93f, 0.035f, p.palette.quiet);
+        if (on) return;
+        int accent = p.palette.changed;
+        p.box(0.882f, 0.73f, 0.016f, 0.07f, 0.008f, accent);
+        p.box(0.845f, 0.76f, 0.09f, 0.011f, 0.005f, accent);
+        p.dot(0.89f, 0.765f, 0.02f, accent);
+        p.dot(0.935f, 0.735f, 0.008f, accent);
     }
 
     /** A chat with its message box, and the attach button that always ends it. */
