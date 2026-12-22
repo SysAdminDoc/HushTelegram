@@ -18,6 +18,7 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -246,11 +247,49 @@ public final class ReadNotices {
                 .setCategory(Notification.CATEGORY_STATUS)
                 .setContentIntent(PendingIntent.getActivity(context, 0, open(context, account, dialog),
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        manager.notify(tag, NOTIFICATION_ID, builder.build());
+        synchronized (HELD) {
+            if (DecoyAccounts.hidesSlot(account)) HELD.put(tag, builder.build());
+            else manager.notify(tag, NOTIFICATION_ID, builder.build());
+        }
+    }
+
+    /** Notices for accounts the duress passcode hides (#136), by tag, until those accounts show again. */
+    private static final Map<String, Notification> HELD = new LinkedHashMap<>();
+
+    /** Takes [account]'s notices down and holds them. */
+    static void takeDown(int account) {
+        NotificationManager manager = Utils.getContext().getSystemService(NotificationManager.class);
+        if (manager == null) return;
+        synchronized (HELD) {
+            for (StatusBarNotification shown : manager.getActiveNotifications()) {
+                String tag = shown.getTag();
+                if (tag == null || shown.getId() != NOTIFICATION_ID || !tag.startsWith(tag(account))) continue;
+                HELD.put(tag, shown.getNotification());
+                manager.cancel(tag, NOTIFICATION_ID);
+            }
+        }
+    }
+
+    /** Shows the notices held for [account]. */
+    static void putBack(int account) {
+        NotificationManager manager = Utils.getContext().getSystemService(NotificationManager.class);
+        if (manager == null) return;
+        synchronized (HELD) {
+            for (Iterator<Map.Entry<String, Notification>> held = HELD.entrySet().iterator(); held.hasNext(); ) {
+                Map.Entry<String, Notification> notice = held.next();
+                if (!notice.getKey().startsWith(tag(account))) continue;
+                manager.notify(notice.getKey(), NOTIFICATION_ID, notice.getValue());
+                held.remove();
+            }
+        }
+    }
+
+    private static String tag(int account) {
+        return "read:" + account + ":";
     }
 
     static String tag(int account, long dialog) {
-        return "read:" + account + ":" + dialog;
+        return tag(account) + dialog;
     }
 
     /** Telegram's own request for a chat, the one its notifications make. */
@@ -319,6 +358,9 @@ public final class ReadNotices {
 
     static synchronized void resetForTests() {
         TOLD.clear();
+        synchronized (HELD) {
+            HELD.clear();
+        }
         telegram = new Host();
     }
 

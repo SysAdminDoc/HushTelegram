@@ -3216,3 +3216,19 @@ From %1$s. Only you can see this.	Von %1$s. Nur du siehst das.
 Put in the message box	Ins Nachrichtenfeld setzen
 # context: Text on the answer sheet the first time messages would go to an address, above a Send button. %1$s is the host name of the AI service the person added.
 The text you picked leaves this phone and goes to %1$s, the service you set up. With more than one message, the senders' names go too. What the service does with it is up to whoever runs it.	Der ausgewählte Text verlässt dieses Telefon und geht an %1$s, den Dienst, den du eingerichtet hast. Bei mehr als einer Nachricht gehen auch die Namen der Absender mit. Was der Dienst damit macht, entscheidet, wer ihn betreibt.
+# context: Title of the switch under Duress passcode on HushTelegram's Privacy page (#136). With it on, the duress passcode opens Telegram with only some of the signed-in accounts, picked in the row below it, and the others stay hidden until the real passcode is typed
+Decoy accounts	Tarnkonten
+# context: Summary of the Decoy accounts switch. The duress passcode opens Telegram as usual but with only the picked accounts, nothing is logged out or deleted, the others are hidden and silent until the person's real Telegram passcode is typed, and a fingerprint unlock leaves things the way the last typed passcode left them
+With this on, the duress passcode opens Telegram with only the accounts you pick below, and nothing is logged out or deleted. The others stay hidden, with no notifications and no ringing calls, until your Telegram passcode is typed. A fingerprint keeps whichever of the two was used last.	Wenn aktiviert, öffnet der Notfall-Code Telegram nur mit den Konten, die du unten wählst, und nichts wird abgemeldet oder gelöscht. Die anderen bleiben ausgeblendet, ohne Benachrichtigungen und ohne klingelnde Anrufe, bis dein Telegram-Code eingegeben wird. Ein Fingerabdruck behält bei, welcher der beiden zuletzt benutzt wurde.
+# context: Title of the row under the Decoy accounts switch that opens a list of the signed-in accounts to tick, also that list's title. The ticked ones are the only accounts the duress passcode shows
+Accounts to keep showing	Konten, die sichtbar bleiben
+# context: Summary of the Accounts to keep showing row while none is ticked. Until one is, Telegram's lock screen treats the duress passcode as a wrong one
+None picked yet. Until you pick one, the duress passcode looks wrong.	Noch keine gewählt. Bis du eines wählst, wirkt der Notfall-Code falsch.
+# context: Summary of the What the duress passcode does row while Decoy accounts is on: its log-out and delete choices wait, and the passcode opens the accounts ticked in the row below
+Opens the accounts picked below. Nothing is logged out or deleted.	Öffnet die unten gewählten Konten. Nichts wird abgemeldet oder gelöscht.
+# context: Short toast when Decoy accounts is switched on while the Duress passcode switch above it is off. Must fit two toast lines of 28 characters
+Turn on Duress passcode first.	Schalte zuerst den Notfall-Code ein.
+# context: Message at the top of the Set duress passcode dialog while Decoy accounts is on
+Typing this on Telegram's lock screen opens only the accounts you picked. Pick one that's different from your Telegram passcode.	Wird dieser Code auf dem Sperrbildschirm von Telegram eingegeben, öffnen sich nur die Konten, die du gewählt hast. Wähle einen anderen als deinen Telegram-Code.
+# context: Lowercase noun phrase naming the Decoy accounts switch (#136) in the patch status list
+decoy accounts	Tarnkonten

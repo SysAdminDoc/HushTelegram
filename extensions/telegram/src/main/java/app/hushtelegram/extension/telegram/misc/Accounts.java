@@ -87,10 +87,15 @@ public final class Accounts {
         }
     }
 
-    /** The accounts that are signed in, with a name for each. Empty when Telegram's tables can't be read. */
+    /**
+     * The accounts that are signed in, with a name for each. Empty when Telegram's tables can't be
+     * read. One the duress passcode hides is left out until Telegram's own is typed (#136).
+     */
     public static List<Entry> signedIn() {
         try {
-            return signedIn(Class.forName(USER_CONFIG));
+            List<Entry> found = signedIn(Class.forName(USER_CONFIG));
+            found.removeIf(entry -> DecoyAccounts.hidesSlot(entry.index));
+            return found;
         } catch (ReflectiveOperationException | RuntimeException failure) {
             Logger.printException(() -> "Accounts: the signed-in accounts can't be listed", failure);
             return new ArrayList<>();

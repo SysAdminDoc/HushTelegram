@@ -99,6 +99,7 @@ import app.hushtelegram.extension.telegram.misc.ChatTypeFolders;
 import app.hushtelegram.extension.telegram.misc.ClearUrls;
 import app.hushtelegram.extension.telegram.misc.CustomFont;
 import app.hushtelegram.extension.telegram.misc.DataSaverDownloads;
+import app.hushtelegram.extension.telegram.misc.DecoyAccounts;
 import app.hushtelegram.extension.telegram.misc.DeleteAccount;
 import app.hushtelegram.extension.telegram.misc.DuressWipe;
 import app.hushtelegram.extension.telegram.misc.DynamicColors;
@@ -242,6 +243,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String DURESS_PASSCODE_ROW = "action_duress_passcode";
     /** The What the duress passcode does row's key. The choice itself is saved under {@link Settings#DURESS_ACTION}. */
     static final String DURESS_ACTION_ROW = "action_duress_action";
+    /** The Accounts to keep showing row's key. The picks are saved by {@link DecoyAccounts}. */
+    static final String DECOY_ACCOUNTS_ROW = "action_decoy_accounts";
     /** The Forwarding rules row's key. The rules themselves are saved under {@link Settings#AUTO_FORWARDING_RULES}. */
     static final String FORWARDING_RULES_ROW = "action_forwarding_rules";
     /** The Tracked people row's key. The people themselves are kept by {@link SpecialContacts}, one list for each account. */
@@ -2229,6 +2232,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     privacy.addPreference(duress);
                     privacy.addPreference(duressPasscodeRow(context));
                     privacy.addPreference(duressActionRow(context));
+                    // Left on by an earlier build, it still keeps the passcode from logging out, so it shows to be turned off.
+                    if (DecoyAccounts.installed() || Settings.DECOY_ACCOUNTS.savedValue()) {
+                        privacy.addPreference(decoyAccountsSwitch(context));
+                        privacy.addPreference(decoyAccountsRow(context));
+                    }
                 }
                 if (PatchFamily.Capability.QUIET_SIGN_UP.installed()) {
                     privacy.addPreference(toggle(context, Settings.QUIET_SIGN_UP, L10n.t("Don't notify contacts"),
@@ -2505,6 +2513,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         }
         if (build.contains(PatchFamily.DISABLE_ANALYTICS) && PatchFamily.Capability.DURESS_WIPE.installed()) {
             leftOut.add(L10n.t("Duress passcode"));
+            if (DecoyAccounts.installed()) leftOut.add(L10n.t("Decoy accounts"));
         }
         if (build.contains(PatchFamily.FREE_PROXIES)) leftOut.add(L10n.t("Free proxies"));
         if (build.contains(PatchFamily.FREE_PROXIES) && PatchFamily.Capability.PROXY_ORDER.installed()) {
@@ -2729,7 +2738,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (!(setting instanceof BooleanSetting)) return false;
         if (setting == BaseSettings.PAUSED || setting == BaseSettings.DEBUG) return false;
         if (setting == Settings.HIDDEN_CHATS && passcodeOn() || setting == Settings.HIDE_ACCOUNTS && accountsLockOn()) return false;
-        return !setting.key.endsWith("_lock") && setting != Settings.INSTANT_LOCK && setting != Settings.DURESS_WIPE;
+        return !setting.key.endsWith("_lock") && setting != Settings.INSTANT_LOCK && setting != Settings.DURESS_WIPE
+                && setting != Settings.DECOY_ACCOUNTS;
     }
 
     /** The value [row]'s switch started with. */
@@ -4711,7 +4721,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         row.setKey(DURESS_ACTION_ROW);
         row.setTitle(L10n.t("What the duress passcode does"));
         row.setPersistent(false);
-        row.setSummary(duressActionSummary(DuressWipe.action()));
+        row.setSummary(duressActionSummaryNow());
         row.setOnPreferenceClickListener(p -> {
             showDuressAction(context, p);
             return true;
@@ -4731,7 +4741,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     boolean started = save((AlertDialog) dialog,
                             () -> Settings.DURESS_ACTION.saveCommitted(choices.get(which)), landed -> {
                                 if (landed) {
-                                    row.setSummary(duressActionSummary(DuressWipe.action()));
+                                    row.setSummary(duressActionSummaryNow());
                                     dialog.dismiss();
                                     warnIfDuressDeletes();
                                 } else {
@@ -4758,10 +4768,109 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 + "deletes for good. If an account has a cloud password, Telegram waits a week first.");
     }
 
+    /** With Decoy accounts on the choice waits, so the row says what the passcode does instead. */
+    private static String duressActionSummaryNow() {
+        return Settings.DECOY_ACCOUNTS.get() ? L10n.t("Opens the accounts picked below. Nothing is logged out or deleted.")
+                : duressActionSummary(DuressWipe.action());
+    }
+
     /** The short warning a deletion gets each time it's picked or the switch goes on with it. */
     static void warnIfDuressDeletes() {
-        if (!DuressWipe.deletes(DuressWipe.action())) return;
+        if (Settings.DECOY_ACCOUNTS.get() || !DuressWipe.deletes(DuressWipe.action())) return;
         Utils.showToastLong(L10n.t("Typed twice, the duress passcode deletes for good."));
+    }
+
+    /** Decoy accounts (#136): needs the duress passcode on and at least one account picked, and asks for the pick itself. */
+    private SwitchPreference decoyAccountsSwitch(Context context) {
+        SwitchPreference decoy = toggle(context, Settings.DECOY_ACCOUNTS, L10n.t("Decoy accounts"),
+                L10n.t("With this on, the duress passcode opens Telegram with only the accounts you pick below, and nothing "
+                        + "is logged out or deleted. The others stay hidden, with no notifications and no ringing calls, "
+                        + "until your Telegram passcode is typed. A fingerprint keeps whichever of the two was used last."));
+        decoy.setOnPreferenceChangeListener((row, value) -> {
+            boolean on = Boolean.TRUE.equals(value);
+            if (on && !(Settings.DURESS_WIPE.get() && DuressWipe.isSet())) {
+                Utils.showToastLong(L10n.t("Turn on Duress passcode first."));
+                return false;
+            }
+            Runnable changed = () -> {
+                Preference action = findPreference(DURESS_ACTION_ROW);
+                if (action != null) action.setSummary(duressActionSummaryNow());
+                // Off, the passcode does what's picked above again.
+                if (!on && Settings.DURESS_WIPE.get()) warnIfDuressDeletes();
+            };
+            if (on && !DecoyAccounts.anyPicked(HiddenAccounts.accounts())) {
+                // Nothing to open yet: the switch goes on once an account is picked.
+                showDecoyAccounts(context, findPreference(DECOY_ACCOUNTS_ROW), () -> {
+                    ((SwitchPreference) row).setChecked(true);
+                    changed.run();
+                });
+                return false;
+            }
+            Utils.runOnMainThreadDelayed(changed, 0);
+            return true;
+        });
+        return decoy;
+    }
+
+    /** The accounts that keep showing: the row names them, and a tap lists every signed-in account to tick. */
+    private Preference decoyAccountsRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(DECOY_ACCOUNTS_ROW);
+        row.setTitle(L10n.t("Accounts to keep showing"));
+        row.setPersistent(false);
+        row.setSummary(DecoyAccounts.summary(HiddenAccounts.accounts()));
+        row.setOnPreferenceClickListener(p -> {
+            showDecoyAccounts(context, p, null);
+            return true;
+        });
+        return row;
+    }
+
+    /** Every signed-in account with the picked ones ticked. Save needs one tick and closes the list once it's saved. */
+    void showDecoyAccounts(Context context, Preference row, @Nullable Runnable saved) {
+        if (SettingsLock.refuses()) return;
+        List<HiddenAccounts.Account> accounts = HiddenAccounts.accounts();
+        if (accounts == null) {
+            Utils.showToastLong(L10n.t("Couldn't read your accounts."));
+            return;
+        }
+        if (accounts.size() < 2) {
+            Utils.showToastLong(L10n.t("Sign in to a second account first."));
+            return;
+        }
+        Set<Long> picks = DecoyAccounts.picks();
+        CharSequence[] labels = new CharSequence[accounts.size()];
+        boolean[] ticked = new boolean[accounts.size()];
+        for (int i = 0; i < ticked.length; i++) {
+            labels[i] = accounts.get(i).name;
+            ticked[i] = picks.contains(accounts.get(i).user);
+        }
+        AlertDialog dialog = show(new AlertDialog.Builder(context)
+                .setTitle(L10n.t("Accounts to keep showing"))
+                .setMultiChoiceItems(labels, ticked, (d, which, checked) -> ticked[which] = checked)
+                .setPositiveButton(L10n.t("Save"), null)
+                .setNegativeButton(L10n.t("Cancel"), null));
+        if (dialog == null) return;
+        // Set here rather than on the builder, so a tap waits for the save instead of closing the list.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            Set<Long> keep = new LinkedHashSet<>();
+            for (int i = 0; i < ticked.length; i++) {
+                if (ticked[i]) keep.add(accounts.get(i).user);
+            }
+            if (keep.isEmpty()) {
+                Utils.showToastLong(L10n.t("Keep at least one account showing."));
+                return;
+            }
+            save(dialog, () -> DecoyAccounts.pick(keep), landed -> {
+                if (landed) {
+                    if (row != null) row.setSummary(DecoyAccounts.summary(HiddenAccounts.accounts()));
+                    dialog.dismiss();
+                    if (saved != null) saved.run();
+                } else {
+                    Utils.showToastLong(L10n.t("Couldn't save the accounts. Try again in a moment."));
+                }
+            });
+        });
     }
 
     /** Set duress passcode (#79): a tap asks for the code twice and keeps only its salted hash. */

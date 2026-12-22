@@ -3273,3 +3273,19 @@ From %1$s. Only you can see this.	От %1$s. Это видите только в
 Put in the message box	Вставить в поле ввода
 # context: Text on the answer sheet the first time messages would go to an address, above a Send button. %1$s is the host name of the AI service the person added.
 The text you picked leaves this phone and goes to %1$s, the service you set up. With more than one message, the senders' names go too. What the service does with it is up to whoever runs it.	Выбранный текст покидает этот телефон и уходит на %1$s, в сервис, который вы настроили. Если сообщений несколько, уходят и имена отправителей. Что сервис с ним сделает, решает тот, кто им управляет.
+# context: Title of the switch under Duress passcode on HushTelegram's Privacy page (#136). With it on, the duress passcode opens Telegram with only some of the signed-in accounts, picked in the row below it, and the others stay hidden until the real passcode is typed
+Decoy accounts	Аккаунты для вида
+# context: Summary of the Decoy accounts switch. The duress passcode opens Telegram as usual but with only the picked accounts, nothing is logged out or deleted, the others are hidden and silent until the person's real Telegram passcode is typed, and a fingerprint unlock leaves things the way the last typed passcode left them
+With this on, the duress passcode opens Telegram with only the accounts you pick below, and nothing is logged out or deleted. The others stay hidden, with no notifications and no ringing calls, until your Telegram passcode is typed. A fingerprint keeps whichever of the two was used last.	Если включено, тревожный код-пароль открывает Telegram только с аккаунтами, выбранными ниже, без выхода из аккаунтов и без удаления. Остальные скрыты, без уведомлений и без звонков, пока не введён ваш код-пароль Telegram. Отпечаток пальца сохраняет то, что было введено последним.
+# context: Title of the row under the Decoy accounts switch that opens a list of the signed-in accounts to tick, also that list's title. The ticked ones are the only accounts the duress passcode shows
+Accounts to keep showing	Какие аккаунты оставить видимыми
+# context: Summary of the Accounts to keep showing row while none is ticked. Until one is, Telegram's lock screen treats the duress passcode as a wrong one
+None picked yet. Until you pick one, the duress passcode looks wrong.	Пока ничего не выбрано. До выбора тревожный код-пароль выглядит неверным.
+# context: Summary of the What the duress passcode does row while Decoy accounts is on: its log-out and delete choices wait, and the passcode opens the accounts ticked in the row below
+Opens the accounts picked below. Nothing is logged out or deleted.	Открывает выбранные ниже аккаунты. Без выхода из аккаунтов и без удаления.
+# context: Short toast when Decoy accounts is switched on while the Duress passcode switch above it is off. Must fit two toast lines of 28 characters
+Turn on Duress passcode first.	Сначала включите тревожный код-пароль.
+# context: Message at the top of the Set duress passcode dialog while Decoy accounts is on
+Typing this on Telegram's lock screen opens only the accounts you picked. Pick one that's different from your Telegram passcode.	Ввод этого кода на экране блокировки Telegram открывает только выбранные вами аккаунты. Выберите код, отличный от вашего код-пароля Telegram.
+# context: Lowercase noun phrase naming the Decoy accounts switch (#136) in the patch status list
+decoy accounts	аккаунты для вида

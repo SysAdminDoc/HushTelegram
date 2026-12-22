@@ -49,6 +49,7 @@ import app.hushtelegram.extension.shared.Logger;
 import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.settings.preference.ReopenSettingsAfterRestart;
 import app.hushtelegram.extension.telegram.misc.BlackTheme;
+import app.hushtelegram.extension.telegram.misc.DecoyAccounts;
 import app.hushtelegram.extension.telegram.misc.DynamicColors;
 import app.hushtelegram.extension.telegram.misc.DuressWipe;
 import app.hushtelegram.extension.telegram.misc.FreeProxies;
@@ -124,6 +125,11 @@ public final class SettingsEntry {
         return window == null || window.isFinishing() || window.isDestroyed() ? null : window;
     }
 
+    /** Whether [activity] is Telegram's main screen, the one with the chat list. */
+    public static boolean isMainScreen(Activity activity) {
+        return activity.getClass().getName().equals(LAUNCHER_ACTIVITY);
+    }
+
     /**
      * Injected before each return of the application's {@code onCreate}, after Telegram's own
      * startup. Any process but Telegram's main one (13.2.2's isolated widget process returns before
@@ -169,6 +175,7 @@ public final class SettingsEntry {
         V2RayProxies.onTelegramStart();
         UnifiedPush.onTelegramStart(context);
         DuressWipe.onTelegramStart(context);
+        DecoyAccounts.onTelegramStart();
         GhostMode.onTelegramStart();
         publishShortcut(context);
     }
@@ -426,16 +433,26 @@ public final class SettingsEntry {
      * the person would close it, and an open still waiting is dropped. Left up, it hid the chat a
      * link from another app had just opened.
      */
-    @SuppressWarnings("deprecation") // Framework fragments, as in open().
     private static void giveWay(Activity activity, Intent intent) {
+        if (closeOver(activity)) Logger.printInfo(() -> "Settings closed for " + intent.getAction() + " over "
+                + activity.getClass().getSimpleName());
+    }
+
+    /** Closes the screen over the Telegram screen in front, the way the person would close it. */
+    public static void close() {
+        closeOver(inFront());
+    }
+
+    /** Drops an open still waiting and closes the screen over [activity]; false when it isn't there. */
+    @SuppressWarnings("deprecation") // Framework fragments, as in open().
+    private static boolean closeOver(Activity activity) {
         openPending = false;
-        if (activity == null) return;
+        if (activity == null) return false;
         Object shown = activity.getFragmentManager().findFragmentByTag(DIALOG_TAG);
-        if (!(shown instanceof SettingsDialog)) return;
+        if (!(shown instanceof SettingsDialog)) return false;
         onClosedByUser();
         ((SettingsDialog) shown).dismissAllowingStateLoss();
-        Logger.printInfo(() -> "Settings closed for " + intent.getAction() + " over "
-                + activity.getClass().getSimpleName());
+        return true;
     }
 
     /**
@@ -592,6 +609,7 @@ public final class SettingsEntry {
             front = new WeakReference<>(activity);
             // Android allows a foreground start again while a Telegram screen is in front.
             KeepAlive.telegramShown(activity.getApplicationContext());
+            DecoyAccounts.onScreenShown(activity);
             if (openPending) openWhenSettled(activity);
             relabelIfStale(activity);
         }

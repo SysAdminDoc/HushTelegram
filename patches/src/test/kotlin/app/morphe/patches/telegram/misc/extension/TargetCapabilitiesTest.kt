@@ -95,6 +95,7 @@ class TargetCapabilitiesTest {
                 assertFlag(context, "deleteAccount", false)
                 assertFlag(context, "duressWipe", false)
                 assertFlag(context, "sentPhotoDetails", false)
+                assertFlag(context, "decoyAccounts", false)
                 if (present.isNotEmpty()) assertTrue(warnings.toString(), warnings.any { "without Ghost mode" in it })
                 if (present.isNotEmpty()) assertTrue(warnings.toString(), warnings.any { "without Instant lock" in it })
                 if (present.isNotEmpty()) assertTrue(warnings.toString(), warnings.any { "without Don't notify contacts" in it })

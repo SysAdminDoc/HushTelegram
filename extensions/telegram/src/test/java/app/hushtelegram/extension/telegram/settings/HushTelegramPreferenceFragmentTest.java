@@ -69,6 +69,7 @@ import app.hushtelegram.extension.telegram.misc.HiddenAccountsForTests;
 import app.hushtelegram.extension.telegram.misc.DataSaverDownloads;
 import app.hushtelegram.extension.telegram.misc.DataSaverDownloadsForTests;
 import app.hushtelegram.extension.telegram.misc.DeleteAccountForTests;
+import app.hushtelegram.extension.telegram.misc.DecoyAccounts;
 import app.hushtelegram.extension.telegram.misc.DuressWipe;
 import app.hushtelegram.extension.telegram.misc.GhostChats;
 import app.hushtelegram.extension.telegram.misc.HiddenChats;
@@ -328,11 +329,13 @@ public class HushTelegramPreferenceFragmentTest {
                         // Ghost mode exceptions are picked from Hide picked chats' list and long press menu,
                         // and Delete for them keeps its copy on Keep deleted messages' list. The picture
                         // behind the lists takes Android 13. The ignore list is filled from a profile's
-                        // menu, which only Show user and chat IDs adds to.
+                        // menu, which only Show user and chat IDs adds to. Decoy accounts hides accounts from
+                        // the lists Hide accounts reaches.
                         boolean expected = build.contains(family)
                                 && (setting != Settings.IGNORE_LIST || build.contains(PatchFamily.SHOW_LOCAL_IDS))
                                 && (setting != Settings.GHOST_CHATS && setting != Settings.FAKE_TYPING
                                         || build.contains(PatchFamily.HIDE_FOLDER_COUNTERS))
+                                && (setting != Settings.DECOY_ACCOUNTS || build.contains(PatchFamily.HIDE_FOLDER_COUNTERS))
                                 && (setting != Settings.MESSAGE_MENU_DELETE_FOR_THEM
                                         || build.contains(PatchFamily.KEEP_DELETED_MESSAGES))
                                 && (setting != Settings.LIST_BACKGROUND || ListBackground.supported());
@@ -4225,6 +4228,94 @@ public class HushTelegramPreferenceFragmentTest {
             AppPasscodeForTests.restore();
             Settings.DURESS_WIPE.resetToDefault();
             Settings.DURESS_ACTION.resetToDefault();
+        }
+    }
+
+    /**
+     * Decoy accounts (#136) sit under the duress passcode on a build that can hide accounts, and start
+     * off. The switch needs the duress passcode on and asks for the accounts itself, the row names the
+     * ones picked, and what the passcode does and its dialog both say what it does with this on.
+     */
+    @Test
+    public void decoyAccountsNeedADuressPasscodeAndAnAccountToKeepShowing() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.DISABLE_ANALYTICS, PatchFamily.HIDE_FOLDER_COUNTERS);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.DURESS_WIPE);
+        HiddenAccountsForTests.signedIn(0, "Work", "Home");
+        AppPasscodeForTests.use("2468");
+        try {
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                assertNotNull(page.findPreference(Settings.DURESS_WIPE.key));
+                assertNull("a build that can't hide accounts has no switch", page.findPreference(Settings.DECOY_ACCOUNTS.key));
+                assertNull(page.findPreference(HushTelegramPreferenceFragment.DECOY_ACCOUNTS_ROW));
+            }
+
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.DURESS_WIPE,
+                    PatchFamily.Capability.DECOY_ACCOUNTS, PatchFamily.Capability.HIDDEN_ACCOUNTS);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                List<Preference> rows = new ArrayList<>();
+                collect(page.getPreferenceScreen(), rows);
+                int action = indexOfKey(rows, HushTelegramPreferenceFragment.DURESS_ACTION_ROW);
+                Preference does = rows.get(action);
+                SwitchPreference decoy = (SwitchPreference) rows.get(action + 1);
+                Preference row = rows.get(action + 2);
+                assertEquals(Settings.DECOY_ACCOUNTS.key, decoy.getKey());
+                assertEquals("Decoy accounts", String.valueOf(decoy.getTitle()));
+                assertFalse("starts off", decoy.isChecked());
+                assertEquals(HushTelegramPreferenceFragment.DECOY_ACCOUNTS_ROW, row.getKey());
+                assertEquals("Accounts to keep showing", String.valueOf(row.getTitle()));
+                assertFalse(row.isPersistent());
+                assertEquals("None picked yet. Until you pick one, the duress passcode looks wrong.", String.valueOf(row.getSummary()));
+
+                ShadowToast.reset();
+                ShadowAlertDialog.reset();
+                assertFalse("no duress passcode yet", decoy.getOnPreferenceChangeListener().onPreferenceChange(decoy, true));
+                assertEquals("Turn on Duress passcode first.", ShadowToast.getTextOfLatestToast());
+                assertNull(ShadowAlertDialog.getLatestAlertDialog());
+
+                assertTrue(DuressWipe.save("1357"));
+                Settings.DURESS_WIPE.save(true);
+                assertFalse("with no account picked the switch asks for one",
+                        decoy.getOnPreferenceChangeListener().onPreferenceChange(decoy, true));
+                ShadowLooper.idleMainLooper();
+                AlertDialog list = ShadowAlertDialog.getLatestAlertDialog();
+                assertEquals("Accounts to keep showing", String.valueOf(shadowOf(list).getTitle()));
+                assertEquals(2, list.getListView().getCount());
+                assertEquals("nothing is ticked for them", 0, list.getListView().getCheckedItemCount());
+                list.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                ShadowLooper.idleMainLooper();
+                assertTrue("an empty pick would show nothing", list.isShowing());
+                assertEquals("Keep at least one account showing.", ShadowToast.getTextOfLatestToast());
+                assertFalse(decoy.isChecked());
+
+                shadowOf(list).clickOnItem(1);
+                list.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                settle();
+                assertFalse(list.isShowing());
+                assertEquals(java.util.Collections.singleton(2000L), DecoyAccounts.picks());
+                assertEquals("Home", String.valueOf(row.getSummary()));
+                assertTrue("the pick finishes turning it on", decoy.isChecked());
+                assertTrue(Settings.DECOY_ACCOUNTS.get());
+                assertEquals("Opens the accounts picked below. Nothing is logged out or deleted.", String.valueOf(does.getSummary()));
+
+                AlertDialog ask = dialogOf(page.findPreference(HushTelegramPreferenceFragment.DURESS_PASSCODE_ROW));
+                assertTrue(showsText(ask.getWindow().getDecorView(), "Typing this on Telegram's lock screen opens only the "
+                        + "accounts you picked. Pick one that's different from your Telegram passcode."));
+                ask.dismiss();
+
+                assertTrue(decoy.getOnPreferenceChangeListener().onPreferenceChange(decoy, false));
+                decoy.setChecked(false);
+                settle();
+                assertEquals("the passcode does what's picked again", "Log out every account", String.valueOf(does.getSummary()));
+                assertEquals("the pick stays for next time", "Home", String.valueOf(row.getSummary()));
+            }
+        } finally {
+            AppPasscodeForTests.restore();
+            HiddenAccountsForTests.restore();
+            Settings.DECOY_ACCOUNTS.resetToDefault();
+            Settings.DURESS_WIPE.resetToDefault();
+            PatchFamily.capabilitiesForTests = null;
         }
     }
 

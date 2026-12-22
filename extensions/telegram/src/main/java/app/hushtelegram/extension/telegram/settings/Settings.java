@@ -1651,6 +1651,15 @@ public class Settings extends BaseSettings {
             new StringSetting("hushtelegram_duress_action", "");
 
     /**
+     * Decoy accounts: the duress passcode opens Telegram on the accounts picked to keep showing, and
+     * the others stay hidden until Telegram's own is typed (#136). The picks are kept beside the
+     * duress passcode by {@link app.hushtelegram.extension.telegram.misc.DecoyAccounts}, outside
+     * settings files.
+     */
+    public static final BooleanSetting DECOY_ACCOUNTS =
+            new BooleanSetting("hushtelegram_decoy_accounts", FALSE);
+
+    /**
      * Don't notify contacts: a sign-up for a phone number new to Telegram asks the server not to tell
      * the people who have that number saved (#71). Existing accounts never send this request.
      */

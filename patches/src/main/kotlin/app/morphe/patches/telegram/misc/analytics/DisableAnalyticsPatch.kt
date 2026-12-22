@@ -289,6 +289,18 @@ val disableAnalyticsPatch = bytecodePatch(
             enableCapability("sentPhotoDetails")
         }
 
+        // Decoy accounts hang on the duress passcode and hide accounts everywhere or not at all.
+        val decoy = if (duress == null) null else try {
+            resolveDecoyAccounts()
+        } catch (unfit: PatchException) {
+            patchLog.warning("$PATCH: ${unfit.message}. The patch goes on without Decoy accounts.")
+            null
+        }
+        if (decoy != null) {
+            applyDecoyAccounts(decoy)
+            enableCapability("decoyAccounts")
+        }
+
         enableStatus("disableAnalytics")
     }
 }
