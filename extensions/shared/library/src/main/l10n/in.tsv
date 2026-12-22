@@ -3711,3 +3711,25 @@ Left out what isn't downloaded	Yang belum diunduh dilewati
 That picture couldn't be opened.	Gambar itu tidak bisa dibuka.
 # context: on the answer sheet when the AI service refuses a question with pictures. %1$d is the HTTP status, like 400. A model here is an AI model
 The service answered with error %1$d. Its model may not read pictures.	Layanan menjawab dengan kesalahan %1$d. Modelnya mungkin tidak bisa membaca gambar.
+# context: Conversations page switch title, under Mention by ID, with its list below it. A short text the person picks (omw) turns into a longer one (On my way) as they type.
+Text replacements	Pengganti teks
+# context: the line under Text replacements
+A short text from your list turns into the longer one when you type a space, a new line or punctuation after it in the message box or a caption. Backspace right after puts back what you typed.	Teks pendek dari daftar Anda berubah menjadi teks panjangnya saat Anda mengetik spasi, baris baru, atau tanda baca setelahnya di kotak pesan atau keterangan. Backspace tepat setelahnya mengembalikan yang Anda ketik.
+# context: The row under Text replacements that opens its list, and that editor's title
+Replacement list	Daftar pengganti
+# context: Under Replacement list while it has nothing in it. omw -> On my way is an example: keep the arrow, the example text may be translated.
+Empty. Add one per line, like omw -> On my way.	Kosong. Tambahkan satu per baris, misalnya omw -> On my way.
+# context: Under Replacement list, %1$s is how many it has
+Replacements: %1$s	Pengganti: %1$s
+# context: The hint in the empty Replacement list box
+One per line, like omw -> On my way	Satu per baris, misalnya omw -> On my way
+# context: Above the Replacement list box. %1$s is a backslash and the letter n, typed as those two characters.
+Each line is a short text, an arrow and what it becomes. %1$s in the longer text starts a new line. A short text has no spaces and can't start with @, # or /. Lines that aren't like that are left out.	Setiap baris berisi teks pendek, panah, dan teks penggantinya. %1$s di teks panjang memulai baris baru. Teks pendek tanpa spasi dan tidak boleh diawali @, #, atau /. Baris lain dilewati.
+# context: Toast when the typed Replacement list is too long to keep. Two short lines at most.
+The list is too long. Take some out.	Daftar terlalu panjang. Hapus beberapa.
+# context: Toast when the Replacement list couldn't be written. Two short lines at most.
+Couldn't save the list. Try again.	Daftar gagal disimpan. Coba lagi.
+# context: Toast after Save on Replacement list, %1$s is how many lines weren't a replacement
+Lines left out: %1$s.	Baris yang dilewati: %1$s.
+# context: names a part of the patch in a list of what this build has or is missing
+text replacements	pengganti teks

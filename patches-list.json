@@ -6150,7 +6150,7 @@
     },
     {
       "name": "Use normal paste",
-      "description": "Pastes text exactly as you copied it, without Telegram adding formatting, tables or code styling. A second switch, Mention by ID, turns @ and a user ID typed in the message box into a real mention of people the app has already seen. Both start off. Turn them on in HushTelegram settings > Conversations.",
+      "description": "Pastes text exactly as you copied it, without Telegram adding formatting, tables or code styling. Two more switches work as you type a message. Mention by ID turns @ and a user ID into a real mention of people the app has already seen. Text replacements turns short texts from your own list into longer ones. All start off. Turn them on in HushTelegram settings > Conversations.",
       "category": "Writing",
       "use": true,
       "dependencies": [

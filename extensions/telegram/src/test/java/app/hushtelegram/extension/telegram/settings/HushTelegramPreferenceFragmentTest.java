@@ -5502,6 +5502,59 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Text replacements: its row opens the list, one per line. Save keeps the lines that are a
+     * replacement and says how many it left out, and a list too long to keep or a write that fails
+     * keeps the dialog and what was typed.
+     */
+    @Test
+    public void theReplacementListEditorKeepsTheReplacementsAndSaysWhatItLeftOut() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.NORMAL_PASTE);
+        ShadowToast.reset();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertEquals("Text replacements", String.valueOf(page.findPreference(Settings.TEXT_REPLACEMENTS.key).getTitle()));
+            assertFalse(((SwitchPreference) page.findPreference(Settings.TEXT_REPLACEMENTS.key)).isChecked());
+            Preference row = page.findPreference(TextReplacementsEditor.KEY);
+            assertFalse("it stores nothing itself", row.isPersistent());
+            assertEquals("Empty. Add one per line, like omw -> On my way.", String.valueOf(row.getSummary()));
+            AlertDialog editor = dialogOf(row);
+            assertEquals("Replacement list", String.valueOf(shadowOf(editor).getTitle()));
+            EditText field = editor.findViewById(android.R.id.edit);
+            field.setText("omw->On my way\nno arrow here\n\nadr -> 1 Main St\\nVenice\nomw -> again");
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertFalse(editor.isShowing());
+            String kept = "omw -> On my way\nadr -> 1 Main St\\nVenice";
+            assertEquals(kept, Settings.TEXT_REPLACEMENT_LIST.savedValue());
+            assertEquals("Lines left out: 2.", ShadowToast.getTextOfLatestToast());
+            assertEquals("Replacements: 2", String.valueOf(row.getSummary()));
+
+            editor = dialogOf(row);
+            field = editor.findViewById(android.R.id.edit);
+            assertEquals(kept, field.getText().toString());
+            StringBuilder many = new StringBuilder();
+            for (int i = 0; i < 8; i++) many.append("w").append(i).append(" -> ").append(new String(new char[900]).replace('\0', 'x')).append('\n');
+            field.setText(many);
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertTrue(editor.isShowing());
+            assertEquals("The list is too long. Take some out.", ShadowToast.getTextOfLatestToast());
+
+            field.setText("brb -> be right back");
+            try (FailingStore ignored = FailingStore.install(FailingStore.Fault.COMMIT_FALSE)) {
+                editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                settle();
+            }
+            assertTrue("a save that fails keeps the dialog", editor.isShowing());
+            assertEquals("Couldn't save the list. Try again.", ShadowToast.getTextOfLatestToast());
+            assertEquals(kept, Settings.TEXT_REPLACEMENT_LIST.savedValue());
+            editor.dismiss();
+        } finally {
+            Settings.TEXT_REPLACEMENT_LIST.resetToDefault();
+        }
+    }
+
+    /**
      * Link preview rules (#79): the row under Fix link previews opens the rules, one per line. Save
      * keeps the lines that are rules, written the editor's way, and says how many it left out.
      * Default rules puts the starting rules back in the box without saving them, and rules too long

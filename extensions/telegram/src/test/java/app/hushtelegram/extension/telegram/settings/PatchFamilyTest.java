@@ -87,6 +87,7 @@ public class PatchFamilyTest {
         Settings.DISABLE_UPDATE_CHECKS.resetToDefault();
         Settings.NORMAL_PASTE.resetToDefault();
         Settings.MENTION_BY_ID.resetToDefault();
+        Settings.TEXT_REPLACEMENTS.resetToDefault();
         Settings.SHOW_LOCAL_IDS.resetToDefault();
         Settings.PROFILE_DATA_CENTER.resetToDefault();
         Settings.REGISTRATION_DATE.resetToDefault();
@@ -1560,7 +1561,7 @@ public class PatchFamilyTest {
     @Test
     public void localControlsHaveIndependentOffByDefaultSwitchesAndExactCoverageWhilePaused() {
         Map<PatchFamily, Set<PatchFamily.Capability>> expected = new LinkedHashMap<>();
-        expected.put(PatchFamily.NORMAL_PASTE, EnumSet.of(PatchFamily.Capability.COMPOSE_PLAIN_PASTE, PatchFamily.Capability.CAPTION_PLAIN_PASTE, PatchFamily.Capability.MENTION_BY_ID));
+        expected.put(PatchFamily.NORMAL_PASTE, EnumSet.of(PatchFamily.Capability.COMPOSE_PLAIN_PASTE, PatchFamily.Capability.CAPTION_PLAIN_PASTE, PatchFamily.Capability.MENTION_BY_ID, PatchFamily.Capability.TEXT_REPLACEMENTS));
         expected.put(PatchFamily.SHOW_LOCAL_IDS, EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.SPECIAL_CONTACTS,
                 PatchFamily.Capability.REGISTRATION_DATE, PatchFamily.Capability.MEMBER_JOIN_DATES, PatchFamily.Capability.FORWARD_DATES,
                 PatchFamily.Capability.MEDIA_SIZES,
@@ -1571,8 +1572,8 @@ public class PatchFamilyTest {
         for (Map.Entry<PatchFamily, Set<PatchFamily.Capability>> entry : expected.entrySet()) {
             PatchFamily family = entry.getKey();
             assertEquals(entry.getValue(), family.expectedCapabilities());
-            // Show user and chat IDs carries switches for the profile's data center, registration month, member join dates, forward dates, file sizes on media and on stickers, Special contacts, Rename on this phone, Hide a person's profile picture, Copy profile names, the administrators list and Pack creator, and Use normal paste one for mentions.
-            assertEquals(family == PatchFamily.SHOW_LOCAL_IDS ? 13 : family == PatchFamily.NORMAL_PASTE ? 2 : family == PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS ? 4 : 1, family.switches.size());
+            // Show user and chat IDs carries switches for the profile's data center, registration month, member join dates, forward dates, file sizes on media and on stickers, Special contacts, Rename on this phone, Hide a person's profile picture, Copy profile names, the administrators list and Pack creator, and Use normal paste ones for mentions and text replacements.
+            assertEquals(family == PatchFamily.SHOW_LOCAL_IDS ? 13 : family == PatchFamily.NORMAL_PASTE ? 3 : family == PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS ? 4 : 1, family.switches.size());
             // Double-tap reactions also carries the reaction row and picker switches.
             for (BooleanSetting setting : family.switches) assertFalse(setting.key, setting.defaultValue);
             for (PatchFamily.Capability only : entry.getValue()) {

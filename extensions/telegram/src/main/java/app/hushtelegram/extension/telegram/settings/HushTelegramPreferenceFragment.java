@@ -524,6 +524,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (proxyOrder != null) proxyOrder.setSummary(ProxyOrder.summary());
         Preference previewRules = findPreference(LinkPreviewRulesEditor.KEY);
         if (previewRules != null) previewRules.setSummary(LinkPreviewRulesEditor.summary());
+        Preference replacements = findPreference(TextReplacementsEditor.KEY);
+        if (replacements != null) replacements.setSummary(TextReplacementsEditor.summary());
         Preference gallery = findPreference(GALLERY_FOLDER_ROW);
         if (gallery != null) gallery.setSummary(galleryFolderSummary());
         Preference recordWhich = findPreference(RECORD_WHICH_ROW);
@@ -1107,6 +1109,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 on(pages, PatchFamily.NORMAL_PASTE).addPreference(toggle(context, Settings.MENTION_BY_ID, L10n.t("Mention by ID"),
                         L10n.t("Typing @ and a user ID, or tg://user?id= and the ID, turns into a real mention. It only works "
                                 + "for people this app has already seen, such as in a chat or group. Anyone else is sent as typed.")));
+            }
+            if (PatchFamily.Capability.TEXT_REPLACEMENTS.installed()) {
+                on(pages, PatchFamily.NORMAL_PASTE).addPreference(toggle(context, Settings.TEXT_REPLACEMENTS, L10n.t("Text replacements"),
+                        L10n.t("A short text from your list turns into the longer one when you type a space, a new line or "
+                                + "punctuation after it in the message box or a caption. Backspace right after puts back what you typed.")));
+                on(pages, PatchFamily.NORMAL_PASTE).addPreference(textReplacementsRow(context));
             }
         }
         if (build.contains(PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS)) {
@@ -3389,6 +3397,23 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             if (SettingsLock.refuses()) return true;
             if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
                 own(LinkPreviewRulesEditor.open(activity, p));
+            }
+            return true;
+        });
+        return row;
+    }
+
+    private Preference textReplacementsRow(Context context) {
+        Row row = new Row(context);
+        row.setKey(TextReplacementsEditor.KEY);
+        row.setTitle(L10n.t("Replacement list"));
+        row.setPersistent(false);
+        row.setSummary(TextReplacementsEditor.summary());
+        row.setOnPreferenceClickListener(p -> {
+            Activity activity = getActivity();
+            if (SettingsLock.refuses()) return true;
+            if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
+                own(TextReplacementsEditor.open(activity, p));
             }
             return true;
         });

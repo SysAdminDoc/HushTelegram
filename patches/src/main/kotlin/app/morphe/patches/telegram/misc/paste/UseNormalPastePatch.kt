@@ -32,8 +32,9 @@ private const val HTML = "Landroid/content/ClipData\$Item;->getHtmlText()Ljava/l
 val useNormalPastePatch = bytecodePatch(
     name = "Use normal paste",
     description = "Pastes text exactly as you copied it, without Telegram adding formatting, tables or code styling. " +
-        "A second switch, Mention by ID, turns @ and a user ID typed in the message box into a real mention of " +
-        "people the app has already seen. Both start off. Turn them on in HushTelegram settings > Conversations.",
+        "Two more switches work as you type a message. Mention by ID turns @ and a user ID into a real mention of " +
+        "people the app has already seen. Text replacements turns short texts from your own list into longer ones. " +
+        "All start off. Turn them on in HushTelegram settings > Conversations.",
     default = true,
 ) {
     category("Writing")
@@ -41,6 +42,7 @@ val useNormalPastePatch = bytecodePatch(
     compatibleWith(*AppCompatibilities.telegram())
     execute {
         requireStatusMethod("mentionById")
+        requireStatusMethod("textReplacements")
         val sites = resolveNormalPaste()
         // Mentions come second: a build without them keeps the plain paste.
         val mentions = try {
@@ -49,11 +51,21 @@ val useNormalPastePatch = bytecodePatch(
             patchLog.warning("Use normal paste: ${unfit.message}. Mention by ID is left out.")
             null
         }
+        val box = try {
+            resolveMessageBox(sites.single { it.capability == "captionPlainPaste" }.method.definingClass)
+        } catch (unfit: PatchException) {
+            patchLog.warning("Use normal paste: ${unfit.message}. Text replacements is left out.")
+            null
+        }
         sites.forEach { it.insert(MutableMethod(ImmutableMethod.of(it.method))) }
         sites.forEach { it.insert(it.method) }
         mentions?.let {
             it.insert()
             enableCapability("mentionById")
+        }
+        box?.let {
+            it.insert(this)
+            enableCapability("textReplacements")
         }
         enableCapability("composePlainPaste")
         enableCapability("captionPlainPaste")

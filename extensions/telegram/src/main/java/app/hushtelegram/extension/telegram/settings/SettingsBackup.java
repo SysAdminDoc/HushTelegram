@@ -67,6 +67,7 @@ import app.hushtelegram.extension.telegram.misc.PickedFilters;
 import app.hushtelegram.extension.telegram.misc.ReactionChats;
 import app.hushtelegram.extension.telegram.misc.SaveDownloads;
 import app.hushtelegram.extension.telegram.misc.StorageFolder;
+import app.hushtelegram.extension.telegram.misc.TextReplacements;
 import app.hushtelegram.extension.telegram.misc.SystemFont;
 import app.hushtelegram.extension.telegram.misc.MessageFilters;
 import app.hushtelegram.extension.telegram.misc.OutsideTranslate;
@@ -148,6 +149,7 @@ public final class SettingsBackup {
             Settings.PINNED_RETURN,
             Settings.NORMAL_PASTE,
             Settings.MENTION_BY_ID,
+            Settings.TEXT_REPLACEMENTS,
             Settings.SHOW_LOCAL_IDS,
             Settings.PROFILE_DATA_CENTER,
             Settings.REGISTRATION_DATE,
@@ -446,7 +448,8 @@ public final class SettingsBackup {
      */
     static final List<StringSetting> TEXTS = Arrays.asList(Settings.TITLE_EMOJI, Settings.GALLERY_FOLDER,
             Settings.TRANSLATE_TARGET, Settings.FOLDER_ICON_PACK, Settings.STORAGE_FOLDER_NAME, Settings.SAVE_KINDS_LEFT_OUT,
-            Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.KEPT_REMOVED_CHATS,
+            Settings.RECORD_CALLS_WHICH, Settings.CHAT_LIST_TITLE_TEXT, Settings.LINK_PREVIEW_RULE_LIST, Settings.TEXT_REPLACEMENT_LIST,
+            Settings.KEPT_REMOVED_CHATS,
             Settings.CHAT_LIST_BANNER, Settings.VOICE_CHANGER, Settings.LOCAL_NAME_LIST, Settings.IGNORED_USERS,
             Settings.PICKED_FILTERS, Settings.IGNORED_IN_GROUPS, Settings.HIDDEN_VOICES, Settings.HIDDEN_PROFILE_PICTURES, Settings.STORAGE_KINDS_LEFT_OUT,
             Settings.REACTION_CHATS_LEFT_OUT,
@@ -1001,6 +1004,7 @@ public final class SettingsBackup {
         if (setting == Settings.CHAT_LIST_TITLE_TEXT) return TitleEmoji.titleAllowed(value);
         if (setting == Settings.DELETED_MARK || setting == Settings.EDITED_MARK) return KeptLook.allowed(value);
         if (setting == Settings.LINK_PREVIEW_RULE_LIST) return LinkPreviewRules.allowed(value);
+        if (setting == Settings.TEXT_REPLACEMENT_LIST) return TextReplacements.allowed(value);
         if (setting == Settings.KEPT_REMOVED_CHATS) return KeepRemoved.allowed(value);
         if (setting == Settings.CHAT_LIST_BANNER) return ChatListBanner.allowed(value);
         if (setting == Settings.VOICE_CHANGER) return VoiceChanger.PRESETS.contains(value);

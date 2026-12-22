@@ -75,6 +75,7 @@ import app.hushtelegram.extension.telegram.misc.VoiceChanger;
 import app.hushtelegram.extension.telegram.misc.VoiceText;
 import app.hushtelegram.extension.telegram.misc.SpeedLimit;
 import app.hushtelegram.extension.telegram.misc.StickerSize;
+import app.hushtelegram.extension.telegram.misc.TextReplacements;
 
 /**
  * Export settings and Import settings.
@@ -583,6 +584,10 @@ public class SettingsBackupPreference extends Preference {
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Link preview rules"),
                         L10n.quantity(before, "%1$d rule", "%1$d rules", before),
                         L10n.quantity(after, "%1$d rule", "%1$d rules", after)));
+            } else if (change.getKey() == Settings.TEXT_REPLACEMENT_LIST) {
+                // How many, not which: they can hold a name or an address.
+                lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Replacement list"), TextReplacements.saved().rules.size(),
+                        TextReplacements.parse((String) change.getValue()).rules.size()));
             } else if (change.getKey() == Settings.BOOKMARKS) {
                 // How many, not which: they're the person's own messages.
                 lines.add(L10n.f("%1$s: %2$s to %3$s", L10n.t("Bookmarks"),

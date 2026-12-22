@@ -3711,3 +3711,25 @@ Left out what isn't downloaded	İndirilmemiş olanlar atlandı
 That picture couldn't be opened.	Bu resim açılamadı.
 # context: on the answer sheet when the AI service refuses a question with pictures. %1$d is the HTTP status, like 400. A model here is an AI model
 The service answered with error %1$d. Its model may not read pictures.	Hizmet %1$d hatasıyla yanıt verdi. Modeli resimleri okuyamıyor olabilir.
+# context: Conversations page switch title, under Mention by ID, with its list below it. A short text the person picks (omw) turns into a longer one (On my way) as they type.
+Text replacements	Metin değiştirmeleri
+# context: the line under Text replacements
+A short text from your list turns into the longer one when you type a space, a new line or punctuation after it in the message box or a caption. Backspace right after puts back what you typed.	Listenizdeki kısa bir metin, mesaj kutusunda ya da bir açıklamada ardından boşluk, yeni satır veya noktalama yazdığınızda uzun hâline dönüşür. Hemen sonra geri silme tuşu yazdığınızı geri getirir.
+# context: The row under Text replacements that opens its list, and that editor's title
+Replacement list	Değiştirme listesi
+# context: Under Replacement list while it has nothing in it. omw -> On my way is an example: keep the arrow, the example text may be translated.
+Empty. Add one per line, like omw -> On my way.	Boş. Her satıra bir tane ekleyin, örneğin omw -> On my way.
+# context: Under Replacement list, %1$s is how many it has
+Replacements: %1$s	Değiştirme: %1$s
+# context: The hint in the empty Replacement list box
+One per line, like omw -> On my way	Her satıra bir tane, örneğin omw -> On my way
+# context: Above the Replacement list box. %1$s is a backslash and the letter n, typed as those two characters.
+Each line is a short text, an arrow and what it becomes. %1$s in the longer text starts a new line. A short text has no spaces and can't start with @, # or /. Lines that aren't like that are left out.	Her satır kısa bir metin, bir ok ve onun dönüşeceği metindir. Uzun metindeki %1$s yeni satır başlatır. Kısa metinde boşluk olmaz ve @, # ya da / ile başlayamaz. Diğer satırlar atlanır.
+# context: Toast when the typed Replacement list is too long to keep. Two short lines at most.
+The list is too long. Take some out.	Liste çok uzun. Birkaçını silin.
+# context: Toast when the Replacement list couldn't be written. Two short lines at most.
+Couldn't save the list. Try again.	Liste kaydedilemedi. Yeniden deneyin.
+# context: Toast after Save on Replacement list, %1$s is how many lines weren't a replacement
+Lines left out: %1$s.	Atlanan satırlar: %1$s.
+# context: names a part of the patch in a list of what this build has or is missing
+text replacements	metin değiştirmeleri

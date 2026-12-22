@@ -3711,3 +3711,25 @@ Left out what isn't downloaded	未下载的内容已略过
 That picture couldn't be opened.	无法打开那张图片.
 # context: on the answer sheet when the AI service refuses a question with pictures. %1$d is the HTTP status, like 400. A model here is an AI model
 The service answered with error %1$d. Its model may not read pictures.	服务返回了错误 %1$d。它的模型可能无法读取图片.
+# context: Conversations page switch title, under Mention by ID, with its list below it. A short text the person picks (omw) turns into a longer one (On my way) as they type.
+Text replacements	文本替换
+# context: the line under Text replacements
+A short text from your list turns into the longer one when you type a space, a new line or punctuation after it in the message box or a caption. Backspace right after puts back what you typed.	在消息框或说明文字中，在您列表里的短文本后输入空格、换行或标点时，它会变成对应的长文本。紧接着按退格键会恢复您输入的内容.
+# context: The row under Text replacements that opens its list, and that editor's title
+Replacement list	替换列表
+# context: Under Replacement list while it has nothing in it. omw -> On my way is an example: keep the arrow, the example text may be translated.
+Empty. Add one per line, like omw -> On my way.	空。每行添加一条，例如 omw -> On my way.
+# context: Under Replacement list, %1$s is how many it has
+Replacements: %1$s	替换：%1$s
+# context: The hint in the empty Replacement list box
+One per line, like omw -> On my way	每行一条，例如 omw -> On my way
+# context: Above the Replacement list box. %1$s is a backslash and the letter n, typed as those two characters.
+Each line is a short text, an arrow and what it becomes. %1$s in the longer text starts a new line. A short text has no spaces and can't start with @, # or /. Lines that aren't like that are left out.	每行是一个短文本、一个箭头和它要变成的内容。长文本中的 %1$s 表示换行。短文本不能有空格，也不能以 @、# 或 / 开头。其他行会被略过.
+# context: Toast when the typed Replacement list is too long to keep. Two short lines at most.
+The list is too long. Take some out.	列表太长。请删掉一些.
+# context: Toast when the Replacement list couldn't be written. Two short lines at most.
+Couldn't save the list. Try again.	无法保存列表。请重试.
+# context: Toast after Save on Replacement list, %1$s is how many lines weren't a replacement
+Lines left out: %1$s.	已略过 %1$s 行.
+# context: names a part of the patch in a list of what this build has or is missing
+text replacements	文本替换

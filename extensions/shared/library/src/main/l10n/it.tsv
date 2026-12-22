@@ -3710,3 +3710,25 @@ Left out what isn't downloaded	Senza ciò che non è scaricato
 That picture couldn't be opened.	Impossibile aprire quell'immagine.
 # context: on the answer sheet when the AI service refuses a question with pictures. %1$d is the HTTP status, like 400. A model here is an AI model
 The service answered with error %1$d. Its model may not read pictures.	Il servizio ha risposto con l'errore %1$d. Il suo modello forse non legge le immagini.
+# context: Conversations page switch title, under Mention by ID, with its list below it. A short text the person picks (omw) turns into a longer one (On my way) as they type.
+Text replacements	Sostituzioni di testo
+# context: the line under Text replacements
+A short text from your list turns into the longer one when you type a space, a new line or punctuation after it in the message box or a caption. Backspace right after puts back what you typed.	Un testo breve del tuo elenco diventa quello lungo quando dopo digiti uno spazio, una nuova riga o un segno di punteggiatura nella casella di messaggio o in una didascalia. Backspace subito dopo rimette quello che avevi scritto.
+# context: The row under Text replacements that opens its list, and that editor's title
+Replacement list	Elenco delle sostituzioni
+# context: Under Replacement list while it has nothing in it. omw -> On my way is an example: keep the arrow, the example text may be translated.
+Empty. Add one per line, like omw -> On my way.	Vuoto. Aggiungine una per riga, come omw -> On my way.
+# context: Under Replacement list, %1$s is how many it has
+Replacements: %1$s	Sostituzioni: %1$s
+# context: The hint in the empty Replacement list box
+One per line, like omw -> On my way	Una per riga, come omw -> On my way
+# context: Above the Replacement list box. %1$s is a backslash and the letter n, typed as those two characters.
+Each line is a short text, an arrow and what it becomes. %1$s in the longer text starts a new line. A short text has no spaces and can't start with @, # or /. Lines that aren't like that are left out.	Ogni riga è un testo breve, una freccia e ciò che diventa. %1$s nel testo lungo inizia una nuova riga. Un testo breve non ha spazi e non può iniziare con @, # o /. Le altre righe vengono ignorate.
+# context: Toast when the typed Replacement list is too long to keep. Two short lines at most.
+The list is too long. Take some out.	L'elenco è troppo lungo. Togline alcune.
+# context: Toast when the Replacement list couldn't be written. Two short lines at most.
+Couldn't save the list. Try again.	Elenco non salvato. Riprova.
+# context: Toast after Save on Replacement list, %1$s is how many lines weren't a replacement
+Lines left out: %1$s.	Righe ignorate: %1$s.
+# context: names a part of the patch in a list of what this build has or is missing
+text replacements	sostituzioni di testo

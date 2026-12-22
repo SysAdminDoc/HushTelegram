@@ -167,6 +167,17 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MENTION_BY_ID =
             new BooleanSetting("hushtelegram_mention_by_id", FALSE);
 
+    /**
+     * A short text from {@link #TEXT_REPLACEMENT_LIST}, typed in the message box or a caption, turns
+     * into the longer one once a space, a new line or punctuation follows it
+     * ({@link app.hushtelegram.extension.telegram.misc.TextReplacements}).
+     */
+    public static final BooleanSetting TEXT_REPLACEMENTS =
+            new BooleanSetting("hushtelegram_text_replacements", FALSE);
+
+    /** The list Text replacements follows, one {@code short -> longer} a line. Empty until someone adds to it. */
+    public static final StringSetting TEXT_REPLACEMENT_LIST = new StringSetting("hushtelegram_text_replacement_list", "");
+
     public static final BooleanSetting SHOW_LOCAL_IDS =
             new BooleanSetting("hushtelegram_show_local_ids", FALSE);
 
