@@ -315,6 +315,7 @@ public class SettingsNavigationTest {
         assertEquals(position(HushTelegramPreferenceFragment.SHOW_HIDDEN) + 1, position(Settings.HIDE_PICKED.key));
         assertEquals(position(Settings.HIDE_PICKED.key) + 1, position(HushTelegramPreferenceFragment.PICKED_FILTERS_ROW));
         assertEquals(position(Settings.MESSAGE_MENU_ADD_FILTER.key) + 1, position(Settings.ALSO_DELETE_CHECKED.key));
+        assertEquals(position(Settings.MESSAGE_MENU_RELOAD.key) + 1, position(Settings.MESSAGE_MENU_BOOKMARKS.key));
         assertEquals(position(Settings.HIDE_BLOCKED_IN_GROUPS.key) + 1, position(Settings.IGNORE_LIST.key));
         assertEquals(position(Settings.IGNORE_LIST.key) + 1, position(HushTelegramPreferenceFragment.IGNORED_USERS_ROW));
         assertEquals(position(Settings.HIDE_BY_KEYWORD.key) + 1, position(FilterEditor.GROUPS));

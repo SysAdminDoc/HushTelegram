@@ -1331,6 +1331,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("When you delete messages in a chat with a person, Telegram's Also delete for box starts checked, "
                                 + "so they're deleted for both of you. Uncheck it to delete them just for you.")));
             }
+            if (PatchFamily.Capability.RELOAD_MESSAGE.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_RELOAD,
+                        L10n.t("Add Reload this message to the message menu"),
+                        L10n.t("Asks Telegram for a message again, so an edit, view count or reactions the app missed show up. "
+                                + "It marks nothing read. If the message was deleted, you're told and it stays as it is. Not in secret chats.")));
+            }
             if (PatchFamily.Capability.BOOKMARKS.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_BOOKMARKS,
                         L10n.t("Add Bookmark to the message menu"),

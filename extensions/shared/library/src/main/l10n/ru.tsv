@@ -3116,6 +3116,8 @@ Add View JSON to message and profile menus	Добавить «Показать J
 A message's menu gets View JSON, and so does the menu on a person's, bot's, group's or channel's profile when Show user and chat IDs is in. It shows the Telegram data this phone holds for it, IDs, flags, entities, media and rights included, with a search box, Copy and Share as a .json file.	В меню сообщения появляется «Показать JSON», а с патчем «Показывать ID пользователей и чатов» и в меню профиля человека, бота, группы или канала. Пункт показывает данные Telegram, которые этот телефон хранит для них, включая ID, флаги, сущности, медиа и права, с полем поиска, кнопками «Копировать» и «Поделиться» файлом .json.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names View JSON in the message and profile menus.
 showing a message's or profile's JSON	показ JSON сообщения или профиля
+# context: what a build can lose of the switch below, named in the diagnostic report.
+reloading a message	перезагрузка сообщения
 # context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a group; Telegram key EditAdminChangeGroupInfo, applied value from translations.telegram.org (English where the language has none)
 Change Group Info	Изменение профиля группы
 # context: In the Administrators list (#143), one admin right turned on for the admin tapped, as Telegram's Edit Admin screen labels it in a channel; Telegram key EditAdminChangeChannelInfo, applied value from translations.telegram.org (English where the language has none)
@@ -3504,6 +3506,16 @@ Typing this on Telegram's lock screen opens only the accounts you picked. Pick o
 decoy accounts	аккаунты для вида
 # context: Message menu item in groups and channels, and the title of the box it opens. The box holds the message's first line, and what the person keeps becomes a keyword filter for Hide messages by keyword
 Filter these words	Фильтровать эти слова
+# context: A row in the menu you get by tapping or holding a message. It asks the server for that message again.
+Reload this message	Перезагрузить это сообщение
+# context: Title of the switch that adds that row.
+Add Reload this message to the message menu	Добавить «Перезагрузить это сообщение» в меню сообщения
+# context: that switch's summary.
+Asks Telegram for a message again, so an edit, view count or reactions the app missed show up. It marks nothing read. If the message was deleted, you're told and it stays as it is. Not in secret chats.	Запрашивает сообщение у Telegram ещё раз, чтобы появились правка, просмотры или реакции, которые приложение пропустило. Ничего не отмечается прочитанным. Если сообщение удалено, вы об этом узнаете, а оно останется как есть. Не работает в секретных чатах.
+# context: Toast after the row worked. Keep it short.
+Message reloaded	Сообщение перезагружено
+# context: Toast when the server no longer has the message. The copy on the phone is left as it is. Keep it short.
+This message isn't on the server anymore	Этого сообщения больше нет на сервере
 # context: Title of the switch that adds Filter these words to a message's menu. Use the same words as the item itself
 Add Filter these words to the message menu	Добавить «Фильтровать эти слова» в меню сообщения
 # context: Description of that switch. Hide messages by keyword is another switch on the same page: use its translated name

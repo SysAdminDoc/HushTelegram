@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * The long-press menu items that forward with a choice (Fast forward, Forward to Saved Messages,
  * Forward as plain text), and the ones beside them (Save video cover, Save album art, Clear from
- * cache, Hide for me, Delete for them, Bookmark, Edit a copy, View JSON, Ask assistant, Hide this sticker and the two beside it), each behind its own switch under Add Repeat to the message menu. {@link MessageMenu} hands them
+ * cache, Hide for me, Delete for them, Bookmark, Edit a copy, View JSON, Reload this message, Ask assistant, Hide this sticker and the two beside it), each behind its own switch under Add Repeat to the message menu. {@link MessageMenu} hands them
  * the menu's lists as it finishes and the chosen number as it comes back.
  *
  * <p>The first two go through Telegram's own forward with its two flags: the sender's name hidden
@@ -58,13 +58,15 @@ public final class MessageMenuTools {
     static final int READ_AS_TEXT = 0x48544d1a;
     /** Filter these words, a keyword filter made from the message's text ({@link FilterFromMessage}). */
     static final int FILTER_WORDS = 0x48544d1b;
+    /** Reload this message, the message asked for again from the server ({@link MessageReload}). */
+    static final int RELOAD = 0x48544d1c;
 
     /** Whether the number is one of this class's. */
     static boolean owns(int option) {
         return option == FAST_FORWARD || option == FORWARD_SAVED || option == SAVE_COVER || option == SAVE_ART || option == CLEAR_CACHE || option == HIDE
                 || option == PLAIN || option == UNSEND || option == READ || option == BOOKMARK || option == EDIT_COPY || option == VIEW_JSON
                 || option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE || option == OPENED || option == ASSISTANT || option == READ_AS_TEXT
-                || option == FILTER_WORDS;
+                || option == FILTER_WORDS || option == RELOAD;
     }
 
     static BooleanSetting setting(int option) {
@@ -81,6 +83,7 @@ public final class MessageMenuTools {
                 : option == ASSISTANT ? Settings.MESSAGE_MENU_ASSISTANT
                 : option == READ_AS_TEXT ? Settings.MESSAGE_MENU_READ_AS_TEXT
                 : option == FILTER_WORDS ? Settings.MESSAGE_MENU_ADD_FILTER
+                : option == RELOAD ? Settings.MESSAGE_MENU_RELOAD
                 : option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE ? Settings.HIDE_PICKED
                 : option == OPENED ? Settings.KEEP_TIMED_MEDIA
                 : option == READ ? Settings.GHOST_READS : Settings.MESSAGE_MENU_FORWARD_SAVED;
@@ -94,7 +97,7 @@ public final class MessageMenuTools {
                 || MessageMenu.on(Settings.MESSAGE_MENU_PLAIN_FORWARD) || MessageMenu.on(Settings.MESSAGE_MENU_DELETE_FOR_THEM)
                 || MessageMenu.on(Settings.MESSAGE_MENU_BOOKMARKS) || MessageMenu.on(Settings.MESSAGE_MENU_EDIT_COPY) || MessageMenu.on(Settings.VIEW_JSON)
                 || MessageMenu.on(Settings.MESSAGE_MENU_ASSISTANT) || MessageMenu.on(Settings.MESSAGE_MENU_READ_AS_TEXT) || MessageMenu.on(Settings.HIDE_PICKED)
-                || MessageMenu.on(Settings.MESSAGE_MENU_ADD_FILTER) || ReadReceipt.on() || KeepTimedMedia.on();
+                || MessageMenu.on(Settings.MESSAGE_MENU_ADD_FILTER) || MessageMenu.on(Settings.MESSAGE_MENU_RELOAD) || ReadReceipt.on() || KeepTimedMedia.on();
     }
 
     /** One way to forward: a label, and the two flags Telegram's forward takes. */
@@ -143,6 +146,7 @@ public final class MessageMenuTools {
         if (ReadReceipt.offered(message)) chosen.add(READ);
         if (OpenedMark.offered(message)) chosen.add(OPENED);
         if (Assistant.offered(chat, message)) chosen.add(ASSISTANT);
+        if (MessageReload.offered(message)) chosen.add(RELOAD);
         if (ViewJson.offered(message)) chosen.add(VIEW_JSON);
         int at = options.indexOf(MessageMenu.DETAILS);
         for (int option : chosen) {
@@ -155,6 +159,7 @@ public final class MessageMenuTools {
                     : option == READ_AS_TEXT ? VoiceText.icon()
                     : option == VIEW_JSON ? MessageMenu.detailsIcon()
                     : option == ASSISTANT ? Assistant.icon()
+                    : option == RELOAD ? MessageReload.icon()
                     : option == READ || option == OPENED ? openedIcon() : MessageMenu.quickIcon());
             items.add(position, option == BOOKMARK ? Bookmarks.label(message) : option == READ_AS_TEXT ? VoiceText.label(message) : option == HIDE_MEDIA ? PickedFilters.mediaLabel(picked) : label(option));
             options.add(position, option);
@@ -179,6 +184,7 @@ public final class MessageMenuTools {
                 : option == VIEW_JSON ? L10n.t("View JSON")
                 : option == ASSISTANT ? L10n.t("Ask assistant")
                 : option == FILTER_WORDS ? L10n.t("Filter these words")
+                : option == RELOAD ? L10n.t("Reload this message")
                 : option == HIDE_PACK ? L10n.t("Hide this sticker pack")
                 : option == HIDE_SOURCE ? L10n.t("Hide forwards from this source")
                 : option == OPENED ? L10n.t("Mark as opened")
@@ -290,6 +296,10 @@ public final class MessageMenuTools {
         }
         if (option == VIEW_JSON) {
             ViewJson.showMessage(context, message);
+            return;
+        }
+        if (option == RELOAD) {
+            MessageReload.reload(context, chat, message);
             return;
         }
         if (option == ASSISTANT) {

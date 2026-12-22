@@ -165,6 +165,7 @@ public final class SettingsStatus {
     public static boolean readAsText() { return false; }
     public static boolean linkPreviewPhoto() { return false; }
     public static boolean viewJson() { return false; }
+    public static boolean reloadMessage() { return false; }
     public static boolean assistant() { return false; }
     public static boolean viewThread() { return false; }
     public static boolean chatButtons() { return false; }

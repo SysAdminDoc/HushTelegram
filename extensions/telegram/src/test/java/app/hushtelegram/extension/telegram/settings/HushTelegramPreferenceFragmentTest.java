@@ -2408,6 +2408,27 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Reload this message has its own switch, off at first, on builds that wrote its stubs. */
+    @Test
+    public void theReloadThisMessageRowIsOffAndOnlyOnBuildsThatCanAskAgain() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.RELOAD_MESSAGE);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.MESSAGE_MENU_RELOAD.key);
+            assertNotNull(row);
+            assertEquals("Add Reload this message to the message menu", String.valueOf(row.getTitle()));
+            assertEquals("Asks Telegram for a message again, so an edit, view count or reactions the app missed show up. "
+                    + "It marks nothing read. If the message was deleted, you're told and it stays as it is. Not in secret chats.",
+                    String.valueOf(row.getSummary()));
+            assertFalse(row.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(Settings.MESSAGE_MENU_RELOAD.key));
+        }
+    }
+
     /** View JSON in the message and profile menus has its own switch, off at first, on builds that wrote its stubs (#144). */
     @Test
     public void theViewJsonRowIsOffAndOnlyOnBuildsThatCanReadTheObjects() throws Exception {

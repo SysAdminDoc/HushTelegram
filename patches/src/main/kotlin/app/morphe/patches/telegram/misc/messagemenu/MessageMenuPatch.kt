@@ -110,8 +110,8 @@ private const val FILE_LOADER = "Lorg/telegram/messenger/FileLoader;"
 internal const val APPLICATION_ID = "Lorg/telegram/messenger/ApplicationLoader;->getApplicationId()Ljava/lang/String;"
 private const val NAME = "Add Repeat to the message menu"
 
-/** The extension's option numbers, from Repeat, Message details, Copy photo and Quick forward to More and Filter these words, which Telegram's own may never use. */
-internal val MENU_OPTIONS = listOf(0x48544d01, 0x48544d02, 0x48544d03, 0x48544d04, 0x48544d05, 0x48544d06, 0x48544d07, 0x48544d08, 0x48544d09, 0x48544d0a, 0x48544d0b, 0x48544d0c, 0x48544d0d, 0x48544d0e, 0x48544d0f, 0x48544d18, 0x48544d19, 0x48544d1a, 0x48544d1b)
+/** The extension's option numbers, from Repeat, Message details, Copy photo and Quick forward to More, Filter these words and Reload this message, which Telegram's own may never use. */
+internal val MENU_OPTIONS = listOf(0x48544d01, 0x48544d02, 0x48544d03, 0x48544d04, 0x48544d05, 0x48544d06, 0x48544d07, 0x48544d08, 0x48544d09, 0x48544d0a, 0x48544d0b, 0x48544d0c, 0x48544d0d, 0x48544d0e, 0x48544d0f, 0x48544d18, 0x48544d19, 0x48544d1a, 0x48544d1b, 0x48544d1c)
 private val MOVES = setOf(Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_WIDE, Opcode.MOVE_WIDE_FROM16)
 
 @Suppress("unused")
@@ -242,6 +242,13 @@ val messageMenuPatch = bytecodePatch(
             enableCapability("viewJson")
         } else {
             patchLog.warning("Add Repeat to the message menu: ${viewJson.missing}. The patch goes on without View JSON.")
+        }
+        val reload = resolveReloadMessage()
+        if (reload.missing == null) {
+            reload.apply(this)
+            enableCapability("reloadMessage")
+        } else {
+            patchLog.warning("Add Repeat to the message menu: ${reload.missing}. The patch goes on without Reload this message.")
         }
         val assistant = resolveAssistant(site.chat)
         if (assistant.missing == null) {

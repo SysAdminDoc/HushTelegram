@@ -68,6 +68,7 @@ class MessageMenuFixtureTest {
     internal fun hosts(build: File): List<ClassDef> = baseHosts(build).let { it + selectBetweenHosts(build, it) }.let { it + hideForMeHosts(build, it) }
         .let { it + sharedMediaSelectAllHosts(build, it) }.let { it + alsoDeleteHosts(build, it) }.let { it + photoEditHosts(build, it) }
         .let { it + linkPreviewHosts(build, it) }.let { it + chatButtonsHosts(build, it) }.let { it + messageMenuGroupHosts(build, it) }.let { it + assistantHosts(build, it) }
+        .let { it + reloadMessageHosts(build, it) }
 
     private fun baseHosts(build: File): List<ClassDef> {
         val found = FixtureDex.classesWhere(build, { true }) { m ->

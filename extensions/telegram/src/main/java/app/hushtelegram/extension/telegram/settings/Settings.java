@@ -1626,6 +1626,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MESSAGE_MENU_ADD_FILTER =
             new BooleanSetting("hushtelegram_message_menu_add_filter", FALSE);
 
+    /** Reload this message in the message menu: the message asked for again from the server, for an edit, views or reactions the app missed ({@link app.hushtelegram.extension.telegram.misc.MessageReload}). */
+    public static final BooleanSetting MESSAGE_MENU_RELOAD =
+            new BooleanSetting("hushtelegram_message_menu_reload", FALSE);
+
     /** What Hide this sticker and the items beside it picked, one "kind, ID, label" line each, newest last. */
     public static final StringSetting PICKED_FILTERS =
             new StringSetting("hushtelegram_picked_filters", "");
