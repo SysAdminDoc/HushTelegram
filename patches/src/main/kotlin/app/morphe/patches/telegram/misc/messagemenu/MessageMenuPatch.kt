@@ -118,8 +118,8 @@ private val MOVES = setOf(Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_OBJECT, O
 val messageMenuPatch = bytecodePatch(
     name = NAME,
     description = "Adds Repeat, Copy photo, Message details and Quick forward to a message's press-and-hold menu, for " +
-        "resending, copying and forwarding faster. All four start off. Turn them on in HushTelegram settings " +
-        "> Conversations.",
+        "resending, copying and forwarding faster. Ask assistant runs your own prompts on a message with an AI " +
+        "service you set up. All five start off. Turn them on in HushTelegram settings > Conversations.",
     default = true,
 ) {
     category("Conversations")

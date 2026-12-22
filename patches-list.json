@@ -86,7 +86,7 @@
     },
     {
       "name": "Add Repeat to the message menu",
-      "description": "Adds Repeat, Copy photo, Message details and Quick forward to a message's press-and-hold menu, for resending, copying and forwarding faster. All four start off. Turn them on in HushTelegram settings > Conversations.",
+      "description": "Adds Repeat, Copy photo, Message details and Quick forward to a message's press-and-hold menu, for resending, copying and forwarding faster. Ask assistant runs your own prompts on a message with an AI service you set up. All five start off. Turn them on in HushTelegram settings > Conversations.",
       "category": "Conversations",
       "use": true,
       "dependencies": [
@@ -844,7 +844,7 @@
     },
     {
       "name": "Disable analytics",
-      "description": "Stops Telegram from reporting how you use the app, like how long you read channel posts and what you tap on Premium screens, and keeps the camera from reporting your phone's maker and model. Messages, calls and notifications work as before. On by default. Turn it off in HushTelegram settings > Privacy, where Receive only mode, Power off accounts, Instant lock, Don't notify contacts, Duress passcode and Clean photos sent as files also live, all off by default. Telegram can see most of these, and those have a red ! in settings.",
+      "description": "Stops Telegram from reporting how you use the app, like how long you read channel posts and what you tap on Premium screens, and keeps the camera from reporting your phone's maker and model. Messages, calls and notifications work as before. On by default. Turn it off in HushTelegram settings > Privacy, where Receive only mode, Power off accounts, Instant lock, Don't notify contacts, Duress passcode with its Decoy accounts, and Clean photos sent as files also live, all off by default. Telegram can see most of these, and those have a red ! in settings.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
