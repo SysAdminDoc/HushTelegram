@@ -179,7 +179,8 @@ public enum PatchFamily {
     PROXY_MENU(FamilyNames.PROXY_MENU, "proxyMenu", null, Settings.PROXY_MENU, Settings.DND_MENU),
     FREE_PROXIES(FamilyNames.FREE_PROXIES, "freeProxies", null, Settings.FREE_PROXIES, Settings.SIGN_IN_PROXY,
             Settings.V2RAY_PROXIES, Settings.VPN_PROXY_OFF, Settings.PROXY_CHECK_ALL),
-    MY_MESSAGES(FamilyNames.MY_MESSAGES, "myMessages", null, Settings.MY_MESSAGES, Settings.ADMIN_TOOLS, Settings.BOT_TOPICS),
+    MY_MESSAGES(FamilyNames.MY_MESSAGES, "myMessages", null, Settings.MY_MESSAGES, Settings.ADMIN_TOOLS, Settings.BOT_TOPICS,
+            Settings.FIRST_MESSAGE),
     TEXT_DIRECTION(FamilyNames.TEXT_DIRECTION, "textDirection", null, Settings.TEXT_DIRECTION),
     LYRICS(FamilyNames.LYRICS, "lyrics", null, Settings.LYRICS, Settings.SONG_DATES),
     CHAT_PREVIEW_BUTTONS(FamilyNames.CHAT_PREVIEW_BUTTONS, "chatPreviewButtons", null, Settings.CHAT_PREVIEW_BUTTONS);
@@ -501,6 +502,7 @@ public enum PatchFamily {
         ADMIN_CHATS(HIDE_FOLDER_COUNTERS, "adminChats", "the Administrators filter", true),
         ADMIN_TOOLS(MY_MESSAGES, "adminTools", "admin tools in a chat's menu", true),
         BOT_TOPICS(MY_MESSAGES, "botTopics", "the topic list for bots", true),
+        FIRST_MESSAGE(MY_MESSAGES, "firstMessage", "jumping to the first message", true),
         ADMIN_FOLDER(CHAT_TYPE_FOLDERS, "adminFolder", "the Admin folder", true),
         FIT_TABS(HIDE_FOLDER_COUNTERS, "fitTabs", "the fitted folder tabs", true),
         TAB_ICONS(HIDE_FOLDER_COUNTERS, "tabIcons", "the folder tab icons", true),

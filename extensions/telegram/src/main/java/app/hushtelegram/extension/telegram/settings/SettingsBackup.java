@@ -401,6 +401,7 @@ public final class SettingsBackup {
             Settings.MY_MESSAGES,
             Settings.ADMIN_TOOLS,
             Settings.BOT_TOPICS,
+            Settings.FIRST_MESSAGE,
             Settings.TEXT_DIRECTION));
 
     /**

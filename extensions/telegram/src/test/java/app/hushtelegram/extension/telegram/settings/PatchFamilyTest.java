@@ -805,14 +805,17 @@ public class PatchFamilyTest {
         PatchFamily family = PatchFamily.MY_MESSAGES;
         assertEquals("My messages", family.patchName);
         assertEquals("myMessages", family.statusMethod);
-        assertEquals(Arrays.asList(Settings.MY_MESSAGES, Settings.ADMIN_TOOLS, Settings.BOT_TOPICS), family.switches);
+        assertEquals(Arrays.asList(Settings.MY_MESSAGES, Settings.ADMIN_TOOLS, Settings.BOT_TOPICS, Settings.FIRST_MESSAGE), family.switches);
         assertFalse(Settings.MY_MESSAGES.defaultValue);
         assertFalse(Settings.MY_MESSAGES.rebootApp);
         assertFalse(Settings.ADMIN_TOOLS.defaultValue);
         assertFalse(Settings.ADMIN_TOOLS.rebootApp);
         assertFalse(Settings.BOT_TOPICS.defaultValue);
         assertFalse(Settings.BOT_TOPICS.rebootApp);
-        assertEquals(EnumSet.of(PatchFamily.Capability.ADMIN_TOOLS, PatchFamily.Capability.BOT_TOPICS), family.expectedCapabilities());
+        assertFalse(Settings.FIRST_MESSAGE.defaultValue);
+        assertFalse(Settings.FIRST_MESSAGE.rebootApp);
+        assertEquals(EnumSet.of(PatchFamily.Capability.ADMIN_TOOLS, PatchFamily.Capability.BOT_TOPICS, PatchFamily.Capability.FIRST_MESSAGE),
+                family.expectedCapabilities());
         assertEquals(PatchFamily.Page.CONVERSATIONS, PatchFamily.Page.of(family));
         assertOnItsPage(family);
     }

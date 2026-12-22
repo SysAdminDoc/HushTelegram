@@ -55,15 +55,16 @@ class MyMessagesFixtureTest {
     private fun Instruction.buildRef() = (this as? ReferenceInstruction)?.reference?.toString()
 
     /** Outside translate's slice of the chat screen, plus the user and chat classes the stubs read, and the screens Admin tools and a bot's topics use. */
-    private fun hosts(build: File): List<ClassDef> =
+    internal fun hosts(build: File): List<ClassDef> =
         (OutsideTranslateFixtureTest().hosts(build) + FixtureDex.classes(build, setOf(user, chat)).values.map(ImmutableClassDef::of) +
             adminHosts(build)).distinctBy { it.type }
 
     /**
      * The member lists, every screen they open with their base classes, the chat details Admin tools
-     * reads, and what the list of a bot's topics is found by: the topic list, its menu, the way
-     * Telegram opens a topic and the chat list. A whole-APK search, so once per build. Every test that
-     * runs My messages needs these, or the patch goes on without the two and logs it.
+     * reads, what the list of a bot's topics is found by: the topic list, its menu, the way Telegram
+     * opens a topic and the chat list, and what Jump to first message asks and shows. A whole-APK
+     * search, so once per build. Every test that runs My messages needs these, or the patch goes on
+     * without the three and logs it.
      */
     internal fun adminHosts(build: File): List<ClassDef> = adminCache.getOrPut(build.path) {
         FixtureDex.namedBy(build) {
@@ -74,7 +75,7 @@ class MyMessagesFixtureTest {
             val opened = lists.flatMap { it.methods }.flatMap { m -> m.controlBody().mapNotNull { it.call() } }
                 .filter { it.name == "<init>" && it.definingClass.inTelegramPackage("Lorg/telegram/ui/") }.map { it.definingClass }.toSet()
             val topics = topicHosts(build)
-            val loaded = (lists + topics + FixtureDex.classes(build, opened + ADMIN_FIXED + TOPIC_FIXED + topics.titleBars()).values).distinctBy { it.type }.toMutableList()
+            val loaded = (lists + topics + FixtureDex.classes(build, opened + ADMIN_FIXED + TOPIC_FIXED + FIRST_MESSAGE_TYPES + topics.titleBars() + jumpSpinner(build)).values).distinctBy { it.type }.toMutableList()
             var next = loaded.mapNotNull { it.superclass }.filter { it.inTelegramPackage("Lorg/telegram/") }.toSet() - loaded.map { it.type }.toSet()
             while (next.isNotEmpty()) {
                 val more = FixtureDex.classes(build, next).values
@@ -84,6 +85,11 @@ class MyMessagesFixtureTest {
             loaded.map(ImmutableClassDef::of)
         }
     }
+
+    /** The spinner the chat's jump to a date makes, which Jump to first message shows as well. */
+    private fun jumpSpinner(build: File): Set<String> =
+        FixtureDex.methodsWhere(build, { true }) { it.jumpsToDate(it.definingClass) }
+            .flatMap { m -> m.controlBody().filter { it.opcode == Opcode.NEW_INSTANCE }.mapNotNull { it.controlRef() } }.toSet()
 
     private fun topicHosts(build: File): List<ClassDef> {
         val found = FixtureDex.classesWhere(build, { true }) { m ->

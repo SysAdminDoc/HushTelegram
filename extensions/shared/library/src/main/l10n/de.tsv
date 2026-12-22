@@ -3237,6 +3237,16 @@ Open bot topics as a list	Bot-Themen als Liste öffnen
 A bot with topics opens on the full list of them, with unread counts, times and previews. View as messages in the list's menu keeps that bot as a chat, and View as topics in the chat's menu brings the list back.	Ein Bot mit Themen öffnet sich mit der vollständigen Liste, mit Ungelesen-Zählern, Uhrzeiten und Vorschau. „Als Nachrichten anzeigen“ im Menü der Liste lässt diesen Bot als Chat, und „Als Themen anzeigen“ im Chat-Menü bringt die Liste zurück.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of My messages that opens a bot with topics on the list of them
 the topic list for bots	die Themenliste für Bots
+# context: Title of a switch under My messages. It adds the menu item Jump to first message to a chat's menu at the top.
+Jump to the first message	Zur ersten Nachricht springen
+# context: Summary of that switch. "Jump to first message" is the menu item, translated in its own row below. Topic is a group's topic. Oldest you can see: a group can hide its history from new members.
+A chat's menu at the top gets Jump to first message. It goes to the oldest message you can see there, in private chats, groups, channels and topics. Secret chats don't get it.	Das Menü oben in einem Chat bekommt „Zur ersten Nachricht“. Damit springst du zur ältesten Nachricht, die du dort sehen kannst, in privaten Chats, Gruppen, Kanälen und Themen. Geheime Chats bekommen es nicht.
+# context: Item in a chat's menu at the top.
+Jump to first message	Zur ersten Nachricht
+# context: Toast. Keep it short.
+Couldn't go to the first message.	Erste Nachricht ließ sich nicht öffnen.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of My messages that jumps to a chat's first message
+jumping to the first message	das Springen zur ersten Nachricht
 # context: Item in the menu at the top of a chat with a bot that has topics; it opens the list of them. Telegram key TopicViewAsTopics, applied value from translations.telegram.org
 View as topics	Als Themen anzeigen
 # context: Toast when View as topics is tapped for a bot that hasn't got any

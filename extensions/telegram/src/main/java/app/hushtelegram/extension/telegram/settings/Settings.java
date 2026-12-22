@@ -1090,6 +1090,13 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting BOT_TOPICS =
             new BooleanSetting("hushtelegram_bot_topics", FALSE);
 
+    /**
+     * A chat's menu at the top gets Jump to first message, which goes to the oldest message there the
+     * server hands out ({@link app.hushtelegram.extension.telegram.misc.FirstMessage}). Off by default.
+     */
+    public static final BooleanSetting FIRST_MESSAGE =
+            new BooleanSetting("hushtelegram_first_message", FALSE);
+
     /** The bots that open as a chat, by user ID, comma separated, the last pick at the end. It stays on this phone. */
     public static final StringSetting BOT_TOPICS_AS_CHAT =
             new StringSetting("hushtelegram_bot_topics_as_chat", "");

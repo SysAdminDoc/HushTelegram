@@ -110,6 +110,15 @@ val myMessagesPatch = bytecodePatch(
         } catch (unfit: PatchException) {
             patchLog.warning("My messages: ${unfit.message}. The patch goes on without the list of a bot's topics.")
         }
+        // And Jump to first message, which only calls what the chat already has.
+        try {
+            val first = resolveFirstMessage(site)
+            writeFirstMessageStubs(site, first, install = false)
+            writeFirstMessageStubs(site, first)
+            enableCapability("firstMessage")
+        } catch (unfit: PatchException) {
+            patchLog.warning("My messages: ${unfit.message}. The patch goes on without Jump to first message.")
+        }
     }
 }
 

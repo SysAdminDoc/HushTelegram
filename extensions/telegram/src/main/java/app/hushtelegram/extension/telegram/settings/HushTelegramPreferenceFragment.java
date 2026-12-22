@@ -1182,6 +1182,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "messages in the list's menu keeps that bot as a chat, and View as topics in the chat's menu "
                                 + "brings the list back.")));
             }
+            if (PatchFamily.Capability.FIRST_MESSAGE.installed()) {
+                on(pages, PatchFamily.MY_MESSAGES).addPreference(toggle(context, Settings.FIRST_MESSAGE, L10n.t("Jump to the first message"),
+                        L10n.t("A chat's menu at the top gets Jump to first message. It goes to the oldest message you can see "
+                                + "there, in private chats, groups, channels and topics. Secret chats don't get it.")));
+            }
         }
         if (build.contains(PatchFamily.TEXT_DIRECTION)) {
             on(pages, PatchFamily.TEXT_DIRECTION).addPreference(toggle(context, Settings.TEXT_DIRECTION, L10n.t("Text direction"),

@@ -3587,6 +3587,32 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Jump to the first message gets its own switch, off until turned on, under My messages, only in a build where its stubs went in. */
+    @Test
+    public void jumpingToTheFirstMessageHasItsOwnSwitchWhenItsStubsAreIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MY_MESSAGES);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.ADMIN_TOOLS, PatchFamily.Capability.BOT_TOPICS);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull("a build without the jump has no switch", pageOf(controller).findPreference(Settings.FIRST_MESSAGE.key));
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.FIRST_MESSAGE);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.FIRST_MESSAGE.key);
+                assertEquals("Jump to the first message", String.valueOf(toggle.getTitle()));
+                assertEquals("A chat's menu at the top gets Jump to first message. It goes to the oldest message you can see there, "
+                        + "in private chats, groups, channels and topics. Secret chats don't get it.", String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                Preference mine = page.findPreference(Settings.MY_MESSAGES.key);
+                assertSame(mine.getParent(), toggle.getParent());
+                assertEquals(mine.getOrder() + 1, toggle.getOrder());
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
     /** Hiding a person's picture gets its own switch, off until turned on, right under Rename on this phone, only in a build where its hooks went in. */
     @Test
     public void hidingAProfilePictureHasItsOwnSwitchWhenItsHooksAreIn() throws Exception {

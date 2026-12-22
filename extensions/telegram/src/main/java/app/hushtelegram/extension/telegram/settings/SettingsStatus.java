@@ -355,6 +355,7 @@ public final class SettingsStatus {
     public static boolean myMessages() { return false; }
     public static boolean adminTools() { return false; }
     public static boolean botTopics() { return false; }
+    public static boolean firstMessage() { return false; }
     public static boolean textDirection() { return false; }
     public static boolean lyrics() { return false; }
     public static boolean songDates() { return false; }
