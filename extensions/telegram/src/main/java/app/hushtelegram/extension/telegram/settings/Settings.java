@@ -1217,6 +1217,17 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting DATA_SAVER_DOWNLOADS =
             new BooleanSetting("hushtelegram_data_saver_downloads", FALSE);
 
+    /**
+     * For a slow or costly connection: pictures and downloads wait for a tap, and only the essential
+     * chats update in the background and notify ({@link app.hushtelegram.extension.telegram.misc.UltraLite}, #138).
+     */
+    public static final BooleanSetting ULTRA_LITE =
+            new BooleanSetting("hushtelegram_ultra_lite", FALSE);
+
+    /** A leaf on the chat list's top bar turns {@link #ULTRA_LITE} on and off. */
+    public static final BooleanSetting ULTRA_LITE_BUTTON =
+            new BooleanSetting("hushtelegram_ultra_lite_button", FALSE);
+
     /** Downloads run one at a time in the order asked, and the side menu lists them. */
     public static final BooleanSetting DOWNLOAD_MANAGER =
             new BooleanSetting("hushtelegram_download_manager", FALSE);

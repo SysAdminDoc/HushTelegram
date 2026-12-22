@@ -1153,6 +1153,16 @@ Couldn't open app info. Open Android settings.	无法打开应用信息。请打
 Couldn't try it now. Try again in a moment.	现在无法测试。请稍后再试.
 # context: Second switch under Faster downloads on the Playback page. Data Saver is Android's own setting (use Android's name for it); metered means a network Android counts as paid per use, like mobile data
 Hold automatic downloads on Data Saver	开启流量节省程序时暂停自动下载
+Ultra lite mode	超轻量模式
+For a slow or costly connection. Profile photos, pictures, stickers and custom emoji stay as placeholders, and videos, files, voice messages and stories load only when you open them. Channels and big groups outside your essential chats update when you open them, and only essential chats notify you. Turn it off and everything is back the way you had it.	适合网速慢或流量贵的时候。头像、图片、贴纸和自定义表情只显示占位图，视频、文件、语音消息和动态在您打开时才加载。重要聊天以外的频道和大型群组在您打开时才更新，也只有重要聊天会通知您。关闭后，一切恢复原样.
+Essential chats	重要聊天
+With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new messages from private chats and small groups to a connected phone, and the phone can't turn that down.	超轻量模式开启时，这些聊天仍会在后台更新并通知您。通话和登录验证码始终会送达。其他聊天中错过的内容显示为未读，不会补发通知。对于已连接的手机，Telegram 还会发送私聊和小型群组的新消息，手机无法拒收.
+Ultra lite mode button	超轻量模式按钮
+A leaf at the top of the chat list turns Ultra lite mode on and off with a tap. It's filled while the mode is on.	点按聊天列表顶部的叶子图标即可开启或关闭超轻量模式。模式开启时图标为实心.
+Ultra lite mode on	超轻量模式已开启
+Ultra lite mode off	超轻量模式已关闭
+Ultra lite mode is on. Pictures and downloads wait for a tap.	超轻量模式已开启。图片和下载会等您点按.
+ultra lite mode	超轻量模式
 While Android's Data Saver is on and the network is metered, Telegram doesn't start photos, videos, files, voice messages, music or stories downloading on its own, and stops the ones in its download queue. What you tap still downloads.	当 Android 的流量节省程序开启且网络按流量计费时，Telegram 不会自行开始下载照片、视频、文件、语音消息、音乐或动态，并会停止下载队列中的项目。你点按的内容仍会下载.
 # context: Under Hold automatic downloads on Data Saver, what Android reports when the page opens. One of these four, then one of the three network lines
 Android's Data Saver is on.	Android 的流量节省程序已开启.

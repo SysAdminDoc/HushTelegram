@@ -51,6 +51,22 @@ public class PickedChatsTest {
         assertEquals("the other lists stay", Collections.singleton(6L), PickedChats.EDITS_LEFT_OUT.chats());
     }
 
+    /** The list of channels that missed an update, which the app keeps itself from any thread. */
+    @Test public void aListTheAppKeepsTakesOneAtATime() {
+        PickedChats.WAITING.add(-5);
+        PickedChats.WAITING.add(-6);
+        PickedChats.WAITING.add(-5);
+        assertEquals(new HashSet<>(Arrays.asList(-5L, -6L)), PickedChats.WAITING.chats());
+        PickedChats.WAITING.remove(-5);
+        PickedChats.WAITING.remove(-7);
+        PickedChats.forget();
+        assertEquals("it's saved", Collections.singleton(-6L), PickedChats.WAITING.chats());
+        assertTrue("the picked ones are another list", PickedChats.ESSENTIAL.chats().isEmpty());
+        PickedChats.WAITING.remove(-6);
+        PickedChats.forget();
+        assertTrue(PickedChats.WAITING.chats().isEmpty());
+    }
+
     @Test public void whatIsntAChatIsSkippedAndAnUnreadableListIsEmpty() {
         Context context = Utils.getContext();
         context.getSharedPreferences(PickedChats.PREFS, Context.MODE_PRIVATE).edit()

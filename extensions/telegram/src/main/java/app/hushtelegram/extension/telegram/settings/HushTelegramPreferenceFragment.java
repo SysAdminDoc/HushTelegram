@@ -141,6 +141,7 @@ import app.hushtelegram.extension.telegram.misc.StorageFolder;
 import app.hushtelegram.extension.telegram.misc.SystemFont;
 import app.hushtelegram.extension.telegram.misc.BottomFolderTabs;
 import app.hushtelegram.extension.telegram.misc.TabFit;
+import app.hushtelegram.extension.telegram.misc.UltraLite;
 import app.hushtelegram.extension.telegram.misc.UnifiedPush;
 import app.hushtelegram.extension.telegram.misc.V2RayProxies;
 import app.hushtelegram.extension.telegram.misc.VideoSeek;
@@ -194,6 +195,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String EDITS_KEPT_ROW = "action_edit_chats_kept";
     static final String EDITS_LEFT_OUT_ROW = "action_edit_chats_left_out";
     static final String EDITS_FOREVER_ROW = "action_edit_chats_forever";
+    /** Lists the chats Ultra lite mode leaves alone. They're {@link PickedChats#ESSENTIAL}. */
+    static final String ESSENTIAL_ROW = "action_essential_chats";
     /** The Sticker size row's key. The size itself is saved under {@link Settings#STICKER_SIZE}. */
     static final String STICKER_SIZE_ROW = "action_sticker_size";
     /** The Sticker panel size row's key. The size itself is saved under {@link Settings#STICKER_PANEL_SIZE}. */
@@ -1631,6 +1634,30 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     return true;
                 });
                 on(pages, PatchFamily.FASTER_DOWNLOADS).addPreference(dataSaver);
+            }
+            if (PatchFamily.Capability.ULTRA_LITE.installed()) {
+                SwitchPreference lite = toggle(context, Settings.ULTRA_LITE, L10n.t("Ultra lite mode"),
+                        L10n.t("For a slow or costly connection. Profile photos, pictures, stickers and custom emoji stay as"
+                                + " placeholders, and videos, files, voice messages and stories load only when you open them."
+                                + " Channels and big groups outside your essential chats update when you open them, and only"
+                                + " essential chats notify you. Turn it off and everything is back the way you had it."));
+                lite.setOnPreferenceChangeListener((row, value) -> {
+                    // Once the switch is saved, so what waited loads now and the status card says it.
+                    Utils.runOnMainThreadDelayed(() -> {
+                        UltraLite.switched();
+                        refreshStatus();
+                    }, 0);
+                    return true;
+                });
+                on(pages, PatchFamily.FASTER_DOWNLOADS).addPreference(lite);
+                // The essential chats are picked from the hidden chats' list.
+                if (PatchFamily.Capability.HIDDEN_CHATS.installed()) {
+                    on(pages, PatchFamily.FASTER_DOWNLOADS).addPreference(choiceRow(context, ESSENTIAL_ROW,
+                            L10n.t("Essential chats"), essentialSummary(HiddenChats.shown()), this::showEssential));
+                }
+                on(pages, PatchFamily.FASTER_DOWNLOADS).addPreference(toggle(context, Settings.ULTRA_LITE_BUTTON,
+                        L10n.t("Ultra lite mode button"), L10n.t("A leaf at the top of the chat list turns Ultra lite mode on"
+                                + " and off with a tap. It's filled while the mode is on.")));
             }
             if (PatchFamily.Capability.FASTER_UPLOADS.installed()) {
                 on(pages, PatchFamily.FASTER_DOWNLOADS).addPreference(toggle(context, Settings.FASTER_UPLOADS, L10n.t("Faster uploads"),
@@ -3071,8 +3098,16 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         } else {
             status = L10n.t("HushTelegram turns back on when Telegram restarts.");
         }
-        String release = ReleaseCheck.statusLine();
-        card.setSummary(release == null ? status : status + "\n" + release);
+        for (String line : new String[]{UltraLite.statusLine(), ReleaseCheck.statusLine()}) {
+            if (line != null) status += "\n" + line;
+        }
+        card.setSummary(status);
+    }
+
+    /** Ultra lite mode was turned on or off from its row: the card says so. */
+    private void refreshStatus() {
+        Context context = getContext();
+        if (context != null && statusCard != null) showStatus(statusCard, context);
     }
 
     /**
@@ -4678,6 +4713,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
      */
     private void showPickedChats(Context context, Preference row, String title, Supplier<Set<Long>> current,
             Predicate<Set<Long>> write) {
+        showPickedChats(context, row, title, current, write, shown -> ghostChatsSummary(shown, current.get(), passcodeOn()));
+    }
+
+    /** The same, with [summary] naming the picks on the row once they're saved. */
+    private void showPickedChats(Context context, Preference row, String title, Supplier<Set<Long>> current,
+            Predicate<Set<Long>> write, Function<HiddenChats.Shown, String> summary) {
         if (SettingsLock.refuses()) return;
         HiddenChats.Shown shown = HiddenChats.shown();
         if (shown == null) {
@@ -4715,13 +4756,30 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             }
             save(dialog, () -> write.test(picked), landed -> {
                 if (landed) {
-                    row.setSummary(ghostChatsSummary(shown, current.get(), passcodeOn()));
+                    row.setSummary(summary.apply(shown));
                     dialog.dismiss();
                 } else {
                     Utils.showToastLong(L10n.t("Couldn't save the chats. Try again in a moment."));
                 }
             });
         });
+    }
+
+    /** The account's chats with the essential ones ticked. One added while the mode is on catches up once it's saved. */
+    private void showEssential(Context context, Preference row) {
+        showPickedChats(context, row, L10n.t("Essential chats"), PickedChats.ESSENTIAL::chats, ids -> {
+            if (!PickedChats.ESSENTIAL.save(ids)) return false;
+            UltraLite.essentialsChanged();
+            return true;
+        }, HushTelegramPreferenceFragment::essentialSummary);
+    }
+
+    /** The essential chats' names, then what picking one does and what the phone can't choose. */
+    static String essentialSummary(@Nullable HiddenChats.Shown shown) {
+        return ghostChatsSummary(shown, PickedChats.ESSENTIAL.chats(), passcodeOn()) + "\n"
+                + L10n.t("With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always"
+                + " get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new"
+                + " messages from private chats and small groups to a connected phone, and the phone can't turn that down.");
     }
 
     /**

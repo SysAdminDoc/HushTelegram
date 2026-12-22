@@ -58,8 +58,9 @@ val fasterDownloadsPatch = bytecodePatch(
         "adds a Downloads row to the side menu. A fifth, Send photos and videos in the best quality, sends photos in HD " +
         "and videos at their own size unless you lower one first. A sixth, Watch stories in the best quality, keeps " +
         "Telegram from dropping to a smaller copy of a story on a slow or roaming connection. A seventh, Post stories in " +
-        "the best quality, sends your stories at the highest settings Telegram already uses. All seven start off. Turn " +
-        "them on in HushTelegram settings > Playback.",
+        "the best quality, sends your stories at the highest settings Telegram already uses. An eighth, Ultra lite mode, " +
+        "keeps pictures and automatic downloads waiting for a tap, with channel updates and notifications only from the " +
+        "chats you pick as essential. All eight start off. Turn them on in HushTelegram settings > Playback.",
     default = true,
 ) {
     category("Playback")
@@ -69,6 +70,9 @@ val fasterDownloadsPatch = bytecodePatch(
         val plan = resolveFasterDownloads()
         requireDataSaverRuntime()
         val saver = resolveDataSaverDownloads()
+        requireStatusMethod("ultraLite")
+        // The mode holds automatic downloads where the Data Saver hold does, so it needs those places too.
+        val lite = if (saver.missing == null) resolveUltraLite() else UltraLitePlan.missing(saver.missing)
         // Uploads come second: a build without them keeps faster downloads.
         requireStatusMethod("fasterUploads")
         val uploads = try {
@@ -111,6 +115,12 @@ val fasterDownloadsPatch = bytecodePatch(
             enableCapability("dataSaverDownloads")
         } else {
             patchLog.warning("Faster downloads: ${saver.missing}. The patch goes on without holding automatic downloads on Data Saver.")
+        }
+        if (lite.missing == null) {
+            lite.apply()
+            enableCapability("ultraLite")
+        } else {
+            patchLog.warning("Faster downloads: ${lite.missing}. The patch goes on without Ultra lite mode.")
         }
         uploads?.let {
             it.insert()

@@ -58,6 +58,8 @@ final class Sketches {
         put(sketches, Settings.GHOST_BUTTON, Sketches::ghostButton);
         put(sketches, Settings.GHOST_READS_BUTTON, Sketches::readsButton);
         put(sketches, Settings.RECORD_CALL_BUTTON, Sketches::callRecordButton);
+        put(sketches, Settings.ULTRA_LITE, Sketches::ultraLite);
+        put(sketches, Settings.ULTRA_LITE_BUTTON, Sketches::ultraLiteButton);
         put(sketches, Settings.HIDE_PHONE_NUMBER, Sketches::phoneNumber);
         // Chat list
         put(sketches, Settings.HIDE_STORIES, Sketches::stories);
@@ -815,6 +817,33 @@ final class Sketches {
         if (on) {
             p.ring(0.73f, 0.045f, 0.03f, p.palette.changed);
             p.ring(0.77f, 0.045f, 0.03f, p.palette.changed);
+        }
+        chats(p, 0.11f, 7);
+    }
+
+    /** The chat list, its profile photos left as empty circles while the switch is on. */
+    private static void ultraLite(PicturePair.Pen p, boolean on) {
+        listTop(p);
+        int quiet = p.palette.quiet;
+        for (int i = 0; i < 7; i++) {
+            float y = 0.11f + i * 0.11f;
+            if (on) p.ring(0.12f, y + 0.045f, 0.07f, p.palette.changed);
+            else p.dot(0.12f, y + 0.045f, 0.075f, p.palette.changed);
+            p.text(0.26f, y + 0.02f, 0.36f, quiet);
+            p.text(0.26f, y + 0.06f, 0.56f, quiet);
+            p.text(0.82f, y + 0.02f, 0.1f, quiet);
+        }
+    }
+
+    /** The chat list's top with search at the end, and a leaf beside it while the switch is on. */
+    private static void ultraLiteButton(PicturePair.Pen p, boolean on) {
+        listTop(p);
+        p.ring(0.9f, 0.045f, 0.035f, p.palette.quiet);
+        if (on) {
+            int accent = p.palette.changed;
+            p.dot(0.76f, 0.045f, 0.035f, accent);
+            p.box(0.76f, 0.022f, 0.035f, 0.023f, 0.004f, accent);
+            p.box(0.725f, 0.045f, 0.035f, 0.023f, 0.004f, accent);
         }
         chats(p, 0.11f, 7);
     }

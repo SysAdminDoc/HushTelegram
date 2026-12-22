@@ -37,7 +37,14 @@ public final class PickedChats {
     /** Chats whose edit history is never removed by age. */
     public static final PickedChats EDITS_FOREVER = new PickedChats(FamilyNames.KEEP_DELETED_MESSAGES, "edits_forever");
 
-    static final List<PickedChats> ALL = Collections.unmodifiableList(Arrays.asList(EDITS_KEPT, EDITS_LEFT_OUT, EDITS_FOREVER));
+    /** Chats {@link UltraLite} still updates in the background and lets notify. */
+    public static final PickedChats ESSENTIAL = new PickedChats(FamilyNames.FASTER_DOWNLOADS, "essential");
+
+    /** Not picked: the channels {@link UltraLite} didn't update in the background, to fetch once it's off. */
+    static final PickedChats WAITING = new PickedChats(FamilyNames.FASTER_DOWNLOADS, "difference_waiting");
+
+    static final List<PickedChats> ALL = Collections.unmodifiableList(
+            Arrays.asList(EDITS_KEPT, EDITS_LEFT_OUT, EDITS_FOREVER, ESSENTIAL, WAITING));
 
     static Function<Context, SharedPreferences> store = context -> context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
 
@@ -85,17 +92,38 @@ public final class PickedChats {
      *
      * @return whether it was written
      */
-    public boolean save(Set<Long> ids) {
+    public synchronized boolean save(Set<Long> ids) {
         Context context = Utils.getContext();
-        if (context == null) return false;
+        if (context == null || !write(context, ids).commit()) return false;
+        saved = Collections.unmodifiableSet(new LinkedHashSet<>(ids));
+        return true;
+    }
+
+    /** Adds [dialog] now and writes it soon after, for a list the app keeps itself. Any thread may call it. */
+    synchronized void add(long dialog) {
+        change(dialog, true);
+    }
+
+    /** Takes [dialog] off, as {@link #add} puts it on. */
+    synchronized void remove(long dialog) {
+        change(dialog, false);
+    }
+
+    private void change(long dialog, boolean in) {
+        Context context = Utils.getContext();
+        if (context == null || contains(dialog) == in) return;
+        Set<Long> ids = new LinkedHashSet<>(chats());
+        if (in) ids.add(dialog);
+        else ids.remove(dialog);
+        write(context, ids).apply();
+        saved = Collections.unmodifiableSet(ids);
+    }
+
+    private SharedPreferences.Editor write(Context context, Set<Long> ids) {
         SharedPreferences.Editor edit = store.apply(context).edit();
         Set<String> stored = new LinkedHashSet<>();
         for (long id : ids) stored.add(String.valueOf(id));
-        if (stored.isEmpty()) edit.remove(key);
-        else edit.putStringSet(key, stored);
-        if (!edit.commit()) return false;
-        saved = Collections.unmodifiableSet(new LinkedHashSet<>(ids));
-        return true;
+        return stored.isEmpty() ? edit.remove(key) : edit.putStringSet(key, stored);
     }
 
     /** Forgets what was read, for a wipe or a test that changes the store under it. */

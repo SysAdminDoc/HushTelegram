@@ -960,6 +960,26 @@ public class HushTelegramPreferenceFragmentTest {
             // Data Saver leaves automatic downloads to Telegram until the switch is turned on.
             assertFalse(Settings.DATA_SAVER_DOWNLOADS.key,
                     ((SwitchPreference) page.findPreference(Settings.DATA_SAVER_DOWNLOADS.key)).isChecked());
+            assertEquals("Ultra lite mode", String.valueOf(page.findPreference(Settings.ULTRA_LITE.key).getTitle()));
+            assertEquals("For a slow or costly connection. Profile photos, pictures, stickers and custom emoji stay as "
+                    + "placeholders, and videos, files, voice messages and stories load only when you open them. "
+                    + "Channels and big groups outside your essential chats update when you open them, and only "
+                    + "essential chats notify you. Turn it off and everything is back the way you had it.",
+                    String.valueOf(page.findPreference(Settings.ULTRA_LITE.key).getSummary()));
+            // Everything loads and arrives as Telegram has it until the switch is turned on.
+            assertFalse(Settings.ULTRA_LITE.key,
+                    ((SwitchPreference) page.findPreference(Settings.ULTRA_LITE.key)).isChecked());
+            Preference essential = page.findPreference(HushTelegramPreferenceFragment.ESSENTIAL_ROW);
+            assertEquals("Essential chats", String.valueOf(essential.getTitle()));
+            assertFalse("the row's own key is never saved", essential.isPersistent());
+            assertTrue(String.valueOf(essential.getSummary()).endsWith("Telegram also sends new messages from private "
+                    + "chats and small groups to a connected phone, and the phone can't turn that down."));
+            assertEquals("Ultra lite mode button", String.valueOf(page.findPreference(Settings.ULTRA_LITE_BUTTON.key).getTitle()));
+            assertEquals("A leaf at the top of the chat list turns Ultra lite mode on and off with a tap. It's filled "
+                    + "while the mode is on.",
+                    String.valueOf(page.findPreference(Settings.ULTRA_LITE_BUTTON.key).getSummary()));
+            assertFalse(Settings.ULTRA_LITE_BUTTON.key,
+                    ((SwitchPreference) page.findPreference(Settings.ULTRA_LITE_BUTTON.key)).isChecked());
             assertEquals("Save downloaded files", String.valueOf(page.findPreference(Settings.SAVE_DOWNLOADS.key).getTitle()));
             assertEquals("Each file or song you download also goes to Download/Telegram on your phone, where file "
                     + "managers and other apps can open it. Files from secret chats and chats that don't allow saving "
@@ -3876,6 +3896,45 @@ public class HushTelegramPreferenceFragmentTest {
             }
             assertEquals("No chats hidden yet.", HushTelegramPreferenceFragment.hiddenChatsSummary(null));
         } finally {
+            HiddenChatsForTests.restore();
+        }
+    }
+
+    /**
+     * The essential chats are ticked from the account's chats, as Ghost mode's exceptions are, so a
+     * build without that list has the mode and its button alone. The list says which chats it
+     * reaches and what Telegram sends whatever the phone picks.
+     */
+    @Test
+    public void theEssentialChatsRowListsTheChatsAndSavesTheTicks() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.FASTER_DOWNLOADS);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            assertNotNull(page.findPreference(Settings.ULTRA_LITE.key));
+            assertNotNull(page.findPreference(Settings.ULTRA_LITE_BUTTON.key));
+            assertNull("the list comes from Hide picked chats' hooks",
+                    page.findPreference(HushTelegramPreferenceFragment.ESSENTIAL_ROW));
+        }
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.FASTER_DOWNLOADS, PatchFamily.HIDE_FOLDER_COUNTERS);
+        HiddenChatsForTests.Fake telegram = HiddenChatsForTests.use(new HiddenChatsForTests.Fake().chats(0, 0, 11, 12));
+        telegram.users.put(0, 1000L);
+        telegram.names.put(11L, "Alice");
+        telegram.names.put(12L, "Book club");
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Preference chats = pageOf(controller).findPreference(HushTelegramPreferenceFragment.ESSENTIAL_ROW);
+            assertTrue(String.valueOf(chats.getSummary()).startsWith("No chats picked yet.\n"));
+            AlertDialog list = dialogOf(chats);
+            assertEquals("Essential chats", String.valueOf(shadowOf(list).getTitle()));
+            assertEquals(2, list.getListView().getCount());
+            shadowOf(list).clickOnItem(1);
+            list.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            settle();
+            assertFalse(list.isShowing());
+            assertEquals(Collections.singleton(12L), PickedChats.ESSENTIAL.chats());
+            assertTrue(String.valueOf(chats.getSummary()).startsWith("Book club\n"));
+            assertTrue("Ghost mode's exceptions are another list", GhostChats.chats().isEmpty());
+        } finally {
+            PickedChats.ESSENTIAL.save(Collections.emptySet());
             HiddenChatsForTests.restore();
         }
     }

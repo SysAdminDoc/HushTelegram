@@ -1181,6 +1181,16 @@ Couldn't open app info. Open Android settings.	Информацията за п�
 Couldn't try it now. Try again in a moment.	Не можа да се изпробва сега. Опитайте отново след малко.
 # context: Second switch under Faster downloads on the Playback page. Data Saver is Android's own setting (use Android's name for it); metered means a network Android counts as paid per use, like mobile data
 Hold automatic downloads on Data Saver	Задържане на автоматичните изтегляния при Икономия на данни
+Ultra lite mode	Свръхлек режим
+For a slow or costly connection. Profile photos, pictures, stickers and custom emoji stay as placeholders, and videos, files, voice messages and stories load only when you open them. Channels and big groups outside your essential chats update when you open them, and only essential chats notify you. Turn it off and everything is back the way you had it.	За бавна или скъпа връзка. Профилните снимки, картинките, стикерите и персонализираните емоджита остават като заместители, а видеата, файловете, гласовите съобщения и историите се зареждат само когато ги отворите. Каналите и големите групи извън важните ви чатове се обновяват, когато ги отворите, и само важните чатове ви известяват. Изключите ли го, всичко се връща както е било.
+Essential chats	Важни чатове
+With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new messages from private chats and small groups to a connected phone, and the phone can't turn that down.	Когато Свръхлек режим е включен, тези чатове пак се обновяват във фонов режим и ви известяват. Обажданията и кодовете за вход винаги минават. Пропуснатото другаде се показва като непрочетено, без закъсняло известие. Telegram изпраща на свързания телефон и новите съобщения от лични чатове и малки групи и телефонът не може да ги откаже.
+Ultra lite mode button	Бутон за Свръхлек режим
+A leaf at the top of the chat list turns Ultra lite mode on and off with a tap. It's filled while the mode is on.	Листо горе в списъка с чатове включва и изключва Свръхлек режим с едно докосване. Запълнено е, докато режимът е включен.
+Ultra lite mode on	Свръхлек режим е включен
+Ultra lite mode off	Свръхлек режим е изключен
+Ultra lite mode is on. Pictures and downloads wait for a tap.	Свръхлек режим е включен. Картинките и изтеглянията чакат докосване.
+ultra lite mode	свръхлекият режим
 While Android's Data Saver is on and the network is metered, Telegram doesn't start photos, videos, files, voice messages, music or stories downloading on its own, and stops the ones in its download queue. What you tap still downloads.	Докато Икономията на данни на Android е включена и мрежата е с отчитане, Telegram не започва сам да тегли снимки, видеоклипове, файлове, гласови съобщения, музика или истории и спира тези от опашката за изтегляне. Каквото докоснете, пак се тегли.
 # context: Under Hold automatic downloads on Data Saver, what Android reports when the page opens. One of these four, then one of the three network lines
 Android's Data Saver is on.	Икономията на данни на Android е включена.

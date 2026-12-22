@@ -348,6 +348,8 @@ public final class TLRPC {
     /** What a line about the chat itself says happened. */
     public static class MessageAction { }
 
+    public static class TL_messageActionConferenceCall extends MessageAction { }
+
     public static class WebPage {
         public String url;
     }

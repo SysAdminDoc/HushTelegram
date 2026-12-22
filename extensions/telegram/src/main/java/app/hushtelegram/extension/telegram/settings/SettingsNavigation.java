@@ -55,6 +55,7 @@ import app.hushtelegram.extension.shared.settings.Setting;
 import app.hushtelegram.extension.shared.settings.preference.AbstractPreferenceFragment;
 import app.hushtelegram.extension.shared.settings.preference.ExportDiagnosticReportPreference;
 import app.hushtelegram.extension.shared.settings.preference.ReopenSettingsAfterRestart;
+import app.hushtelegram.extension.telegram.misc.UltraLite;
 
 /**
  * A view of the complete preference model. The main page lists the sections on group cards, and a
@@ -874,11 +875,12 @@ final class SettingsNavigation extends BaseAdapter {
 
     /**
      * The main page shows the status card only when something is off the usual: a pause, a pause
-     * or resume waiting for a restart, or a newer release. Otherwise it's in the model, not drawn.
+     * or resume waiting for a restart, Ultra lite mode, or a newer release. Otherwise it's in the
+     * model, not drawn.
      */
     private static boolean statusWorthShowing(Context context) {
         return HushTelegramPause.isPaused() || HushTelegramPause.pausesNextStart(context)
-                || ReleaseCheck.statusLine() != null;
+                || UltraLite.statusLine() != null || ReleaseCheck.statusLine() != null;
     }
 
     /**
@@ -1370,7 +1372,7 @@ final class SettingsNavigation extends BaseAdapter {
         boolean nextPaused = HushTelegramPause.pausesNextStart(screen.getContext());
         boolean paused = HushTelegramPause.isPaused();
         TextView summary = row.findViewById(android.R.id.summary);
-        if (!paused && !nextPaused && ReleaseCheck.statusLine() == null) {
+        if (!paused && !nextPaused && UltraLite.statusLine() == null && ReleaseCheck.statusLine() == null) {
             summary.setText(AbstractPreferenceFragment.restartPending.isEmpty()
                     ? L10n.t("Your switches are working.")
                     : L10n.t("A change here applies after Telegram restarts."));

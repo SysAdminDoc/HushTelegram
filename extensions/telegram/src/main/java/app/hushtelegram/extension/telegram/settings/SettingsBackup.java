@@ -73,6 +73,7 @@ import app.hushtelegram.extension.telegram.misc.StickerPanel;
 import app.hushtelegram.extension.telegram.misc.StickerSize;
 import app.hushtelegram.extension.telegram.misc.TitleEmoji;
 import app.hushtelegram.extension.telegram.misc.TranslateTarget;
+import app.hushtelegram.extension.telegram.misc.UltraLite;
 import app.hushtelegram.extension.telegram.misc.VideoSeek;
 
 /**
@@ -280,6 +281,8 @@ public final class SettingsBackup {
             Settings.BEST_QUALITY_MEDIA,
             Settings.BEST_QUALITY_STORIES,
             Settings.BEST_QUALITY_STORY_POSTS,
+            Settings.ULTRA_LITE,
+            Settings.ULTRA_LITE_BUTTON,
             Settings.SAVE_DOWNLOADS,
             Settings.SAVE_RESTRICTED_DOWNLOADS,
             Settings.SAVE_TIMED_MEDIA,
@@ -1040,6 +1043,7 @@ public final class SettingsBackup {
             if (Boolean.FALSE.equals(changes.get(Settings.OUTSIDE_TRANSLATE))) OutsideTranslate.forgetChats();
             // What the Data Saver row does once saved, so Telegram's download queue follows now.
             if (changes.containsKey(Settings.DATA_SAVER_DOWNLOADS)) DataSaverDownloads.switched();
+            if (changes.containsKey(Settings.ULTRA_LITE)) UltraLite.switched();
             return changes.size();
         } catch (Setting.BatchFailed failed) {
             throw new ApplyFailed(failed.restored, failed);

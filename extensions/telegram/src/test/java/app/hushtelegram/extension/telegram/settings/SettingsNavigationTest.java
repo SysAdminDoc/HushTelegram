@@ -380,6 +380,34 @@ public class SettingsNavigationTest {
                 <= view.getHeight() - view.getCompoundPaddingTop() - view.getCompoundPaddingBottom());
     }
 
+    /** While Ultra lite mode is on, the status card is drawn and says so in what it shows, not only in its model. */
+    @Test public void theStatusCardSaysUltraLiteModeIsOn() {
+        SwitchPreference lite = (SwitchPreference) page.findPreference(Settings.ULTRA_LITE.key);
+        try {
+            turn(lite, true);
+            assertSame(page.getPreferenceScreen().getPreference(0), list().getItemAtPosition(0));
+            assertEquals("Your switches are working.\nUltra lite mode is on. Pictures and downloads wait for a tap.",
+                    ((TextView) list().getChildAt(0).findViewById(android.R.id.summary)).getText().toString());
+            assertEquals("Pause", statusAction().getText().toString());
+            turn(lite, false);
+            assertNotSame(page.getPreferenceScreen().getPreference(0), list().getItemAtPosition(0));
+        } finally {
+            Settings.ULTRA_LITE.resetToDefault();
+            app.hushtelegram.extension.telegram.misc.UltraLiteForTests.reset();
+        }
+    }
+
+    /** What a tap on [row]'s switch does, then the main page as it's drawn next. */
+    private void turn(SwitchPreference row, boolean on) {
+        assertTrue(row.getOnPreferenceChangeListener().onPreferenceChange(row, on));
+        row.setChecked(on);
+        ShadowLooper.idleMainLooper();
+        page.navigation.restartChanged();
+        // The card comes in above the row the list was on.
+        list().setSelection(0);
+        layout(dialog.getView());
+    }
+
     @Test public void overviewPauseAndUndoUpdateTheSavedSwitchAndRestartNotice() {
         layout(dialog.getView());
         // Nothing is paused, so no status card is drawn and Pause sits in the toolbar.

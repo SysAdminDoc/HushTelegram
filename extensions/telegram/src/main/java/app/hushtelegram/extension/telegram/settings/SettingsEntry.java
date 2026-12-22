@@ -58,6 +58,7 @@ import app.hushtelegram.extension.telegram.misc.GhostButton;
 import app.hushtelegram.extension.telegram.misc.GhostMode;
 import app.hushtelegram.extension.telegram.misc.KeepAlive;
 import app.hushtelegram.extension.telegram.misc.ReadsButton;
+import app.hushtelegram.extension.telegram.misc.UltraLiteButton;
 import app.hushtelegram.extension.telegram.misc.RefreshRate;
 import app.hushtelegram.extension.telegram.misc.UnifiedPush;
 import app.hushtelegram.extension.telegram.misc.V2RayProxies;
@@ -470,8 +471,8 @@ public final class SettingsEntry {
      * <p>No switch reads this, so Pause leaves it working: it's the way back to the switch that
      * resumes HushTelegram. Anything that goes wrong leaves the bar as Telegram made it.
      *
-     * <p>The bar also gets the Ghost mode button here, which shows only while its switch is on, and the
-     * search bar next to it gets its Regex and Match case buttons.
+     * <p>The bar also gets the Ghost mode, read receipts and Ultra lite mode buttons here, which show
+     * only while their switches are on, and the search bar next to it gets its Regex and Match case buttons.
      */
     public static void watchChatListTitle(View bar) {
         if (bar == null) return;
@@ -483,6 +484,7 @@ public final class SettingsEntry {
         }
         GhostButton.attach(bar);
         ReadsButton.attach(bar);
+        UltraLiteButton.attach(bar);
         AdvancedSearch.onChatList(bar);
     }
 

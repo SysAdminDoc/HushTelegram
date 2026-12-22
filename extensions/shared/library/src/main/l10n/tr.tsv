@@ -1185,6 +1185,16 @@ Couldn't open app info. Open Android settings.	Uygulama bilgisi açılamadı. An
 Couldn't try it now. Try again in a moment.	Şu an denenemedi. Birazdan tekrar dene.
 # context: Second switch under Faster downloads on the Playback page. Data Saver is Android's own setting (use Android's name for it); metered means a network Android counts as paid per use, like mobile data
 Hold automatic downloads on Data Saver	Veri Tasarrufu'nda otomatik indirmeleri beklet
+Ultra lite mode	Ultra hafif mod
+For a slow or costly connection. Profile photos, pictures, stickers and custom emoji stay as placeholders, and videos, files, voice messages and stories load only when you open them. Channels and big groups outside your essential chats update when you open them, and only essential chats notify you. Turn it off and everything is back the way you had it.	Yavaş veya pahalı bir bağlantı için. Profil fotoğrafları, resimler, çıkartmalar ve özel emojiler yer tutucu olarak kalır; videolar, dosyalar, sesli mesajlar ve hikâyeler yalnızca açtığınızda yüklenir. Önemli sohbetlerinizin dışındaki kanallar ve büyük gruplar açtığınızda güncellenir ve yalnızca önemli sohbetler bildirim gönderir. Kapattığınızda her şey eski haline döner.
+Essential chats	Önemli sohbetler
+With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new messages from private chats and small groups to a connected phone, and the phone can't turn that down.	Ultra hafif mod açıkken bu sohbetler arka planda güncellenmeye ve bildirim göndermeye devam eder. Aramalar ve giriş kodları her zaman ulaşır. Diğer sohbetlerde kaçırdıklarınız, geç bildirim olmadan okunmamış görünür. Telegram, özel sohbetlerdeki ve küçük gruplardaki yeni mesajları da bağlı telefona gönderir ve telefon bunu geri çeviremez.
+Ultra lite mode button	Ultra hafif mod düğmesi
+A leaf at the top of the chat list turns Ultra lite mode on and off with a tap. It's filled while the mode is on.	Sohbet listesinin üstündeki yaprak, Ultra hafif modu tek dokunuşla açıp kapatır. Mod açıkken içi dolu görünür.
+Ultra lite mode on	Ultra hafif mod açık
+Ultra lite mode off	Ultra hafif mod kapalı
+Ultra lite mode is on. Pictures and downloads wait for a tap.	Ultra hafif mod açık. Resimler ve indirmeler dokunmanızı bekliyor.
+ultra lite mode	ultra hafif mod
 While Android's Data Saver is on and the network is metered, Telegram doesn't start photos, videos, files, voice messages, music or stories downloading on its own, and stops the ones in its download queue. What you tap still downloads.	Android'in Veri Tasarrufu açıkken ve ağ sınırlıyken Telegram fotoğrafları, videoları, dosyaları, sesli mesajları, müzikleri ve hikâyeleri kendiliğinden indirmeye başlamaz, indirme kuyruğundakileri de durdurur. Dokunduğun şeyler yine iner.
 # context: Under Hold automatic downloads on Data Saver, what Android reports when the page opens. One of these four, then one of the three network lines
 Android's Data Saver is on.	Android'in Veri Tasarrufu açık.
