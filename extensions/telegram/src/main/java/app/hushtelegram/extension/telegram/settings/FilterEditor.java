@@ -161,6 +161,7 @@ final class FilterEditor {
                 .setNegativeButton(L10n.t("Cancel"), null)
                 .show();
         ScreenColors.dialog(dialog);
+        form.keepEdits(dialog, sample);
         // The keyboard makes room rather than covering Save and Cancel.
         if (dialog.getWindow() != null) dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         // Set after show, so neither one closes the dialog on its own.

@@ -11,12 +11,14 @@ import android.preference.Preference;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.TextView;
 
 import java.text.Collator;
 import java.util.ArrayList;
@@ -37,9 +39,10 @@ import app.hushtelegram.extension.telegram.misc.TranslateTarget;
  */
 public final class TranslateTargetPicker {
     static final String KEY = "action_translate_target";
-    /** The search field's and the list's tags, for the tests. */
+    /** The tags of the search field, the list and the line shown when nothing matches, for the tests. */
     static final String SEARCH = "hushtelegram_translate_target_search";
     static final String LIST = "hushtelegram_translate_target_list";
+    static final String NONE = "hushtelegram_translate_target_none";
 
     private TranslateTargetPicker() {}
 
@@ -133,6 +136,17 @@ public final class TranslateTargetPicker {
         content.addView(search, field);
         content.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
+        // In the list's place while no language matches the search.
+        TextView none = new TextView(context);
+        none.setTag(NONE);
+        none.setText(L10n.t("No matching languages"));
+        none.setTextColor(ScreenColors.DEFAULT.summary);
+        none.setTextSize(14);
+        none.setPaddingRelative(side, side, side, side);
+        none.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        content.addView(none, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        list.setEmptyView(none);
 
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(L10n.t("Translate into"))

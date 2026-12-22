@@ -148,6 +148,7 @@ final class AssistantEditor {
         if (at >= 0) builder.setNeutralButton(L10n.t("Remove"), null);
         AlertDialog dialog = builder.show();
         ScreenColors.dialog(dialog);
+        form.keepEdits(dialog);
         own.accept(dialog);
         // The keyboard makes room rather than covering Save and Cancel.
         if (dialog.getWindow() != null) dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -294,6 +295,7 @@ final class AssistantEditor {
         if (at >= 0) builder.setNeutralButton(L10n.t("Remove"), null);
         AlertDialog dialog = builder.show();
         ScreenColors.dialog(dialog);
+        form.keepEdits(dialog);
         own.accept(dialog);
         if (dialog.getWindow() != null) dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(tapped -> {

@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** The settings editors keep what you typed. A tap beside the filter, proxy list, mark, folder, translation or assistant editor used to close it and lose your text. Now a tap outside does nothing, and Back asks once before it drops your changes. The language picker also says so when a search finds no language.
 * **Telegram:** New **Download speed limit** rows on the Playback page, one for Wi-Fi and one for mobile data, both off until you pick a speed from 64 KB/s to 10 MB/s. All your downloads together stay under it, so a big file doesn't take the whole connection. A video or song you're playing and small pictures like profile photos aren't held back.
 * **Telegram:** Hide messages by keyword: a line that's only an account's `@username` now also hides messages that link to it, whether the link is in the text, behind other words or on a button under the message. The username links `t.me`, `telegram.me` and `tg://resolve` all count.
 * **Tooling:** The source census is settled and dated December 22. It keeps track of bundles that moved to Codeberg, and an index that still lists a deleted repo no longer counts as a finding.

@@ -3527,3 +3527,7 @@ Download speed limit on mobile data	Límite de velocidad de descarga con datos m
 %1$s. Works the same way while you're on mobile data.	%1$s. Funciona igual mientras usas datos móviles.
 # context: names a part of the patch in a list of what this build has or is missing
 the download speed limit	el límite de velocidad de descarga
+# context: Toast after the first Back in a text editor with unsaved changes. A second Back closes it without saving. Two short lines at most
+Go back again to drop your changes.	Vuelve atrás otra vez para descartar los cambios.
+# context: Shown in place of the language list while no language matches what was typed in Search languages
+No matching languages	No hay idiomas coincidentes

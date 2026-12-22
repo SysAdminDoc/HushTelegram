@@ -3590,3 +3590,7 @@ Download speed limit on mobile data	Лимит скорости загрузки
 %1$s. Works the same way while you're on mobile data.	%1$s. Работает так же, пока вы в мобильной сети.
 # context: names a part of the patch in a list of what this build has or is missing
 the download speed limit	лимит скорости загрузки
+# context: Toast after the first Back in a text editor with unsaved changes. A second Back closes it without saving. Two short lines at most
+Go back again to drop your changes.	Вернитесь ещё раз, чтобы сбросить изменения.
+# context: Shown in place of the language list while no language matches what was typed in Search languages
+No matching languages	Нет подходящих языков
