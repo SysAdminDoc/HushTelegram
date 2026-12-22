@@ -30,7 +30,6 @@ import com.android.tools.smali.dexlib2.AccessFlags
 private const val PATCH = "Auto-forwarding rules"
 private const val NOTIFICATIONS_CONTROLLER = "Lorg/telegram/messenger/NotificationsController;"
 private const val PROCESS_NEW_MESSAGES = "(Ljava/util/ArrayList;ZZLjava/util/concurrent/CountDownLatch;)V"
-private const val UPDATE_INTERFACE = "(JLjava/util/ArrayList;I)Z"
 
 internal const val AUTO_FORWARDING = "$EXTENSION_PACKAGE/misc/AutoForwarding;"
 internal const val ON_NEW_MESSAGES = "$AUTO_FORWARDING->onNewMessages(Ljava/lang/Object;I)V"
@@ -168,9 +167,11 @@ internal fun BytecodePatchContext.resolveAutoForwarding(): Pair<MutableMethod, M
     controlShape(process.implementation != null &&
         process.implementation!!.registerCount - process.numberOfParameterRegisters >= 2,
         "processNewMessages has no room for the hook")
-    val chat = tgMutableClassDefByOrNull(CONTROLLER)!!.methods.filter { it.origName == "updateInterfaceWithMessages" &&
-        it.origDescriptor == UPDATE_INTERFACE && !AccessFlags.STATIC.isSet(it.accessFlags) }.controlSingle("updateInterfaceWithMessages")
-    controlShape(chat.parameterTypes.map { it.toString() }.sorted() == listOf("I", "J", LIST) && chat.implementation != null &&
+    // A descriptor keeps the build's own order of parameters, and R8 put the mode first here, so the types are compared sorted.
+    val chat = tgMutableClassDefByOrNull(CONTROLLER)!!.methods.filter { it.origName == "updateInterfaceWithMessages" && it.returnType == "Z" &&
+        it.parameterTypes.map { type -> type.toString() }.sorted() == listOf("I", "J", LIST) && !AccessFlags.STATIC.isSet(it.accessFlags)
+    }.controlSingle("updateInterfaceWithMessages")
+    controlShape(chat.implementation != null &&
         chat.implementation!!.registerCount - chat.numberOfParameterRegisters >= 2,
         "updateInterfaceWithMessages has no room for the hook")
     return process to chat

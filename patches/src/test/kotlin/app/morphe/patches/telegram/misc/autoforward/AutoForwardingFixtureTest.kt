@@ -68,7 +68,8 @@ class AutoForwardingFixtureTest {
 
             // Every new message of a chat, read or not: the messages and the mode, wherever R8 put them.
             val chat = context.tgMutableClassDefBy("Lorg/telegram/messenger/MessagesController;").methods.single { m ->
-                m.origName == "updateInterfaceWithMessages" && m.origDescriptor == "(JLjava/util/ArrayList;I)Z"
+                m.origName == "updateInterfaceWithMessages" && m.returnType == "Z" &&
+                    m.parameterTypes.map { it.toString() }.sorted() == listOf("I", "J", "Ljava/util/ArrayList;")
             }
             val first = chat.implementation!!.registerCount - 5
             val widths = chat.parameterTypes.map { if (it.toString() == "J") 2 else 1 }
