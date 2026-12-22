@@ -150,6 +150,7 @@ public final class SettingsBackup {
             Settings.NORMAL_PASTE,
             Settings.MENTION_BY_ID,
             Settings.TEXT_REPLACEMENTS,
+            Settings.LENGTH_COUNTER,
             Settings.SHOW_LOCAL_IDS,
             Settings.PROFILE_DATA_CENTER,
             Settings.REGISTRATION_DATE,

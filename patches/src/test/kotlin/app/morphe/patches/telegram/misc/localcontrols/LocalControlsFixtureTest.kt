@@ -66,8 +66,9 @@ class LocalControlsFixtureTest {
             val originals = sites.associate { key(it.method) to ImmutableMethod.of(it.method) }
             // The patch also hooks the entities method for Mention by ID; MentionByIdFixtureTest checks that body.
             val mention = context.resolveMentionById().method
-            // And the editor's constructor for what's typed; MessageBoxFixtureTest checks that one.
-            val made = context.resolveMessageBox(sites.single { it.capability == "captionPlainPaste" }.method.definingClass).made
+            // And the editor's constructor for what's typed and the counters' watchers; MessageBoxFixtureTest and LengthCounterFixtureTest check those.
+            val box = context.resolveMessageBox(sites.single { it.capability == "captionPlainPaste" }.method.definingClass)
+            val made = context.resolveLengthCounter(box.attachMenu, box.captionView).map { it.method } + box.made
             val untouched = hostState(build, context, sites.map { it.method }.toSet() + mention + made)
             assertEquals(emptyList<String>(), PatchLogCapture.warnings { useNormalPastePatch.execute(context) })
             assertTrue("${build.name}: Mention by ID hook", mention.controlBody().any { it.controlRef() == ADD_MENTIONS })
@@ -844,7 +845,7 @@ class LocalControlsFixtureTest {
             result[create[made].call()!!.definingClass] = owners.getValue(create[made].call()!!.definingClass)
             create[made + 2].controlField()!!.type
         }
-        for (host in messageBoxHosts(build)) result.putIfAbsent(host.type, host)
+        for (host in messageBoxHosts(build) + counterHosts(build)) result.putIfAbsent(host.type, host)
         // Use normal paste also reads the entities method Mention by ID hooks. LocaleController holds the
         // getString(int) wrapper whose forwarded call 13.2 inlined into the profile's Send Gram title.
         result.putAll(FixtureDex.classes(build, setOf(boundMenu, "Lorg/telegram/messenger/R\$drawable;", "Lorg/telegram/messenger/MediaDataController;",

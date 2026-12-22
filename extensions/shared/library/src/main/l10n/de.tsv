@@ -3733,3 +3733,9 @@ Couldn't save the list. Try again.	Liste nicht gespeichert. Versuch es noch mal.
 Lines left out: %1$s.	Ausgelassene Zeilen: %1$s.
 # context: names a part of the patch in a list of what this build has or is missing
 text replacements	Textersetzungen
+# context: Conversations page switch title, under Text replacements. Telegram counts characters only near the limit; this counts from the first one.
+Count characters from the start	Zeichen von Anfang an zählen
+# context: the line under Count characters from the start
+The message box and captions show how many characters you've used from the first one. Near the limit Telegram's own countdown takes over.	Das Nachrichtenfeld und Bildunterschriften zeigen ab dem ersten Zeichen, wie viele du verwendet hast. Kurz vor dem Limit übernimmt Telegrams eigener Countdown.
+# context: names a part of the patch in a list of what this build has or is missing
+early length counter	früher Zeichenzähler

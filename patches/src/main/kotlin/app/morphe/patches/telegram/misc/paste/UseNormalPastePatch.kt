@@ -32,8 +32,9 @@ private const val HTML = "Landroid/content/ClipData\$Item;->getHtmlText()Ljava/l
 val useNormalPastePatch = bytecodePatch(
     name = "Use normal paste",
     description = "Pastes text exactly as you copied it, without Telegram adding formatting, tables or code styling. " +
-        "Two more switches work as you type a message. Mention by ID turns @ and a user ID into a real mention of " +
+        "Three more switches work as you type a message. Mention by ID turns @ and a user ID into a real mention of " +
         "people the app has already seen. Text replacements turns short texts from your own list into longer ones. " +
+        "Count characters from the start shows how much of a message or caption you've used before Telegram's own countdown does. " +
         "All start off. Turn them on in HushTelegram settings > Conversations.",
     default = true,
 ) {
@@ -43,6 +44,7 @@ val useNormalPastePatch = bytecodePatch(
     execute {
         requireStatusMethod("mentionById")
         requireStatusMethod("textReplacements")
+        requireStatusMethod("lengthCounter")
         val sites = resolveNormalPaste()
         // Mentions come second: a build without them keeps the plain paste.
         val mentions = try {
@@ -57,6 +59,12 @@ val useNormalPastePatch = bytecodePatch(
             patchLog.warning("Use normal paste: ${unfit.message}. Text replacements is left out.")
             null
         }
+        val counters = try {
+            box?.let { resolveLengthCounter(it.attachMenu, it.captionView) } ?: throw PatchException("the captions can't be told apart")
+        } catch (unfit: PatchException) {
+            patchLog.warning("Use normal paste: ${unfit.message}. The early length counter is left out.")
+            null
+        }
         sites.forEach { it.insert(MutableMethod(ImmutableMethod.of(it.method))) }
         sites.forEach { it.insert(it.method) }
         mentions?.let {
@@ -66,6 +74,10 @@ val useNormalPastePatch = bytecodePatch(
         box?.let {
             it.insert(this)
             enableCapability("textReplacements")
+        }
+        counters?.let {
+            it.forEach { counter -> counter.insert() }
+            enableCapability("lengthCounter")
         }
         enableCapability("composePlainPaste")
         enableCapability("captionPlainPaste")

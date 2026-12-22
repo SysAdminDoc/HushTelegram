@@ -178,6 +178,13 @@ public class Settings extends BaseSettings {
     /** The list Text replacements follows, one {@code short -> longer} a line. Empty until someone adds to it. */
     public static final StringSetting TEXT_REPLACEMENT_LIST = new StringSetting("hushtelegram_text_replacement_list", "");
 
+    /**
+     * Telegram's own counter shows how many characters a message or a caption uses from the first
+     * one on, not only near the limit ({@link app.hushtelegram.extension.telegram.misc.LengthCounter}).
+     */
+    public static final BooleanSetting LENGTH_COUNTER =
+            new BooleanSetting("hushtelegram_length_counter", FALSE);
+
     public static final BooleanSetting SHOW_LOCAL_IDS =
             new BooleanSetting("hushtelegram_show_local_ids", FALSE);
 

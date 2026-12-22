@@ -106,6 +106,7 @@ final class Sketches {
         put(sketches, Settings.MESSAGE_MENU_GROUP, Sketches::menuGroup);
         put(sketches, Settings.MESSAGE_MENU_READ_AS_TEXT, Sketches::readAsText);
         put(sketches, Settings.SELECTION_REDACTION, Sketches::namesHidden);
+        put(sketches, Settings.LENGTH_COUNTER, Sketches::lengthCounter);
         // Media and storage
         put(sketches, Settings.VIDEO_FILES, Sketches::videoFiles);
         put(sketches, Settings.SONG_DATES, Sketches::songDates);
@@ -630,6 +631,17 @@ final class Sketches {
         p.box(0.845f, 0.76f, 0.09f, 0.011f, 0.005f, accent);
         p.dot(0.89f, 0.765f, 0.02f, accent);
         p.dot(0.935f, 0.735f, 0.008f, accent);
+    }
+
+    /** A message being written, with the number of characters used over the send button, or without it. */
+    private static void lengthCounter(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        bubble(p, 0.14f, 0.7f, 2, false, p.palette.quiet);
+        bubble(p, 0.32f, 0.6f, 3, false, p.palette.quiet);
+        p.box(0.03f, 0.76f, 0.94f, 0.22f, 0.05f, p.palette.quieter);
+        for (int i = 0; i < 3; i++) p.text(0.1f, 0.8f + i * 0.055f, i == 2 ? 0.4f : 0.62f, p.palette.quiet);
+        p.dot(0.89f, 0.93f, 0.035f, p.palette.quiet);
+        if (on) p.text(0.83f, 0.845f, 0.12f, p.palette.changed);
     }
 
     /** A chat with its message box, and the attach button that always ends it. */

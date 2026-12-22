@@ -3733,3 +3733,9 @@ Couldn't save the list. Try again.	Liste kaydedilemedi. Yeniden deneyin.
 Lines left out: %1$s.	Atlanan satırlar: %1$s.
 # context: names a part of the patch in a list of what this build has or is missing
 text replacements	metin değiştirmeleri
+# context: Conversations page switch title, under Text replacements. Telegram counts characters only near the limit; this counts from the first one.
+Count characters from the start	Karakterleri baştan say
+# context: the line under Count characters from the start
+The message box and captions show how many characters you've used from the first one. Near the limit Telegram's own countdown takes over.	Mesaj kutusu ve açıklamalar, ilk karakterden itibaren kaç karakter kullandığınızı gösterir. Sınıra yaklaşınca Telegram'ın kendi geri sayımı devralır.
+# context: names a part of the patch in a list of what this build has or is missing
+early length counter	ранний счётчик символов

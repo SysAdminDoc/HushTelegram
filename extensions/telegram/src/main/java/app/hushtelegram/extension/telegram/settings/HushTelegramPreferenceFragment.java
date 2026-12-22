@@ -1116,6 +1116,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "punctuation after it in the message box or a caption. Backspace right after puts back what you typed.")));
                 on(pages, PatchFamily.NORMAL_PASTE).addPreference(textReplacementsRow(context));
             }
+            if (PatchFamily.Capability.LENGTH_COUNTER.installed()) {
+                on(pages, PatchFamily.NORMAL_PASTE).addPreference(toggle(context, Settings.LENGTH_COUNTER, L10n.t("Count characters from the start"),
+                        L10n.t("The message box and captions show how many characters you've used from the first one. "
+                                + "Near the limit Telegram's own countdown takes over.")));
+            }
         }
         if (build.contains(PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS)) {
             on(pages, PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS).addPreference(toggle(context, Settings.DISABLE_DOUBLE_TAP_REACTIONS, L10n.t("Disable double-tap reactions"),

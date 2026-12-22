@@ -3729,3 +3729,9 @@ Couldn't save the list. Try again.	Списъкът не е запазен. Оп
 Lines left out: %1$s.	Пропуснати редове: %1$s.
 # context: names a part of the patch in a list of what this build has or is missing
 text replacements	замяна на текст
+# context: Conversations page switch title, under Text replacements. Telegram counts characters only near the limit; this counts from the first one.
+Count characters from the start	Брояч на знаците от началото
+# context: the line under Count characters from the start
+The message box and captions show how many characters you've used from the first one. Near the limit Telegram's own countdown takes over.	Полето за съобщение и надписите показват колко знака сте използвали още от първия. Близо до ограничението идва обратното броене на Telegram.
+# context: names a part of the patch in a list of what this build has or is missing
+early length counter	ранен брояч на символите

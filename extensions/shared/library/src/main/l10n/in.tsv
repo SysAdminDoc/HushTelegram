@@ -3733,3 +3733,9 @@ Couldn't save the list. Try again.	Daftar gagal disimpan. Coba lagi.
 Lines left out: %1$s.	Baris yang dilewati: %1$s.
 # context: names a part of the patch in a list of what this build has or is missing
 text replacements	pengganti teks
+# context: Conversations page switch title, under Text replacements. Telegram counts characters only near the limit; this counts from the first one.
+Count characters from the start	Hitung karakter sejak awal
+# context: the line under Count characters from the start
+The message box and captions show how many characters you've used from the first one. Near the limit Telegram's own countdown takes over.	Kotak pesan dan keterangan menampilkan jumlah karakter yang Anda pakai sejak karakter pertama. Mendekati batas, hitungan mundur Telegram mengambil alih.
+# context: names a part of the patch in a list of what this build has or is missing
+early length counter	compteur de caractères anticipé

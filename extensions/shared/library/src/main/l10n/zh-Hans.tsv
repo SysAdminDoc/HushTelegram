@@ -3733,3 +3733,9 @@ Couldn't save the list. Try again.	无法保存列表。请重试.
 Lines left out: %1$s.	已略过 %1$s 行.
 # context: names a part of the patch in a list of what this build has or is missing
 text replacements	文本替换
+# context: Conversations page switch title, under Text replacements. Telegram counts characters only near the limit; this counts from the first one.
+Count characters from the start	从头开始计数字符
+# context: the line under Count characters from the start
+The message box and captions show how many characters you've used from the first one. Near the limit Telegram's own countdown takes over.	消息框和说明文字会从第一个字符起显示您已用的字符数。接近上限时，由 Telegram 自己的倒计数接管.
+# context: names a part of the patch in a list of what this build has or is missing
+early length counter	提前显示的字数计数器
