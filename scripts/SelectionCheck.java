@@ -600,6 +600,7 @@ public final class SelectionCheck {
         hook(calls, flags, "textDirection", "misc/TextDirection", "menu", "chosen");
         hook(calls, flags, "lyrics", "misc/Lyrics", "anchor", "menu");
         hook(calls, flags, "songDates", "misc/SongDates", "saving", "author");
+        hook(calls, flags, "sleepTimer", "misc/SleepTimer", "trackEnded");
         hook(calls, flags, "chatPreviewButtons", "misc/ChatPreview", "menu");
         hook(calls, flags, "chatRevealMenu", "misc/ChatReveal", "headerMenu", "headerClick");
         hook(calls, flags, "searchHitQuotes", "misc/ChatReveal", "searchHit");

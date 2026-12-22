@@ -1694,6 +1694,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Dates on your profile songs"), L10n.t("Songs you add to your profile from now on show the day"
                                 + " you added them, after the artist. The days are kept on this phone only.")));
             }
+            if (PatchFamily.Capability.SLEEP_TIMER.installed()) {
+                on(pages, PatchFamily.LYRICS).addPreference(toggle(context, Settings.SLEEP_TIMER,
+                        L10n.t("Sleep timer in the music player"), L10n.t("The music player's menu gets Sleep timer. It pauses music"
+                                + " and voice messages after 5 to 60 minutes, or when the track playing ends.")));
+            }
         }
         if (build.contains(PatchFamily.FASTER_DOWNLOADS)) {
             on(pages, PatchFamily.FASTER_DOWNLOADS).addPreference(toggle(context, Settings.FASTER_DOWNLOADS, L10n.t("Faster downloads"),

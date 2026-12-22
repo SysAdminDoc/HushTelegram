@@ -598,6 +598,7 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/LyricsPanel.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/LyricsSource.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/SongDates.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/SleepTimer.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/lyrics/**",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/HiddenMessages.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/DeleteForThem.java",

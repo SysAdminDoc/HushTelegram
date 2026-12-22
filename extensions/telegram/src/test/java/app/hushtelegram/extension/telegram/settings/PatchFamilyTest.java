@@ -224,6 +224,7 @@ public class PatchFamilyTest {
         Settings.LYRICS.resetToDefault();
         Settings.CHAT_PREVIEW_BUTTONS.resetToDefault();
         Settings.SONG_DATES.resetToDefault();
+        Settings.SLEEP_TIMER.resetToDefault();
         Settings.TEST_SERVER_SIGN_IN.resetToDefault();
         Settings.BOT_TOKEN_SIGN_IN.resetToDefault();
         Settings.ASK_BEFORE_GIF.resetToDefault();
@@ -909,17 +910,18 @@ public class PatchFamilyTest {
     }
 
     @Test
-    public void lyricsAndSongDatesStartOffOnPlaybackAndApplyAtOnce() {
+    public void lyricsSongDatesAndTheSleepTimerStartOffOnPlaybackAndApplyAtOnce() {
         PatchFamily family = PatchFamily.LYRICS;
         assertEquals("Lyrics and song dates", family.patchName);
         assertEquals("lyrics", family.statusMethod);
-        assertEquals(Arrays.asList(Settings.LYRICS, Settings.SONG_DATES), family.switches);
+        assertEquals(Arrays.asList(Settings.LYRICS, Settings.SONG_DATES, Settings.SLEEP_TIMER), family.switches);
         for (BooleanSetting setting : family.switches) {
             assertFalse(setting.key, setting.defaultValue);
             assertFalse(setting.key, setting.rebootApp);
         }
-        assertEquals(EnumSet.of(PatchFamily.Capability.SONG_DATES), family.expectedCapabilities());
+        assertEquals(EnumSet.of(PatchFamily.Capability.SONG_DATES, PatchFamily.Capability.SLEEP_TIMER), family.expectedCapabilities());
         assertEquals("songDates", PatchFamily.Capability.SONG_DATES.statusMethod);
+        assertEquals("sleepTimer", PatchFamily.Capability.SLEEP_TIMER.statusMethod);
         assertEquals(PatchFamily.Page.PLAYBACK, PatchFamily.Page.of(family));
         assertOnItsPage(family);
     }

@@ -748,6 +748,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_song_dates", FALSE);
 
     /**
+     * The music player's menu has a sleep timer that pauses the player after 5 to 60 minutes, or when
+     * the track playing ends. Off by default.
+     */
+    public static final BooleanSetting SLEEP_TIMER =
+            new BooleanSetting("hushtelegram_sleep_timer", FALSE);
+
+    /**
      * A private message from someone outside your contacts notifies without sound or vibration.
      */
     public static final BooleanSetting SILENCE_NON_CONTACTS =

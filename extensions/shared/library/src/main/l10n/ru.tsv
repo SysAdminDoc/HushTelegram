@@ -2288,6 +2288,30 @@ Dates on your profile songs	Даты у песен в профиле
 Songs you add to your profile from now on show the day you added them, after the artist. The days are kept on this phone only.	Песни, которые вы добавляете в профиль с этого момента, показывают день добавления после исполнителя. Даты хранятся только на этом телефоне.
 # context: Lowercase noun phrase naming Dates on your profile songs (#71) in the patch status list
 dates on your profile songs	даты у песен в профиле
+# context: Item in the music player's menu (the three dots), and the title of the list it opens. The timer pauses the player after a while, for falling asleep to music
+Sleep timer	Таймер сна
+# context: The Sleep timer menu item and list title while the timer runs. %d is the minutes left, 1 to 60; min is short for minutes
+Sleep timer: %d min left	Таймер сна: осталось %d мин
+# context: The Sleep timer menu item and list title while it waits for the track playing to end
+Sleep timer: end of track	Таймер сна: конец трека
+# context: A row in the Sleep timer list. %d is 5, 15, 30, 45 or 60
+%d minutes	%d минут
+# context: A row in the Sleep timer list: pause when the song or voice message playing is over
+End of this track	Конец этого трека
+# context: The last row in the Sleep timer list while the timer runs
+Turn off timer	Выключить таймер
+# context: Short message after the sleep timer is turned off
+Sleep timer off	Таймер сна выключен
+# context: Short message after a time is picked in the Sleep timer list: the player will pause. %d is 5, 15, 30, 45 or 60
+Pausing in %d minutes	Пауза через %d минут
+# context: Short message after End of this track is picked in the Sleep timer list
+Pausing when this track ends	Пауза в конце этого трека
+# context: Switch on the Playback page
+Sleep timer in the music player	Таймер сна в музыкальном плеере
+# context: Summary of the Sleep timer in the music player switch. Sleep timer is the name of the menu item it adds
+The music player's menu gets Sleep timer. It pauses music and voice messages after 5 to 60 minutes, or when the track playing ends.	В меню музыкального плеера появляется «Таймер сна». Он ставит музыку и голосовые сообщения на паузу спустя от 5 до 60 минут или когда закончится текущий трек.
+# context: Lowercase noun phrase naming Sleep timer in the music player in the patch status list
+sleep timer in the music player	таймер сна в музыкальном плеере
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Ask before sending a sticker that asks before a typed message goes out (#79)
 asking before a typed message goes out	вопрос перед отправкой набранного сообщения
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Ask before sending a sticker that asks before you join a voice chat or live stream (#79)

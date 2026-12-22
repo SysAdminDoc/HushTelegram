@@ -4275,7 +4275,7 @@
     },
     {
       "name": "Lyrics and song dates",
-      "description": "Adds Lyrics to the music player's menu, found on lrclib.net and scrolling along with the song, and shows when you added each song to your profile. Starts off. Turn it on in HushTelegram settings > Playback.",
+      "description": "Adds Lyrics to the music player's menu, found on lrclib.net and scrolling along with the song, a sleep timer that pauses the player, and the day you added each song to your profile. Everything starts off. Turn it on in HushTelegram settings > Playback.",
       "category": "Playback",
       "use": true,
       "dependencies": [

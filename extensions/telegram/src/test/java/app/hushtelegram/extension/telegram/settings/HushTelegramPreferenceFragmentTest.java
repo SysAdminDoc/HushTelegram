@@ -968,6 +968,10 @@ public class HushTelegramPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.VOICE_SKIP.key).getSummary()));
             // Voice messages keep play and pause alone until the switch is turned on.
             assertFalse(Settings.VOICE_SKIP.key, ((SwitchPreference) page.findPreference(Settings.VOICE_SKIP.key)).isChecked());
+            assertEquals("Sleep timer in the music player", String.valueOf(page.findPreference(Settings.SLEEP_TIMER.key).getTitle()));
+            assertEquals("The music player's menu gets Sleep timer. It pauses music and voice messages after 5 to 60 minutes, or when"
+                    + " the track playing ends.", String.valueOf(page.findPreference(Settings.SLEEP_TIMER.key).getSummary()));
+            assertFalse(Settings.SLEEP_TIMER.key, ((SwitchPreference) page.findPreference(Settings.SLEEP_TIMER.key)).isChecked());
             assertEquals("Faster downloads", String.valueOf(page.findPreference(Settings.FASTER_DOWNLOADS.key).getTitle()));
             assertEquals("Files download in 512 KB pieces, 8 at a time, instead of 128 KB pieces 4 at a time. If a big "
                     + "piece fails, Telegram goes back to small ones. The next download picks this up.",

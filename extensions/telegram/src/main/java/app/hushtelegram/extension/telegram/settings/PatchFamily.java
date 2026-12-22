@@ -182,7 +182,7 @@ public enum PatchFamily {
     MY_MESSAGES(FamilyNames.MY_MESSAGES, "myMessages", null, Settings.MY_MESSAGES, Settings.ADMIN_TOOLS, Settings.BOT_TOPICS,
             Settings.FIRST_MESSAGE),
     TEXT_DIRECTION(FamilyNames.TEXT_DIRECTION, "textDirection", null, Settings.TEXT_DIRECTION),
-    LYRICS(FamilyNames.LYRICS, "lyrics", null, Settings.LYRICS, Settings.SONG_DATES),
+    LYRICS(FamilyNames.LYRICS, "lyrics", null, Settings.LYRICS, Settings.SONG_DATES, Settings.SLEEP_TIMER),
     CHAT_PREVIEW_BUTTONS(FamilyNames.CHAT_PREVIEW_BUTTONS, "chatPreviewButtons", null, Settings.CHAT_PREVIEW_BUTTONS);
 
     /** The patch's name in Morphe Manager. */
@@ -585,6 +585,7 @@ public enum PatchFamily {
         V2RAY_PROXIES(FREE_PROXIES, "v2rayProxies", "V2Ray-style servers", true),
         PROXY_CHECK_ALL(FREE_PROXIES, "proxyCheckAll", "Check all now button", true),
         SONG_DATES(LYRICS, "songDates", "dates on your profile songs", true),
+        SLEEP_TIMER(LYRICS, "sleepTimer", "sleep timer in the music player", true),
         ASK_TEXT(ASK_BEFORE_STICKER, "askBeforeText", "asking before a typed message goes out", true),
         ASK_JOIN(ASK_BEFORE_STICKER, "askBeforeJoin", "asking before you join a voice chat", true),
         HIDE_RECORD(ASK_BEFORE_STICKER, "hideRecordButton", "hiding the record button", true),

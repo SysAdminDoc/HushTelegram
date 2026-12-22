@@ -2240,6 +2240,30 @@ Dates on your profile songs	Tanggal di lagu profil Anda
 Songs you add to your profile from now on show the day you added them, after the artist. The days are kept on this phone only.	Lagu yang Anda tambahkan ke profil mulai sekarang menampilkan hari Anda menambahkannya, setelah nama artis. Tanggalnya hanya disimpan di ponsel ini.
 # context: Lowercase noun phrase naming Dates on your profile songs (#71) in the patch status list
 dates on your profile songs	tanggal di lagu profil
+# context: Item in the music player's menu (the three dots), and the title of the list it opens. The timer pauses the player after a while, for falling asleep to music
+Sleep timer	Timer tidur
+# context: The Sleep timer menu item and list title while the timer runs. %d is the minutes left, 1 to 60; min is short for minutes
+Sleep timer: %d min left	Timer tidur: sisa %d mnt
+# context: The Sleep timer menu item and list title while it waits for the track playing to end
+Sleep timer: end of track	Timer tidur: akhir trek
+# context: A row in the Sleep timer list. %d is 5, 15, 30, 45 or 60
+%d minutes	%d menit
+# context: A row in the Sleep timer list: pause when the song or voice message playing is over
+End of this track	Akhir trek ini
+# context: The last row in the Sleep timer list while the timer runs
+Turn off timer	Matikan timer
+# context: Short message after the sleep timer is turned off
+Sleep timer off	Timer tidur mati
+# context: Short message after a time is picked in the Sleep timer list: the player will pause. %d is 5, 15, 30, 45 or 60
+Pausing in %d minutes	Dijeda dalam %d menit
+# context: Short message after End of this track is picked in the Sleep timer list
+Pausing when this track ends	Dijeda saat trek ini berakhir
+# context: Switch on the Playback page
+Sleep timer in the music player	Timer tidur di pemutar musik
+# context: Summary of the Sleep timer in the music player switch. Sleep timer is the name of the menu item it adds
+The music player's menu gets Sleep timer. It pauses music and voice messages after 5 to 60 minutes, or when the track playing ends.	Menu pemutar musik mendapat Timer tidur. Timer ini menjeda musik dan pesan suara setelah 5 sampai 60 menit, atau saat trek yang diputar berakhir.
+# context: Lowercase noun phrase naming Sleep timer in the music player in the patch status list
+sleep timer in the music player	timer tidur di pemutar musik
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Ask before sending a sticker that asks before a typed message goes out (#79)
 asking before a typed message goes out	pertanyaan sebelum pesan yang diketik terkirim
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Ask before sending a sticker that asks before you join a voice chat or live stream (#79)

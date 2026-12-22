@@ -576,7 +576,8 @@ public class PausedHooksTest {
                 () -> app.hushtelegram.extension.telegram.misc.TextDirectionForTests.active()));
         probes.put(PatchFamily.LYRICS, Arrays.asList(
                 () -> app.hushtelegram.extension.telegram.misc.LyricsForTests.lyrics(),
-                () -> app.hushtelegram.extension.telegram.misc.LyricsForTests.songDates()));
+                () -> app.hushtelegram.extension.telegram.misc.LyricsForTests.songDates(),
+                PausedHooksTest::sleepTimerOffered));
         probes.put(PatchFamily.CHAT_PREVIEW_BUTTONS, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.ChatPreviewForTests.active()));
         // New messages are looked at for forwarding.
@@ -640,6 +641,16 @@ public class PausedHooksTest {
         PatchFamilyForTests.installed(PatchFamily.Capability.FILE_TYPES);
         try {
             return app.hushtelegram.extension.telegram.misc.FileTypes.height(new android.view.View(RuntimeEnvironment.getApplication()), 1) > 0;
+        } finally {
+            PatchFamilyForTests.resetCapabilities();
+        }
+    }
+
+    /** A build whose player was patched for the sleep timer offers it. */
+    private static boolean sleepTimerOffered() {
+        PatchFamilyForTests.installed(PatchFamily.Capability.SLEEP_TIMER);
+        try {
+            return app.hushtelegram.extension.telegram.misc.LyricsForTests.sleepTimer();
         } finally {
             PatchFamilyForTests.resetCapabilities();
         }

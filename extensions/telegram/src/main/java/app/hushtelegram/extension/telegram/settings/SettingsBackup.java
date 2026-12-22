@@ -223,6 +223,7 @@ public final class SettingsBackup {
             Settings.VOICE_SKIP,
             Settings.LYRICS,
             Settings.SONG_DATES,
+            Settings.SLEEP_TIMER,
             Settings.SELECT_BETWEEN,
             Settings.SELECTION_SCREENSHOT,
             Settings.SELECTION_REDACTION,
