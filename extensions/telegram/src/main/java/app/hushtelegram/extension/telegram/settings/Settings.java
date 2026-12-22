@@ -1526,6 +1526,13 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_PICKED =
             new BooleanSetting("hushtelegram_hide_picked", FALSE);
 
+    /**
+     * Filter these words in a group's or channel's message menu: a keyword filter made from the message's
+     * text, for {@link #HIDE_BY_KEYWORD} ({@link app.hushtelegram.extension.telegram.misc.MessageMenuTools}).
+     */
+    public static final BooleanSetting MESSAGE_MENU_ADD_FILTER =
+            new BooleanSetting("hushtelegram_message_menu_add_filter", FALSE);
+
     /** What Hide this sticker and the items beside it picked, one "kind, ID, label" line each, newest last. */
     public static final StringSetting PICKED_FILTERS =
             new StringSetting("hushtelegram_picked_filters", "");

@@ -3328,3 +3328,21 @@ Turn on Duress passcode first.	Schalte zuerst den Notfall-Code ein.
 Typing this on Telegram's lock screen opens only the accounts you picked. Pick one that's different from your Telegram passcode.	Wird dieser Code auf dem Sperrbildschirm von Telegram eingegeben, öffnen sich nur die Konten, die du gewählt hast. Wähle einen anderen als deinen Telegram-Code.
 # context: Lowercase noun phrase naming the Decoy accounts switch (#136) in the patch status list
 decoy accounts	Tarnkonten
+# context: Message menu item in groups and channels, and the title of the box it opens. The box holds the message's first line, and what the person keeps becomes a keyword filter for Hide messages by keyword
+Filter these words	Diese Wörter filtern
+# context: Title of the switch that adds Filter these words to a message's menu. Use the same words as the item itself
+Add Filter these words to the message menu	Diese Wörter filtern zum Nachrichtenmenü hinzufügen
+# context: Description of that switch. Hide messages by keyword is another switch on the same page: use its translated name
+Adds Filter these words to other people's messages in groups and channels. Keep the part you don't want to see again, and it joins your keyword filters. Works with Hide messages by keyword on.	Fügt Diese Wörter filtern bei Nachrichten anderer in Gruppen und Kanälen hinzu. Lass den Teil stehen, den du nicht mehr sehen willst, und er kommt zu deinen Stichwortfiltern. Funktioniert, wenn Nachrichten nach Stichwort ausblenden an ist.
+# context: Label over the text field in the Filter these words box
+Words to hide	Auszublendende Wörter
+# context: Text at the top of the Filter these words box, opened on a group message
+Group messages with these words in them are left out on this phone. Keep only the part you don't want to see.	Gruppennachrichten mit diesen Wörtern werden auf diesem Telefon ausgelassen. Lass nur den Teil stehen, den du nicht sehen willst.
+# context: The same text, opened on a channel's post
+Channel posts with these words in them are left out on this phone. Keep only the part you don't want to see.	Kanalbeiträge mit diesen Wörtern werden auf diesem Telefon ausgelassen. Lass nur den Teil stehen, den du nicht sehen willst.
+# context: Under the field when Save is tapped with nothing typed
+Type the words to hide.	Gib die Wörter ein, die ausgeblendet werden sollen.
+# context: Under the field when a line in slashes, which makes it a regular expression, is broken or too slow
+That can't be used as a filter. Take off the slashes.	Das lässt sich nicht als Filter verwenden. Nimm die Schrägstriche weg.
+# context: Toast after the filter is saved
+Filter added.	Filter hinzugefügt.

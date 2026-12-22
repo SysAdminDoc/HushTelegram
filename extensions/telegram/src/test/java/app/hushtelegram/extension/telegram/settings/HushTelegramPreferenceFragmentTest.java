@@ -2127,6 +2127,25 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Filter these words has its own switch, off at first, on builds that also read the filters it adds. */
+    @Test
+    public void theFilterTheseWordsRowIsOffAndOnlyBesideHideByKeyword() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT, PatchFamily.HIDE_BY_KEYWORD);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.MESSAGE_MENU_ADD_FILTER.key);
+            assertNotNull(row);
+            assertEquals("Add Filter these words to the message menu", String.valueOf(row.getTitle()));
+            assertEquals("Adds Filter these words to other people's messages in groups and channels. Keep the part you don't "
+                    + "want to see again, and it joins your keyword filters. Works with Hide messages by keyword on.", String.valueOf(row.getSummary()));
+            assertFalse(row.isChecked());
+        }
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(Settings.MESSAGE_MENU_ADD_FILTER.key));
+        }
+    }
+
     /** View JSON in the message and profile menus has its own switch, off at first, on builds that wrote its stubs (#144). */
     @Test
     public void theViewJsonRowIsOffAndOnlyOnBuildsThatCanReadTheObjects() throws Exception {

@@ -3324,3 +3324,21 @@ Turn on Duress passcode first.	Първо включи Парола при пр�
 Typing this on Telegram's lock screen opens only the accounts you picked. Pick one that's different from your Telegram passcode.	Въвеждането ѝ на заключения екран на Telegram отваря само избраните от теб акаунти. Избери парола, различна от паролата ти за Telegram.
 # context: Lowercase noun phrase naming the Decoy accounts switch (#136) in the patch status list
 decoy accounts	акаунти за прикритие
+# context: Message menu item in groups and channels, and the title of the box it opens. The box holds the message's first line, and what the person keeps becomes a keyword filter for Hide messages by keyword
+Filter these words	Филтриране на тези думи
+# context: Title of the switch that adds Filter these words to a message's menu. Use the same words as the item itself
+Add Filter these words to the message menu	Добавяне на Филтриране на тези думи в менюто на съобщението
+# context: Description of that switch. Hide messages by keyword is another switch on the same page: use its translated name
+Adds Filter these words to other people's messages in groups and channels. Keep the part you don't want to see again, and it joins your keyword filters. Works with Hide messages by keyword on.	Добавя Филтриране на тези думи към чуждите съобщения в групи и канали. Оставете частта, която не искате да виждате повече, и тя се добавя към вашите филтри по ключова дума. Работи, когато Скриване на съобщения по ключова дума е включено.
+# context: Label over the text field in the Filter these words box
+Words to hide	Думи за скриване
+# context: Text at the top of the Filter these words box, opened on a group message
+Group messages with these words in them are left out on this phone. Keep only the part you don't want to see.	Съобщенията в групи, които съдържат тези думи, не се показват на този телефон. Оставете само частта, която не искате да виждате.
+# context: The same text, opened on a channel's post
+Channel posts with these words in them are left out on this phone. Keep only the part you don't want to see.	Публикациите в канали, които съдържат тези думи, не се показват на този телефон. Оставете само частта, която не искате да виждате.
+# context: Under the field when Save is tapped with nothing typed
+Type the words to hide.	Въведете думите за скриване.
+# context: Under the field when a line in slashes, which makes it a regular expression, is broken or too slow
+That can't be used as a filter. Take off the slashes.	Това не може да се използва като филтър. Махнете наклонените черти.
+# context: Toast after the filter is saved
+Filter added.	Филтърът е добавен.

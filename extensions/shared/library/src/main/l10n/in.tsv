@@ -3328,3 +3328,21 @@ Turn on Duress passcode first.	Aktifkan dulu kode sandi darurat.
 Typing this on Telegram's lock screen opens only the accounts you picked. Pick one that's different from your Telegram passcode.	Mengetiknya di layar kunci Telegram hanya membuka akun yang kamu pilih. Pilih yang berbeda dari kode sandi Telegram-mu.
 # context: Lowercase noun phrase naming the Decoy accounts switch (#136) in the patch status list
 decoy accounts	akun pengalih
+# context: Message menu item in groups and channels, and the title of the box it opens. The box holds the message's first line, and what the person keeps becomes a keyword filter for Hide messages by keyword
+Filter these words	Filter kata-kata ini
+# context: Title of the switch that adds Filter these words to a message's menu. Use the same words as the item itself
+Add Filter these words to the message menu	Tambahkan Filter kata-kata ini ke menu pesan
+# context: Description of that switch. Hide messages by keyword is another switch on the same page: use its translated name
+Adds Filter these words to other people's messages in groups and channels. Keep the part you don't want to see again, and it joins your keyword filters. Works with Hide messages by keyword on.	Menambahkan Filter kata-kata ini ke pesan orang lain di grup dan kanal. Sisakan bagian yang tidak ingin Anda lihat lagi, lalu bagian itu masuk ke filter kata kunci Anda. Berfungsi saat Sembunyikan pesan berdasarkan kata kunci aktif.
+# context: Label over the text field in the Filter these words box
+Words to hide	Kata yang disembunyikan
+# context: Text at the top of the Filter these words box, opened on a group message
+Group messages with these words in them are left out on this phone. Keep only the part you don't want to see.	Pesan grup yang memuat kata-kata ini tidak ditampilkan di ponsel ini. Sisakan hanya bagian yang tidak ingin Anda lihat.
+# context: The same text, opened on a channel's post
+Channel posts with these words in them are left out on this phone. Keep only the part you don't want to see.	Kiriman kanal yang memuat kata-kata ini tidak ditampilkan di ponsel ini. Sisakan hanya bagian yang tidak ingin Anda lihat.
+# context: Under the field when Save is tapped with nothing typed
+Type the words to hide.	Ketik kata yang ingin disembunyikan.
+# context: Under the field when a line in slashes, which makes it a regular expression, is broken or too slow
+That can't be used as a filter. Take off the slashes.	Itu tidak bisa dipakai sebagai filter. Hapus garis miringnya.
+# context: Toast after the filter is saved
+Filter added.	Filter ditambahkan.

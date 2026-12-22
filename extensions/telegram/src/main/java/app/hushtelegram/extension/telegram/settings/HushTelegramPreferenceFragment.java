@@ -1257,6 +1257,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                     + "and keeps it on this phone, marked deleted. Clear kept messages removes it here too.")));
                 }
             }
+            // What it adds is a filter, so it needs the patch that reads them.
+            if (build.contains(PatchFamily.HIDE_BY_KEYWORD)) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_ADD_FILTER,
+                        L10n.t("Add Filter these words to the message menu"),
+                        L10n.t("Adds Filter these words to other people's messages in groups and channels. Keep the part you don't "
+                                + "want to see again, and it joins your keyword filters. Works with Hide messages by keyword on.")));
+            }
             if (PatchFamily.Capability.ALSO_DELETE_CHECKED.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.ALSO_DELETE_CHECKED,
                         L10n.t("Check Also delete for by default"),

@@ -56,12 +56,15 @@ public final class MessageMenuTools {
     static final int ASSISTANT = 0x48544d19;
     /** Read as text, a voice message written out by the phone ({@link VoiceText}). 0x48544d18 is {@link MessageMenuGroup#MORE}. */
     static final int READ_AS_TEXT = 0x48544d1a;
+    /** Filter these words, a keyword filter made from the message's text ({@link FilterFromMessage}). */
+    static final int FILTER_WORDS = 0x48544d1b;
 
     /** Whether the number is one of this class's. */
     static boolean owns(int option) {
         return option == FAST_FORWARD || option == FORWARD_SAVED || option == SAVE_COVER || option == SAVE_ART || option == CLEAR_CACHE || option == HIDE
                 || option == PLAIN || option == UNSEND || option == READ || option == BOOKMARK || option == EDIT_COPY || option == VIEW_JSON
-                || option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE || option == OPENED || option == ASSISTANT || option == READ_AS_TEXT;
+                || option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE || option == OPENED || option == ASSISTANT || option == READ_AS_TEXT
+                || option == FILTER_WORDS;
     }
 
     static BooleanSetting setting(int option) {
@@ -77,6 +80,7 @@ public final class MessageMenuTools {
                 : option == VIEW_JSON ? Settings.VIEW_JSON
                 : option == ASSISTANT ? Settings.MESSAGE_MENU_ASSISTANT
                 : option == READ_AS_TEXT ? Settings.MESSAGE_MENU_READ_AS_TEXT
+                : option == FILTER_WORDS ? Settings.MESSAGE_MENU_ADD_FILTER
                 : option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE ? Settings.HIDE_PICKED
                 : option == OPENED ? Settings.KEEP_TIMED_MEDIA
                 : option == READ ? Settings.GHOST_READS : Settings.MESSAGE_MENU_FORWARD_SAVED;
@@ -89,7 +93,8 @@ public final class MessageMenuTools {
                 || MessageMenu.on(Settings.MESSAGE_MENU_CLEAR_CACHE) || MessageMenu.on(Settings.MESSAGE_MENU_HIDE)
                 || MessageMenu.on(Settings.MESSAGE_MENU_PLAIN_FORWARD) || MessageMenu.on(Settings.MESSAGE_MENU_DELETE_FOR_THEM)
                 || MessageMenu.on(Settings.MESSAGE_MENU_BOOKMARKS) || MessageMenu.on(Settings.MESSAGE_MENU_EDIT_COPY) || MessageMenu.on(Settings.VIEW_JSON)
-                || MessageMenu.on(Settings.MESSAGE_MENU_ASSISTANT) || MessageMenu.on(Settings.MESSAGE_MENU_READ_AS_TEXT) || MessageMenu.on(Settings.HIDE_PICKED) || ReadReceipt.on() || KeepTimedMedia.on();
+                || MessageMenu.on(Settings.MESSAGE_MENU_ASSISTANT) || MessageMenu.on(Settings.MESSAGE_MENU_READ_AS_TEXT) || MessageMenu.on(Settings.HIDE_PICKED)
+                || MessageMenu.on(Settings.MESSAGE_MENU_ADD_FILTER) || ReadReceipt.on() || KeepTimedMedia.on();
     }
 
     /** One way to forward: a label, and the two flags Telegram's forward takes. */
@@ -132,6 +137,7 @@ public final class MessageMenuTools {
             if (picked.pack != 0) chosen.add(HIDE_PACK);
             if (picked.source != 0) chosen.add(HIDE_SOURCE);
         }
+        if (FilterFromMessage.offered(message)) chosen.add(FILTER_WORDS);
         if (DeleteForThem.offered(message)) chosen.add(UNSEND);
         if (Bookmarks.offered(message)) chosen.add(BOOKMARK);
         if (ReadReceipt.offered(message)) chosen.add(READ);
@@ -143,7 +149,7 @@ public final class MessageMenuTools {
             int position = at < 0 ? options.size() : at++;
             icons.add(position, option == SAVE_COVER || option == SAVE_ART ? saveIcon()
                     : option == CLEAR_CACHE || option == UNSEND ? deleteIcon()
-                    : option == HIDE || option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE ? HiddenMessages.icon()
+                    : option == HIDE || option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE || option == FILTER_WORDS ? HiddenMessages.icon()
                     : option == BOOKMARK ? Bookmarks.icon(message)
                     : option == EDIT_COPY ? PhotoEdit.icon()
                     : option == READ_AS_TEXT ? VoiceText.icon()
@@ -172,6 +178,7 @@ public final class MessageMenuTools {
                 : option == EDIT_COPY ? L10n.t("Edit a copy")
                 : option == VIEW_JSON ? L10n.t("View JSON")
                 : option == ASSISTANT ? L10n.t("Ask assistant")
+                : option == FILTER_WORDS ? L10n.t("Filter these words")
                 : option == HIDE_PACK ? L10n.t("Hide this sticker pack")
                 : option == HIDE_SOURCE ? L10n.t("Hide forwards from this source")
                 : option == OPENED ? L10n.t("Mark as opened")
@@ -287,6 +294,10 @@ public final class MessageMenuTools {
         }
         if (option == ASSISTANT) {
             Assistant.choose(context, chat, message);
+            return;
+        }
+        if (option == FILTER_WORDS) {
+            FilterFromMessage.choose(context, chat, message);
             return;
         }
         if (option == HIDE_MEDIA || option == HIDE_PACK || option == HIDE_SOURCE) {

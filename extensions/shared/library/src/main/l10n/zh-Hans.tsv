@@ -3328,3 +3328,21 @@ Turn on Duress passcode first.	请先开启胁迫锁定码.
 Typing this on Telegram's lock screen opens only the accounts you picked. Pick one that's different from your Telegram passcode.	在 Telegram 锁屏上输入它只会打开你选择的账号。请选择一个与 Telegram 锁定码不同的锁定码.
 # context: Lowercase noun phrase naming the Decoy accounts switch (#136) in the patch status list
 decoy accounts	掩护账号
+# context: Message menu item in groups and channels, and the title of the box it opens. The box holds the message's first line, and what the person keeps becomes a keyword filter for Hide messages by keyword
+Filter these words	过滤这些词
+# context: Title of the switch that adds Filter these words to a message's menu. Use the same words as the item itself
+Add Filter these words to the message menu	在消息菜单中添加“过滤这些词”
+# context: Description of that switch. Hide messages by keyword is another switch on the same page: use its translated name
+Adds Filter these words to other people's messages in groups and channels. Keep the part you don't want to see again, and it joins your keyword filters. Works with Hide messages by keyword on.	在群组和频道中，其他人的消息菜单会多出“过滤这些词”。留下你不想再看到的部分，它就会加入你的关键词过滤条件。需要开启“按关键词隐藏消息”.
+# context: Label over the text field in the Filter these words box
+Words to hide	要隐藏的词
+# context: Text at the top of the Filter these words box, opened on a group message
+Group messages with these words in them are left out on this phone. Keep only the part you don't want to see.	含有这些词的群组消息不会在这部手机上显示。只留下你不想看到的部分.
+# context: The same text, opened on a channel's post
+Channel posts with these words in them are left out on this phone. Keep only the part you don't want to see.	含有这些词的频道消息不会在这部手机上显示。只留下你不想看到的部分.
+# context: Under the field when Save is tapped with nothing typed
+Type the words to hide.	请输入要隐藏的词.
+# context: Under the field when a line in slashes, which makes it a regular expression, is broken or too slow
+That can't be used as a filter. Take off the slashes.	这不能用作过滤条件。请去掉斜杠.
+# context: Toast after the filter is saved
+Filter added.	已添加过滤条件.
