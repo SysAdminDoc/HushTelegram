@@ -816,6 +816,13 @@ public class HushTelegramPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.VIDEO_TRACKS.key).getSummary()));
             // The video menu stays as Telegram has it until the switch is turned on.
             assertFalse(Settings.VIDEO_TRACKS.key, ((SwitchPreference) page.findPreference(Settings.VIDEO_TRACKS.key)).isChecked());
+            assertEquals("Mute button for videos", String.valueOf(page.findPreference(Settings.VIDEO_MUTE_BUTTON.key).getTitle()));
+            assertEquals("A speaker button sits beside a video's settings button at the top while it plays. One tap mutes "
+                    + "or unmutes that video without changing the phone's volume. The next video plays as usual, and a "
+                    + "volume key brings the sound back.",
+                    String.valueOf(page.findPreference(Settings.VIDEO_MUTE_BUTTON.key).getSummary()));
+            // The viewer's top bar stays as Telegram has it until the switch is turned on (#185).
+            assertFalse(Settings.VIDEO_MUTE_BUTTON.key, ((SwitchPreference) page.findPreference(Settings.VIDEO_MUTE_BUTTON.key)).isChecked());
             assertEquals("Play videos in another app", String.valueOf(page.findPreference(Settings.EXTERNAL_PLAYER.key).getTitle()));
             assertEquals("Tapping a video in a chat opens it in a player app like VLC or MX Player. Videos that aren't "
                     + "downloaded stream as they play. Secret, view-once and protected videos stay in Telegram's player.",

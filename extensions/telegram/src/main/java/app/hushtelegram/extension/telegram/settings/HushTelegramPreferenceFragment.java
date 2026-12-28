@@ -1698,6 +1698,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + " video has more than one, and Subtitles when it has any. The subtitles you pick show over"
                                 + " the video.")));
             }
+            if (PatchFamily.Capability.VIDEO_MUTE_BUTTON.installed()) {
+                on(pages, PatchFamily.KEEP_VIDEOS_MUTED).addPreference(toggle(context, Settings.VIDEO_MUTE_BUTTON,
+                        L10n.t("Mute button for videos"), L10n.t("A speaker button sits beside a video's settings button"
+                                + " at the top while it plays. One tap mutes or unmutes that video without changing the"
+                                + " phone's volume. The next video plays as usual, and a volume key brings the sound back.")));
+            }
             if (PatchFamily.Capability.EXTERNAL_PLAYER.installed()) {
                 on(pages, PatchFamily.KEEP_VIDEOS_MUTED).addPreference(toggle(context, Settings.EXTERNAL_PLAYER,
                         L10n.t("Play videos in another app"), L10n.t("Tapping a video in a chat opens it in a player"

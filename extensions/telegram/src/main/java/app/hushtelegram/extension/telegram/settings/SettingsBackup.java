@@ -193,6 +193,7 @@ public final class SettingsBackup {
             Settings.VIDEO_ONLY_FROM_BUTTON,
             Settings.VIDEO_STARTS_SILENT,
             Settings.VIDEO_TRACKS,
+            Settings.VIDEO_MUTE_BUTTON,
             Settings.EXTERNAL_PLAYER,
             Settings.VIDEO_FILES,
             Settings.PAUSE_BACKGROUND_VIDEO,

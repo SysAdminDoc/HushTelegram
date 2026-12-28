@@ -503,6 +503,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_video_tracks", FALSE);
 
     /**
+     * The video viewer's top bar gets a speaker button beside the speed and quality button that
+     * mutes or unmutes the video playing without touching the phone's volume (#185).
+     */
+    public static final BooleanSetting VIDEO_MUTE_BUTTON =
+            new BooleanSetting("hushtelegram_video_mute_button", FALSE);
+
+    /**
      * Tapping a video in a chat opens it in a player app instead of Telegram's viewer, streaming it
      * from the phone when it isn't downloaded (#99).
      */

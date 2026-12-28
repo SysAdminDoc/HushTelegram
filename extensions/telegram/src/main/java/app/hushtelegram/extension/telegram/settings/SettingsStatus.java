@@ -124,6 +124,7 @@ public final class SettingsStatus {
     public static boolean videoOnlyFromButton() { return false; }
     public static boolean videoStartsSilent() { return false; }
     public static boolean videoTracks() { return false; }
+    public static boolean videoMuteButton() { return false; }
     public static boolean externalPlayer() { return false; }
     public static boolean videoSeek() { return false; }
     public static boolean videoFiles() { return false; }
