@@ -2324,6 +2324,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "rate. It uses less battery, and scrolling looks less smooth. Restart Telegram to see the "
                                 + "change.")));
             }
+            if (PatchFamily.Capability.PHONE_LAYOUT.installed()) {
+                on(pages, PatchFamily.ALLOW_CHAT_BLUR).addPreference(toggle(context, Settings.PHONE_LAYOUT,
+                        L10n.t("Use the phone layout on a tablet"), L10n.t("On a tablet, Telegram shows one screen at a "
+                                + "time like it does on a phone, instead of the chat list beside the open chat. Phones "
+                                + "don't change. Restart Telegram to see the change.")));
+            }
         }
         if (build.contains(PatchFamily.NO_HAPTICS)) {
             on(pages, PatchFamily.NO_HAPTICS).addPreference(toggle(context, Settings.NO_HAPTICS, L10n.t("Stop vibrations on taps"),

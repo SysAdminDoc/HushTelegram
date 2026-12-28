@@ -571,6 +571,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_limit_60_hz", FALSE, true);
 
     /**
+     * Use the phone layout on a tablet (#181): Telegram's answer to whether it runs as a tablet says
+     * no, the way its own Disable tablet mode flag makes it, so a tablet shows one screen at a time.
+     * Telegram lays itself out from that answer as it starts, so it needs a restart.
+     */
+    public static final BooleanSetting PHONE_LAYOUT =
+            new BooleanSetting("hushtelegram_phone_layout", FALSE, true);
+
+    /**
      * A voice or video message stops when it ends instead of playing the next one.
      */
     public static final BooleanSetting VOICE_ONE_AT_A_TIME =

@@ -412,6 +412,12 @@ Telegram asks the screen for 60 Hz instead of its top rate. It uses less battery
 the phone's speed rating	手机性能评级
 # context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that caps the screen at 60 Hz (the Limit the screen to 60 Hz switch).
 the 60 Hz limit	60 Hz 上限
+# context: Switch title on the Look and feel page, under Allow chat blur on slower phones. On a tablet, Telegram then shows one screen at a time like on a phone, instead of the chat list beside the open chat
+Use the phone layout on a tablet	在平板上使用手机布局
+# context: Summary under Use the phone layout on a tablet.
+On a tablet, Telegram shows one screen at a time like it does on a phone, instead of the chat list beside the open chat. Phones don't change. Restart Telegram to see the change.	在平板上，Telegram 会像在手机上一样一次显示一个界面，而不是在打开的聊天旁边显示聊天列表。手机不受影响。重启 Telegram 后生效.
+# context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that gives a tablet the phone layout (the Use the phone layout on a tablet switch).
+the phone layout on a tablet	平板上的手机布局
 Play voice messages one at a time	逐条播放语音消息
 When a voice or video message ends, the next one doesn't start by itself.	语音或视频消息播放结束后，下一条不会自动开始播放.
 # context: Playback page switch title, under Play voice messages one at a time and independent of it. When on, voice and round video messages can't be started while the phone's lock screen shows.

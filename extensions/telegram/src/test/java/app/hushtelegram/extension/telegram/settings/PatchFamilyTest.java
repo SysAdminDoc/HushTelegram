@@ -139,6 +139,7 @@ public class PatchFamilyTest {
         Settings.ALLOW_CHAT_BLUR.resetToDefault();
         Settings.SLOWER_PHONE.resetToDefault();
         Settings.LIMIT_60_HZ.resetToDefault();
+        Settings.PHONE_LAYOUT.resetToDefault();
         Settings.VOICE_ONE_AT_A_TIME.resetToDefault();
         Settings.NO_HAPTICS.resetToDefault();
         Settings.REACTION_EFFECTS_OFF.resetToDefault();
@@ -1207,17 +1208,23 @@ public class PatchFamilyTest {
         PatchFamily family = PatchFamily.ALLOW_CHAT_BLUR;
         assertEquals("Allow chat blur on slower phones", family.patchName);
         // The slower-phone and 60 Hz switches ride on the same patch, off by default too (#166).
-        assertEquals(Arrays.asList(Settings.ALLOW_CHAT_BLUR, Settings.SLOWER_PHONE, Settings.LIMIT_60_HZ), family.switches);
+        assertEquals(Arrays.asList(Settings.ALLOW_CHAT_BLUR, Settings.SLOWER_PHONE, Settings.LIMIT_60_HZ, Settings.PHONE_LAYOUT),
+                family.switches);
         for (BooleanSetting setting : family.switches) assertFalse(setting.key, setting.defaultValue);
         assertFalse(Settings.ALLOW_CHAT_BLUR.rebootApp);
         // Telegram rates the phone once and sets its screens' rate as they open.
         assertTrue(Settings.SLOWER_PHONE.rebootApp);
         assertTrue(Settings.LIMIT_60_HZ.rebootApp);
-        assertEquals(EnumSet.of(PatchFamily.Capability.SLOWER_PHONE, PatchFamily.Capability.LIMIT_60_HZ), family.expectedCapabilities());
+        // Telegram lays itself out as a tablet or a phone as it starts (#181).
+        assertTrue(Settings.PHONE_LAYOUT.rebootApp);
+        assertEquals(EnumSet.of(PatchFamily.Capability.SLOWER_PHONE, PatchFamily.Capability.LIMIT_60_HZ, PatchFamily.Capability.PHONE_LAYOUT),
+                family.expectedCapabilities());
         assertEquals("slowerPhone", PatchFamily.Capability.SLOWER_PHONE.statusMethod);
         assertEquals("limit60Hz", PatchFamily.Capability.LIMIT_60_HZ.statusMethod);
+        assertEquals("phoneLayout", PatchFamily.Capability.PHONE_LAYOUT.statusMethod);
         assertTrue(PatchFamily.Capability.SLOWER_PHONE.rowOnly);
         assertTrue(PatchFamily.Capability.LIMIT_60_HZ.rowOnly);
+        assertTrue(PatchFamily.Capability.PHONE_LAYOUT.rowOnly);
         assertOnItsPage(family);
     }
 

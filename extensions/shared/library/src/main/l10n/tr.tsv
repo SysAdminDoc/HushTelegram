@@ -444,6 +444,12 @@ Telegram asks the screen for 60 Hz instead of its top rate. It uses less battery
 the phone's speed rating	telefonun hız derecesi
 # context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that caps the screen at 60 Hz (the Limit the screen to 60 Hz switch).
 the 60 Hz limit	60 Hz sınırı
+# context: Switch title on the Look and feel page, under Allow chat blur on slower phones. On a tablet, Telegram then shows one screen at a time like on a phone, instead of the chat list beside the open chat
+Use the phone layout on a tablet	Tablette telefon düzenini kullan
+# context: Summary under Use the phone layout on a tablet.
+On a tablet, Telegram shows one screen at a time like it does on a phone, instead of the chat list beside the open chat. Phones don't change. Restart Telegram to see the change.	Tablette Telegram, açık sohbetin yanında sohbet listesi yerine telefondaki gibi tek seferde bir ekran gösterir. Telefonlarda bir şey değişmez. Değişikliği görmek için Telegram'ı yeniden başlatın.
+# context: Lowercase noun phrase in a status line. It names the part of Allow chat blur on slower phones that gives a tablet the phone layout (the Use the phone layout on a tablet switch).
+the phone layout on a tablet	tablette telefon düzenini
 Play voice messages one at a time	Sesli mesajları tek tek oynat
 When a voice or video message ends, the next one doesn't start by itself.	Bir sesli veya görüntülü mesaj bittiğinde bir sonrakisi kendiliğinden başlamaz.
 # context: Playback page switch title, under Play voice messages one at a time and independent of it. When on, voice and round video messages can't be started while the phone's lock screen shows.

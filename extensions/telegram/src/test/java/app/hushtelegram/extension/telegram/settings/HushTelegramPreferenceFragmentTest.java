@@ -882,8 +882,12 @@ public class HushTelegramPreferenceFragmentTest {
             assertEquals("Telegram asks the screen for 60 Hz instead of its top rate. It uses less battery, and scrolling "
                     + "looks less smooth. Restart Telegram to see the change.",
                     String.valueOf(page.findPreference(Settings.LIMIT_60_HZ.key).getSummary()));
-            // Telegram keeps its own speed rating and refresh rate until the switches are turned on (#166).
-            for (BooleanSetting setting : Arrays.asList(Settings.SLOWER_PHONE, Settings.LIMIT_60_HZ)) {
+            assertEquals("Use the phone layout on a tablet", String.valueOf(page.findPreference(Settings.PHONE_LAYOUT.key).getTitle()));
+            assertEquals("On a tablet, Telegram shows one screen at a time like it does on a phone, instead of the chat "
+                    + "list beside the open chat. Phones don't change. Restart Telegram to see the change.",
+                    String.valueOf(page.findPreference(Settings.PHONE_LAYOUT.key).getSummary()));
+            // Telegram keeps its own speed rating, refresh rate and tablet layout until the switches are turned on (#166, #181).
+            for (BooleanSetting setting : Arrays.asList(Settings.SLOWER_PHONE, Settings.LIMIT_60_HZ, Settings.PHONE_LAYOUT)) {
                 assertFalse(setting.key, ((SwitchPreference) page.findPreference(setting.key)).isChecked());
             }
             assertEquals("Play voice messages one at a time", String.valueOf(page.findPreference(Settings.VOICE_ONE_AT_A_TIME.key).getTitle()));

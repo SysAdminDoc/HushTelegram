@@ -135,6 +135,7 @@ public final class SettingsStatus {
     public static boolean allowChatBlur() { return false; }
     public static boolean slowerPhone() { return false; }
     public static boolean limit60Hz() { return false; }
+    public static boolean phoneLayout() { return false; }
     public static boolean voiceOneAtATime() { return false; }
     public static boolean lockedVoice() { return false; }
     public static boolean voiceChanger() { return false; }

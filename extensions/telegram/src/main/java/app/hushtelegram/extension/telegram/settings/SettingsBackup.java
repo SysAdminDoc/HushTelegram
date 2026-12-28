@@ -203,6 +203,7 @@ public final class SettingsBackup {
             Settings.ALLOW_CHAT_BLUR,
             Settings.SLOWER_PHONE,
             Settings.LIMIT_60_HZ,
+            Settings.PHONE_LAYOUT,
             Settings.VOICE_ONE_AT_A_TIME,
             Settings.LOCKED_VOICE_GUARD,
             Settings.NO_HAPTICS,
