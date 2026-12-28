@@ -1391,6 +1391,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "messages. From a group or channel that doesn't allow saving, only a link is sent. Secret chats "
                                 + "don't have it.")));
             }
+            if (PatchFamily.Capability.MESSAGE_HISTORY.installed()) {
+                on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_HISTORY,
+                        L10n.t("Add Message history to the message menu"),
+                        L10n.t("Opens Telegram's search in the chat with the message's sender already picked, so you see "
+                                + "everything they sent there. Works on your own messages and on posts sent as a channel. "
+                                + "Secret chats, Saved Messages and channel posts don't have it.")));
+            }
             if (PatchFamily.Capability.PHOTO_EDIT.installed()) {
                 on(pages, PatchFamily.MESSAGE_MENU_REPEAT).addPreference(toggle(context, Settings.MESSAGE_MENU_EDIT_COPY,
                         L10n.t("Add Edit a copy to the message menu"),

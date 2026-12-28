@@ -1668,6 +1668,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MESSAGE_MENU_REMIND =
             new BooleanSetting("hushtelegram_message_menu_remind", FALSE);
 
+    /** Message history in the message menu (#182): the chat's own search, opened with the message's sender picked ({@link app.hushtelegram.extension.telegram.misc.MessageHistory}). */
+    public static final BooleanSetting MESSAGE_MENU_HISTORY =
+            new BooleanSetting("hushtelegram_message_menu_history", FALSE);
+
     /** Edit a copy in the message menu (#79): a photo opened in Telegram's photo editor, the edited copy sent to the chat ({@link app.hushtelegram.extension.telegram.misc.PhotoEdit}). */
     public static final BooleanSetting MESSAGE_MENU_EDIT_COPY =
             new BooleanSetting("hushtelegram_message_menu_edit_copy", FALSE);

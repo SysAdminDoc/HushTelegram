@@ -2434,6 +2434,26 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Message history has its own switch, off at first, on builds whose chat search from a sender was found (#182). */
+    @Test
+    public void theMessageHistoryRowIsOffAndOnlyOnBuildsThatCanSearchFromASender() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.MESSAGE_MENU_REPEAT);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.REMIND_ME, PatchFamily.Capability.MESSAGE_HISTORY);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            SwitchPreference row = (SwitchPreference) pageOf(controller).findPreference(Settings.MESSAGE_MENU_HISTORY.key);
+            assertNotNull(row);
+            assertEquals("Add Message history to the message menu", String.valueOf(row.getTitle()));
+            assertEquals("Opens Telegram's search in the chat with the message's sender already picked, so you see "
+                    + "everything they sent there. Works on your own messages and on posts sent as a channel. "
+                    + "Secret chats, Saved Messages and channel posts don't have it.", String.valueOf(row.getSummary()));
+            assertFalse(row.isChecked());
+        }
+        PatchFamily.capabilitiesForTests = EnumSet.noneOf(PatchFamily.Capability.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            assertNull(pageOf(controller).findPreference(Settings.MESSAGE_MENU_HISTORY.key));
+        }
+    }
+
     /** Delete my messages here and Unblock all have their own switches, off at first, on builds that got them. */
     @Test
     public void theDeleteAndUnblockRowsAreOffAndOnlyOnBuildsThatGotThem() throws Exception {

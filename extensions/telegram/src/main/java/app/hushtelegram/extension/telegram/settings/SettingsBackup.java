@@ -341,6 +341,7 @@ public final class SettingsBackup {
             Settings.MESSAGE_MENU_DELETE_FOR_THEM,
             Settings.MESSAGE_MENU_BOOKMARKS,
             Settings.MESSAGE_MENU_REMIND,
+            Settings.MESSAGE_MENU_HISTORY,
             Settings.MESSAGE_MENU_EDIT_COPY,
             Settings.MESSAGE_MENU_READ_AS_TEXT,
             Settings.READ_AS_TEXT_SERVICE,

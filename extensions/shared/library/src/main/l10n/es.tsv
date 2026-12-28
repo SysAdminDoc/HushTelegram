@@ -2746,6 +2746,16 @@ Couldn't set the reminder. Try again.	No se pudo crear. Inténtalo de nuevo.
 Add Remind me to the message menu	Añadir Recordarme al menú del mensaje
 # context: Summary of the Add Remind me to the message menu switch. Saved Messages is Telegram's own chat (use its translation)
 Pick a time, and Telegram sends the message to your Saved Messages then, as one of its scheduled messages. From a group or channel that doesn't allow saving, only a link is sent. Secret chats don't have it.	Elige una hora y Telegram enviará entonces el mensaje a tus Mensajes guardados, como uno de sus mensajes programados. De un grupo o canal que no permite guardar solo se envía un enlace. Los chats secretos no lo tienen.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Message history in the message menu
+searching a sender's messages	la búsqueda de los mensajes de un remitente
+# context: Item in a message's long-press menu. It opens Telegram's search in that chat with the message's sender already picked, to show everything they sent there
+Message history	Historial de mensajes
+# context: Short message when the chat's search couldn't be opened for that sender. Must fit two short toast lines
+Can't search this chat right now	Ahora no se puede buscar en este chat
+# context: Title of the switch on the Conversations page that adds Message history to a message's long-press menu. Message history is the menu item (use its translation)
+Add Message history to the message menu	Añadir Historial de mensajes al menú del mensaje
+# context: Summary of the Add Message history to the message menu switch. Saved Messages and Secret chats are Telegram's own (use their translations)
+Opens Telegram's search in the chat with the message's sender already picked, so you see everything they sent there. Works on your own messages and on posts sent as a channel. Secret chats, Saved Messages and channel posts don't have it.	Abre la búsqueda de Telegram en el chat con el remitente del mensaje ya elegido, para ver todo lo que envió allí. Funciona con tus propios mensajes y con publicaciones enviadas como canal. Los chats secretos, Mensajes guardados y las publicaciones de canales no lo tienen.
 # context: Item in a message's long-press menu. It saves a bookmark of that message on this phone only, to open again later from the Bookmarks page
 Bookmark	Guardar marcador
 # context: Item in a message's long-press menu when that message already has a bookmark. It removes the bookmark from this phone
