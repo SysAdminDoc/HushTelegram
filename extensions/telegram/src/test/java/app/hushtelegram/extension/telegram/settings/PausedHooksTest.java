@@ -153,8 +153,10 @@ public class PausedHooksTest {
     private static Map<PatchFamily, List<Probe>> probes() {
         registerProbeBrowser();
         Map<PatchFamily, List<Probe>> probes = new EnumMap<>(PatchFamily.class);
-        // A sponsored messages, video ads or search ads request is answered without ever being made.
-        probes.put(PatchFamily.HIDE_ADS, Arrays.asList(Ads::skipSponsoredMessages, Ads::skipVideoAds, Ads::skipSearchAds));
+        // A sponsored messages, video ads or search ads request is answered without ever being made,
+        // and so is a Plus Messenger banner or native ad load.
+        probes.put(PatchFamily.HIDE_ADS, Arrays.asList(Ads::skipSponsoredMessages, Ads::skipVideoAds, Ads::skipSearchAds,
+                Ads::skipPlusBanner, Ads::skipPlusNativeAd));
         probes.put(PatchFamily.HIDE_STORIES, Arrays.asList(
                 Stories::skipStoryRequests, Stories::hideStoryBar,
                 () -> !Stories.showStoryCamera(true),
