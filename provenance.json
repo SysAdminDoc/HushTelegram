@@ -3,6 +3,17 @@
   "rules": [
     {
       "paths": [
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/ToastText.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/SysAdminDoc/HushThreads",
+      "commit": "2c110274627372f2034da87abe3afece630d6c0c",
+      "via": [],
+      "license": "GPL-3.0-only",
+      "changes": "Package app.hushtelegram.extension.shared. Splits a message into toasts that fit the two lines Android 12 and newer leave a text toast."
+    },
+    {
+      "paths": [
         "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/L10n.java",
         "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/Logger.java",
         "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/ResourceType.java",

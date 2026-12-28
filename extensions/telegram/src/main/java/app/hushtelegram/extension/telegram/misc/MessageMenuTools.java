@@ -8,6 +8,7 @@ import android.content.Context;
 import java.io.File;
 import android.widget.Toast;
 import app.hushtelegram.extension.shared.L10n;
+import app.hushtelegram.extension.shared.ToastText;
 import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.diagnostics.HookStatus;
 import app.hushtelegram.extension.shared.settings.BooleanSetting;
@@ -378,11 +379,11 @@ public final class MessageMenuTools {
             String said = result == 0
                     ? L10n.f(context, "Forwarding to %1$s", L10n.isolate(destination.title))
                     : L10n.t(context, "Can't forward there");
-            Toast.makeText(context, said, Toast.LENGTH_SHORT).show();
+            ToastText.show(context, said, Toast.LENGTH_SHORT);
             if (result == 0) HookStatus.counted(FamilyNames.MESSAGE_MENU_REPEAT, "forwarded with a choice");
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.MESSAGE_MENU_REPEAT, "forward with a choice", failure);
-            Toast.makeText(context, L10n.t(context, "Can't forward there"), Toast.LENGTH_SHORT).show();
+            ToastText.show(context, L10n.t(context, "Can't forward there"), Toast.LENGTH_SHORT);
         }
     }
 
