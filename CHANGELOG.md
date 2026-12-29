@@ -4,6 +4,11 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** Settings are darker and denser. The main page has HushTelegram's logo and name in the top bar with a search button at its end, and its categories start with gray glyphs instead of colored tiles. A category page shows its name in the bar instead of a header, the categories along the top are plain tabs, and its rows start with their names.
+* **Telegram:** Settings search stays folded away until you tap the search button. One Back ends a search and folds the box, so the next Back leaves the page.
+* **Telegram:** A short choice shows at the right of its row, and the `?` beside a switch is a plain gray question mark. Switches Telegram can see end in one short red line led by a red !.
+* **Telegram:** The About your account card in settings is down to one sentence about the red !, with a See them button that lists the switches Telegram can see. The whole note is under About > About your account.
+* **Telegram:** Report a problem, Export and Import at the bottom of the settings show just their names now, with what each does behind its `?`. A line that sat alone in its own box on a settings page is plain gray text on the page.
 * **Telegram:** Come back to a busy chat and have **Ask assistant** sum up what you missed. Turn on **Ask assistant about unread messages** on the Conversations page, then long press the chat in your chat list, tap the three dots and pick Ask assistant. The text of the unread messages goes to the AI service you set up, and the chat stays unread. Secret chats, groups with topics and chats that don't allow saving are left out. It starts off. (#133)
 * **Telegram:** With a background picture behind your chats, scrolling the list no longer leaves dark shapes under the bar at the top. (#173)
 * **Telegram:** **Read as text** can use your own AI service now, which helps on phones without offline speech recognition and with languages the phone doesn't know. Turn on **Read voice messages with your AI service** on the Conversations page and give your service a model for voice messages. You're told where the sound goes before the first one leaves, and secret chats are still read on your phone. It starts off. (#124)
