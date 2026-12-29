@@ -7057,7 +7057,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             super.onBindView(view);
             showAllText(view);
             ScreenColors.row(view, this);
-            view.setAccessibilityDelegate(isSelectable() ? new RowSemantics(this, Button.class) : null);
+            boolean behind = explained != null && TextUtils.equals(explained, getSummary());
+            if (behind) DescriptionInfo.bind(view, this, ScreenColors.DEFAULT);
+            view.setAccessibilityDelegate(!isSelectable() ? null
+                    : behind ? new DescribedSemantics(this, Button.class) : new RowSemantics(this, Button.class));
         }
     }
 
@@ -7139,7 +7142,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         private final Preference row;
 
         DescribedSemantics(Preference row) {
-            super(row, Switch.class);
+            this(row, Switch.class);
+        }
+
+        DescribedSemantics(Preference row, Class<? extends View> role) {
+            super(row, role);
             this.row = row;
         }
 
@@ -7263,12 +7270,20 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             super(page, context, action, title, summary);
         }
 
+        /**
+         * What Export or Import does goes behind the row's "?" while it's the whole line, so the
+         * main page's bottom rows are their names alone (the 2026-12-28 review). A run's result put
+         * above it shows the line again.
+         */
         @Override
         protected void onBindView(View view) {
             super.onBindView(view);
             showAllText(view);
             ScreenColors.row(view, this);
-            view.setAccessibilityDelegate(new RowSemantics(this, Button.class));
+            boolean behind = isEnabled() && TextUtils.equals(restingSummary(), getSummary());
+            if (behind) DescriptionInfo.bind(view, this, ScreenColors.DEFAULT);
+            view.setAccessibilityDelegate(behind ? new DescribedSemantics(this, Button.class)
+                    : new RowSemantics(this, Button.class));
         }
     }
 

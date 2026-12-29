@@ -250,6 +250,8 @@ final class SettingsNavigation extends BaseAdapter {
                 L10n.t("Opens a GitHub report with your versions and settings filled in. Add what happened."),
                 SettingsIcons.BUG, CategoryTiles.ORANGE);
         report.setKey(REPORT);
+        // What it does goes behind its "?", so the main page's bottom rows read as their names.
+        ((HushTelegramPreferenceFragment.Row) report).explained = report.getSummary();
         report.setOnPreferenceClickListener(row -> { ReportProblemForm.open(row.getContext(), screen); return true; });
         listToggle = (HushTelegramPreferenceFragment.Row) link(context, L10n.t("Show all settings as a list"), null,
                 SettingsIcons.MENU, CategoryTiles.GREY);

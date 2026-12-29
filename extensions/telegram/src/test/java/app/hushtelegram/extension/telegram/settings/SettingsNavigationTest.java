@@ -218,9 +218,10 @@ public class SettingsNavigationTest {
                         String name = String.valueOf(page.findPreference(group[i]).getTitle());
                         assertNotEquals(heading.getText().toString(), name);
                         assertCompleteText(title);
-                        if (page.findPreference(group[i]) instanceof SwitchPreference) {
-                            // A switch's description sits behind the ? at its name's end, and a
-                            // screen reader hears the name alone.
+                        if (page.findPreference(group[i]) instanceof SwitchPreference
+                                || DescriptionInfo.markAt(title.getText()) >= 0) {
+                            // A switch's description, or what Export and Import do, sits behind
+                            // the ? at its name's end, and a screen reader hears the name alone.
                             android.text.Spanned shown = (android.text.Spanned) title.getText();
                             assertEquals(name, shown.toString().substring(0, name.length()));
                             assertEquals(group[i] + " has no ? after its name", 1,
