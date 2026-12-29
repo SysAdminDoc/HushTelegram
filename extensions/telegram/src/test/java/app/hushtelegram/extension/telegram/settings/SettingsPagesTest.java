@@ -112,16 +112,16 @@ public class SettingsPagesTest {
     }
 
     /**
-     * About your account sits under the header on the main page only, says no bans have been seen
-     * and what the red ! means, and its Got it takes it away for good.
+     * About your account sits under the bar on the main page only, says in one line what the red !
+     * means, with no claim about bans, and its Got it takes it away for good.
      */
     @Test public void theRiskNoticeStaysOnTheMainPageUntilGotIt() {
         View notice = dialog.getView().findViewWithTag(SettingsDialog.RISK_NOTICE);
         assertNotNull("no About your account notice", notice);
         assertEquals(View.VISIBLE, notice.getVisibility());
         assertTrue(allText(notice).contains("About your account"));
-        assertTrue(allText(notice).contains("So far we haven't seen any reports of Telegram accounts being banned"));
-        assertTrue(allText(notice).contains("red !"));
+        assertTrue(allText(notice).contains("Telegram can see the switches with a red !"));
+        assertFalse("the card still talks about bans", allText(notice).contains("banned"));
         page.navigation.navigate("Privacy");
         assertEquals("the notice showed on a category page", View.GONE, notice.getVisibility());
         page.navigation.navigate("");

@@ -95,6 +95,7 @@ public final class SettingsDialog extends DialogFragment {
     /** Tags of the screen's own parts, for the tests. */
     static final String RISK_NOTICE = "hushtelegram_risk_notice";
     static final String RISK_GOT_IT = "hushtelegram_risk_got_it";
+    static final String RISK_SEE_THEM = "hushtelegram_risk_see_them";
     static final String RESTART_BAR = "hushtelegram_restart_bar";
     static final String RESTART_STATUS = "hushtelegram_restart_status";
     static final String UNDO_BAR = "hushtelegram_undo_bar";
@@ -111,6 +112,8 @@ public final class SettingsDialog extends DialogFragment {
 
     private HeaderColumn column;
     private View riskNotice;
+    /** The notice's See them, while the build has a switch with a red ! for it to find. */
+    private TextView seeThem;
     /** The bar's name for the page on show: HushTelegram's, a category's, or the search's. */
     private TextView pageTitle;
     /** HushTelegram's logo before its name in the bar, on the main page. */
@@ -362,9 +365,10 @@ public final class SettingsDialog extends DialogFragment {
     }
 
     /**
-     * About your account, under the header on the main page until Got it: Telegram doesn't allow
-     * changed apps, nobody has reported a ban for these patches so far, and the switches with a
-     * red ! are the ones Telegram can see. Got it takes it off for good.
+     * About your account, under the bar on the main page until Got it: one line on what the red !
+     * means (the 2026-12-28 redesign, so the settings start higher on the page), See them, which
+     * lists those switches, and Got it, which takes the card off for good. The whole warning is
+     * under About.
      */
     private View buildRiskNotice(LinearLayout root, ScreenColors palette) {
         Context context = getContext();
@@ -375,7 +379,7 @@ public final class SettingsDialog extends DialogFragment {
         GradientDrawable surface = new GradientDrawable();
         surface.setColor(palette.card);
         surface.setCornerRadius(dp(ScreenColors.CARD_RADIUS));
-        surface.setStroke(dp(1), palette.outline);
+        // Borderless, like the groups under it.
         card.setBackground(surface);
         ImageView bang = new ImageView(context);
         bang.setImageDrawable(new TelegramSees.Bang(palette.danger, getResources().getDisplayMetrics().density));
@@ -395,7 +399,7 @@ public final class SettingsDialog extends DialogFragment {
         title.setAccessibilityHeading(true);
         texts.addView(title);
         TextView text = new TextView(context);
-        text.setText(riskText());
+        text.setText(shortRiskText());
         text.setTextColor(palette.summary);
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         text.setLineSpacing(dp(2), 1);
@@ -403,38 +407,19 @@ public final class SettingsDialog extends DialogFragment {
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         textSpace.topMargin = dp(4);
         texts.addView(text, textSpace);
-        TextView gotIt = new TextView(context);
-        gotIt.setTag(RISK_GOT_IT);
-        gotIt.setText(L10n.t(context, "Got it"));
-        // The heading blue reads at 7:1 on the card.
-        gotIt.setTextColor(palette.heading);
-        gotIt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        gotIt.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        gotIt.setGravity(Gravity.CENTER);
-        gotIt.setMinWidth(dp(64));
-        gotIt.setMinimumWidth(dp(64));
-        gotIt.setMinHeight(dp(48));
-        gotIt.setMinimumHeight(dp(48));
-        gotIt.setPaddingRelative(dp(12), 0, dp(12), 0);
-        gotIt.setFocusable(true);
-        gotIt.setClickable(true);
-        GradientDrawable focus = new GradientDrawable();
-        focus.setColor(android.graphics.Color.TRANSPARENT);
-        focus.setCornerRadius(dp(12));
-        focus.setStroke(dp(2), palette.interactionOutline(android.graphics.Color.TRANSPARENT));
-        gotIt.setBackground(new RippleDrawable(ScreenColors.interactionRipple(palette.heading), focus, null));
-        gotIt.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-            @Override
-            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
-                super.onInitializeAccessibilityNodeInfo(host, info);
-                info.setClassName(Button.class.getName());
-            }
-        });
+        // Side by side at the card's end; stacked when large text leaves no room for both.
+        LinearLayout actions = new LinearLayout(context);
+        boolean largeText = getResources().getConfiguration().fontScale >= 1.5f;
+        actions.setOrientation(largeText ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.END);
+        seeThem = noticeAction(palette, RISK_SEE_THEM, L10n.t(context, "See them"));
+        seeThem.setOnClickListener(tapped -> seeMarkedSwitches());
+        actions.addView(seeThem);
+        TextView gotIt = noticeAction(palette, RISK_GOT_IT, L10n.t(context, "Got it"));
         gotIt.setOnClickListener(tapped -> dismissRiskNotice());
-        LinearLayout.LayoutParams gotItSpace = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        gotItSpace.gravity = Gravity.END;
-        texts.addView(gotIt, gotItSpace);
+        actions.addView(gotIt);
+        texts.addView(actions, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         place.setMargins(dp(ScreenColors.CARD_INSET), dp(4), dp(ScreenColors.CARD_INSET), dp(10));
@@ -443,9 +428,67 @@ public final class SettingsDialog extends DialogFragment {
         return card;
     }
 
+    /** One of the notice's text buttons, read as a button by TalkBack. */
+    private TextView noticeAction(ScreenColors palette, String tag, String label) {
+        TextView action = new TextView(getContext());
+        action.setTag(tag);
+        action.setText(label);
+        // The heading blue reads at 7:1 on the card.
+        action.setTextColor(palette.heading);
+        action.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        action.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        action.setGravity(Gravity.CENTER);
+        action.setMinWidth(dp(64));
+        action.setMinimumWidth(dp(64));
+        action.setMinHeight(dp(48));
+        action.setMinimumHeight(dp(48));
+        action.setPaddingRelative(dp(12), 0, dp(12), 0);
+        action.setFocusable(true);
+        action.setClickable(true);
+        GradientDrawable focus = new GradientDrawable();
+        focus.setColor(android.graphics.Color.TRANSPARENT);
+        focus.setCornerRadius(dp(12));
+        focus.setStroke(dp(2), palette.interactionOutline(android.graphics.Color.TRANSPARENT));
+        action.setBackground(new RippleDrawable(ScreenColors.interactionRipple(palette.heading), focus, null));
+        action.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+            }
+        });
+        return action;
+    }
+
+    /** The notice's one line under its title: what the red ! means, with no claim about bans. */
+    static String shortRiskText() {
+        return L10n.t("Telegram can see the switches with a red !, so leave those off if you'd rather keep that private.");
+    }
+
     /**
-     * The notice's words. Nobody has reported a Telegram ban for these patches, so it says so, and
-     * it claims no rule of Telegram's it can't point to.
+     * See them: Search opens with the red line in it, which every switch Telegram can see carries,
+     * so the list shows those switches. There's no page of them to open instead.
+     */
+    private void seeMarkedSwitches() {
+        searchOpened = true;
+        search.setText(TelegramSees.line());
+        search.setSelection(search.length());
+        showSearchBox();
+        showBarTitle();
+    }
+
+    /** Whether the build has a switch with a red ! for See them to find. */
+    private boolean marksInBuild() {
+        HushTelegramPreferenceFragment page = page();
+        if (page == null) return false;
+        for (String key : TelegramSees.KEYS) if (page.findPreference(key) != null) return true;
+        return false;
+    }
+
+    /**
+     * The whole warning, in the dialog About your account under About opens. Nobody has reported a
+     * Telegram ban for these patches, so it says so, and it claims no rule of Telegram's it can't
+     * point to.
      */
     static String riskText() {
         return L10n.t("HushTelegram is a changed version of Telegram's app. So far we haven't seen any reports of "
@@ -938,6 +981,8 @@ public final class SettingsDialog extends DialogFragment {
         onHome = home;
         int notice = home && riskNoticeDue() ? View.VISIBLE : View.GONE;
         if (riskNotice.getVisibility() != notice) riskNotice.setVisibility(notice);
+        int see = notice == View.VISIBLE && marksInBuild() ? View.VISIBLE : View.GONE;
+        if (seeThem.getVisibility() != see) seeThem.setVisibility(see);
         if (!home) viewToggle.setVisibility(View.GONE);
         settingSearch = true;
         if (!search.getText().toString().equals(query)) search.setText(query);

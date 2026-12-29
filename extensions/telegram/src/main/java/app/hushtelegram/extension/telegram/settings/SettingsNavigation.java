@@ -916,7 +916,9 @@ final class SettingsNavigation extends BaseAdapter {
                 boolean headingAdded = false;
                 for (int i = 0; i < section.category.getPreferenceCount(); i++) {
                     Preference row = section.category.getPreference(i);
-                    if (!matches(terms, section.category.getTitle(), row.getTitle(), ownSummary(row), patchName(row))) continue;
+                    // A red ! switch is found by its red line too, which is how the notice's See them lists them.
+                    if (!matches(terms, section.category.getTitle(), row.getTitle(), ownSummary(row), patchName(row),
+                            TelegramSees.marked(row) ? TelegramSees.line() : null)) continue;
                     if (!headingAdded) visible.add(section.category);
                     headingAdded = true;
                     visible.add(row);

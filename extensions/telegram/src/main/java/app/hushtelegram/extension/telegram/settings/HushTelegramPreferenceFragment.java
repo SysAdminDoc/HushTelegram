@@ -169,6 +169,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static final String SUPPORT_ADDRESS = SUPPORT_URL.substring(SUPPORT_URL.indexOf("://") + 3);
     /** The key of Support HushTelegram, the settings home page's last row. It stores nothing. */
     static final String SUPPORT = "action_support_hushtelegram";
+    /** About your account under About, which opens the whole warning. It stores nothing. */
+    static final String ABOUT_ACCOUNT = "action_about_your_account";
     /** Telegram's own page on limited and banned accounts, which If your account gets suspended links. */
     static final String SUSPENDED_HELP_URL = "https://telegram.org/faq_spam";
     static final String SUSPENDED_HELP_ADDRESS = SUSPENDED_HELP_URL.substring(SUSPENDED_HELP_URL.indexOf("://") + 3);
@@ -2937,6 +2939,20 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 + "accounts in this Telegram app, not only the one you have open.") + " "
                 + L10n.t("A few things belong to the account you have open instead, and their descriptions say so.")),
                 SettingsIcons.ABOUT));
+
+        // The whole warning the main page's notice puts in one line, here for good, Got it or not.
+        Preference account = new Row(context);
+        account.setKey(ABOUT_ACCOUNT);
+        account.setTitle(L10n.t("About your account"));
+        account.setPersistent(false);
+        account.setOnPreferenceClickListener(p -> {
+            show(new AlertDialog.Builder(context)
+                    .setTitle(L10n.t("About your account"))
+                    .setMessage(SettingsDialog.riskText())
+                    .setPositiveButton(L10n.t("OK"), null));
+            return true;
+        });
+        about.addPreference(mark(account, SettingsIcons.ABOUT));
 
         Preference source = new Row(context);
         source.setTitle(L10n.t("Source code and issues"));
