@@ -1465,7 +1465,7 @@ public class SettingsNavigationTest {
         assertEquals("Settings look", String.valueOf(look.getTitle()));
         assertEquals("Cards. Tap for plain rows.", String.valueOf(look.getSummary()));
         // Cards keep the text clear of the card's edge and its inset.
-        assertEquals((ScreenColors.CARD_INSET + 14) * dp,
+        assertEquals((ScreenColors.CARD_INSET + ScreenColors.CARD_TEXT) * dp,
                 list().getAdapter().getView(position(Settings.AMOLED_BLACK.key), null, list()).getPaddingStart());
 
         tap(SettingsNavigation.SETTINGS_LOOK);
@@ -1487,7 +1487,7 @@ public class SettingsNavigationTest {
         tap(SettingsNavigation.SETTINGS_LOOK);
         assertFalse(SettingsNavigation.PLAIN_ROWS.savedValue());
         assertEquals("Cards. Tap for plain rows.", String.valueOf(look.getSummary()));
-        assertEquals((ScreenColors.CARD_INSET + 14) * dp,
+        assertEquals((ScreenColors.CARD_INSET + ScreenColors.CARD_TEXT) * dp,
                 list().getAdapter().getView(position(Settings.AMOLED_BLACK.key), null, list()).getPaddingStart());
     }
 

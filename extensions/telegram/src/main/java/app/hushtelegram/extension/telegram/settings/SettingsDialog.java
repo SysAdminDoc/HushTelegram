@@ -105,6 +105,8 @@ public final class SettingsDialog extends DialogFragment {
     static final int RESTART_GREEN = 0xFF2E7D32;
     /** The restart glyph's tile and the press ripple on the green. */
     static final int RESTART_TINT = 0x40FFFFFF;
+    /** The green button's corners, rounder than the 12 dp cards it floats over. */
+    static final int RESTART_RADIUS_DP = 14;
     static final int UNDO_SHOWN_MS = 8000;
 
     private HeaderColumn column;
@@ -477,7 +479,7 @@ public final class SettingsDialog extends DialogFragment {
         bar.setCompoundDrawablesRelative(tile, null, chevron, null);
         GradientDrawable surface = new GradientDrawable();
         surface.setColor(RESTART_GREEN);
-        surface.setCornerRadius(dp(ScreenColors.CARD_RADIUS));
+        surface.setCornerRadius(dp(RESTART_RADIUS_DP));
         bar.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(RESTART_TINT), surface, surface));
         bar.setElevation(dp(6));
         bar.setFocusable(true);
@@ -668,7 +670,7 @@ public final class SettingsDialog extends DialogFragment {
                 | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         search.setBackground(null);
         search.setTextColor(palette.title);
-        search.setHintTextColor(palette.summary);
+        search.setHintTextColor(palette.hint);
         palette.paintSelection(search);
         search.setOnFocusChangeListener((view, focused) ->
                 surface.setStroke(dp(focused ? 2 : 1), focused ? palette.accent : palette.fieldBorder));

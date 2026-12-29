@@ -60,7 +60,7 @@ final class SettingsHeader {
     static LinearLayout addTo(LinearLayout column, ScreenColors colors) {
         Context context = column.getContext();
         float density = context.getResources().getDisplayMetrics().density;
-        int side = Math.round((ScreenColors.CARD_INSET + 14) * density);
+        int side = Math.round((ScreenColors.CARD_INSET + ScreenColors.CARD_TEXT) * density);
 
         LinearLayout row = new LinearLayout(context);
         row.setTag(ROW);

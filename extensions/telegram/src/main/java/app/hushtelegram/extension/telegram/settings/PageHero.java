@@ -40,7 +40,7 @@ final class PageHero {
 
     static View build(Context context, CharSequence title, int color, String glyph) {
         float density = context.getResources().getDisplayMetrics().density;
-        int side = Math.round((ScreenColors.CARD_INSET + 14) * density);
+        int side = Math.round((ScreenColors.CARD_INSET + ScreenColors.CARD_TEXT) * density);
         LinearLayout row = new LinearLayout(context);
         row.setTag(ROW);
         row.setOrientation(LinearLayout.HORIZONTAL);

@@ -1306,10 +1306,13 @@ final class SettingsNavigation extends BaseAdapter {
                 // list stays compact enough to scan every section at a glance.
                 TextView summary = row.findViewById(android.R.id.summary);
                 if (summary != null) summary.setVisibility(View.GONE);
-                row.setMinimumHeight(dp(52));
                 int side = palette().rowSide(row);
                 boolean plain = ScreenColors.plainRows();
-                row.setPaddingRelative(side, dp(first && !plain ? 10 : 6), side, dp(last && !plain ? 10 : 6));
+                // The card's own 6 dp edge above its first row and below its last.
+                int above = first && !plain ? 6 : 0;
+                int below = last && !plain ? 6 : 0;
+                row.setMinimumHeight(dp(ScreenColors.ROW_MIN_DP + above + below));
+                row.setPaddingRelative(side, dp(8 + above), side, dp(8 + below));
                 ImageView icon = row.findViewById(android.R.id.icon);
                 if (icon != null && icon.getParent() instanceof View) {
                     ViewGroup.LayoutParams size = ((View) icon.getParent()).getLayoutParams();
@@ -1323,8 +1326,8 @@ final class SettingsNavigation extends BaseAdapter {
         if (item == suspended) bindSuspended(row);
         if (item == screen.getPreference(0)) {
             // The status card stays a card in either look, as a panel apart from the rows.
-            int side = dp(ScreenColors.CARD_INSET + 14);
-            row.setPaddingRelative(side, dp(12), side, dp(12));
+            int side = dp(ScreenColors.CARD_INSET + ScreenColors.CARD_TEXT);
+            row.setPaddingRelative(side, dp(14), side, dp(14));
             TextView title = row.findViewById(android.R.id.title);
             if (title != null) title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
             bindStatus(row);
