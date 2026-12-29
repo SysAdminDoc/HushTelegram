@@ -3631,6 +3631,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         row.setTitle(title);
         row.setPersistent(false);
         row.setSummary(summary);
+        row.holdsValue = true;
         row.setOnPreferenceClickListener(p -> {
             list.accept(context, p);
             return true;
@@ -6947,11 +6948,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         preference.setKey(setting.key);
         preference.setTitle(title);
         preference.setSummary(summary);
-        // A switch Telegram can see wears the red ! where an icon goes ({@link TelegramSees}).
-        if (TelegramSees.marked(preference)) {
-            preference.setIcon(new TelegramSees.Bang(ScreenColors.DEFAULT.danger,
-                    context.getResources().getDisplayMetrics().density));
-        }
+        // A switch Telegram can see leads its red line with a red ! when bound ({@link TelegramSees}).
         return preference;
     }
 
@@ -7021,6 +7018,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     static class Row extends Preference implements ImmediateAction {
         /** Set on a row whose tap does what it says at once, which then goes without a chevron. */
         boolean actsAtOnce;
+        /** Set on a row whose line is the choice it holds, shown at the end of the title's line when short. */
+        boolean holdsValue;
+        /**
+         * What the row is for, on the main page's rows under the categories (Report a problem). While
+         * it's the summary it goes behind the row's "?", so the row is its title alone (the 2026-12-28
+         * review). A line put there later shows as before.
+         */
+        @Nullable CharSequence explained;
 
         Row(Context context) {
             super(context);

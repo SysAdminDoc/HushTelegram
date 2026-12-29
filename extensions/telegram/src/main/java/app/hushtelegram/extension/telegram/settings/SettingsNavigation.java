@@ -302,10 +302,10 @@ final class SettingsNavigation extends BaseAdapter {
         reset = new HushTelegramPreferenceFragment.Row(context);
         reset.setKey(RESET);
         reset.setPersistent(false);
-        // It acts at once, with Undo after, so it goes without a chevron.
+        // It acts at once, with Undo after, so it goes without a chevron. Its title wears the heading
+        // blue with no icon (the 2026-12-28 redesign), so it reads as an action and not a setting.
         reset.actsAtOnce = true;
         reset.setTitle(L10n.t("Reset to defaults"));
-        reset.setIcon(SettingsIcons.icon(context, SettingsIcons.UPDATES, palette().heading));
         reset.setOnPreferenceClickListener(ignored -> { resetPage(); return true; });
         // Tap to apply changes comes as the switch flips, and the screen's live status reads its
         // count to a screen reader. This only keeps the shared fragment's toast off the screen.

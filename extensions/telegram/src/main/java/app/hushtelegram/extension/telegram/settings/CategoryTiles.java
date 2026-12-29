@@ -48,9 +48,8 @@ final class CategoryTiles {
     static final int APP = 4;
     static final int GROUPS = 5;
 
-    /** Where a row keeps its tile color, and a switch its line icon's color, in its extras. */
+    /** Where a row keeps its tile color in its extras. */
     private static final String EXTRA = "hushtelegram_tile";
-    private static final String LINE = "hushtelegram_line";
 
     private CategoryTiles() {
     }
@@ -128,11 +127,6 @@ final class CategoryTiles {
         put(row, EXTRA, color);
     }
 
-    /** Gives a switch [row] its line icon in [color], with no tile, or takes it off for 0. */
-    static void line(Preference row, int color) {
-        put(row, LINE, color);
-    }
-
     private static void put(Preference row, String key, int color) {
         if (color != 0) {
             row.getExtras().putInt(key, color);
@@ -146,12 +140,6 @@ final class CategoryTiles {
     static int color(@Nullable Preference row) {
         Bundle extras = row == null ? null : row.peekExtras();
         return extras == null ? 0 : extras.getInt(EXTRA, 0);
-    }
-
-    /** The color of [row]'s line icon, or 0 when it keeps the plain one. */
-    static int lineColor(@Nullable Preference row) {
-        Bundle extras = row == null ? null : row.peekExtras();
-        return extras == null ? 0 : extras.getInt(LINE, 0);
     }
 
     /** A rounded tile in [color], [radiusDp] round. */
