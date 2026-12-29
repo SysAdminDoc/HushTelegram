@@ -643,15 +643,18 @@ final class SettingsNavigation extends BaseAdapter {
     }
 
     /**
-     * Back clears a search, back to where the page was; then a page goes back to the main page;
-     * with neither the screen closes.
+     * Back ends a search and folds its field, back to where the page was; an open field with
+     * nothing typed folds; then a page goes back to the main page; with none of these the screen
+     * closes. So one Back ends a search and the next leaves the page.
      */
     boolean back() {
         if (!query.isEmpty()) {
             search("");
             showPage();
+            host.foldSearch();
             return true;
         }
+        if (host.foldSearch()) return true;
         if (!home()) {
             navigate("");
             return true;
@@ -1023,10 +1026,9 @@ final class SettingsNavigation extends BaseAdapter {
         for (int group = 0; group < CategoryTiles.GROUPS; group++) {
             for (Section section : sections) {
                 if (CategoryTiles.groupOf(section.id) != group || !listed(section) && !section.id.equals(route)) continue;
-                // The open page's own rows carry their dots, so its chip goes without.
-                chips.add(new CategoryStrip.Chip(section.id, section.category.getTitle(),
-                        CategoryTiles.glyphOf(section.id), CategoryTiles.colorOf(section.id),
-                        !section.id.equals(route) && holdsNew(section)));
+                // A tab goes by its name alone (the 2026-12-28 redesign): the rows on its page
+                // carry their dots, and the main page's row and grid tile carry the page's.
+                chips.add(new CategoryStrip.Chip(section.id, section.category.getTitle()));
             }
         }
         return chips;
@@ -1277,13 +1279,14 @@ final class SettingsNavigation extends BaseAdapter {
         row.setTag(item);
         if (item == refocus) {
             // The column measures the list's first row with no height limit, and that row is never
-            // put in the window, so the focus goes to the row that is: a page's name is its first row.
+            // put in the window, so the focus goes to the row that is. A page opens on its name,
+            // which sits in the bar beside Back.
             row.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
                 @Override public void onViewAttachedToWindow(View attached) {
                     attached.removeOnAttachStateChangeListener(this);
                     if (refocus != item) return;
                     refocus = null;
-                    View focus = item instanceof Hero ? attached.findViewWithTag(PageHero.NAME)
+                    View focus = item instanceof Hero ? host.barName()
                             : item == grid ? CategoryGrid.tileOf(attached, focusTile) : attached;
                     View target = focus == null ? attached : focus;
                     // Posted, it runs after this layout has finished placing the row.
@@ -1521,7 +1524,7 @@ final class SettingsNavigation extends BaseAdapter {
         }
     }
 
-    /** The top of a section's page: its tile and its name ({@link PageHero}). */
+    /** The top of a section's page, named for it: a little room under the tabs ({@link PageHero}). */
     static final class Hero extends Preference {
         final String id;
 
@@ -1534,15 +1537,12 @@ final class SettingsNavigation extends BaseAdapter {
 
         @Override
         protected View onCreateView(ViewGroup parent) {
-            View view = PageHero.build(getContext(), getTitle(), CategoryTiles.colorOf(id), CategoryTiles.glyphOf(id));
-            // A screen reader stops on a list's whole row, so the row is the heading it can jump to.
-            view.setAccessibilityHeading(true);
-            return view;
+            return PageHero.build(getContext());
         }
 
         @Override
         protected void onBindView(View view) {
-            // PageHero built it with its name; it has none of a row's parts to fill in.
+            // It has none of a row's parts to fill in.
         }
     }
 

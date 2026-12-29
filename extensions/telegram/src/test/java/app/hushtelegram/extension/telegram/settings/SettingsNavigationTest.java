@@ -1903,7 +1903,9 @@ public class SettingsNavigationTest {
         assertTrue(page.navigation.showing("Ads"));
         assertEquals("Hide ads", ((Preference) list().getItemAtPosition(position(SettingsNavigation.PAGE_PREFIX + "Ads") + 1)).getTitle());
         layout(dialog.getView());
-        View name = list().getChildAt(0);
+        // The page's name sits in the bar, beside Back.
+        View name = dialog.getView().findViewWithTag(SettingsDialog.PAGE_TITLE);
+        assertEquals("Ads", ((TextView) name).getText().toString());
         assertTrue("the page's name isn't a heading", name.createAccessibilityNodeInfo().isHeading());
         assertTrue(page.navigation.back());
         assertFalse(page.navigation.showing("Ads"));

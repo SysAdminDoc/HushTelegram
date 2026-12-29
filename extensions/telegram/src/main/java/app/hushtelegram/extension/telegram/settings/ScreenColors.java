@@ -106,6 +106,8 @@ final class ScreenColors {
     static final int TITLE_SP = 17;
     /** The line under a name. */
     static final int SUMMARY_SP = 14;
+    /** The main page's glyphs, drawn in the summary grey with no tile behind them. */
+    static final int GLYPH_DP = 22;
     /** A section label's size, and how far it keeps from the screen's side: just in from the card's edge. */
     static final int LABEL_SP = 15;
     static final int LABEL_SIDE_DP = ScreenColors.CARD_INSET + 4;
@@ -250,24 +252,25 @@ final class ScreenColors {
         ImageView icon = row.findViewById(android.R.id.icon);
         int tile = CategoryTiles.color(preference);
         if (icon != null && preference.getIcon() != null && tile != 0) {
-            // The main page's categories wear a colored tile with the glyph in white.
+            // The main page's rows lead with their glyph alone, in the summary's grey: the colored
+            // tiles they wore made a column of badges down the page (the 2026-12-28 redesign). The
+            // grid view keeps its tiles.
             ViewGroup.LayoutParams imageSize = icon.getLayoutParams();
-            imageSize.width = dp(row, CategoryTiles.TILE_DP);
-            imageSize.height = dp(row, CategoryTiles.TILE_DP);
+            imageSize.width = dp(row, GLYPH_DP);
+            imageSize.height = dp(row, GLYPH_DP);
             icon.setLayoutParams(imageSize);
-            int glyph = dp(row, CategoryTiles.GLYPH_INSET_DP);
-            icon.setPadding(glyph, glyph, glyph, glyph);
-            icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            icon.setColorFilter(Color.WHITE);
-            icon.setBackground(CategoryTiles.tile(row.getContext(), tile, CategoryTiles.RADIUS_DP));
+            icon.setPadding(0, 0, 0, 0);
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            icon.setColorFilter(this.summary);
+            icon.setBackground(null);
             icon.setImageAlpha(preference.isEnabled() ? 0xFF : 0x80);
             icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             if (icon.getParent() instanceof ViewGroup) {
                 ViewGroup frame = (ViewGroup) icon.getParent();
-                frame.setPaddingRelative(0, 0, dp(row, 14), 0);
+                frame.setPaddingRelative(0, 0, dp(row, 16), 0);
                 frame.setMinimumWidth(0);
                 ViewGroup.LayoutParams size = frame.getLayoutParams();
-                size.width = dp(row, CategoryTiles.TILE_DP + 14);
+                size.width = dp(row, GLYPH_DP + 16);
                 if (size instanceof LinearLayout.LayoutParams) ((LinearLayout.LayoutParams) size).gravity = Gravity.CENTER_VERTICAL;
                 frame.setLayoutParams(size);
                 View line = frame;
