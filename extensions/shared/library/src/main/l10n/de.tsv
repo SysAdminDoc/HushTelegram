@@ -3397,14 +3397,18 @@ This bot has no topics yet.	Dieser Bot hat noch keine Themen.
 Couldn't switch the view. Try again.	Ansicht nicht gewechselt. Versuch es noch mal.
 # context: Title of the notice card under the header on the settings main page, about what Telegram can see and account risk.
 About your account	Über dein Konto
-# context: Text of the "About your account" notice on the settings main page. The red ! is the red exclamation mark icon drawn on some switches; keep the ! as is.
+# context: Text of the "About your account" dialog that the About your account row under About in settings opens. The red ! is the red exclamation mark drawn on some switches; keep the ! as is.
 HushTelegram is a changed version of Telegram's app. So far we haven't seen any reports of Telegram accounts being banned for using these patches. Switches with a red ! change what the app tells Telegram, so Telegram can see when they're on. Leave those off if you'd rather keep that private.	HushTelegram ist eine veränderte Version der Telegram-App. Bisher haben wir keine Berichte über Telegram-Konten gesehen, die wegen dieser Patches gesperrt wurden. Schalter mit einem roten ! ändern, was die App Telegram mitteilt, daher kann Telegram sehen, wann sie an sind. Lass sie aus, wenn du das lieber für dich behältst.
 # context: Button on the "About your account" notice that hides the notice for good.
 Got it	Verstanden
+# context: Button on the "About your account" notice on the settings main page, beside Got it. It opens the settings search showing only the switches marked with a red !.
+See them	Anzeigen
+# context: The one line of the "About your account" notice on the settings main page. The red ! is the red exclamation mark drawn on some switches; keep the ! as is.
+Telegram can see the switches with a red !, so leave those off if you'd rather keep that private.	Telegram kann die Schalter mit einem roten ! sehen, also lass sie aus, wenn du das lieber für dich behältst.
+# context: Line under a greyed-out switch in settings. %s is the name of the switch that has to be turned on before this one can be used.
+Turn on %s first.	Schalte zuerst %s ein.
 # context: Red line under the description of a switch marked with a red !, saying Telegram's servers can tell the switch is on.
 Telegram can see this.	Telegram kann das sehen.
-# context: Line under the HushTelegram name in the settings header. %1$s is the patches' version, %2$s the Telegram version they were made for.
-Version %1$s for Telegram %2$s	Version %1$s für Telegram %2$s
 # context: Group label on the settings main page, over Chat list, Conversations, Notifications and Links.
 Content	Inhalte
 # context: Group label on the settings main page, over Playback.

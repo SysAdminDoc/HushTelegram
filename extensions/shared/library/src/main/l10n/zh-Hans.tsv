@@ -3397,14 +3397,18 @@ This bot has no topics yet.	此机器人还没有话题.
 Couldn't switch the view. Try again.	无法切换视图，请重试.
 # context: Title of the notice card under the header on the settings main page, about what Telegram can see and account risk.
 About your account	关于你的账号
-# context: Text of the "About your account" notice on the settings main page. The red ! is the red exclamation mark icon drawn on some switches; keep the ! as is.
+# context: Text of the "About your account" dialog that the About your account row under About in settings opens. The red ! is the red exclamation mark drawn on some switches; keep the ! as is.
 HushTelegram is a changed version of Telegram's app. So far we haven't seen any reports of Telegram accounts being banned for using these patches. Switches with a red ! change what the app tells Telegram, so Telegram can see when they're on. Leave those off if you'd rather keep that private.	HushTelegram 是 Telegram 应用的修改版。到目前为止，我们还没有看到有人因使用这些补丁而被封禁 Telegram 账号的报告。带红色 ! 的开关会改变应用告诉 Telegram 的内容，因此 Telegram 能看到它们何时开启。如果你想保持私密，请让它们保持关闭.
 # context: Button on the "About your account" notice that hides the notice for good.
 Got it	知道了
+# context: Button on the "About your account" notice on the settings main page, beside Got it. It opens the settings search showing only the switches marked with a red !.
+See them	查看
+# context: The one line of the "About your account" notice on the settings main page. The red ! is the red exclamation mark drawn on some switches; keep the ! as is.
+Telegram can see the switches with a red !, so leave those off if you'd rather keep that private.	Telegram 能看到带红色 ! 的开关，所以如果你想保持私密，请让它们保持关闭.
+# context: Line under a greyed-out switch in settings. %s is the name of the switch that has to be turned on before this one can be used.
+Turn on %s first.	请先开启%s.
 # context: Red line under the description of a switch marked with a red !, saying Telegram's servers can tell the switch is on.
 Telegram can see this.	Telegram 能看到这一点.
-# context: Line under the HushTelegram name in the settings header. %1$s is the patches' version, %2$s the Telegram version they were made for.
-Version %1$s for Telegram %2$s	适用于 Telegram %2$s 的版本 %1$s
 # context: Group label on the settings main page, over Chat list, Conversations, Notifications and Links.
 Content	内容
 # context: Group label on the settings main page, over Playback.
