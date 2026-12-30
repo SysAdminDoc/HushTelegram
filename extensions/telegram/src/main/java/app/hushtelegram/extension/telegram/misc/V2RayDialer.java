@@ -98,15 +98,15 @@ final class V2RayDialer {
         SSLSocket tls;
         try {
             SSLContext context = SSLContext.getInstance("TLS");
-            context.init(null, server.insecure ? new TrustManager[]{new TrustAll()} : trusted, null);
+            context.init(null, server.skipsCertificateCheck() ? new TrustManager[]{new TrustAll()} : trusted, null);
             tls = (SSLSocket) context.getSocketFactory().createSocket(raw, name, server.port, true);
         } catch (GeneralSecurityException failure) {
             throw new IOException("TLS isn't available", failure);
         }
         SSLParameters parameters = tls.getSSLParameters();
         if (!literal(name)) parameters.setServerNames(Collections.singletonList(new SNIHostName(name)));
-        // The certificate has to name the server, unless the link turned the check off.
-        if (!server.insecure) parameters.setEndpointIdentificationAlgorithm("HTTPS");
+        // The certificate has to name the server, unless the person's own link turned the check off.
+        if (!server.skipsCertificateCheck()) parameters.setEndpointIdentificationAlgorithm("HTTPS");
         List<String> alpn = alpn(server);
         if (!alpn.isEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             parameters.setApplicationProtocols(alpn.toArray(new String[0]));
@@ -126,7 +126,7 @@ final class V2RayDialer {
         return name.indexOf(':') >= 0 || IPV4.matcher(name).matches();
     }
 
-    /** For a link with allowInsecure: any certificate passes, as the person asked. */
+    /** For a link the person pasted with allowInsecure: any certificate passes, as they asked. */
     private static final class TrustAll implements X509TrustManager {
         @Override
         public void checkClientTrusted(X509Certificate[] chain, String authType) {

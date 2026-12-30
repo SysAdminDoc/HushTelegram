@@ -441,6 +441,8 @@ public final class V2RayProxies {
             if (tab <= 0) continue;
             try {
                 V2RayLinks.Server server = V2RayLinks.parseLink(line.substring(tab + 1));
+                // A kept answer may skip the certificate check only when the person pasted its link.
+                server.own = pasted(server.link);
                 servers.add(server);
                 if (ms != null) ms.put(server, Long.parseLong(line.substring(0, tab)));
             } catch (V2RayLinks.Skipped | RuntimeException unreadable) {
@@ -448,6 +450,14 @@ public final class V2RayProxies {
             }
         }
         return servers;
+    }
+
+    /** Whether [link] is one of the links the person pasted, as read into {@link #known}. */
+    private static boolean pasted(String link) {
+        for (V2RayLinks.Server server : known) {
+            if (server.own && server.link.equals(link)) return true;
+        }
+        return false;
     }
 
     /** The servers for the picker: those that answered, fastest first, then the rest. */
@@ -532,7 +542,7 @@ public final class V2RayProxies {
         for (int i = 0; i < lists.size(); i++) {
             int which = i + 1;
             try {
-                V2RayLinks.Found read = V2RayLinks.parse(FreeProxies.transport.get(lists.get(i), FreeProxies.MAX_LIST,
+                V2RayLinks.Found read = V2RayLinks.fromList(FreeProxies.transport.get(lists.get(i), FreeProxies.MAX_LIST,
                         GoogleTranslate.deadline(FreeProxies.FETCH_MS)));
                 found.add(read);
                 // The list's number only: its address can hold a token of the person's.

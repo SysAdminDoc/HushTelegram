@@ -44,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.net.ssl.TrustManager;
@@ -459,6 +460,38 @@ public class V2RayProxiesTest {
         assertTrue(V2RayProxies.time(server -> 1L, new ArrayList<>()).isEmpty());
     }
 
+    @Test public void onlyAPastedLinkCanTurnTheCertificateCheckOff() throws Exception {
+        V2RayDialer.trusted = null;
+        V2RayProxies.prober = V2RayProxies::probe;
+        V2RayProxies.dc = new V2RayTunnels.Target(V2RayTunnels.Target.IPV4, DC, 443);
+        Fake fake = fake(V2RayLinks.TROJAN, "pw", true);
+        fake.destination = telegram(true);
+        String base = "trojan://pw@127.0.0.1:" + fake.port() + "?sni=other.test&";
+        String mine = base + "allowInsecure=1#Mine";
+        String listed = base + "allowInsecure=1#Listed";
+        V2RayProxies.Stored.LINKS.save(mine);
+        FreeProxies.Stored.LISTS.save("https://lists.example.com/mine");
+        FreeProxies.transport = new Lists(String.join("\n", listed, base + "insecure=1#Listed2", base + "skip-cert-verify=true#Listed3"));
+
+        V2RayProxies.test(1L);
+        assertEquals("a list's server can't skip the check, the pasted one still can", Arrays.asList(mine), links(V2RayProxies.route()));
+        assertEquals("1 4 4 0", V2RayProxies.Stored.RESULT.get());
+
+        // An answer kept from before, read back by a new start, is no different.
+        V2RayProxies.Stored.FOUND.save("5\t" + listed + "\n9\t" + mine);
+        V2RayProxies.resetForTests();
+        V2RayProxies.choices();
+        List<V2RayLinks.Server> route = V2RayProxies.route();
+        assertEquals(Arrays.asList(listed, mine), links(route));
+        try {
+            V2RayDialer.dial(route.get(0)).close();
+            fail("a list's server skipped the certificate check");
+        } catch (IOException expected) {
+            // Refused, as any other certificate nothing vouches for.
+        }
+        V2RayDialer.dial(route.get(1)).close();
+    }
+
     // ---- The timing's request --------------------------------------------------------------------
 
     @Test public void theTimingAsksForTheFirstStepOfASignIn() {
@@ -630,6 +663,12 @@ public class V2RayProxiesTest {
         List<String> hosts = new ArrayList<>();
         for (V2RayLinks.Server server : servers) hosts.add(server.host);
         return hosts;
+    }
+
+    private static List<String> links(List<V2RayLinks.Server> servers) {
+        List<String> links = new ArrayList<>();
+        for (V2RayLinks.Server server : servers) links.add(server.link);
+        return links;
     }
 
     private static List<Integer> ports(List<V2RayLinks.Server> servers) {

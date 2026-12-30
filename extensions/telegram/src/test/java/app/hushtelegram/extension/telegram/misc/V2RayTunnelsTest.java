@@ -186,12 +186,37 @@ public class V2RayTunnelsTest {
     public void allowInsecureTakesAnyCertificateAsThePersonAsked() throws Exception {
         V2RayDialer.trusted = null;
         Fake fake = fake(V2RayLinks.TROJAN, PASSWORD, "", true, false);
-        V2RayTunnels.Tunnel tunnel = open("trojan://pass%20word@127.0.0.1:" + fake.port() + "?sni=other.test&allowInsecure=1",
-                V2RayTunnels.Target.domain("venus.web.telegram.org", 443), ascii("insecure"));
+        // Pasted, so the person's own link.
+        V2RayLinks.Server server = V2RayLinks.parse("trojan://pass%20word@127.0.0.1:" + fake.port() + "?sni=other.test&allowInsecure=1")
+                .servers.get(0);
+        V2RayTunnels.Tunnel tunnel = openServer(server, V2RayTunnels.Target.domain("venus.web.telegram.org", 443), ascii("insecure"));
         assertArrayEquals(ascii("insecure"), roundTrip(tunnel, 8, new byte[0]));
         Heard heard = fake.next();
         assertNull(String.valueOf(heard.failure), heard.failure);
         assertEquals("other.test", heard.sni);
+    }
+
+    @Test
+    public void aLinkFromAListCantTurnTheCertificateCheckOff() throws Exception {
+        V2RayDialer.trusted = null;
+        Fake fake = fake(V2RayLinks.TROJAN, PASSWORD, "", true, false);
+        String base = "trojan://pass%20word@127.0.0.1:" + fake.port() + "?sni=other.test&";
+        String json = "{\"v\":\"2\",\"ps\":\"J\",\"add\":\"127.0.0.1\",\"port\":\"" + fake.port() + "\",\"id\":\"" + ID
+                + "\",\"aid\":\"0\",\"net\":\"tcp\",\"tls\":\"tls\",\"sni\":\"other.test\",\"allowInsecure\":true}";
+        String[] links = {base + "allowInsecure=1", base + "insecure=1", base + "skip-cert-verify=true",
+                "vmess://" + Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8))};
+        for (String link : links) {
+            // One link on its own, as a list or a kept answer gives it: nobody pasted it here.
+            V2RayLinks.Server server = V2RayLinks.parseLink(link);
+            assertTrue(link, server.insecure);
+            assertDialFails(server);
+            assertNotNull(link, fake.next().failure);
+            V2RayLinks.Server listed = V2RayLinks.fromList(link).servers.get(0);
+            assertTrue(link, listed.insecure);
+            assertFalse(link, listed.skipsCertificateCheck());
+            assertDialFails(listed);
+            assertNotNull(link, fake.next().failure);
+        }
     }
 
     @Test
@@ -499,7 +524,10 @@ public class V2RayTunnelsTest {
     }
 
     private V2RayTunnels.Tunnel open(String link, V2RayTunnels.Target target, byte[] early) throws Exception {
-        V2RayLinks.Server server = V2RayLinks.parseLink(link);
+        return openServer(V2RayLinks.parseLink(link), target, early);
+    }
+
+    private V2RayTunnels.Tunnel openServer(V2RayLinks.Server server, V2RayTunnels.Target target, byte[] early) throws Exception {
         V2RayTunnels.Wire wire;
         try {
             wire = V2RayDialer.dial(server);
