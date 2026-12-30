@@ -646,6 +646,7 @@
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/DeleteAccount.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/DecoyAccounts.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/DuressWipe.java",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/SecretPrefs.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/analytics/DecoyAccountsSupport.kt",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/analytics/DuressWipeSupport.kt",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/messagemenu/HideForMeSupport.kt",

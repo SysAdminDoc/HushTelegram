@@ -95,8 +95,21 @@ public final class DuressWipe {
     static final String TOKENS = "saved_tokens";
     static final String LOGIN_TOKENS = "saved_tokens_login";
 
-    /** PBKDF2 rounds for a new hash. Saved with it, so a later change can still check an older one. */
-    static final int NEW_ROUNDS = 20_000;
+    /**
+     * PBKDF2 rounds for a new hash. Saved with it, so a later change can still check an older one.
+     * Android's PBKDF2 is Bouncy Castle's plain Java, so this costs a mid phone well under 300 ms
+     * a check; the Keystore binding ({@link #BOUND}) is what stops guessing off the phone.
+     */
+    static final int NEW_ROUNDS = 50_000;
+    /** The rounds of a hash saved without them. A match on an older hash saves it again with today's. */
+    static final int OLD_ROUNDS = 20_000;
+    /** Set when the saved hash is the PBKDF2 hash bound to the Keystore's key, see {@link SecretPrefs#bind}. */
+    static final String BOUND = "bound";
+    /**
+     * Held while the hash is read or written, here and where {@link DecoyAccounts} moves it, so a
+     * hash saved again after a match can't undo a new code or a move.
+     */
+    static final Object HASHING = new Object();
     private static final int SALT_BYTES = 16;
     private static final int HASH_BITS = 256;
 
@@ -643,31 +656,103 @@ public final class DuressWipe {
     /** Saves a new salt and the hash of [code] in its place, never the code. */
     public static boolean save(String code) {
         try {
-            byte[] salt = new byte[SALT_BYTES];
-            new SecureRandom().nextBytes(salt);
-            String hash = hex(hash(code, salt, NEW_ROUNDS));
-            return Utils.getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                    .putString(SALT, hex(salt)).putString(HASH, hash).putInt(ROUNDS, NEW_ROUNDS).commit();
+            SharedPreferences prefs = Utils.getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            Hashed fresh = new Hashed(code);
+            synchronized (HASHING) {
+                return fresh.into(prefs.edit(), "").commit();
+            }
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.DISABLE_ANALYTICS, "duress passcode", failure);
             return false;
         }
     }
 
-    /** Whether [typed] is the saved duress code. Throws when the saved hash can't be read. */
+    /**
+     * Whether [typed] is the saved duress code. Throws when the saved hash can't be read, or is
+     * bound to a Keystore key that's gone.
+     */
     static boolean matches(String typed) throws Exception {
         return matches(Utils.getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE), "", typed);
     }
 
-    /** {@link #matches(String)} for the code saved in [prefs] with [prefix] before each of its keys. */
+    /**
+     * {@link #matches(String)} for the code saved in [prefs] with [prefix] before each of its keys.
+     * A match on a hash saved with fewer rounds or before the binding is saved again with today's,
+     * under the same keys and off this thread.
+     */
     static boolean matches(SharedPreferences prefs, String prefix, String typed) throws Exception {
         if (typed == null || typed.isEmpty()) return false;
-        String saved = prefs.getString(prefix + HASH, "");
-        String salt = prefs.getString(prefix + SALT, "");
+        String saved;
+        String salt;
+        int rounds;
+        boolean bound;
+        synchronized (HASHING) {
+            saved = prefs.getString(prefix + HASH, "");
+            salt = prefs.getString(prefix + SALT, "");
+            rounds = prefs.getInt(prefix + ROUNDS, OLD_ROUNDS);
+            bound = prefs.getBoolean(prefix + BOUND, false);
+        }
         if (saved.isEmpty() || salt.isEmpty()) return false;
-        int rounds = prefs.getInt(prefix + ROUNDS, NEW_ROUNDS);
-        byte[] expected = unhex(saved);
-        return MessageDigest.isEqual(hash(typed, unhex(salt), rounds), expected);
+        byte[] check = hash(typed, unhex(salt), rounds);
+        if (bound) {
+            check = SecretPrefs.bind(check, false);
+            if (check == null) throw new IllegalStateException("The duress passcode's Keystore key is gone");
+        }
+        if (!MessageDigest.isEqual(check, unhex(saved))) return false;
+        if (rounds < NEW_ROUNDS || !bound) upgrade(prefs, prefix, typed, salt, saved, rounds);
+        return true;
+    }
+
+    /**
+     * Saves [code]'s hash again with today's rounds and the Keystore binding, in place of the
+     * older one read as [salt] and [hash] under [prefix], unless a new code was saved or the hash
+     * moved since. Nothing is written when there's nothing better to save, as on a phone with no
+     * Keystore.
+     */
+    private static void upgrade(SharedPreferences prefs, String prefix, String code, String salt, String hash, int rounds) {
+        work.execute(() -> step("duress passcode upgrade", () -> {
+            Hashed fresh;
+            try {
+                fresh = new Hashed(code);
+            } catch (Exception failure) {
+                throw new IllegalStateException(failure);
+            }
+            if (!fresh.bound && rounds >= NEW_ROUNDS) return;
+            synchronized (HASHING) {
+                if (!salt.equals(prefs.getString(prefix + SALT, "")) || !hash.equals(prefs.getString(prefix + HASH, ""))) return;
+                if (!fresh.into(prefs.edit(), prefix).commit()) {
+                    HookStatus.counted(FamilyNames.DISABLE_ANALYTICS, "duress passcode not saved again, tried at the next match");
+                }
+            }
+        }));
+    }
+
+    /** A new salt, and a code's hash under it with today's rounds, bound to the Keystore's key when there is one. */
+    private static final class Hashed {
+        final String salt;
+        final String hash;
+        final boolean bound;
+
+        Hashed(String code) throws Exception {
+            byte[] fresh = new byte[SALT_BYTES];
+            new SecureRandom().nextBytes(fresh);
+            byte[] derived = hash(code, fresh, NEW_ROUNDS);
+            byte[] keyed = null;
+            try {
+                keyed = SecretPrefs.bind(derived, true);
+            } catch (Throwable failure) {
+                // A Keystore that fails leaves the hash unbound, which still checks the code.
+                HookStatus.threw(FamilyNames.DISABLE_ANALYTICS, "duress passcode key", failure);
+            }
+            salt = hex(fresh);
+            hash = hex(keyed != null ? keyed : derived);
+            bound = keyed != null;
+        }
+
+        SharedPreferences.Editor into(SharedPreferences.Editor edit, String prefix) {
+            return edit.putString(prefix + SALT, salt).putString(prefix + HASH, hash).putInt(prefix + ROUNDS, NEW_ROUNDS)
+                    .putBoolean(prefix + BOUND, bound);
+        }
     }
 
     private static byte[] hash(String code, byte[] salt, int rounds) throws Exception {

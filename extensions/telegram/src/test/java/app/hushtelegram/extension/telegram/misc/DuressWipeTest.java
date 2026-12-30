@@ -31,6 +31,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
+import javax.crypto.Mac;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
@@ -687,6 +688,78 @@ public class DuressWipeTest {
         } finally {
             UnifiedPush.broadcasts = realBroadcasts;
             UnifiedPushForTests.reset();
+        }
+    }
+
+    @Test public void aHashSavedWithFewerRoundsStillOpensAndIsSavedAgainWithToday() throws Exception {
+        SharedPreferences saved = prefs(DuressWipe.PREFS);
+        byte[] salt = new byte[16];
+        Arrays.fill(salt, (byte) 3);
+        byte[] older = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                .generateSecret(new PBEKeySpec(DURESS.toCharArray(), salt, 20_000, 256)).getEncoded();
+        // As the first version saved it: 20,000 rounds, not kept with it, and no binding.
+        saved.edit().clear().putString(DuressWipe.SALT, hexOf(salt)).putString(DuressWipe.HASH, hexOf(older)).commit();
+        SecretPrefs.Keys realKeys = SecretPrefs.keys;
+        SecretPrefsTest.SoftwareKeys keys = new SecretPrefsTest.SoftwareKeys();
+        SecretPrefs.keys = keys;
+        try {
+            assertFalse(DuressWipe.matches("5556"));
+            assertEquals("a wrong code changes nothing", hexOf(older), saved.getString(DuressWipe.HASH, ""));
+
+            assertTrue(DuressWipe.matches(DURESS));
+            assertEquals(DuressWipe.NEW_ROUNDS, saved.getInt(DuressWipe.ROUNDS, 0));
+            assertTrue(DuressWipe.NEW_ROUNDS > 20_000);
+            assertTrue(saved.getBoolean("bound", false));
+            String fresh = saved.getString(DuressWipe.SALT, "");
+            assertNotEquals("a new salt", hexOf(salt), fresh);
+            byte[] derived = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                    .generateSecret(new PBEKeySpec(DURESS.toCharArray(), hex(fresh), DuressWipe.NEW_ROUNDS, 256)).getEncoded();
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(keys.binding);
+            assertEquals("bound to the Keystore's key", hexOf(mac.doFinal(derived)), saved.getString(DuressWipe.HASH, ""));
+            assertTrue(DuressWipe.matches(DURESS));
+            assertFalse(DuressWipe.matches("5556"));
+        } finally {
+            SecretPrefs.keys = realKeys;
+        }
+    }
+
+    @Test public void aNewCodeSavedWhileAnOlderHashIsSavedAgainStays() throws Exception {
+        SharedPreferences saved = prefs(DuressWipe.PREFS);
+        byte[] salt = new byte[16];
+        byte[] older = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                .generateSecret(new PBEKeySpec(DURESS.toCharArray(), salt, 20_000, 256)).getEncoded();
+        saved.edit().clear().putString(DuressWipe.SALT, hexOf(salt)).putString(DuressWipe.HASH, hexOf(older))
+                .putInt(DuressWipe.ROUNDS, 20_000).commit();
+        List<Runnable> later = new ArrayList<>();
+        DuressWipe.work = later::add;
+        assertTrue(DuressWipe.matches(DURESS));
+        assertTrue(DuressWipe.save("7777"));
+        for (Runnable task : later) task.run();
+        assertTrue(DuressWipe.matches("7777"));
+        assertFalse("the older code doesn't come back", DuressWipe.matches(DURESS));
+    }
+
+    @Test public void aBoundHashIsNoUseWithoutItsKey() throws Exception {
+        SecretPrefs.Keys realKeys = SecretPrefs.keys;
+        SecretPrefs.keys = new SecretPrefsTest.SoftwareKeys();
+        try {
+            assertTrue(DuressWipe.save(DURESS));
+            SharedPreferences saved = prefs(DuressWipe.PREFS);
+            assertTrue(saved.getBoolean("bound", false));
+            byte[] plain = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(new PBEKeySpec(DURESS.toCharArray(),
+                    hex(saved.getString(DuressWipe.SALT, "")), saved.getInt(DuressWipe.ROUNDS, 0), 256)).getEncoded();
+            assertNotEquals("a copy of the file can't be checked against guesses", hexOf(plain), saved.getString(DuressWipe.HASH, ""));
+            assertTrue(DuressWipe.matches(DURESS));
+
+            // The key went: the code can't be checked, so it's a wrong code that shows in the report, never a wipe.
+            SecretPrefs.keys = new SecretPrefsTest.EmptyKeys();
+            assertFalse(hooked.passcodeMatches(DURESS));
+            assertTrue(telegram.loggedOut.isEmpty());
+            assertTrue(String.join("\n", HookStatus.missing()).contains("duress passcode"));
+            assertTrue(hooked.passcodeMatches(REAL));
+        } finally {
+            SecretPrefs.keys = realKeys;
         }
     }
 

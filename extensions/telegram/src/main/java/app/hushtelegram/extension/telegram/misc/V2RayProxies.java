@@ -74,9 +74,9 @@ public final class V2RayProxies {
      * paused and never goes in a settings file, since the links and the proxy's password are secrets.
      */
     static final class Stored {
-        /** The links pasted on the settings page, one a line. */
+        /** The links pasted on the settings page, one a line, sealed by {@link SecretPrefs}. */
         static final StringSetting LINKS = new StringSetting("hushtelegram_v2ray_links", "", false, false);
-        /** The local proxy: its port, user name and password, separated by spaces. */
+        /** The local proxy: its port, user name and password, separated by spaces, sealed by {@link SecretPrefs}. */
         static final StringSetting LOCAL = new StringSetting("hushtelegram_v2ray_local", "", false, false);
         /** The tg://socks link of the entry this put in Telegram's list, empty when there's none. */
         static final StringSetting ENTRY = new StringSetting("hushtelegram_v2ray_entry", "", false, false);
@@ -268,7 +268,7 @@ public final class V2RayProxies {
     static String startServer() throws IOException {
         load();
         synchronized (V2RayProxies.class) {
-            Local local = Local.read(Stored.LOCAL.get());
+            Local local = Local.read(SecretPrefs.read(Stored.LOCAL));
             if (server != null && server.running() && local != null && server.port() == local.port) return local.link();
             if (server != null) server.stop();
             server = null;
@@ -280,7 +280,7 @@ public final class V2RayProxies {
                 try {
                     starting.start(local.port, local.user, local.pass);
                     server = starting;
-                    if (fresh || attempt > 0) Stored.LOCAL.save(local.toString());
+                    if (fresh || attempt > 0) SecretPrefs.save(Stored.LOCAL, local.toString());
                     return local.link();
                 } catch (IOException taken) {
                     starting.stop();
@@ -427,7 +427,7 @@ public final class V2RayProxies {
         if (loaded) return;
         synchronized (V2RayProxies.class) {
             if (loaded) return;
-            if (known.isEmpty()) known = V2RayLinks.parse(Stored.LINKS.get()).servers;
+            if (known.isEmpty()) known = V2RayLinks.parse(SecretPrefs.read(Stored.LINKS)).servers;
             if (answered.isEmpty()) answered = found(Stored.FOUND.get(), null);
             loaded = true;
         }
@@ -483,7 +483,7 @@ public final class V2RayProxies {
     // ---- Links ----------------------------------------------------------------------------------
 
     public static List<String> pastedLinks() {
-        return FreeProxies.lines(Stored.LINKS.get());
+        return FreeProxies.lines(SecretPrefs.read(Stored.LINKS));
     }
 
     /** The number, from 1, of the first of [lines] that isn't a link, or 0 when they all are. */
@@ -496,7 +496,7 @@ public final class V2RayProxies {
 
     /** Keeps [links] as the pasted ones in place of any before, and tests them while the switch is on. Off the main thread. */
     public static boolean saveLinks(List<String> links) {
-        if (!Stored.LINKS.saveCommitted(String.join("\n", links))) return false;
+        if (!SecretPrefs.saveCommitted(Stored.LINKS, String.join("\n", links))) return false;
         known = Collections.unmodifiableList(V2RayLinks.parse(String.join("\n", links)).servers);
         if (wanted()) testNow();
         return true;
@@ -526,7 +526,7 @@ public final class V2RayProxies {
     /** One test, on a worker: every link read, up to {@link #MAX_TIMED} servers timed, and what answered kept. */
     static void test(long now) {
         Stored.TRIED_AT.save(now);
-        V2RayLinks.Found found = V2RayLinks.parse(Stored.LINKS.get());
+        V2RayLinks.Found found = V2RayLinks.parse(SecretPrefs.read(Stored.LINKS));
         int pasted = found.servers.size();
         List<String> lists = FreeProxies.ownLists();
         for (int i = 0; i < lists.size(); i++) {

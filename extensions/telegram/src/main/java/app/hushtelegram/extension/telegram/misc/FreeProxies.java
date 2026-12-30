@@ -138,7 +138,7 @@ public final class FreeProxies {
         /**
          * The addresses of the person's own lists, one a line, read instead of {@link #FEEDS}. Kept
          * here rather than in Settings, so an address with a private token in it never goes in a
-         * settings file someone shares.
+         * settings file someone shares, and sealed by {@link SecretPrefs}.
          */
         static final StringSetting LISTS = new StringSetting("hushtelegram_free_proxies_lists", "", false, false);
 
@@ -446,7 +446,7 @@ public final class FreeProxies {
     /** The person's own lists: what's kept, less any line that isn't an address, at most {@link #MAX_OWN_LISTS}. */
     public static List<String> ownLists() {
         List<String> lists = new ArrayList<>();
-        for (String line : lines(Stored.LISTS.get())) {
+        for (String line : lines(SecretPrefs.read(Stored.LISTS))) {
             if (lists.size() < MAX_OWN_LISTS && listAddress(line)) lists.add(line);
         }
         return lists;
@@ -454,7 +454,7 @@ public final class FreeProxies {
 
     /** Keeps [lists] as the person's own in place of any before, none meaning the public lists again. Off the main thread. */
     public static boolean saveLists(List<String> lists) {
-        return Stored.LISTS.saveCommitted(String.join("\n", lists));
+        return SecretPrefs.saveCommitted(Stored.LISTS, String.join("\n", lists));
     }
 
     /**
