@@ -118,6 +118,8 @@ public final class UnifiedPush {
     static final int WEB_PUSH = 10;
     /** The spec's limit on an address. */
     static final int MAX_ENDPOINT = 1000;
+    /** The most of an app's reason that goes in the log. */
+    static final int MAX_REASON = 200;
 
     private UnifiedPush() {}
 
@@ -365,11 +367,19 @@ public final class UnifiedPush {
     public static void choose(Context context, String distributor, boolean on) {
         if (context == null || !PatchFamily.UNIFIED_PUSH.inBuild()) return;
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
-        if (!save(prefs(app), CHOSEN, distributor, PICKED, distributor, PROBLEM, null)) {
-            HookStatus.counted(FamilyNames.UNIFIED_PUSH, "app choice not saved");
-            return;
-        }
-        work.execute(() -> sync(app, on));
+        // Saved on the sign-up's thread rather than the settings page's, in turn with the app's answers.
+        work.execute(() -> {
+            try {
+                if (!save(prefs(app), CHOSEN, distributor, PICKED, distributor, PROBLEM, null)) {
+                    HookStatus.counted(FamilyNames.UNIFIED_PUSH, "app choice not saved");
+                    return;
+                }
+            } catch (Throwable failure) {
+                HookStatus.threw(FamilyNames.UNIFIED_PUSH, "app choice", failure);
+                return;
+            }
+            sync(app, on);
+        });
     }
 
     /**
@@ -541,18 +551,31 @@ public final class UnifiedPush {
     /**
      * From {@link UnifiedPushReceiver}. Anything without the saved token is somebody else's and
      * is dropped. Runs done once the broadcast is handled, which for a message is after Telegram
-     * has been told to fetch.
+     * has been told to fetch, and for the app's answer once it's saved on {@link #work}.
      */
     static void receive(Context context, @Nullable Intent intent, Runnable done) {
         Runnable once = once(done);
         try {
             if (intent == null || !PatchFamily.UNIFIED_PUSH.inBuild()) { once.run(); return; }
-            SharedPreferences prefs = prefs(context);
             String token = intent.getStringExtra("token");
             String action = String.valueOf(intent.getAction());
             if (!MESSAGE.equals(action)) {
-                answer(context, prefs, token, intent, action);
-            } else if (!ours(prefs, token)) {
+                // An answer changes the sign-up on disk, so it waits its turn off the main thread
+                // with sign-ups and picks, and the broadcast is held until it's done.
+                Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
+                work.execute(() -> {
+                    try {
+                        answer(app, prefs(app), token, intent, action);
+                    } catch (Throwable failure) {
+                        HookStatus.threw(FamilyNames.UNIFIED_PUSH, "UnifiedPush broadcast", failure);
+                    } finally {
+                        once.run();
+                    }
+                });
+                return;
+            }
+            SharedPreferences prefs = prefs(context);
+            if (!ours(prefs, token)) {
                 Logger.printInfo(() -> "UnifiedPush: dropped a broadcast without this sign-up's token");
             } else {
                 acknowledge(context, prefs, token, intent.getStringExtra("id"));
@@ -590,7 +613,7 @@ public final class UnifiedPush {
                     // This token's address already came in, so the spec says a refusal is ignored.
                     // Asked again at a start, the app can fail for a moment while the address still works.
                     Logger.printInfo(() -> "UnifiedPush: ignored a refusal after the address came in ("
-                            + intent.getStringExtra("reason") + ")");
+                            + reason(intent.getStringExtra("reason")) + ")");
                     break;
                 }
                 // The spec asks for a new token on the next sign-up, so this one is let go.
@@ -598,7 +621,7 @@ public final class UnifiedPush {
                     HookStatus.counted(FamilyNames.UNIFIED_PUSH, "refusal not saved");
                 }
                 Logger.printInfo(() -> "UnifiedPush: the app turned the sign-up down ("
-                        + intent.getStringExtra("reason") + ")");
+                        + reason(intent.getStringExtra("reason")) + ")");
                 break;
             case TEMP_UNAVAILABLE:
                 // The app's server is down for now. The sign-up and its address stay, and its next
@@ -614,6 +637,30 @@ public final class UnifiedPush {
             default:
                 break;
         }
+    }
+
+    /**
+     * An app's reason as it goes in the log. Any app can send one, so control and formatting
+     * characters (line breaks, right-to-left marks) are dropped, so it can't fake or hide log
+     * lines, and it's cut to {@link #MAX_REASON} characters.
+     */
+    static String reason(@Nullable String reason) {
+        if (reason == null) return "none given";
+        StringBuilder kept = new StringBuilder(Math.min(reason.length(), MAX_REASON));
+        boolean cut = false;
+        for (int i = 0; i < reason.length(); ) {
+            int letter = reason.codePointAt(i);
+            i += Character.charCount(letter);
+            int type = Character.getType(letter);
+            if (type == Character.CONTROL || type == Character.FORMAT || type == Character.LINE_SEPARATOR
+                    || type == Character.PARAGRAPH_SEPARATOR || type == Character.SURROGATE) continue;
+            if (kept.length() + Character.charCount(letter) > MAX_REASON) {
+                cut = true;
+                break;
+            }
+            kept.appendCodePoint(letter);
+        }
+        return cut ? kept + "..." : kept.toString();
     }
 
     /** Whether [token] is the saved sign-up's. */
