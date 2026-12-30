@@ -458,6 +458,30 @@ public final class UnifiedPush {
         }
     }
 
+    /**
+     * What a duress passcode that logs out every account clears: the app is asked to end the
+     * sign-up, and nothing about it stays here, the app picked and the Web Push keys included, so
+     * the address can't be tied back to this phone. Under the sign-up's lock, so one running now
+     * finishes first and one queued after starts over with a new token. The file lets go first,
+     * so the app's answer reads as a stranger's.
+     */
+    static synchronized void forgetSignUp(Context context) {
+        Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
+        SharedPreferences prefs = prefs(app);
+        String distributor;
+        String token;
+        boolean cleared;
+        synchronized (KEYS) {
+            synchronized (SAVING) {
+                distributor = prefs.getString(DISTRIBUTOR, null);
+                token = prefs.getString(TOKEN, null);
+                cleared = prefs.edit().clear().commit();
+            }
+        }
+        if (token != null && distributor != null) send(app, new Intent(UNREGISTER), distributor, token);
+        if (!cleared) throw new IllegalStateException("Couldn't clear " + PREFS);
+    }
+
     /** Asks [distributor] to end [token]'s sign-up. Unless the file let the token go, its answer is one this side asked for. */
     private static void unregister(Context context, String distributor, String token, boolean forgotten) {
         if (!forgotten) ENDING.add(token);

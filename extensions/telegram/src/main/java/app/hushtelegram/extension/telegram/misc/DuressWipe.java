@@ -6,6 +6,7 @@ package app.hushtelegram.extension.telegram.misc;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Handler;
 import android.os.Looper;
 
 import java.io.File;
@@ -18,8 +19,12 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -34,7 +39,8 @@ import app.hushtelegram.extension.telegram.settings.Settings;
 /**
  * Duress passcode (#79): a second passcode, typed where Telegram asks for its own, logs out or
  * deletes the accounts on the phone, every one or only the open one as {@link #ACTIONS} picks, and
- * clears what HushTelegram kept.
+ * clears what HushTelegram kept. With only the open account, what every account shares stays:
+ * Telegram's media folders, call recordings and the push sign-up.
  *
  * <p>The patch wraps Telegram's {@code SharedConfig.checkPasscode}: {@link #enter} gets what was
  * typed before Telegram looks at it, and {@link #afterCheck} gets Telegram's answer before each
@@ -82,6 +88,8 @@ public final class DuressWipe {
     static final long DELETE_WAIT_MS = 15_000;
     /** How long the start-over after a deletion waits, so the log-outs it sent can leave first. */
     static final long RESTART_DELAY_MS = 2_000;
+    /** How long a check off the main thread waits for the main thread's log-out, under Android's 5 s input limit. */
+    static final long MAIN_WAIT_MS = 3_000;
 
     /** Telegram's saved log-ins: the ones its log-out answers bring, and the ones a sign-in keeps. */
     static final String TOKENS = "saved_tokens";
@@ -101,8 +109,6 @@ public final class DuressWipe {
 
     /** The folder a message's Forward as copy works in, in either cache. */
     private static final String FORWARD_COPIES = "hushtelegram_forward_copy";
-    /** Tracked people's records, in no-backup storage. */
-    private static final String TRACKED_PEOPLE = "hushtelegram_special_contacts";
 
     /** What this needs from Telegram. A test answers it itself. */
     interface Telegram {
@@ -159,6 +165,10 @@ public final class DuressWipe {
     public static void enter(String typed) {
         TYPED.set(typed);
         DecoyAccounts.began();
+        // Telegram's check runs inside one message of its thread's queue. Should it throw before a
+        // return reaches afterCheck, the code typed is let go once that message is done.
+        Looper looper = Looper.myLooper();
+        if (looper != null) new Handler(looper).post(TYPED::remove);
     }
 
     /**
@@ -185,14 +195,36 @@ public final class DuressWipe {
             HookStatus.invoked(FamilyNames.DISABLE_ANALYTICS);
             if (!matches(typed)) return false;
             String action = action();
-            if (Looper.myLooper() != Looper.getMainLooper()) {
-                Utils.runOnMainThread(() -> step("duress passcode", () -> used(action)));
-                return !deletes(action);
-            }
+            if (Looper.myLooper() != Looper.getMainLooper()) return usedFromMain(action);
             return used(action);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.DISABLE_ANALYTICS, "duress passcode", failure);
             return telegramSaid;
+        }
+    }
+
+    /**
+     * {@link #used} for a check off the main thread, which Telegram 13.4 never makes (its lock
+     * screen, its passcode page and HushTelegram's own prompt all check on the main thread). The
+     * log-out runs on the main thread and this waits for its answer, so the lock never opens before
+     * the accounts are out. The wait is bounded under Android's five seconds for input: a main
+     * thread that is itself waiting on this check never gets to the log-out, and the lock stays
+     * shut. So does an interrupt. Either way the log-out still runs once the main thread is free.
+     */
+    private static boolean usedFromMain(String action) {
+        FutureTask<Boolean> run = new FutureTask<>(() -> used(action));
+        Utils.runOnMainThread(run);
+        try {
+            return run.get(MAIN_WAIT_MS, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (TimeoutException late) {
+            HookStatus.counted(FamilyNames.DISABLE_ANALYTICS, "duress passcode answered after the lock screen");
+            return false;
+        } catch (ExecutionException failed) {
+            HookStatus.threw(FamilyNames.DISABLE_ANALYTICS, "duress passcode", failed.getCause() != null ? failed.getCause() : failed);
+            return false;
         }
     }
 
@@ -255,7 +287,7 @@ public final class DuressWipe {
         if (accounts == null) return false;
         prepare(context, accounts, openOnly);
         boolean allOut = logOut(accounts);
-        clean(context, openOnly, null);
+        clean(context, accounts, openOnly, null);
         return allOut;
     }
 
@@ -337,12 +369,12 @@ public final class DuressWipe {
             }
             if (!noneLeft) {
                 deletion = null;
-                clean(context, openOnly, null);
+                clean(context, accounts, openOnly, null);
                 return;
             }
             // Telegram cleared its passcode with its last account, but the lock screen it's showing
             // stays up until Telegram starts again. The code stays inert until then.
-            clean(context, openOnly, () -> Utils.runOnMainThreadDelayed(
+            clean(context, accounts, openOnly, () -> Utils.runOnMainThreadDelayed(
                     () -> step("duress start over", telegram::restart), RESTART_DELAY_MS));
         }
     }
@@ -391,12 +423,17 @@ public final class DuressWipe {
         return allOut;
     }
 
-    /** After: the saved log-ins, what was kept and Telegram's media go. [then] runs once the files are gone. */
-    private static void clean(Context context, boolean openOnly, Runnable then) {
+    /**
+     * After: the saved log-ins and what was kept about [accounts] go, and on a wipe of every account
+     * Telegram's media too. [then] runs once the files are gone.
+     */
+    private static void clean(Context context, List<Integer> accounts, boolean openOnly, Runnable then) {
         step("duress saved log-ins", () -> clearTokens(context));
-        forgetKept(context, openOnly);
+        forgetKept(context, accounts, openOnly);
         work.execute(() -> {
-            deleteFiles(context);
+            // Telegram's media folders, call recordings and the working copies are shared by every
+            // account and can't be told apart, so with others left they stay.
+            if (!openOnly) deleteFiles(context);
             if (then != null) then.run();
         });
     }
@@ -437,27 +474,21 @@ public final class DuressWipe {
      * What HushTelegram kept about the accounts and their chats. The switches, the look, the
      * connection settings and the translation service stay, and so does the duress passcode. With
      * only the open account gone, the lists that hide or arrange the other accounts' chats stay too,
-     * since clearing them would show what those accounts keep hidden; what holds messages still goes.
+     * since clearing them would show what those accounts keep hidden; what holds messages still goes,
+     * and the people [accounts] track. Each store is cleared under its own lock, so a save already
+     * on its way can't write the old contents back.
      */
-    private static void forgetKept(Context context, boolean openOnly) {
-        step("duress kept messages", () -> {
-            clearPrefs(context, KeepDeleted.PREFS);
-            KeepDeleted.forgetAll();
-        });
+    private static void forgetKept(Context context, List<Integer> accounts, boolean openOnly) {
+        step("duress kept messages", KeepDeleted::forgetAll);
         step("duress edit history", KeepEdits::clear);
         step("duress voice texts", () -> VoiceTextStore.forgetAll(context));
         step("duress bookmarks", Settings.BOOKMARKS::resetToDefault);
-        step("duress download receipts", () -> {
-            clearPrefs(context, SaveDownloads.RECEIPTS);
-            SaveDownloads.forgetFound();
-        });
+        step("duress download receipts", SaveDownloads::forgetCopies);
         step("duress translations", OutsideTranslate::forgetAll);
-        step("duress tracked people", () -> {
-            synchronized (SpecialContacts.class) {
-                SpecialContacts.store = null;
-            }
-        });
+        step("duress tracked people", () -> SpecialContacts.forgetTracked(openOnly ? accounts : null));
         if (openOnly) return;
+        // Push wake-ups serve every account, so the sign-up ends only when they're all gone.
+        step("duress push sign-up", () -> UnifiedPush.forgetSignUp(context));
         step("duress hidden lists", () -> {
             clearPrefs(context, HiddenChats.PREFS);
             clearPrefs(context, HiddenMessages.PREFS);
@@ -504,8 +535,9 @@ public final class DuressWipe {
 
     /**
      * Telegram's downloaded and cached media, view-once and timed media it kept included, the
-     * recordings Record calls saved, and HushTelegram's own working folders. Never a file in a
-     * public folder such as Downloads or Pictures, which the person saved there themselves.
+     * recordings Record calls saved, and HushTelegram's own working folders, on a wipe of every
+     * account only. Never a file in a public folder such as Downloads or Pictures, which the person
+     * saved there themselves.
      */
     private static void deleteFiles(Context context) {
         step("duress files", () -> {
@@ -532,7 +564,6 @@ public final class DuressWipe {
             File external = context.getExternalCacheDir();
             if (external != null) deleteTree(new File(external, SentPhotos.FOLDER));
         });
-        step("duress tracked people", () -> deleteTree(new File(context.getNoBackupFilesDir(), TRACKED_PEOPLE)));
     }
 
     /** Deletes what's inside [folder] that [CacheClear#allowed] lets go, leaving [root] itself. */

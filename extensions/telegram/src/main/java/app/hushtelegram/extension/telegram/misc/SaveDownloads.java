@@ -182,12 +182,52 @@ public final class SaveDownloads {
         }
     };
 
-    /** Copies run here one at a time, off Telegram's download queue. Tests swap in a direct one. */
-    static Executor work = Executors.newSingleThreadExecutor(task -> {
+    /**
+     * Copies run here one at a time, off Telegram's download queue, each knowing how many duress
+     * wipes there had been when it was queued (see {@link #save}). Tests swap in a direct one.
+     */
+    static Executor work = queuedAt(Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "HushTelegram SaveDownloads");
         thread.setDaemon(true);
         return thread;
-    });
+    }));
+
+    /** Guards the list of copies against a duress wipe: the count of wipes, and each write to the list. */
+    private static final Object RECEIPTS_LOCK = new Object();
+    /** How many duress wipes this run has seen. A copy from before one writes nothing after it. */
+    private static volatile long wipes;
+    /** The wipe count when the task running on this thread was queued, set by {@link #queuedAt}. */
+    private static final ThreadLocal<Long> QUEUED = new ThreadLocal<>();
+
+    /** [executor], with each task told the wipe count from when it was queued. */
+    static Executor queuedAt(Executor executor) {
+        return task -> {
+            long queued = wipes;
+            executor.execute(() -> {
+                QUEUED.set(queued);
+                try {
+                    task.run();
+                } finally {
+                    QUEUED.remove();
+                }
+            });
+        };
+    }
+
+    /**
+     * What a duress passcode clears (#79): the list of copies, and the files found waiting. A copy
+     * queued or under way before it writes no note after it, and one that hadn't reached Downloads
+     * yet never does.
+     */
+    static void forgetCopies() {
+        synchronized (RECEIPTS_LOCK) {
+            wipes++;
+            if (!Utils.getContext().getSharedPreferences(RECEIPTS, Context.MODE_PRIVATE).edit().clear().commit()) {
+                throw new IllegalStateException("Couldn't clear " + RECEIPTS);
+            }
+        }
+        forgetFound();
+    }
 
     /**
      * Injected at the start of the finished-download callback, on FileLoader's queue.
@@ -603,9 +643,11 @@ public final class SaveDownloads {
      */
     private static String save(File file, String name, String document, boolean restricted, boolean secret, boolean timed, Kind kind) {
         boolean manual = kind == null;
+        Long queued = QUEUED.get();
+        long since = queued != null ? queued : wipes;
         try {
-            // Turned off or paused while it waited behind other copies.
-            if (!wanted(restricted, secret, timed, kind)) {
+            // Turned off or paused while it waited behind other copies, or a duress wipe came first.
+            if (!wanted(restricted, secret, timed, kind) || since != wipes) {
                 HookStatus.counted(FamilyNames.SAVE_DOWNLOADS, DROPPED);
                 return null;
             }
@@ -619,7 +661,7 @@ public final class SaveDownloads {
                 HookStatus.counted(FamilyNames.SAVE_DOWNLOADS, "file already in shared storage");
                 return manual ? ALREADY_SAVED : null;
             }
-            String result = copy(context, file, name, document, restricted, secret, timed, kind);
+            String result = copy(context, file, name, document, restricted, secret, timed, kind, since);
             HookStatus.counted(FamilyNames.SAVE_DOWNLOADS, result);
             return result;
         } catch (Throwable failure) {
@@ -661,21 +703,23 @@ public final class SaveDownloads {
      * Copies into MediaStore's Downloads, hidden until it's whole, and says what happened. An entry
      * added after the list began is only ever matched by its note, since another file can share its
      * name and size. One added before it is taken once by name and size, see {@link #OLDER_COPY}.
+     * [since] is the duress wipe count the copy started under: a wipe after it drops the copy
+     * before it shows up, and writes no note.
      */
     @RequiresApi(Build.VERSION_CODES.Q)
     private static String copy(Context context, File file, String name, String document, boolean restricted, boolean secret, boolean timed,
-            Kind kind) throws IOException {
+            Kind kind, long since) throws IOException {
         ContentResolver resolver = context.getContentResolver();
         Uri downloads = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
         SharedPreferences receipts = context.getSharedPreferences(RECEIPTS, Context.MODE_PRIVATE);
         long earlier = receipts.getLong(document, -1);
         if (earlier >= 0 && exists(resolver, ContentUris.withAppendedId(downloads, earlier))) return ALREADY_SAVED;
-        long began = began(receipts);
+        long began = began(receipts, since);
         // A noted copy that's gone was deleted on purpose, so it's made again rather than matched.
         if (earlier < 0) {
             long older = olderCopy(resolver, receipts, name, file.length(), began);
             if (older >= 0) {
-                remember(receipts, document, older);
+                remember(receipts, document, older, since);
                 return ALREADY_SAVED;
             }
         }
@@ -694,8 +738,8 @@ public final class SaveDownloads {
                 byte[] buffer = new byte[64 * 1024];
                 for (int read; (read = in.read(buffer)) != -1; ) out.write(buffer, 0, read);
             }
-            // Turned off or paused while it was written: the hidden entry goes and nothing shows up.
-            if (!wanted(restricted, secret, timed, kind)) {
+            // Turned off or paused while it was written, or a duress wipe ran: the hidden entry goes and nothing shows up.
+            if (!wanted(restricted, secret, timed, kind) || since != wipes) {
                 resolver.delete(pending, null, null);
                 return DROPPED;
             }
@@ -710,7 +754,7 @@ public final class SaveDownloads {
             }
             throw failure;
         }
-        remember(receipts, document, ContentUris.parseId(pending));
+        remember(receipts, document, ContentUris.parseId(pending), since);
         return SAVED;
     }
 
@@ -755,11 +799,15 @@ public final class SaveDownloads {
     }
 
     /** When the list began, in MediaStore's seconds, written by the first copy that finds none. -1 if it can't be saved. */
-    private static long began(SharedPreferences receipts) {
+    private static long began(SharedPreferences receipts, long since) {
         long began = receipts.getLong(BEGAN, -1);
         if (began >= 0) return began;
         began = System.currentTimeMillis() / 1000;
-        return receipts.edit().putLong(BEGAN, began).commit() ? began : -1;
+        synchronized (RECEIPTS_LOCK) {
+            // A duress wipe since the copy began: the list stays empty.
+            if (since != wipes) return -1;
+            return receipts.edit().putLong(BEGAN, began).commit() ? began : -1;
+        }
     }
 
     /**
@@ -788,8 +836,18 @@ public final class SaveDownloads {
         return all;
     }
 
-    /** Notes the entry holding [document], and drops the oldest notes past {@link #MAX_RECEIPTS}. */
-    private static void remember(SharedPreferences receipts, String document, long entry) {
+    /**
+     * Notes the entry holding [document], and drops the oldest notes past {@link #MAX_RECEIPTS}.
+     * Nothing is noted once a duress wipe has run since the copy began.
+     */
+    private static void remember(SharedPreferences receipts, String document, long entry, long since) {
+        synchronized (RECEIPTS_LOCK) {
+            if (since != wipes) return;
+            note(receipts, document, entry);
+        }
+    }
+
+    private static void note(SharedPreferences receipts, String document, long entry) {
         Map<String, ?> all = notes(receipts);
         SharedPreferences.Editor edit = receipts.edit().putLong(document, entry);
         int over = all.size() + (all.containsKey(document) ? 0 : 1) - MAX_RECEIPTS;

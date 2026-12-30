@@ -994,8 +994,18 @@ public final class KeepDeleted {
         return newer;
     }
 
-    /** What a duress passcode forgets in memory once it has cleared [PREFS] (#79). */
+    /**
+     * What a duress passcode clears (#79): the saved lists, then what's in memory. Under the class
+     * lock, the one every save takes, so a decision on a storage queue can't write the lists it
+     * read before the wipe back over the cleared file.
+     */
     static synchronized void forgetAll() {
+        boolean cleared = Utils.getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit();
+        forgetInMemory();
+        if (!cleared) throw new IllegalStateException("Couldn't clear " + PREFS);
+    }
+
+    private static synchronized void forgetInMemory() {
         KEPT.clear();
         HANDING.clear();
         KEPT_AT.clear();
@@ -1008,7 +1018,7 @@ public final class KeepDeleted {
     }
 
     static synchronized void forgetAllForTests() {
-        forgetAll();
+        forgetInMemory();
     }
 
     private static LinkedHashSet<String> load(long owner) {
