@@ -4871,7 +4871,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     }
 
     /** Whether the hidden accounts are behind Telegram's passcode: the switch is on and there is a passcode to ask for. */
-    private static boolean accountsLockOn() {
+    static boolean accountsLockOn() {
         return Settings.HIDDEN_ACCOUNTS_LOCK.savedValue() && AppPasscode.isSet();
     }
 
@@ -4935,12 +4935,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     }
 
     /** Whether the hidden chats are behind Telegram's passcode: the switch is on and there is a passcode to ask for. */
-    private static boolean passcodeOn() {
+    static boolean passcodeOn() {
         return Settings.HIDDEN_CHATS_PASSCODE.savedValue() && AppPasscode.isSet();
     }
 
     /** Asks for Telegram's passcode over the page, then runs [granted]. */
-    private void askPasscode(Runnable granted) {
+    void askPasscode(Runnable granted) {
         Activity activity = getActivity();
         if (getView() == null || activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         Dialog prompt = PasscodePrompt.ask(activity, L10n.t("Passcode needed"), granted);

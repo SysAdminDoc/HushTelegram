@@ -3201,6 +3201,66 @@ public class SettingsBackupTest {
     }
 
     /**
+     * A file can't show the hidden chats or accounts again past their passcode: an import that
+     * would turn one of them off, or its lock, asks for Telegram's passcode first and writes
+     * nothing until it's typed, as the switches themselves do.
+     */
+    @Test
+    public void anImportThatWouldShowHiddenChatsOrAccountsAsksForThePasscodeFirst() throws Exception {
+        app.hushtelegram.extension.telegram.misc.AppPasscodeForTests.use("2468");
+        BooleanSetting[][] locks = {{Settings.HIDDEN_CHATS, Settings.HIDDEN_CHATS_PASSCODE},
+                {Settings.HIDE_ACCOUNTS, Settings.HIDDEN_ACCOUNTS_LOCK}};
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            for (BooleanSetting[] lock : locks) {
+                for (BooleanSetting turnedOff : lock) {
+                    lock[0].save(true);
+                    lock[1].save(true);
+                    ShadowAlertDialog.reset();
+                    importFile(activity, page, fileWith(turnedOff, false));
+                    AlertDialog prompt = ShadowAlertDialog.getLatestAlertDialog();
+                    assertNotNull(turnedOff.key + ": nothing asked", prompt);
+                    assertEquals(turnedOff.key, "Passcode needed", String.valueOf(shadowOf(prompt).getTitle()));
+                    assertTrue(turnedOff.key + ": written before the passcode", turnedOff.savedValue());
+                    ((android.widget.EditText) prompt.findViewById(android.R.id.edit)).setText("2468");
+                    prompt.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                    settle();
+                    assertFalse(turnedOff.key + ": the passcode lets the file in", turnedOff.savedValue());
+                    assertEquals("Settings imported. 1 switch changed.", ShadowToast.getTextOfLatestToast());
+                }
+            }
+
+            // Cancel leaves the whole file out.
+            Settings.HIDDEN_CHATS.save(true);
+            Settings.HIDDEN_CHATS_PASSCODE.save(true);
+            boolean hideAds = Settings.HIDE_ADS.savedValue();
+            ShadowAlertDialog.reset();
+            importFile(activity, page, fileWith(Settings.HIDDEN_CHATS, false, Settings.HIDE_ADS, !hideAds));
+            AlertDialog prompt = ShadowAlertDialog.getLatestAlertDialog();
+            assertNotNull("nothing asked", prompt);
+            assertEquals("Passcode needed", String.valueOf(shadowOf(prompt).getTitle()));
+            prompt.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+            settle();
+            assertTrue(Settings.HIDDEN_CHATS.savedValue());
+            assertEquals("nothing of the file is written", hideAds, Settings.HIDE_ADS.savedValue());
+
+            // With the lock off, a file turns them off like any other switch.
+            Settings.HIDDEN_CHATS_PASSCODE.save(false);
+            ShadowAlertDialog.reset();
+            importFile(activity, page, fileWith(Settings.HIDDEN_CHATS, false));
+            assertFalse(Settings.HIDDEN_CHATS.savedValue());
+            assertEquals("Settings imported. 1 switch changed.", ShadowToast.getTextOfLatestToast());
+        } finally {
+            app.hushtelegram.extension.telegram.misc.AppPasscodeForTests.restore();
+            for (BooleanSetting setting : new BooleanSetting[]{Settings.HIDDEN_CHATS, Settings.HIDDEN_CHATS_PASSCODE,
+                    Settings.HIDE_ACCOUNTS, Settings.HIDDEN_ACCOUNTS_LOCK, Settings.HIDE_ADS}) {
+                setting.resetToDefault();
+            }
+        }
+    }
+
+    /**
      * Imports [file] the whole way: the picker, the preview and its Import button, through a store
      * with [faults], and waits for it to end.
      */

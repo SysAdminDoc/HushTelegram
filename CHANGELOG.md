@@ -146,6 +146,7 @@ Every HushTelegram release, newest first.
 * **Telegram:** A V2Ray link you take out of **Your V2Ray links** stops being used right away, and your pick goes with it if you'd picked that server. Turning **V2Ray-style servers** off always stops its small proxy now, even when Telegram is busy.
 * **Telegram:** **Free proxies** skips any proxy on your phone or your own network, like 127.0.0.1 or 192.168.1.1, and any name that leads to one. A list could point Telegram at them before.
 * **Telegram:** Opening two videos in another app at once no longer leaves a second stream running where Stop can't reach it, and a stream that was slow to start no longer sits waiting for three minutes. A V2Ray server that turns down a WebSocket or fails its TLS handshake now gets a proper close of the encrypted session.
+* **Telegram:** Importing a settings file asks for your Telegram passcode first when the file would turn off **Hide picked chats**, **Hide accounts** or the passcode switch that guards either one. A file could show your hidden chats and accounts again without it. Cancel leaves the whole file out.
 
 ## 0.0.29 (2026-12-09)
 
