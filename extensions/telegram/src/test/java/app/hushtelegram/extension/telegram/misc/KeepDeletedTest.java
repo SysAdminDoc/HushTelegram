@@ -24,6 +24,10 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -44,6 +48,7 @@ public class KeepDeletedTest {
     private static final KeepDeleted.Keys REAL_KEYS = KeepDeleted.keys;
     private static final KeepDeleted.Accounts REAL_ACCOUNTS = KeepDeleted.accounts;
     private static final java.util.function.LongSupplier REAL_CLOCK = KeepDeleted.clock;
+    private static final java.util.concurrent.Executor REAL_WORK = KeepDeleted.work;
     private static final KeepSecretTimed.Telegram REAL_SECRET_KIND = KeepSecretTimed.telegram;
     private static final KeepSecretTimed.Helpers REAL_HELPERS = KeepSecretTimed.helpers;
     private static final long SELF = 99;
@@ -81,6 +86,7 @@ public class KeepDeletedTest {
         KeepDeleted.keys = REAL_KEYS;
         KeepDeleted.accounts = REAL_ACCOUNTS;
         KeepDeleted.clock = REAL_CLOCK;
+        KeepDeleted.work = REAL_WORK;
         KeepDeleted.STOCK.remove();
         KeepDeleted.forgetAllForTests();
         HookStatus.clear();
@@ -1123,9 +1129,84 @@ public class KeepDeletedTest {
         assertEquals(Arrays.asList("10:[1]:0"), telegram.stock);
     }
 
+    @Test public void theMessageABubbleMeasuredIsLetGoOnceItsTimeIsHandedOver() {
+        Settings.KEEP_DELETED_MESSAGES.save(true);
+        KeepDeleted.remember(SELF, Arrays.asList(new long[] {10, 1}));
+        KeepDeleted.keys = message -> new long[] {SELF, 10, 1};
+        assertEquals("deleted 9:41 PM", measured(null).toString());
+        // Telegram formats times outside a bubble's measuring too, as the chat list does.
+        assertEquals("9:41 PM", KeepDeleted.labelled("9:41 PM"));
+
+        // A measuring that put no label in lets go the same way.
+        KeepDeleted.measuring(new Object());
+        CharSequence text = "9:41 PM";
+        assertSame(text, KeepDeleted.painted(text));
+        assertEquals("9:41 PM", KeepDeleted.labelled("9:41 PM"));
+    }
+
+    @Test public void aWipeLetsGoOfTheBubbleBeingMeasured() {
+        Settings.KEEP_DELETED_MESSAGES.save(true);
+        Settings.RED_DELETED_LABEL.save(true);
+        KeepDeleted.remember(SELF, Arrays.asList(new long[] {10, 1}));
+        KeepDeleted.keys = message -> new long[] {SELF, 10, 1};
+        KeepDeleted.measuring(new Object());
+        String label = KeepDeleted.labelled("9:41 PM");
+        assertEquals("deleted 9:41 PM", label);
+
+        KeepDeleted.forgetAll();
+        assertFalse("a label put in before the wipe isn't painted after it", KeepDeleted.painted(label) instanceof Spanned);
+        KeepDeleted.remember(SELF, Arrays.asList(new long[] {10, 1}));
+        assertEquals("and the message it was measuring isn't held", "9:41 PM", KeepDeleted.labelled("9:41 PM"));
+    }
+
+    @Test public void theHourlyLookIsntDoneOnTheThreadDrawingTheBubble() throws Exception {
+        Settings.KEEP_DELETED_DAYS.save(7);
+        CountDownLatch asked = new CountDownLatch(1);
+        AtomicReference<Thread> on = new AtomicReference<>();
+        KeepDeleted.accounts = () -> {
+            on.set(Thread.currentThread());
+            asked.countDown();
+            return Collections.emptyList();
+        };
+        KeepDeleted.measuring(new Object());
+        assertTrue(asked.await(5, TimeUnit.SECONDS));
+        assertNotSame("it reads the saved lists", Thread.currentThread(), on.get());
+    }
+
+    @Test public void aClockSetBackDoesntHoldTheHourlyLookBack() throws Exception {
+        long[] now = {START + 1000 * DAY};
+        KeepDeleted.clock = () -> now[0];
+        Settings.KEEP_DELETED_DAYS.save(7);
+        Semaphore asked = new Semaphore(0);
+        KeepDeleted.accounts = () -> {
+            asked.release();
+            return Collections.emptyList();
+        };
+        KeepDeleted.measuring(new Object());
+        assertTrue(asked.tryAcquire(5, TimeUnit.SECONDS));
+
+        // The clock ran years ahead and is put right: the next look doesn't wait for it to catch up.
+        now[0] = START;
+        KeepDeleted.measuring(new Object());
+        assertTrue("looked again", asked.tryAcquire(5, TimeUnit.SECONDS));
+        // Then once an hour as before, with the clock nudged back a minute inside it.
+        now[0] = START + 30 * 60_000;
+        KeepDeleted.measuring(new Object());
+        now[0] -= 60_000;
+        KeepDeleted.measuring(new Object());
+        now[0] = START + KeepDeleted.SWEEP_EVERY - 1;
+        KeepDeleted.measuring(new Object());
+        assertFalse(asked.tryAcquire(300, TimeUnit.MILLISECONDS));
+        now[0] += 1;
+        KeepDeleted.measuring(new Object());
+        assertTrue(asked.tryAcquire(5, TimeUnit.SECONDS));
+    }
+
     @Test public void bubblesBeingDrawnLookAboutOnceAnHour() {
         long[] now = {START};
         KeepDeleted.clock = () -> now[0];
+        // The look runs on a worker; here it runs as soon as it's handed over.
+        KeepDeleted.work = Runnable::run;
         KeepDeleted.remember(SELF, Arrays.asList(new long[] {10, 1}));
         Fake telegram = new Fake();
         KeepDeleted.accounts = () -> Collections.singletonList(telegram);
