@@ -498,6 +498,29 @@ public class VideoStreamServerTest {
         assertEquals(60, VideoStreamServer.safeName(new String(letters)).length());
     }
 
+    @Test public void aLongNameThatIsAllExtensionIsCutWithoutEndlessLooping() {
+        // The name comes from the sender, so a dot first or a dot with a long tail must not loop.
+        String leadingDot = "." + letters('a', 80);
+        assertEquals(leadingDot.substring(0, 60), VideoStreamServer.safeName(leadingDot));
+        String longTail = "a." + letters('b', 80);
+        assertEquals(longTail.substring(0, 60), VideoStreamServer.safeName(longTail));
+        assertEquals(letters('m', 56) + ".mp4", VideoStreamServer.safeName(letters('m', 70) + ".mp4"));
+        assertEquals(letters('x', 40) + ".part." + letters('x', 10) + ".mp4",
+                VideoStreamServer.safeName(letters('x', 40) + ".part." + letters('x', 30) + ".mp4"));
+        assertEquals(letters('a', 56) + ".m_p", VideoStreamServer.safeName(letters('a', 70) + ".m p"));
+        assertEquals("only dots and underscores aren't an extension", letters('a', 60),
+                VideoStreamServer.safeName(letters('a', 70) + ".__"));
+        assertEquals("nine characters are too many", letters('a', 60),
+                VideoStreamServer.safeName(letters('a', 70) + ".abcdefgh"));
+        assertEquals(letters('a', 60), VideoStreamServer.safeName(letters('a', 70) + "."));
+    }
+
+    private static String letters(char letter, int count) {
+        char[] all = new char[count];
+        Arrays.fill(all, letter);
+        return new String(all);
+    }
+
     @Test public void onlyAWellFormedVideoTypeIsKept() {
         assertEquals("video/mp4", VideoStreamServer.safeMime("video/mp4"));
         assertEquals("video/x-matroska", VideoStreamServer.safeMime(" VIDEO/X-Matroska "));
