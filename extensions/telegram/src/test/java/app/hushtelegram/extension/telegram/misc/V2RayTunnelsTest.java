@@ -15,12 +15,14 @@ import static org.junit.Assert.fail;
 import app.hushtelegram.extension.telegram.misc.V2RayFakes.Fake;
 import app.hushtelegram.extension.telegram.misc.V2RayFakes.Heard;
 import app.hushtelegram.extension.telegram.misc.V2RayFakes.TestCert;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Random;
@@ -339,6 +341,56 @@ public class V2RayTunnelsTest {
         assertNotNull(fake.next().failure);
     }
 
+    @Test
+    public void vmessStopsSendingBeforeItsChunkCountWouldWrap() throws Exception {
+        ByteArrayOutputStream wire = new ByteArrayOutputStream();
+        V2RayTunnels.VmessOut out = new V2RayTunnels.VmessOut(wire, V2RayTunnels.VMESS_AES, false, payload(16, 21), payload(16, 22));
+        out.count = 0xFFFF;
+        out.write(ascii("last"));
+        int sent = wire.size();
+        assertEquals("the last chunk the count allows went out", 2 + 4 + V2RayCrypto.Aead.TAG, sent);
+        try {
+            out.write(ascii("wraps"));
+            fail("a chunk was sealed with the nonce of chunk 0");
+        } catch (IOException expected) {
+            assertEquals("VMess chunk nonce limit reached", expected.getMessage());
+        }
+        assertEquals("nothing of the refused chunk reached the wire", sent, wire.size());
+    }
+
+    @Test
+    public void vmessStopsReadingBeforeItsChunkCountWouldWrap() throws Exception {
+        byte[] key = payload(16, 23);
+        byte[] iv = payload(16, 24);
+        int check = 0x5a;
+        byte[] header = {(byte) check, 0, 0, 0};
+        ByteArrayOutputStream wire = new ByteArrayOutputStream();
+        byte[] lengthIv = Arrays.copyOf(V2RayCrypto.vmessKdf(iv, ascii("AEAD Resp Header Len IV")), 12);
+        wire.write(new V2RayCrypto.Aead(V2RayCrypto.Aead.AES_GCM, V2RayCrypto.vmessKdf16(key, ascii("AEAD Resp Header Len Key")))
+                .seal(lengthIv, new byte[]{0, (byte) header.length}, 0, 2, null));
+        byte[] headerIv = Arrays.copyOf(V2RayCrypto.vmessKdf(iv, ascii("AEAD Resp Header IV")), 12);
+        wire.write(new V2RayCrypto.Aead(V2RayCrypto.Aead.AES_GCM, V2RayCrypto.vmessKdf16(key, ascii("AEAD Resp Header Key")))
+                .seal(headerIv, header, 0, header.length, null));
+        V2RayCrypto.Shake128 masks = new V2RayCrypto.Shake128(iv);
+        V2RayCrypto.Aead body = new V2RayCrypto.Aead(V2RayCrypto.Aead.AES_GCM, key);
+        chunk(wire, masks, body.seal(V2RayTunnels.vmessNonce(iv, 0xFFFF), ascii("last"), 0, 4, null));
+        // A server that wraps its count seals the next chunk with chunk 0's nonce.
+        chunk(wire, masks, body.seal(V2RayTunnels.vmessNonce(iv, 0x10000), ascii("wrapped"), 0, 7, null));
+
+        V2RayTunnels.VmessIn in = new V2RayTunnels.VmessIn(new ByteArrayInputStream(wire.toByteArray()),
+                V2RayTunnels.VMESS_AES, false, key, iv, check);
+        in.count = 0xFFFF;
+        byte[] last = new byte[4];
+        V2RayTunnels.readFully(in, last, false);
+        assertArrayEquals(ascii("last"), last);
+        try {
+            int b = in.read();
+            fail("a chunk opened with the nonce of chunk 0 was read: " + b);
+        } catch (IOException expected) {
+            assertEquals("VMess chunk nonce limit reached", expected.getMessage());
+        }
+    }
+
     // ---- WebSocket refusals and ends ----------------------------------------------------------------
 
     @Test
@@ -514,6 +566,14 @@ public class V2RayTunnelsTest {
         } catch (IOException fine) {
             // A reset or a short answer is the same refusal.
         }
+    }
+
+    /** One VMess chunk as a server sends it: the masked size, then the sealed payload. */
+    private static void chunk(ByteArrayOutputStream wire, V2RayCrypto.Shake128 masks, byte[] sealed) {
+        int size = masks.nextShort() ^ sealed.length;
+        wire.write(size >> 8);
+        wire.write(size);
+        wire.write(sealed, 0, sealed.length);
     }
 
     private static byte[] payload(int length, int seed) {

@@ -138,6 +138,7 @@ Every HushTelegram release, newest first.
 * **Telegram:** The duress passcode is harder to guess from a copy of its file. Its hash takes more work to check and is tied to a key in Android's Keystore that never leaves your phone. A code you saved before keeps working and gets the stronger hash the next time you type it. The AI translation key, your V2Ray links and local proxy password, and the addresses of your own proxy lists are now stored encrypted with a Keystore key too.
 * **Telegram:** Keep deleted messages clears kept messages past the time you picked on schedule again after your phone's clock was set back. A clock that had run ahead used to hold that cleanup until it caught up. The hourly check also stopped reading the saved lists while a chat bubble is being drawn.
 * **Telegram:** **Play videos in another app** keeps streaming a video whose file name is very long and starts with a dot or ends in a long extension. A name like that crashed the stream the other player reads.
+* **Telegram:** A VMess connection through **V2Ray-style servers** now ends after about 512 MB in one direction, before its encryption would start repeating itself, and Telegram opens a new one on its own.
 
 ## 0.0.29 (2026-12-09)
 
