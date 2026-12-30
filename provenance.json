@@ -54,6 +54,19 @@
     },
     {
       "paths": [
+        "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/diagnostics/ExitTraces.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/SysAdminDoc/HushGram",
+      "commit": "bd552484f4ed0e56c952af09ff272f54379797e0",
+      "via": [
+        "https://github.com/SysAdminDoc/hushfeed"
+      ],
+      "license": "GPL-3.0-only",
+      "changes": "The reader of the stack Android keeps with an ANR or a native crash, copied from the Instagram sibling unchanged but for package app.hushtelegram.extension.shared.diagnostics. The diagnostics report's Last exits section shows it."
+    },
+    {
+      "paths": [
         "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/settings/preference/ReopenSettingsAfterRestart.java",
         "extensions/shared/library/src/main/java/app/hushtelegram/extension/shared/settings/preference/ReportProblem.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/ReportProblemForm.java"
