@@ -590,7 +590,7 @@ public class PatchFamilyTest {
         assertEquals(EnumSet.of(PatchFamily.Capability.RED_DELETED_LABEL, PatchFamily.Capability.FADE_DELETED,
                 PatchFamily.Capability.EDITED_MARK, PatchFamily.Capability.SKIP_BOTS, PatchFamily.Capability.EDIT_HISTORY,
                 PatchFamily.Capability.EDIT_BAR, PatchFamily.Capability.TIMED_MEDIA, PatchFamily.Capability.SECRET_TIMED, PatchFamily.Capability.SECRET_DELETES,
-                PatchFamily.Capability.REMOVED_CHATS), family.expectedCapabilities());
+                PatchFamily.Capability.SECRET_HISTORY, PatchFamily.Capability.REMOVED_CHATS), family.expectedCapabilities());
         assertEquals("redDeletedLabel", PatchFamily.Capability.RED_DELETED_LABEL.statusMethod);
         assertEquals("fadeKept", PatchFamily.Capability.FADE_DELETED.statusMethod);
         assertEquals("editedMark", PatchFamily.Capability.EDITED_MARK.statusMethod);
@@ -600,6 +600,7 @@ public class PatchFamilyTest {
         assertEquals("keepTimedMedia", PatchFamily.Capability.TIMED_MEDIA.statusMethod);
         assertEquals("keepSecretTimed", PatchFamily.Capability.SECRET_TIMED.statusMethod);
         assertEquals("keepSecretDeletes", PatchFamily.Capability.SECRET_DELETES.statusMethod);
+        assertEquals("keepSecretHistory", PatchFamily.Capability.SECRET_HISTORY.statusMethod);
         assertEquals("keepRemovedChats", PatchFamily.Capability.REMOVED_CHATS.statusMethod);
         assertOnItsPage(family);
     }

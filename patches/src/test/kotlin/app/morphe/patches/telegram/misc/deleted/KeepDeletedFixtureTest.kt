@@ -223,6 +223,11 @@ class KeepDeletedFixtureTest {
             assertEquals("$name: the secret chat deletes line shows", 1L, (secretDeletes.first() as WideLiteralInstruction).wideLiteral)
             val pending = context.tgMutableClassDefBy(SECRET_HELPER).methods.single { it.origName == "processPendingEncMessages" }.controlBody()
             assertEquals("$name: the waiting deletes go over first", listOf(SECRET_PENDING, SECRET_DELETES), pending.take(2).map { it.controlRef() })
+            // And its line about a whole secret chat they delete, asked about before Telegram deletes it (#82).
+            val secretHistory = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "keepSecretHistory" }.controlBody()
+            assertEquals("$name: the deleted secret chat line shows", 1L, (secretHistory.first() as WideLiteralInstruction).wideLiteral)
+            val update = context.tgMutableClassDefBy(SECRET_HELPER).methods.single { it.origName == "processUpdateEncryption" }.controlBody()
+            assertEquals("$name: the deleted chat flag is asked about once", 1, update.count { it.controlRef() == SECRET_HISTORY })
             // A group or channel that removes you stays, and so does its chat list row (#71).
             val removed = context.tgMutableClassDefBy(SETTINGS_STATUS).methods.single { it.origName == "keepRemovedChats" }.controlBody()
             assertEquals("$name: the removed chats switch shows", 1L, (removed.first() as WideLiteralInstruction).wideLiteral)

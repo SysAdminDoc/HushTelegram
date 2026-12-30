@@ -688,6 +688,10 @@ With Keep deleted messages on, a message the other person deletes in a secret ch
 With Keep deleted messages on, a message whose timer ran out is marked deleted.	Com Manter mensagens apagadas ligado, uma mensagem cujo cronômetro acabou fica marcada como apagada.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep deleted messages that keeps secret chat messages the other person deletes.
 secret chat messages the other person deletes	as mensagens de chats secretos que a outra pessoa apaga
+# context: added to the summary of Keep self-destructing secret chat messages when the patched app can also hold a secret chat the other person deletes for both of you (#82). The chat stays ended; a new secret chat they start shows as a separate chat.
+With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.	Com Manter mensagens apagadas ligado, um chat secreto que a outra pessoa apaga fica nas suas conversas com as mensagens dele.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep deleted messages that keeps a whole secret chat the other person deletes for both of you.
+secret chats the other person deletes	os chats secretos que a outra pessoa apaga
 # context: a sixth switch under Keep deleted messages (#71). Turned on, a group or channel that removes you or bans you stays in the chat list with the messages this phone already saved, and opens read-only. Same removed and banned terms Telegram uses for a member an admin takes out.
 Keep chats you're removed from	Manter chats dos quais você é removido
 # context: that switch's summary. "Let it go" means deleting the kept chat from the chat list removes it for good, from the list and from this phone.

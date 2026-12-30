@@ -21,7 +21,7 @@ final class L10nTranslationsTr {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4632);
+        Map<String, String> table = new HashMap<>(4638);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4208,6 +4208,8 @@ final class L10nTranslationsTr {
                 "Silinen mesajlar\u0131 sakla a\u00e7\u0131kken, kar\u015f\u0131 taraf\u0131n gizli sohbette sildi\u011fi bir mesaj da silindi olarak i\u015faretlenip kal\u0131r.");
         table.put("With Keep deleted messages on, a message whose timer ran out is marked deleted.",
                 "Silinen mesajlar\u0131 sakla a\u00e7\u0131kken, s\u00fcresi dolan bir mesaj silindi olarak i\u015faretlenir.");
+        table.put("With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.",
+                "Silinen mesajlar\u0131 sakla a\u00e7\u0131kken, kar\u015f\u0131 taraf\u0131n sildi\u011fi bir gizli sohbet mesajlar\u0131yla birlikte sohbetlerinizde kal\u0131r.");
         table.put("With Save downloaded files on, files from chats whose owner turned off saving get copied too. Only use it where the owner is fine with you keeping a copy, since it goes past their setting. Secret chats need Also save from secret chats too.",
                 "\u0130ndirilen dosyalar\u0131 kaydet a\u00e7\u0131kken, sahibi kaydetmeyi kapatm\u0131\u015f sohbetlerdeki dosyalar da kopyalan\u0131r. Bunu yaln\u0131zca sahibinin bir kopya saklamana itiraz etmedi\u011fi yerlerde kullan, \u00e7\u00fcnk\u00fc onun ayar\u0131n\u0131 a\u015far. Gizli sohbetler i\u00e7in Gizli sohbetlerden de kaydet de a\u00e7\u0131k olmal\u0131.");
         table.put("With Save downloaded files on, view-once and self-destructing photos, videos, voice and video messages get copied to Download/Telegram when they download. The message menu's Save to Downloads shows up on them too. The sender meant them to disappear, so only use it where they're fine with you keeping a copy. Secret chats need Also save from secret chats too.",
@@ -4242,13 +4244,13 @@ final class L10nTranslationsTr {
                 "Kaydetmeye izin vermeyen sohbetlerden de kaydet a\u00e7\u0131kken \u00e7al\u0131\u015f\u0131r. Gizli sohbetlerdeki dosyalar, foto\u011fraflar ve videolar da kopyalan\u0131r ve \u0130ndirilenlere kaydet orada mesaj men\u00fcs\u00fcnde g\u00f6r\u00fcn\u00fcr. Tek g\u00f6r\u00fcnt\u00fclemelik ve s\u00fcreli medyalar\u0131 i\u00e7in Tek g\u00f6r\u00fcnt\u00fclemelik ve s\u00fcreli medyalar\u0131 da kaydet de a\u00e7\u0131k olmal\u0131. Gizli sohbet yaln\u0131zca ikinizin telefonunda kalmak i\u00e7indir, bu y\u00fczden bunu yaln\u0131zca kar\u015f\u0131 taraf\u0131n sorun etmedi\u011fi yerlerde kullan.");
         table.put("Works with Show file sizes on media on.",
                 "Medyada dosya boyutunu g\u00f6ster a\u00e7\u0131kken \u00e7al\u0131\u015f\u0131r.");
+    }
+
+    private static void fill34(Map<String, String> table) {
         table.put("Works with Tell me when my message is read on. A group's notification comes with its first reader and doesn't say who that was.",
                 "Mesaj\u0131m okununca haber ver a\u00e7\u0131kken \u00e7al\u0131\u015f\u0131r. Grubun bildirimi ilk okuyanla birlikte gelir ve kim oldu\u011funu s\u00f6ylemez.");
         table.put("Works with Tell me when my message is read on. Open a chat and pick it with Tell me when read in the menu at its top. Each account keeps its own picks.",
                 "Mesaj\u0131m okununca haber ver a\u00e7\u0131kken \u00e7al\u0131\u015f\u0131r. Bir sohbeti a\u00e7\u0131n ve \u00fcst\u00fcndeki men\u00fcden Okununca haber ver ile se\u00e7in. Her hesap kendi se\u00e7imini saklar.");
-    }
-
-    private static void fill34(Map<String, String> table) {
         table.put("Yes",
                 "Evet");
         table.put("You",
@@ -4365,13 +4367,13 @@ final class L10nTranslationsTr {
                 "ek men\u00fcs\u00fcndeki C\u00fczdan d\u00fc\u011fmesi");
         table.put("audio track and subtitle choice",
                 "ses par\u00e7as\u0131 ve altyaz\u0131 se\u00e7me");
+    }
+
+    private static void fill35(Map<String, String> table) {
         table.put("automatic downloads on Data Saver",
                 "Veri Tasarrufu a\u00e7\u0131kken otomatik indirme");
         table.put("avatar size in the chat list",
                 "sohbet listesindeki avatar boyutu");
-    }
-
-    private static void fill35(Map<String, String> table) {
         table.put("avatar story rings",
                 "avatar hik\u00e2ye halkalar\u0131");
         table.put("avatar story taps",
@@ -4488,13 +4490,13 @@ final class L10nTranslationsTr {
                 "payla\u015f\u0131lan medyadaki dosya t\u00fcrleri ve arama");
         table.put("files that share a name",
                 "ayn\u0131 adl\u0131 dosyalar");
+    }
+
+    private static void fill36(Map<String, String> table) {
         table.put("filtering zalgo text",
                 "zalgo metnini filtreleme");
         table.put("floating Search and Media buttons in chats",
                 "sohbetlerdeki kayan Arama ve Medya d\u00fc\u011fmeleri");
-    }
-
-    private static void fill36(Map<String, String> table) {
         table.put("forward dates",
                 "iletilen mesaj tarihleri");
         table.put("full screen video turning either way",
@@ -4611,13 +4613,13 @@ final class L10nTranslationsTr {
                 "tan\u0131t\u0131m \u00f6nerileri");
         table.put("proxy order",
                 "proxy s\u0131ras\u0131");
+    }
+
+    private static void fill37(Map<String, String> table) {
         table.put("public search lookups",
                 "herkese a\u00e7\u0131k arama sorgular\u0131");
         table.put("quiet sign-up",
                 "sessiz kay\u0131t");
-    }
-
-    private static void fill37(Map<String, String> table) {
         table.put("quotes opened on search hits",
                 "arama sonu\u00e7lar\u0131nda a\u00e7\u0131lan al\u0131nt\u0131lar");
         table.put("reaction notifications without push",
@@ -4656,6 +4658,8 @@ final class L10nTranslationsTr {
                 "gizli sohbetlerde kar\u015f\u0131 taraf\u0131n sildi\u011fi mesajlar");
         table.put("secret chat requests",
                 "gizli sohbet istekleri");
+        table.put("secret chats the other person deletes",
+                "kar\u015f\u0131 taraf\u0131n sildi\u011fi gizli sohbetler");
         table.put("selecting every loaded message in a chat",
                 "bir sohbette y\u00fcklenen t\u00fcm mesajlar\u0131 se\u00e7me");
         table.put("selecting everything between two messages",
@@ -4732,15 +4736,15 @@ final class L10nTranslationsTr {
                 "kameran\u0131n deklan\u015f\u00f6r sesi");
         table.put("the chat list banner",
                 "sohbet listesi afi\u015fi");
+    }
+
+    private static void fill38(Map<String, String> table) {
         table.put("the chat list's long press menu",
                 "sohbet listesindeki uzun basma men\u00fcs\u00fc");
         table.put("the chats and accounts you picked",
                 "se\u00e7ti\u011finiz sohbetler ve hesaplar");
         table.put("the choice of folders in shared storage",
                 "payla\u015f\u0131lan depolamadaki klas\u00f6rlerin se\u00e7imi");
-    }
-
-    private static void fill38(Map<String, String> table) {
         table.put("the device in Active sessions",
                 "aktif oturumlardaki cihaz");
         table.put("the download speed limit",

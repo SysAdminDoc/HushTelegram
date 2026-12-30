@@ -600,6 +600,7 @@ public enum PatchFamily {
         TIMED_MEDIA(KEEP_DELETED_MESSAGES, "keepTimedMedia", "view-once and timed media", true),
         SECRET_TIMED(KEEP_DELETED_MESSAGES, "keepSecretTimed", "self-destructing secret chat messages", true),
         SECRET_DELETES(KEEP_DELETED_MESSAGES, "keepSecretDeletes", "secret chat messages the other person deletes", true),
+        SECRET_HISTORY(KEEP_DELETED_MESSAGES, "keepSecretHistory", "secret chats the other person deletes", true),
         REMOVED_CHATS(KEEP_DELETED_MESSAGES, "keepRemovedChats", "chats you're removed from", true),
         CHAT_REVEAL_MENU(REVEAL_SPOILERS, "chatRevealMenu", "spoiler and quote items in the chat menu", true),
         SEARCH_HIT_QUOTES(REVEAL_SPOILERS, "searchHitQuotes", "quotes opened on search hits", true),

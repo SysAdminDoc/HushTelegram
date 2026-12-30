@@ -21,7 +21,7 @@ final class L10nTranslationsIn {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4632);
+        Map<String, String> table = new HashMap<>(4638);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4208,6 +4208,8 @@ final class L10nTranslationsIn {
                 "Saat Simpan pesan yang dihapus aktif, pesan yang dihapus orang lain di obrolan rahasia juga tetap ada, ditandai dihapus.");
         table.put("With Keep deleted messages on, a message whose timer ran out is marked deleted.",
                 "Saat Simpan pesan yang dihapus aktif, pesan yang waktunya sudah habis ditandai dihapus.");
+        table.put("With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.",
+                "Saat Simpan pesan yang dihapus aktif, obrolan rahasia yang dihapus orang lain tetap ada di daftar obrolan Anda beserta pesannya.");
         table.put("With Save downloaded files on, files from chats whose owner turned off saving get copied too. Only use it where the owner is fine with you keeping a copy, since it goes past their setting. Secret chats need Also save from secret chats too.",
                 "Saat Simpan file yang diunduh aktif, file dari obrolan yang pemiliknya mematikan penyimpanan juga ikut disalin. Pakai hanya jika pemiliknya tidak keberatan kamu menyimpan salinan, karena ini melewati pengaturannya. Obrolan rahasia juga perlu Simpan juga dari obrolan rahasia.");
         table.put("With Save downloaded files on, view-once and self-destructing photos, videos, voice and video messages get copied to Download/Telegram when they download. The message menu's Save to Downloads shows up on them too. The sender meant them to disappear, so only use it where they're fine with you keeping a copy. Secret chats need Also save from secret chats too.",
@@ -4242,13 +4244,13 @@ final class L10nTranslationsIn {
                 "Berfungsi saat Simpan juga dari obrolan yang tidak mengizinkan penyimpanan aktif. File, foto, dan video dari obrolan rahasia juga ikut disalin, dan Simpan ke Unduhan muncul di menu pesan di sana. Media sekali lihat dan berwaktunya juga perlu Simpan juga media sekali lihat dan berwaktu. Obrolan rahasia dimaksudkan hanya ada di dua ponsel kalian, jadi pakai hanya jika orang itu tidak keberatan.");
         table.put("Works with Show file sizes on media on.",
                 "Berfungsi saat Tampilkan ukuran file pada media aktif.");
+    }
+
+    private static void fill34(Map<String, String> table) {
         table.put("Works with Tell me when my message is read on. A group's notification comes with its first reader and doesn't say who that was.",
                 "Berfungsi saat Beri tahu saya saat pesan saya dibaca aktif. Notifikasi grup muncul begitu ada pembaca pertama dan tidak menyebutkan siapa orangnya.");
         table.put("Works with Tell me when my message is read on. Open a chat and pick it with Tell me when read in the menu at its top. Each account keeps its own picks.",
                 "Berfungsi saat Beri tahu saya saat pesan saya dibaca aktif. Buka obrolan dan pilih dengan Beri tahu saat dibaca di menu bagian atasnya. Setiap akun menyimpan pilihannya sendiri.");
-    }
-
-    private static void fill34(Map<String, String> table) {
         table.put("Yes",
                 "Ya");
         table.put("You",
@@ -4365,13 +4367,13 @@ final class L10nTranslationsIn {
                 "tombol Dompet di menu lampiran");
         table.put("audio track and subtitle choice",
                 "memilih trek audio dan subtitel");
+    }
+
+    private static void fill35(Map<String, String> table) {
         table.put("automatic downloads on Data Saver",
                 "unduhan otomatis saat Penghemat Data aktif");
         table.put("avatar size in the chat list",
                 "ukuran avatar di daftar chat");
-    }
-
-    private static void fill35(Map<String, String> table) {
         table.put("avatar story rings",
                 "lingkaran cerita pada avatar");
         table.put("avatar story taps",
@@ -4488,13 +4490,13 @@ final class L10nTranslationsIn {
                 "jenis file dan pencarian di media bersama");
         table.put("files that share a name",
                 "file dengan nama yang sama");
+    }
+
+    private static void fill36(Map<String, String> table) {
         table.put("filtering zalgo text",
                 "penyaringan teks zalgo");
         table.put("floating Search and Media buttons in chats",
                 "tombol Cari dan Media mengambang di obrolan");
-    }
-
-    private static void fill36(Map<String, String> table) {
         table.put("forward dates",
                 "tanggal pesan terusan");
         table.put("full screen video turning either way",
@@ -4611,13 +4613,13 @@ final class L10nTranslationsIn {
                 "saran promosi");
         table.put("proxy order",
                 "urutan proxy");
+    }
+
+    private static void fill37(Map<String, String> table) {
         table.put("public search lookups",
                 "pencarian publik");
         table.put("quiet sign-up",
                 "pendaftaran senyap");
-    }
-
-    private static void fill37(Map<String, String> table) {
         table.put("quotes opened on search hits",
                 "kutipan yang dibuka pada hasil pencarian");
         table.put("reaction notifications without push",
@@ -4656,6 +4658,8 @@ final class L10nTranslationsIn {
                 "pesan di obrolan rahasia yang dihapus orang lain");
         table.put("secret chat requests",
                 "permintaan obrolan rahasia");
+        table.put("secret chats the other person deletes",
+                "obrolan rahasia yang dihapus orang lain");
         table.put("selecting every loaded message in a chat",
                 "memilih semua pesan yang dimuat di chat");
         table.put("selecting everything between two messages",
@@ -4732,15 +4736,15 @@ final class L10nTranslationsIn {
                 "suara rana kamera");
         table.put("the chat list banner",
                 "banner daftar obrolan");
+    }
+
+    private static void fill38(Map<String, String> table) {
         table.put("the chat list's long press menu",
                 "menu tekan lama di daftar obrolan");
         table.put("the chats and accounts you picked",
                 "obrolan dan akun yang Anda pilih");
         table.put("the choice of folders in shared storage",
                 "pilihan folder di penyimpanan bersama");
-    }
-
-    private static void fill38(Map<String, String> table) {
         table.put("the device in Active sessions",
                 "perangkat di Sesi aktif");
         table.put("the download speed limit",

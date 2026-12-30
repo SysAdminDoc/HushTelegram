@@ -31,6 +31,10 @@ import java.util.Map;
  * first, and {@link #deletes} takes the IDs off it, so Telegram's own run finds nothing to do. Each
  * chat's messages then go through Keep deleted messages' own decision, so what it keeps stays,
  * marked deleted, and the rest goes through Telegram's deletion of a pushed delete (#120).
+ *
+ * <p>The other person deleting the whole secret chat for both of you ends it with its history marked
+ * deleted, and Telegram deletes the chat from this phone. With Keep deleted messages on too,
+ * {@link #historyDeleted} says it wasn't, so the ended chat stays (#82).
  */
 public final class KeepSecretTimed {
     private KeepSecretTimed() {}
@@ -127,6 +131,26 @@ public final class KeepSecretTimed {
             HookStatus.counted(FamilyNames.KEEP_DELETED_MESSAGES, "secret chat deletions taken");
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.KEEP_DELETED_MESSAGES, "secret chat deletion", failure);
+        }
+    }
+
+    /**
+     * Called with the flag a secret chat the other person ended carries when they deleted it for you
+     * too, right after processUpdateEncryption reads it; Telegram deletes the whole chat from this
+     * phone when it's set (#82). With this switch and Keep deleted messages both on the answer is
+     * no, so the ended chat stays with its messages, and a new secret chat they start comes in as a
+     * chat of its own. Anything else, or a failure, answers what Telegram read.
+     */
+    public static boolean historyDeleted(int deleted) {
+        HookStatus.invoked(FamilyNames.KEEP_DELETED_MESSAGES);
+        if (deleted == 0) return false;
+        try {
+            if (!on() || !KeepDeleted.on()) return true;
+            HookStatus.counted(FamilyNames.KEEP_DELETED_MESSAGES, "secret chats the other person deleted kept");
+            return false;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.KEEP_DELETED_MESSAGES, "deleted secret chat", failure);
+            return true;
         }
     }
 

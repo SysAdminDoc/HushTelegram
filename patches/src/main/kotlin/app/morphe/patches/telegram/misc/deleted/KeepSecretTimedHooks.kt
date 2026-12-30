@@ -243,3 +243,73 @@ private fun BytecodePatchContext.secretDeletesSpot(): Pair<MutableMethod, Int> {
         "something jumps into processPendingEncMessages right after it reads the list")
     return run to list
 }
+
+/** Set on a secret chat the other person ended when they deleted its history too. */
+internal const val SECRET_HISTORY_DELETED = "Lorg/telegram/tgnet/TLRPC\$EncryptedChat;->history_deleted:Z"
+internal const val SECRET_DISCARDED = "Lorg/telegram/tgnet/TLRPC\$TL_encryptedChatDiscarded;"
+internal const val SECRET_HISTORY = "$KEEP_SECRET_TIMED->historyDeleted(I)Z"
+
+/** processUpdateEncryption and where it reads the deleted history flag, into [flag]; or why there's none. */
+internal class KeepSecretHistoryPlan(val method: MutableMethod?, val at: Int, val flag: Int, val missing: String?)
+
+/**
+ * The other person deleting a secret chat ends it for both of you: an encryption update comes in
+ * with the chat discarded and, when they deleted it for you too, history_deleted set.
+ * processUpdateEncryption ends by reading that flag on a discarded chat and, when it's set, posting
+ * the whole chat's deletion from this phone to the main thread. The hook answers the flag through
+ * the extension right after it's read, so the ended chat can stay with its messages (#82). A build
+ * where that can't be found keeps Keep self-destructing secret chat messages without it.
+ */
+internal fun BytecodePatchContext.resolveKeepSecretHistory(): KeepSecretHistoryPlan {
+    requireStatusMethod("keepSecretHistory")
+    controlHook(KEEP_SECRET_TIMED, "historyDeleted", listOf("I"), "Z")
+    return try {
+        val (method, at) = secretHistorySpot()
+        KeepSecretHistoryPlan(method, at, (method.controlBody()[at] as TwoRegisterInstruction).registerA, null)
+    } catch (missing: SecretTimedUnbuilt) {
+        KeepSecretHistoryPlan(null, -1, -1, missing.message)
+    } catch (missing: PatchException) {
+        KeepSecretHistoryPlan(null, -1, -1, missing.message)
+    }
+}
+
+/** Hooks processUpdateEncryption, on a copy first so a refusal leaves the app untouched. */
+internal fun applyKeepSecretHistory(plan: KeepSecretHistoryPlan) {
+    val method = plan.method ?: throw PatchException("Keep self-destructing secret chat messages has no deleted chat plan: ${plan.missing}")
+    insertSecretHistory(MutableMethod(ImmutableMethod.of(method)), plan)
+    insertSecretHistory(method, plan)
+}
+
+private fun insertSecretHistory(method: MutableMethod, plan: KeepSecretHistoryPlan) {
+    method.addInstructions(plan.at + 1, """
+        invoke-static {v${plan.flag}}, $SECRET_HISTORY
+        move-result v${plan.flag}
+    """)
+}
+
+private fun BytecodePatchContext.secretHistorySpot(): Pair<MutableMethod, Int> {
+    val helper = tgMutableClassDefByOrNull(SECRET_HELPER)
+    secretNeed(helper != null, "SecretChatHelper is missing")
+    val updates = helper!!.methods.filter {
+        it.origName == "processUpdateEncryption" && it.returnType == "V" && !AccessFlags.STATIC.isSet(it.accessFlags)
+    }
+    secretNeed(updates.size == 1, "SecretChatHelper.processUpdateEncryption is missing or ambiguous (${updates.size} found)")
+    val update = updates.single()
+    val body = update.controlBody()
+    secretNeed(body.none { it.controlRef()?.startsWith(KEEP_SECRET_TIMED) == true }, "the deleted secret chat is already hooked")
+    val reads = body.indices.filter { body[it].opcode == Opcode.IGET_BOOLEAN && body[it].controlRef() == SECRET_HISTORY_DELETED }
+    secretNeed(reads.size == 1, "processUpdateEncryption reads the deleted history flag ${reads.size} times, not once")
+    val at = reads.single()
+    val flag = (body[at] as TwoRegisterInstruction).registerA
+    secretNeed(flag < 16, "processUpdateEncryption keeps the deleted history flag past v15")
+    val branch = body.getOrNull(at + 1)
+    secretNeed(branch != null && (branch.opcode == Opcode.IF_EQZ || branch.opcode == Opcode.IF_NEZ) &&
+        (branch as OneRegisterInstruction).registerA == flag, "processUpdateEncryption doesn't branch on the deleted history flag right away")
+    // Read only for a discarded chat, the way the other person ending it arrives.
+    secretNeed((maxOf(0, at - 3) until at).any { body[it].opcode == Opcode.INSTANCE_OF && body[it].controlRef() == SECRET_DISCARDED },
+        "processUpdateEncryption reads the deleted history flag for a chat that isn't discarded")
+    val flow = ControlFlow.of(update)
+    secretNeed(body.indices.none { from -> from != at && at + 1 in flow.normal[from] + flow.exceptional[from] },
+        "something jumps into processUpdateEncryption right where it reads the deleted history flag")
+    return update to at
+}
