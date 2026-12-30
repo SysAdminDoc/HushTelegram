@@ -1481,6 +1481,49 @@ public class PatchFamilyTest {
     }
 
     @Test
+    public void eachFamilysTargetsAreGroupedOnceInDeclarationOrder() {
+        for (PatchFamily family : PatchFamily.values()) {
+            List<PatchFamily.Capability> declared = new java.util.ArrayList<>();
+            for (PatchFamily.Capability capability : PatchFamily.Capability.values()) {
+                if (capability.family == family) declared.add(capability);
+            }
+            Set<PatchFamily.Capability> grouped = family.expectedCapabilities();
+            assertEquals(family + " lists its own targets in order", declared, new java.util.ArrayList<>(grouped));
+            assertSame(family + " is grouped once, not on every ask", grouped, family.expectedCapabilities());
+            assertThrows(UnsupportedOperationException.class, () -> grouped.add(PatchFamily.Capability.CHANNEL_ADS));
+        }
+    }
+
+    @Test
+    public void buildFactsAnswerWhatSettingsStatusSaysAndTheTestOverridesStillWin() throws Exception {
+        for (int pass = 0; pass < 2; pass++) {
+            for (PatchFamily family : PatchFamily.values()) {
+                assertEquals(family.name(), SettingsStatus.class.getMethod(family.statusMethod).invoke(null), family.inBuild());
+            }
+            for (PatchFamily.Capability capability : PatchFamily.Capability.values()) {
+                assertEquals(capability.name(), SettingsStatus.class.getMethod(capability.statusMethod).invoke(null),
+                        capability.installed());
+            }
+        }
+        assertEquals(EnumSet.noneOf(PatchFamily.class), PatchFamily.inThisBuild());
+
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.HIDE_ADS);
+        assertTrue(PatchFamily.HIDE_ADS.inBuild());
+        assertFalse(PatchFamily.HIDE_STORIES.inBuild());
+        assertTrue("a whole-family test build carries every target", PatchFamily.Capability.VIDEO_ADS.installed());
+        assertFalse(PatchFamily.Capability.STORY_BAR.installed());
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CHANNEL_ADS);
+        assertTrue(PatchFamily.Capability.CHANNEL_ADS.installed());
+        assertFalse(PatchFamily.Capability.VIDEO_ADS.installed());
+        assertEquals(EnumSet.of(PatchFamily.Capability.CHANNEL_ADS), PatchFamily.HIDE_ADS.installedCapabilities());
+
+        PatchFamily.inBuildForTests = null;
+        PatchFamily.capabilitiesForTests = null;
+        assertFalse("the answer kept from before is the build's own", PatchFamily.HIDE_ADS.inBuild());
+        assertFalse(PatchFamily.Capability.CHANNEL_ADS.installed());
+    }
+
+    @Test
     public void contactsBlockHasItsOwnOffByDefaultSwitchApartFromTheContactsPrompt() {
         PatchFamily family = PatchFamily.HIDE_CONTACTS_BLOCK;
         assertEquals("Hide contacts on Telegram", family.patchName);

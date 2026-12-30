@@ -15,6 +15,7 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -230,6 +231,24 @@ public enum PatchFamily {
     /** Overrides target facts for partial-build tests. Null uses the flags injected when patching. */
     @Nullable
     static volatile Set<Capability> capabilitiesForTests;
+
+    /** What {@link SettingsStatus} answered for this family, once asked. */
+    @Nullable
+    private volatile Boolean builtIn;
+
+    /**
+     * What a {@link SettingsStatus} method answers. Patching rewrote it, so the answer can't change
+     * while the app runs, and each family and target asks once and keeps it. One that can't be read
+     * counts as not in this build.
+     */
+    static boolean buildFact(String statusMethod, Logger.LogMessage failed) {
+        try {
+            return Boolean.TRUE.equals(SettingsStatus.class.getMethod(statusMethod).invoke(null));
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            Logger.printException(failed, failure);
+            return false;
+        }
+    }
 
     /**
      * The settings pages that hold switches, in the order they're drawn, each with the families
@@ -644,22 +663,37 @@ public enum PatchFamily {
             Set<PatchFamily> forcedBuild = inBuildForTests;
             // Existing whole-family tests represent complete builds unless they specify targets.
             if (forcedBuild != null) return forcedBuild.contains(family);
-            try {
-                return Boolean.TRUE.equals(SettingsStatus.class.getMethod(statusMethod).invoke(null));
-            } catch (ReflectiveOperationException | RuntimeException failure) {
-                Logger.printException(() -> "Could not ask whether " + label + " is covered in this build", failure);
-                return false;
+            Boolean known = covered;
+            if (known == null) {
+                known = buildFact(statusMethod, () -> "Could not ask whether " + label + " is covered in this build");
+                covered = known;
             }
+            return known;
+        }
+
+        /** What {@link SettingsStatus} answered for this target, once asked. */
+        @Nullable
+        private volatile Boolean covered;
+    }
+
+    /** Each family's targets in declaration order, grouped the first time one is asked for. */
+    private static final class CapabilitiesByFamily {
+        static final Map<PatchFamily, Set<Capability>> GROUPED = group();
+
+        private static Map<PatchFamily, Set<Capability>> group() {
+            Map<PatchFamily, Set<Capability>> grouped = new EnumMap<>(PatchFamily.class);
+            for (PatchFamily family : PatchFamily.values()) grouped.put(family, EnumSet.noneOf(Capability.class));
+            for (Capability capability : Capability.values()) grouped.get(capability.family).add(capability);
+            for (Map.Entry<PatchFamily, Set<Capability>> entry : grouped.entrySet()) {
+                entry.setValue(Collections.unmodifiableSet(entry.getValue()));
+            }
+            return grouped;
         }
     }
 
     /** All independently tracked targets this family is expected to cover, in declaration order. */
     public Set<Capability> expectedCapabilities() {
-        Set<Capability> expected = EnumSet.noneOf(Capability.class);
-        for (Capability capability : Capability.values()) {
-            if (capability.family == this) expected.add(capability);
-        }
-        return Collections.unmodifiableSet(expected);
+        return CapabilitiesByFamily.GROUPED.get(this);
     }
 
     /** An immutable snapshot of the targets whose hooks were inserted into this build. */
@@ -723,12 +757,12 @@ public enum PatchFamily {
     public boolean inBuild() {
         Set<PatchFamily> forced = inBuildForTests;
         if (forced != null) return forced.contains(this);
-        try {
-            return Boolean.TRUE.equals(SettingsStatus.class.getMethod(statusMethod).invoke(null));
-        } catch (ReflectiveOperationException | RuntimeException failure) {
-            Logger.printException(() -> "Could not ask whether " + patchName + " is in this build", failure);
-            return false;
+        Boolean known = builtIn;
+        if (known == null) {
+            known = buildFact(statusMethod, () -> "Could not ask whether " + patchName + " is in this build");
+            builtIn = known;
         }
+        return known;
     }
 
     /** The families this build carries, in declaration order. */
