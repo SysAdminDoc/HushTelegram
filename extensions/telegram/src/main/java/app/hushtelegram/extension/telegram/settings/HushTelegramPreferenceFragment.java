@@ -2187,6 +2187,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("A forwarded message's header also shows the date and time it was first sent, after Forwarded from. "
                                 + "The date comes with the message, so nothing more is asked of Telegram.")));
             }
+            if (PatchFamily.Capability.FORWARD_COUNTS.installed()) {
+                on(pages, PatchFamily.SHOW_LOCAL_IDS).addPreference(toggle(context, Settings.FORWARD_COUNTS, L10n.t("Show how often posts were forwarded"),
+                        L10n.t("A channel post shows how many times it was forwarded, after its view count. "
+                                + "The number comes with the post, so nothing more is asked of Telegram.")));
+            }
             if (PatchFamily.Capability.MEDIA_SIZES.installed()) {
                 on(pages, PatchFamily.SHOW_LOCAL_IDS).addPreference(toggle(context, Settings.MEDIA_SIZES, L10n.t("Show file sizes on media"),
                         L10n.t("Photos, videos and GIFs show their file size in the top corner, every item of an album included. "

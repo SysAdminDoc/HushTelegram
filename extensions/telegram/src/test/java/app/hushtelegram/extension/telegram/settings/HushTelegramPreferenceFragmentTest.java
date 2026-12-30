@@ -3787,6 +3787,33 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /** Forward counts get their own switch under forward dates, off until turned on, only in a build where their hook went in. */
+    @Test
+    public void forwardCountsHaveTheirOwnSwitchWhenTheirHookIsIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.SHOW_LOCAL_IDS);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.FORWARD_DATES);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull("a build without the hook has no switch", pageOf(controller).findPreference(Settings.FORWARD_COUNTS.key));
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.FORWARD_DATES,
+                    PatchFamily.Capability.FORWARD_COUNTS);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.FORWARD_COUNTS.key);
+                assertEquals("Show how often posts were forwarded", String.valueOf(toggle.getTitle()));
+                assertEquals("A channel post shows how many times it was forwarded, after its view count. "
+                        + "The number comes with the post, so nothing more is asked of Telegram.", String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                SwitchPreference dates = (SwitchPreference) page.findPreference(Settings.FORWARD_DATES.key);
+                assertSame(dates.getParent(), toggle.getParent());
+                assertEquals(dates.getOrder() + 1, toggle.getOrder());
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
     /** File sizes on media have two switches, the second for stickers, both off until turned on and only in a build whose hooks went in (#169). */
     @Test
     public void mediaSizesHaveTheirSwitchesWhenTheirHooksAreIn() throws Exception {

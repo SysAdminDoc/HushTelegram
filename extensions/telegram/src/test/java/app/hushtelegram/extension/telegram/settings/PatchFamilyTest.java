@@ -95,6 +95,7 @@ public class PatchFamilyTest {
         Settings.REGISTRATION_DATE.resetToDefault();
         Settings.MEMBER_JOIN_DATES.resetToDefault();
         Settings.FORWARD_DATES.resetToDefault();
+        Settings.FORWARD_COUNTS.resetToDefault();
         Settings.MEDIA_SIZES.resetToDefault();
         Settings.STICKER_SIZES.resetToDefault();
         Settings.SPECIAL_CONTACTS.resetToDefault();
@@ -1650,7 +1651,7 @@ public class PatchFamilyTest {
         expected.put(PatchFamily.NORMAL_PASTE, EnumSet.of(PatchFamily.Capability.COMPOSE_PLAIN_PASTE, PatchFamily.Capability.CAPTION_PLAIN_PASTE, PatchFamily.Capability.MENTION_BY_ID, PatchFamily.Capability.TEXT_REPLACEMENTS, PatchFamily.Capability.LENGTH_COUNTER, PatchFamily.Capability.MESSAGE_UNDO));
         expected.put(PatchFamily.SHOW_LOCAL_IDS, EnumSet.of(PatchFamily.Capability.PROFILE_LOCAL_IDS, PatchFamily.Capability.SPECIAL_CONTACTS,
                 PatchFamily.Capability.REGISTRATION_DATE, PatchFamily.Capability.MEMBER_JOIN_DATES, PatchFamily.Capability.FORWARD_DATES,
-                PatchFamily.Capability.MEDIA_SIZES,
+                PatchFamily.Capability.FORWARD_COUNTS, PatchFamily.Capability.MEDIA_SIZES,
                 PatchFamily.Capability.LOCAL_NAMES, PatchFamily.Capability.PROFILE_NAME_PRESS, PatchFamily.Capability.ADMIN_LIST,
                 PatchFamily.Capability.PACK_CREATOR, PatchFamily.Capability.HIDDEN_PHOTOS));
         expected.put(PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS, EnumSet.of(PatchFamily.Capability.CHAT_DOUBLE_TAP_REACTION, PatchFamily.Capability.PREVIEW_DOUBLE_TAP_REACTION, PatchFamily.Capability.REACTION_ROWS, PatchFamily.Capability.REACTION_PICKER, PatchFamily.Capability.REACTION_SELECTION, PatchFamily.Capability.REACTION_CHATS, PatchFamily.Capability.EMOJI_PACK_NOTE));
@@ -1658,8 +1659,8 @@ public class PatchFamilyTest {
         for (Map.Entry<PatchFamily, Set<PatchFamily.Capability>> entry : expected.entrySet()) {
             PatchFamily family = entry.getKey();
             assertEquals(entry.getValue(), family.expectedCapabilities());
-            // Show user and chat IDs carries switches for the profile's data center, registration month, member join dates, forward dates, file sizes on media and on stickers, Special contacts, Rename on this phone, Hide a person's profile picture, Copy profile names, the administrators list and Pack creator, and Use normal paste ones for mentions, text replacements, the length counter and undo.
-            assertEquals(family == PatchFamily.SHOW_LOCAL_IDS ? 13 : family == PatchFamily.NORMAL_PASTE ? 5 : family == PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS ? 4 : 1, family.switches.size());
+            // Show user and chat IDs carries switches for the profile's data center, registration month, member join dates, forward dates, forward counts, file sizes on media and on stickers, Special contacts, Rename on this phone, Hide a person's profile picture, Copy profile names, the administrators list and Pack creator, and Use normal paste ones for mentions, text replacements, the length counter and undo.
+            assertEquals(family == PatchFamily.SHOW_LOCAL_IDS ? 14 : family == PatchFamily.NORMAL_PASTE ? 5 : family == PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS ? 4 : 1, family.switches.size());
             // Double-tap reactions also carries the reaction row and picker switches.
             for (BooleanSetting setting : family.switches) assertFalse(setting.key, setting.defaultValue);
             for (PatchFamily.Capability only : entry.getValue()) {

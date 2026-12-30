@@ -117,6 +117,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_RECOMMENDATIONS, Sketches::recommendations);
         put(sketches, Settings.MEMBER_JOIN_DATES, Sketches::memberJoinDates);
         put(sketches, Settings.FORWARD_DATES, Sketches::forwardDates);
+        put(sketches, Settings.FORWARD_COUNTS, Sketches::forwardCounts);
         put(sketches, Settings.CHAT_LIST_TITLE, Sketches::chatListTitle);
         put(sketches, Settings.AMOLED_BLACK, Sketches::amoledBlack);
         put(sketches, Settings.DYNAMIC_COLORS, Sketches::dynamicColors);
@@ -1457,6 +1458,27 @@ final class Sketches {
         if (on) p.text(0.41f, y + 0.02f, 0.3f, p.palette.changed);
         for (int i = 0; i < 3; i++) p.text(0.08f, y + 0.06f + i * 0.035f, i == 2 ? 0.4f : 0.68f, p.palette.quiet);
         bubble(p, 0.56f, 0.5f, 1, true, p.palette.quiet);
+        composer(p);
+    }
+
+    /** A channel post, with how often it was forwarded after its view count along the bottom. */
+    private static void forwardCounts(PicturePair.Pen p, boolean on) {
+        chatTop(p);
+        int quiet = p.palette.quiet;
+        float y = 0.16f;
+        p.box(0.04f, y, 0.84f, 0.3f, 0.04f, p.palette.quieter);
+        for (int i = 0; i < 5; i++) p.text(0.08f, y + 0.03f + i * 0.04f, i == 4 ? 0.42f : 0.72f, quiet);
+        // The eye and the view count shift along to leave room for the arrow and the count.
+        float row = y + 0.255f;
+        float eye = on ? 0.4f : 0.54f;
+        p.ring(eye, row + 0.011f, 0.018f, quiet);
+        p.text(eye + 0.035f, row, 0.08f, quiet);
+        if (on) {
+            p.ring(0.58f, row + 0.011f, 0.018f, p.palette.changed);
+            p.text(0.615f, row, 0.06f, p.palette.changed);
+        }
+        p.text(0.7f, row, 0.12f, quiet);
+        bubble(p, 0.52f, 0.84f, 3, false, quiet);
         composer(p);
     }
 

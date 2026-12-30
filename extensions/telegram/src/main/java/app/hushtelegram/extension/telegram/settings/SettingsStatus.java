@@ -80,6 +80,7 @@ public final class SettingsStatus {
     public static boolean registrationDate() { return false; }
     public static boolean memberJoinDates() { return false; }
     public static boolean forwardDates() { return false; }
+    public static boolean forwardCounts() { return false; }
     public static boolean mediaSizes() { return false; }
     public static boolean localNames() { return false; }
     public static boolean hiddenPhotos() { return false; }

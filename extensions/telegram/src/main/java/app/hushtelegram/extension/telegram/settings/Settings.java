@@ -211,6 +211,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting FORWARD_DATES =
             new BooleanSetting("hushtelegram_forward_dates", FALSE);
 
+    /** A channel post also shows how many times it was forwarded, after its view count ({@link app.hushtelegram.extension.telegram.misc.ForwardCounts}). */
+    public static final BooleanSetting FORWARD_COUNTS =
+            new BooleanSetting("hushtelegram_forward_counts", FALSE);
+
     /** File sizes on photos, videos and GIFs, and after the length of voice messages, round videos and music ({@link app.hushtelegram.extension.telegram.misc.MediaSizes}, #169). */
     public static final BooleanSetting MEDIA_SIZES =
             new BooleanSetting("hushtelegram_media_sizes", FALSE);

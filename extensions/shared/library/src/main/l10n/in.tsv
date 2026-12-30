@@ -2846,6 +2846,12 @@ Show when forwards were first sent	Tampilkan kapan pesan terusan pertama dikirim
 A forwarded message's header also shows the date and time it was first sent, after Forwarded from. The date comes with the message, so nothing more is asked of Telegram.	Judul pesan yang diteruskan juga menampilkan tanggal dan waktu pesan itu pertama kali dikirim, setelah Diteruskan dari. Tanggalnya ikut bersama pesan, jadi tidak ada lagi yang diminta dari Telegram.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Show user and chat IDs that shows when a forwarded message was first sent
 forward dates	tanggal pesan terusan
+# context: Title of a switch under Show user and chat IDs (survey #91). It adds how many times a channel post was forwarded after the post's view count in a chat
+Show how often posts were forwarded	Tampilkan berapa kali postingan diteruskan
+# context: Summary under the Show how often posts were forwarded switch. The view count is the number Telegram shows beside the eye on a channel post
+A channel post shows how many times it was forwarded, after its view count. The number comes with the post, so nothing more is asked of Telegram.	Postingan kanal menampilkan berapa kali postingan itu diteruskan, setelah jumlah tayangannya. Angkanya ikut bersama postingan, jadi tidak ada lagi yang diminta dari Telegram.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Show user and chat IDs that shows how many times a channel post was forwarded
+forward counts on channel posts	jumlah terusan postingan kanal
 # context: File sizes on media (#169). Title of a switch under Show user and chat IDs. It prints the file size on photos, videos, GIFs, voice messages, round videos and music in a chat.
 Show file sizes on media	Tampilkan ukuran file pada media
 # context: Summary under that switch. The top corner is the corner of the picture; the length is the time a voice message, round video or song lasts, which Telegram prints next to it. Telegram stays as it is.
