@@ -618,6 +618,7 @@ public final class SettingsEntry {
             // Android allows a foreground start again while a Telegram screen is in front.
             KeepAlive.telegramShown(activity.getApplicationContext());
             DecoyAccounts.onScreenShown(activity);
+            GhostMode.onScreenShown(activity);
             if (openPending) openWhenSettled(activity);
             relabelIfStale(activity);
         }
