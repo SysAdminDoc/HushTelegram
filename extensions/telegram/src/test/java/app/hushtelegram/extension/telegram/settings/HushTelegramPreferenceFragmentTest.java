@@ -810,6 +810,13 @@ public class HushTelegramPreferenceFragmentTest {
             // They play on as Telegram has it until the switch is turned on.
             assertFalse(Settings.PAUSE_BACKGROUND_VIDEO.key,
                     ((SwitchPreference) page.findPreference(Settings.PAUSE_BACKGROUND_VIDEO.key)).isChecked());
+            assertEquals("Stop a video's download when you close it", String.valueOf(page.findPreference(Settings.STOP_VIDEO_DOWNLOADS.key).getTitle()));
+            assertEquals("A video you only watched stops downloading when you close it or swipe to the next one. A download you "
+                    + "started with its arrow, or one Telegram started on its own, keeps going.",
+                    String.valueOf(page.findPreference(Settings.STOP_VIDEO_DOWNLOADS.key).getSummary()));
+            // A streamed video downloads on as Telegram has it until the switch is turned on.
+            assertFalse(Settings.STOP_VIDEO_DOWNLOADS.key,
+                    ((SwitchPreference) page.findPreference(Settings.STOP_VIDEO_DOWNLOADS.key)).isChecked());
             assertEquals("Audio track and subtitles", String.valueOf(page.findPreference(Settings.VIDEO_TRACKS.key).getTitle()));
             assertEquals("A video's settings menu gets Audio track when the video has more than one, and Subtitles when it "
                     + "has any. The subtitles you pick show over the video.",

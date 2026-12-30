@@ -1739,6 +1739,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + " in a chat, pauses when you switch apps or lock your phone, and stays paused until you"
                                 + " tap it. Voice messages and music keep playing.")));
             }
+            if (PatchFamily.Capability.STOP_VIDEO_DOWNLOADS.installed()) {
+                on(pages, PatchFamily.KEEP_VIDEOS_MUTED).addPreference(toggle(context, Settings.STOP_VIDEO_DOWNLOADS,
+                        L10n.t("Stop a video's download when you close it"), L10n.t("A video you only watched stops"
+                                + " downloading when you close it or swipe to the next one. A download you started with"
+                                + " its arrow, or one Telegram started on its own, keeps going.")));
+            }
         }
         if (build.contains(PatchFamily.VOICE_ONE_AT_A_TIME)) {
             on(pages, PatchFamily.VOICE_ONE_AT_A_TIME).addPreference(toggle(context, Settings.VOICE_ONE_AT_A_TIME, L10n.t("Play voice messages one at a time"),

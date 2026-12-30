@@ -490,6 +490,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_pause_background_video", FALSE);
 
     /**
+     * A video only watched in the viewer stops downloading once the viewer closes or moves on, unless
+     * someone asked for its download ({@link app.hushtelegram.extension.telegram.misc.VideoDownloads},
+     * #184).
+     */
+    public static final BooleanSetting STOP_VIDEO_DOWNLOADS =
+            new BooleanSetting("hushtelegram_stop_video_downloads", FALSE);
+
+    /**
      * Videos open in the viewer without sound until a volume key gives that video its sound (#61).
      */
     public static final BooleanSetting VIDEO_STARTS_SILENT =

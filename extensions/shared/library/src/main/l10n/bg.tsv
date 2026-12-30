@@ -1789,6 +1789,12 @@ Pause videos when you leave Telegram	Пауза на видеоклиповет�
 A round video, or a video playing with sound in a chat, pauses when you switch apps or lock your phone, and stays paused until you tap it. Voice messages and music keep playing.	Кръгло видеосъобщение или видеоклип, който се възпроизвежда със звук в чат, спира на пауза, когато преминете към друго приложение или заключите телефона, и остава на пауза, докато не го докоснете. Гласовите съобщения и музиката продължават.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that pauses a video when you leave the app.
 pausing videos when you leave Telegram	пауза на видеоклиповете при излизане от Telegram
+# context: Title of a switch on the Playback page.
+Stop a video's download when you close it	Спиране на изтеглянето на видео при затваряне
+# context: Summary of that switch. The arrow is the download button on a video in a chat. "One Telegram started on its own" means a download from Telegram's automatic media download.
+A video you only watched stops downloading when you close it or swipe to the next one. A download you started with its arrow, or one Telegram started on its own, keeps going.	Видеоклип, който само сте гледали, спира да се изтегля, щом го затворите или превъртите към следващия. Изтегляне, започнато от вас със стрелката или от самия Telegram, продължава.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that stops a video's download when you close it.
+stopping a video's download when you close it	спиране на изтеглянето на видео при затваряне
 # context: a short toast. The phone has no app that can open the video, so it opens in Telegram's own viewer instead.
 No app can play this video	Няма приложение за това видео
 # context: a short toast. The video couldn't be sent to the player app while it downloads, so it opens in Telegram's own viewer instead.

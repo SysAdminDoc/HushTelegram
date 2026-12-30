@@ -1793,6 +1793,12 @@ Pause videos when you leave Telegram	Jeda video saat kamu meninggalkan Telegram
 A round video, or a video playing with sound in a chat, pauses when you switch apps or lock your phone, and stays paused until you tap it. Voice messages and music keep playing.	Video bulat, atau video yang diputar dengan suara di chat, dijeda saat kamu berpindah aplikasi atau mengunci ponsel, dan tetap dijeda sampai kamu mengetuknya. Pesan suara dan musik tetap diputar.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that pauses a video when you leave the app.
 pausing videos when you leave Telegram	menjeda video saat kamu meninggalkan Telegram
+# context: Title of a switch on the Playback page.
+Stop a video's download when you close it	Hentikan unduhan video saat kamu menutupnya
+# context: Summary of that switch. The arrow is the download button on a video in a chat. "One Telegram started on its own" means a download from Telegram's automatic media download.
+A video you only watched stops downloading when you close it or swipe to the next one. A download you started with its arrow, or one Telegram started on its own, keeps going.	Video yang hanya kamu tonton berhenti diunduh ketika kamu menutupnya atau menggeser ke video berikutnya. Unduhan yang kamu mulai dengan panahnya, atau yang dimulai Telegram sendiri, tetap berjalan.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that stops a video's download when you close it.
+stopping a video's download when you close it	menghentikan unduhan video saat kamu menutupnya
 # context: a short toast. The phone has no app that can open the video, so it opens in Telegram's own viewer instead.
 No app can play this video	Tidak ada aplikasi untuk memutar video ini
 # context: a short toast. The video couldn't be sent to the player app while it downloads, so it opens in Telegram's own viewer instead.

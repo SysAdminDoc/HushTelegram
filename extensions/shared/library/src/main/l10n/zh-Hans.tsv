@@ -1761,6 +1761,12 @@ Pause videos when you leave Telegram	离开 Telegram 时暂停视频
 A round video, or a video playing with sound in a chat, pauses when you switch apps or lock your phone, and stays paused until you tap it. Voice messages and music keep playing.	圆形视频，或在聊天中有声播放的视频，会在你切换应用或锁定手机时暂停，并一直保持暂停，直到你点按它。语音消息和音乐会继续播放.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that pauses a video when you leave the app.
 pausing videos when you leave Telegram	离开 Telegram 时暂停视频
+# context: Title of a switch on the Playback page.
+Stop a video's download when you close it	关闭视频时停止下载
+# context: Summary of that switch. The arrow is the download button on a video in a chat. "One Telegram started on its own" means a download from Telegram's automatic media download.
+A video you only watched stops downloading when you close it or swipe to the next one. A download you started with its arrow, or one Telegram started on its own, keeps going.	只是看过的视频会在你关闭它或滑到下一个时停止下载。你用箭头开始的下载，或 Telegram 自己开始的下载，会继续进行.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that stops a video's download when you close it.
+stopping a video's download when you close it	关闭视频时停止下载
 # context: a short toast. The phone has no app that can open the video, so it opens in Telegram's own viewer instead.
 No app can play this video	没有应用可以播放此视频
 # context: a short toast. The video couldn't be sent to the player app while it downloads, so it opens in Telegram's own viewer instead.

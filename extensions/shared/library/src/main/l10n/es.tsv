@@ -1793,6 +1793,12 @@ Pause videos when you leave Telegram	Pausar los videos al salir de Telegram
 A round video, or a video playing with sound in a chat, pauses when you switch apps or lock your phone, and stays paused until you tap it. Voice messages and music keep playing.	Un video redondo, o un video que se reproduce con sonido en un chat, se pausa cuando cambias de app o bloqueas el teléfono, y sigue en pausa hasta que lo tocas. Los mensajes de voz y la música siguen sonando.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that pauses a video when you leave the app.
 pausing videos when you leave Telegram	pausar los videos al salir de Telegram
+# context: Title of a switch on the Playback page.
+Stop a video's download when you close it	Detener la descarga de un video al cerrarlo
+# context: Summary of that switch. The arrow is the download button on a video in a chat. "One Telegram started on its own" means a download from Telegram's automatic media download.
+A video you only watched stops downloading when you close it or swipe to the next one. A download you started with its arrow, or one Telegram started on its own, keeps going.	Un video que solo viste deja de descargarse cuando lo cierras o pasas al siguiente. Una descarga que iniciaste con su flecha, o que Telegram inició por su cuenta, sigue adelante.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep videos muted on volume keys that stops a video's download when you close it.
+stopping a video's download when you close it	detener la descarga de un video al cerrarlo
 # context: a short toast. The phone has no app that can open the video, so it opens in Telegram's own viewer instead.
 No app can play this video	Ninguna app puede reproducir este vídeo
 # context: a short toast. The video couldn't be sent to the player app while it downloads, so it opens in Telegram's own viewer instead.
