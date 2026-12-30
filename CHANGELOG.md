@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** The AI service editor no longer calls the voice model optional. The field is now **Model for reading voice messages**, with a line saying reading voice messages through that service needs it.
 * **Telegram:** With Ghost mode and Hide online status on, opening Telegram tells the server your accounts are offline again. It used to try before Telegram had loaded your accounts, found none and sent nothing, so people could see you online for a moment. (#175)
 * **Telegram:** Settings are darker and denser. The main page has HushTelegram's logo and name in the top bar with a search button at its end, and its categories start with gray glyphs instead of colored tiles. A category page shows its name in the bar instead of a header, the categories along the top are plain tabs, and its rows start with their names.
 * **Telegram:** Settings search stays folded away until you tap the search button. One Back ends a search and folds the box, so the next Back leaves the page.

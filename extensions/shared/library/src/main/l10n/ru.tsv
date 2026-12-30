@@ -3902,8 +3902,10 @@ Your AI service is reading...	Ваш ИИ-сервис читает...
 Read by your AI service	Прочитано вашим ИИ-сервисом
 # context: toast when the AI service has no model for voice messages yet. A model here is an AI model. Two lines of 28 characters at most
 Add a voice model to your service in settings	Укажите в настройках модель для голосовых
-# context: name of a field in the editor of an AI service. A model here is an AI model that turns speech into text
-Model for voice messages (optional)	Модель для голосовых сообщений (необязательно)
+# context: name of a field in the editor of an AI service. A model here is an AI model that turns speech into text. Read voice messages with your AI service needs it
+Model for reading voice messages	Модель для чтения голосовых сообщений
+# context: small gray line under that field in the AI service editor. It says reading voice messages through this service only works with the field filled in
+Needed to read voice messages with this service.	Нужна, чтобы читать голосовые сообщения через этот сервис.
 # context: under a voice message, or as an answer from the AI service, when the file is bigger than the service takes
 This message is too long for the service.	Это сообщение слишком длинное для сервиса.
 # context: under a voice message when the AI service turns it down. %1$d is the HTTP status, like 400
