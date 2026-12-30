@@ -342,7 +342,8 @@ public class SettingsNavigationTest {
         assertEquals(position(HushTelegramPreferenceFragment.EDIT_HOURS_ROW) + 1, position(HushTelegramPreferenceFragment.EDITS_FOREVER_ROW));
         assertEquals(position(HushTelegramPreferenceFragment.EDITS_FOREVER_ROW) + 1, position(HushTelegramPreferenceFragment.CLEAR_EDITS));
         assertEquals(position(HushTelegramPreferenceFragment.CLEAR_EDITS) + 1, position(Settings.KEEP_TIMED_MEDIA.key));
-        assertEquals(position(Settings.KEEP_TIMED_MEDIA.key) + 1, position(Settings.KEEP_SECRET_TIMED.key));
+        assertEquals(position(Settings.KEEP_TIMED_MEDIA.key) + 1, position(Settings.KEEP_TIMED_OPENED.key));
+        assertEquals(position(Settings.KEEP_TIMED_OPENED.key) + 1, position(Settings.KEEP_SECRET_TIMED.key));
         assertEquals(position(Settings.KEEP_SECRET_TIMED.key) + 1, position(Settings.KEEP_REMOVED_CHATS.key));
         page.navigation.navigate(PatchFamily.Page.LOOK.title);
         assertEquals(position(Settings.CHANGE_STICKER_SIZE.key) + 1, position(HushTelegramPreferenceFragment.STICKER_SIZE_ROW));

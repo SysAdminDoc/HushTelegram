@@ -1575,6 +1575,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Keep view-once and timed media"), L10n.t("View-once and timed photos, videos and voice messages"
                                 + " someone sends you stay in the chat after you open them, with no timer. The sender doesn't"
                                 + " see them opened. Secret chats work as usual.")));
+                // Off by default: it lets the sender see kept media opened (#82).
+                on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(toggle(context, Settings.KEEP_TIMED_OPENED,
+                        L10n.t("Mark it opened with your read receipts"), L10n.t("Opening kept media tells the sender it was"
+                                + " opened whenever your read receipts go out, so it's gone for them as usual. Your copy stays."
+                                + " Mark as opened also sends that message's read receipt when Ghost mode holds it back.")));
             }
             if (PatchFamily.Capability.SECRET_TIMED.installed()) {
                 String secretSummary = L10n.t("Messages, photos and videos in secret chats"

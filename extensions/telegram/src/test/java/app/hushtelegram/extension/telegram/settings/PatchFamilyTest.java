@@ -583,7 +583,7 @@ public class PatchFamilyTest {
         // timers start off and keep what's due from the next timer on. Chats you're removed from start off and
         // are kept from the next removal on.
         assertEquals(Arrays.asList(Settings.KEEP_DELETED_MESSAGES, Settings.RED_DELETED_LABEL, Settings.FADE_DELETED, Settings.KEEP_OWN_DELETED,
-                Settings.KEEP_DELETED_SKIP_BOTS, Settings.KEEP_EDIT_HISTORY, Settings.KEEP_TIMED_MEDIA, Settings.KEEP_SECRET_TIMED, Settings.KEEP_REMOVED_CHATS), family.switches);
+                Settings.KEEP_DELETED_SKIP_BOTS, Settings.KEEP_EDIT_HISTORY, Settings.KEEP_TIMED_MEDIA, Settings.KEEP_TIMED_OPENED, Settings.KEEP_SECRET_TIMED, Settings.KEEP_REMOVED_CHATS), family.switches);
         for (BooleanSetting setting : family.switches) {
             assertFalse(setting.key, setting.defaultValue);
             assertFalse(setting.key, setting.rebootApp);

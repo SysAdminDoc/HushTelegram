@@ -423,6 +423,23 @@ public final class GhostMode {
         return false;
     }
 
+    /**
+     * Whether the read [request] would be kept back if Telegram sent it now, decided the way
+     * {@link #drop} decides it, without counting anything. False for anything that isn't a read.
+     */
+    static boolean keepsBack(Object request) {
+        if (request == null || kind(request.getClass().getName()) != Kind.READ) return false;
+        try {
+            if (!Utils.settingsReady() || !part(Kind.READ).get()) return false;
+            boolean on = Settings.GHOST_MODE.get();
+            if (GhostChats.any() && GhostChats.flipped(chatOf(request))) on = !on;
+            return on && !broadcastRead(request);
+        } catch (Throwable t) {
+            HookStatus.threw(FamilyNames.DISABLE_ANALYTICS, "ghost mode switch read", t);
+            return false;
+        }
+    }
+
     /** Drops every held read, pending post-send offline task and the start's offline send, for a test. */
     static void forgetHeld() {
         offlineAtLaunch.set(false);

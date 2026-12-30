@@ -1255,6 +1255,14 @@ public class HushTelegramPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.KEEP_OWN_DELETED.key).getSummary()));
             assertFalse(Settings.KEEP_OWN_DELETED.key,
                     ((SwitchPreference) page.findPreference(Settings.KEEP_OWN_DELETED.key)).isChecked());
+            assertEquals("Mark it opened with your read receipts",
+                    String.valueOf(page.findPreference(Settings.KEEP_TIMED_OPENED.key).getTitle()));
+            assertEquals("Opening kept media tells the sender it was opened whenever your read receipts go out, so it's "
+                    + "gone for them as usual. Your copy stays. Mark as opened also sends that message's read receipt when "
+                    + "Ghost mode holds it back.", String.valueOf(page.findPreference(Settings.KEEP_TIMED_OPENED.key).getSummary()));
+            // The sender isn't told kept media was opened until the switch is turned on.
+            assertFalse(Settings.KEEP_TIMED_OPENED.key,
+                    ((SwitchPreference) page.findPreference(Settings.KEEP_TIMED_OPENED.key)).isChecked());
             assertEquals("Keep self-destructing secret chat messages",
                     String.valueOf(page.findPreference(Settings.KEEP_SECRET_TIMED.key).getTitle()));
             assertEquals("Messages, photos and videos in secret chats stay on this phone when their self-destruct timer "

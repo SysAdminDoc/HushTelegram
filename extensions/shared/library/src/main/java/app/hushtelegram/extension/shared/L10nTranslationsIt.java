@@ -21,7 +21,7 @@ final class L10nTranslationsIt {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4644);
+        Map<String, String> table = new HashMap<>(4648);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -2037,6 +2037,8 @@ final class L10nTranslationsIt {
                 "Gestire i topic");
         table.put("Mark as opened",
                 "Segna come aperto");
+        table.put("Mark it opened with your read receipts",
+                "Segna come aperto insieme alle conferme di lettura");
         table.put("Mark translated messages",
                 "Segna i messaggi tradotti");
         table.put("Marked as opened.",
@@ -2151,11 +2153,11 @@ final class L10nTranslationsIt {
                 "I nuovi messaggi in una chat vengono inoltrati a un'altra chat secondo le regole qui sotto. I tuoi inoltri non vengono mai inoltrati di nuovo, e al massimo ne partono 20 al minuto.");
         table.put("New photos, videos and files Telegram downloads go to the folder below in Internal storage, where file managers and other apps can open them, instead of Android/data. Files downloaded before stay where they are, and Telegram still opens them from there. Needs All files access and a restart.",
                 "Le nuove foto, i video e i file che Telegram scarica vanno nella cartella qui sotto nella memoria interna, dove i gestori file e le altre app possono aprirli, invece di Android/data. I file scaricati in precedenza restano dove sono e Telegram continua ad aprirli da l\u00ec. Richiede l'accesso a tutti i file e un riavvio.");
-        table.put("News tab",
-                "la scheda Notizie");
     }
 
     private static void fill17(Map<String, String> table) {
+        table.put("News tab",
+                "la scheda Notizie");
         table.put("Next and previous on headphones, in a car, in the notification, on the lock screen and in the full player move between a chat's voice messages, as they do for songs.",
                 "I pulsanti Avanti e indietro su cuffie, in auto, nella notifica, nella schermata di blocco e nel lettore completo si spostano tra i messaggi vocali di una chat, come fanno per le canzoni.");
         table.put("Night and Dark themes use pure black screens. Message bubbles and menus keep their colors. Restart Telegram to see the change.",
@@ -2274,11 +2276,11 @@ final class L10nTranslationsIt {
                 "Non nelle chat segrete");
         table.put("Not picked yet",
                 "Non ancora scelta");
-        table.put("Not tested yet. Tap to pick a server or test them now.",
-                "Non ancora provati. Tocca per scegliere un server o provali ora.");
     }
 
     private static void fill18(Map<String, String> table) {
+        table.put("Not tested yet. Tap to pick a server or test them now.",
+                "Non ancora provati. Tocca per scegliere un server o provali ora.");
         table.put("Nothing hidden yet",
                 "Ancora niente di nascosto");
         table.put("Nothing in between to select",
@@ -2391,17 +2393,19 @@ final class L10nTranslationsIt {
                 "Apri testo");
         table.put("Open the guide",
                 "Apri la guida");
+        table.put("Opening kept media tells the sender it was opened whenever your read receipts go out, so it's gone for them as usual. Your copy stays. Mark as opened also sends that message's read receipt when Ghost mode holds it back.",
+                "Quando le tue conferme di lettura vengono inviate, aprire un contenuto conservato dice al mittente che \u00e8 stato aperto, e da lui sparisce come al solito. La tua copia resta. Segna come aperto invia anche la conferma di lettura di quel messaggio quando la modalit\u00e0 fantasma la trattiene.");
         table.put("Opening supported links is off for this app in Android's settings. Tap to turn it on.",
                 "L'apertura dei link supportati \u00e8 disattivata per questa app nelle impostazioni di Android. Tocca per attivarla.");
         table.put("Opening the attachment gallery doesn't start the camera or ask for camera access. Tap the camera tile to start it.",
                 "Aprire la galleria allegati non avvia la fotocamera n\u00e9 chiede l'accesso alla fotocamera. Tocca il riquadro della fotocamera per avviarla.");
+    }
+
+    private static void fill19(Map<String, String> table) {
         table.put("Opening the list of hidden accounts, and turning off Hide accounts or this switch, asks for your Telegram passcode first. It uses the passcode you already set in Telegram, and it only guards this settings page.",
                 "Per aprire l'elenco degli account nascosti e disattivare Nascondi account o questo interruttore ti viene prima chiesto il codice di Telegram. Usa il codice che hai gi\u00e0 impostato in Telegram e protegge solo questa pagina delle impostazioni.");
         table.put("Opening the list of hidden chats, and turning off Hide picked chats or this switch, asks for your Telegram passcode first. It uses the passcode you already set in Telegram, and it only guards this settings page. Anyone who can open Telegram can still find the hidden chats through search.",
                 "Aprire la lista delle chat nascoste, o disattivare Nascondi chat selezionate o questo interruttore, chiede prima il codice di Telegram. Usa il codice che hai gi\u00e0 impostato in Telegram e protegge solo questa pagina delle impostazioni. Chiunque possa aprire Telegram pu\u00f2 comunque trovare le chat nascoste tramite la ricerca.");
-    }
-
-    private static void fill19(Map<String, String> table) {
         table.put("Opens Telegram's search in the chat with the message's sender already picked, so you see everything they sent there. Works on your own messages and on posts sent as a channel. Secret chats, Saved Messages and channel posts don't have it.",
                 "Apre la ricerca di Telegram nella chat con il mittente del messaggio gi\u00e0 scelto, cos\u00ec vedi tutto quello che ha inviato l\u00ec. Funziona con i tuoi messaggi e con i post inviati come canale. Le chat segrete, i Messaggi salvati e i post dei canali non ce l'hanno.");
         table.put("Opens a GitHub report with your versions and settings filled in. Add what happened.",
@@ -2518,13 +2522,13 @@ final class L10nTranslationsIt {
                 "Risposte e citazioni semplici");
         table.put("Plain rows. Tap for cards.",
                 "Righe semplici. Tocca per schede.");
+    }
+
+    private static void fill20(Map<String, String> table) {
         table.put("Play video files in Telegram",
                 "Riproduci i file video in Telegram");
         table.put("Play videos in another app",
                 "Riproduci i video in un'altra app");
-    }
-
-    private static void fill20(Map<String, String> table) {
         table.put("Play voice messages one at a time",
                 "Riproduci i messaggi vocali uno alla volta");
         table.put("Playback",
@@ -2641,13 +2645,13 @@ final class L10nTranslationsIt {
                 "Leggi di nuovo");
         table.put("Read as text",
                 "Leggi come testo");
+    }
+
+    private static void fill21(Map<String, String> table) {
         table.put("Read as text language",
                 "Lingua di Leggi come testo");
         table.put("Read as text sends the sound to a service you set up under Assistant service, so it works on any phone and in more languages. Give the service a model for voice messages first. Of a round video only the sound goes. Secret chats and chats that don't allow saving are still read on the phone.",
                 "Leggi come testo invia l'audio a un servizio che hai impostato in Servizio dell'assistente, quindi funziona su qualsiasi telefono e in pi\u00f9 lingue. Prima dai al servizio un modello per i messaggi vocali. Di un video rotondo va solo l'audio. Le chat segrete e quelle che non permettono di salvare si leggono ancora sul telefono.");
-    }
-
-    private static void fill21(Map<String, String> table) {
         table.put("Read by your AI service",
                 "Letto dal tuo servizio di IA");
         table.put("Read chats and watch stories without anyone being told. Sending a message in a chat still marks it read, and your other devices keep showing it unread.",
@@ -2764,13 +2768,13 @@ final class L10nTranslationsIt {
                 "Rimosso %1$d messaggio conservato.");
         table.put("Removed %1$d kept messages.",
                 "Rimossi %1$d messaggi conservati.");
+    }
+
+    private static void fill22(Map<String, String> table) {
         table.put("Removed Users",
                 "Utenti rimossi");
         table.put("Removed the Admin folder.",
                 "Cartella Admin rimossa.");
-    }
-
-    private static void fill22(Map<String, String> table) {
         table.put("Removed the folders HushTelegram made. Changed ones stay.",
                 "Rimosse le cartelle create da HushTelegram. Quelle modificate restano.");
         table.put("Removed their profile photo",
@@ -2887,13 +2891,13 @@ final class L10nTranslationsIt {
                 "l'apertura di Messaggi salvati sui media");
         table.put("Saved to Downloads",
                 "Salvato nei download");
+    }
+
+    private static void fill23(Map<String, String> table) {
         table.put("Saved, but the file doesn't match. Save it again as a new file.",
                 "Salvato, ma il file non corrisponde. Salvalo di nuovo come nuovo file.");
         table.put("Saved.",
                 "Salvato.");
-    }
-
-    private static void fill23(Map<String, String> table) {
         table.put("Saved. Restart Telegram to apply this change.",
                 "Salvato. Riavvia Telegram per applicare questa modifica.");
         table.put("Saved. Telegram restarts now.",
@@ -3010,13 +3014,13 @@ final class L10nTranslationsIt {
                 "Impostazioni > Dispositivi sugli altri tuoi telefoni e computer mostra questo telefono con questi dati. Lascia vuoto un campo per usare ci\u00f2 che Telegram invia e riavvia Telegram dopo una modifica.");
         table.put("Settings are locked. Tap Start unlock, then wait 24 hours.",
                 "Le impostazioni sono bloccate. Tocca Avvia sblocco e attendi 24 ore.");
+    }
+
+    private static void fill24(Map<String, String> table) {
         table.put("Settings are locked. Tap Unlock now within %1$d min.",
                 "Le impostazioni sono bloccate. Tocca Sblocca ora entro %1$d min.");
         table.put("Settings are locked. They unlock in %1$d h %2$d min.",
                 "Le impostazioni sono bloccate. Si sbloccano tra %1$d h %2$d min.");
-    }
-
-    private static void fill24(Map<String, String> table) {
         table.put("Settings backup",
                 "Backup impostazioni");
         table.put("Settings couldn't open",
@@ -3133,13 +3137,13 @@ final class L10nTranslationsIt {
                 "Accedi prima a Telegram.");
         table.put("Sign in to a second account first.",
                 "Accedi prima a un secondo account.");
+    }
+
+    private static void fill25(Map<String, String> table) {
         table.put("Sign in with a bot token",
                 "Accedi con un token bot");
         table.put("Signed-in accounts: %1$s",
                 "Account con accesso effettuato: %1$s");
-    }
-
-    private static void fill25(Map<String, String> table) {
         table.put("Signing in or adding an account shows Telegram's Test Backend box on the phone number screen. Tick it to sign that account in on Telegram's test servers, kept apart from your other accounts.",
                 "Quando accedi o aggiungi un account, nella schermata del numero di telefono viene mostrata la casella Backend di test di Telegram. Spuntala per accedere con quell'account sui server di test di Telegram, separato dagli altri tuoi account.");
         table.put("Signing in or adding an account shows a Sign in with a bot token button on the phone number screen. Paste the token from @BotFather to use that account as your bot. A chat shows up once someone messages the bot, without older history, and a bot has no contacts, stickers or folders. A bot with a webhook set, or one another program is reading, may not get its messages here. Turning this off only hides the button.",
@@ -3256,13 +3260,13 @@ final class L10nTranslationsIt {
                 "Non avvisarmi quando viene letto");
         table.put("Stop tracking",
                 "Smetti di tracciare");
+    }
+
+    private static void fill26(Map<String, String> table) {
         table.put("Stop translating this chat",
                 "Smetti di tradurre questa chat");
         table.put("Stop usage reports",
                 "Interrompi le segnalazioni di utilizzo");
-    }
-
-    private static void fill26(Map<String, String> table) {
         table.put("Stop vibrations on taps",
                 "Disattiva le vibrazioni al tocco");
         table.put("Stopped at 100 messages",
@@ -3379,13 +3383,13 @@ final class L10nTranslationsIt {
                 "Telegram non ha effettuato l'accesso con il bot.");
         table.put("Telegram didn't take the proxies last time.",
                 "Telegram non ha accettato i proxy l'ultima volta.");
+    }
+
+    private static void fill27(Map<String, String> table) {
         table.put("Telegram does less, as on a slow phone. Animated stickers and emoji play at 30 frames a second, the camera uses a lower resolution, and Power saving starts from its low preset until you change it. Allow chat blur on slower phones still keeps the blur. Restart Telegram to see the change.",
                 "Telegram fa meno lavoro, come su un telefono lento. Sticker ed emoji animati vanno a 30 fotogrammi al secondo, la fotocamera usa una risoluzione pi\u00f9 bassa e Risparmio energetico parte dal suo profilo basso finch\u00e9 non lo cambi. Consenti la sfocatura delle chat sui telefoni pi\u00f9 lenti mantiene comunque la sfocatura. Riavvia Telegram per vedere la modifica.");
         table.put("Telegram doesn't know the rest.",
                 "Telegram non conosce gli altri.");
-    }
-
-    private static void fill27(Map<String, String> table) {
         table.put("Telegram doesn't list this admin's rights.",
                 "Telegram non elenca i permessi di questo amministratore.");
         table.put("Telegram doesn't look up link previews for messages you haven't sent yet, including shares, polls, story links and bots. Sent messages still get one.",
@@ -3502,13 +3506,13 @@ final class L10nTranslationsIt {
                 "Quell'account non \u00e8 collegato qui.");
         table.put("That app is slow to answer. Nothing was changed. Try again.",
                 "Quell'app \u00e8 lenta a rispondere. Non \u00e8 stato cambiato nulla. Riprova.");
+    }
+
+    private static void fill28(Map<String, String> table) {
         table.put("That app is slow. It may still save the file, so check it.",
                 "Quell'app \u00e8 lenta. Potrebbe ancora salvare il file, quindi controllalo.");
         table.put("That bot token isn't valid.",
                 "Questo token bot non \u00e8 valido.");
-    }
-
-    private static void fill28(Map<String, String> table) {
         table.put("That bot token was revoked.",
                 "Questo token bot \u00e8 stato revocato.");
         table.put("That can't be used as a filter. Take off the slashes.",
@@ -3625,13 +3629,13 @@ final class L10nTranslationsIt {
                 "L'emoji accanto al titolo della lista chat cambier\u00e0.");
         table.put("The fastest that answers",
                 "Il pi\u00f9 veloce che risponde");
+    }
+
+    private static void fill29(Map<String, String> table) {
         table.put("The file %1$s couldn't be removed. Delete it from %2$s to turn HushTelegram back on.",
                 "Non \u00e8 stato possibile rimuovere il file %1$s. Eliminalo da %2$s per riattivare HushTelegram.");
         table.put("The file %1$s couldn't be removed. Delete it from %2$s, then tap Resume again.",
                 "Non \u00e8 stato possibile rimuovere il file %1$s. Eliminalo da %2$s, poi tocca di nuovo Riprendi.");
-    }
-
-    private static void fill29(Map<String, String> table) {
         table.put("The folder for Telegram's files will change.",
                 "La cartella per i file di Telegram cambier\u00e0.");
         table.put("The folder tabs leave out All Chats, so the chat list opens on the folder picked above or your first one. Archived Chats moves to the chat list's menu, and to the side menu when that's on. Tabs can't be dragged into a new order while this is on. Restart Telegram to see the change.",
@@ -3748,13 +3752,13 @@ final class L10nTranslationsIt {
                 "Questo account \u00e8 spento.");
         table.put("This app hasn't seen that ID yet",
                 "Questa app non ha ancora visto quell'ID");
+    }
+
+    private static void fill30(Map<String, String> table) {
         table.put("This bot has no topics yet.",
                 "Questo bot non ha ancora topic.");
         table.put("This chat doesn't allow saving",
                 "Questa chat non consente di salvare");
-    }
-
-    private static void fill30(Map<String, String> table) {
         table.put("This chat shows the original messages",
                 "Questa chat mostra i messaggi originali");
         table.put("This chat will be translated",
@@ -3871,13 +3875,13 @@ final class L10nTranslationsIt {
                 "Prova un messaggio qui sotto per vedere quale riga lo nasconderebbe. Non viene salvato da nessuna parte.");
         table.put("Try again, or go back to Telegram.",
                 "Riprova oppure torna a Telegram.");
+    }
+
+    private static void fill31(Map<String, String> table) {
         table.put("Turn chat translation on again. It's now set per account.",
                 "Riattiva la traduzione delle chat. Ora \u00e8 impostata per account.");
         table.put("Turn off Do Not Disturb",
                 "Disattiva Non disturbare");
-    }
-
-    private static void fill31(Map<String, String> table) {
         table.put("Turn off Hide All Chats to drag tabs",
                 "Disattiva Nascondi Tutte le chat per spostare le schede");
         table.put("Turn off Telegram's update checks",
@@ -3994,13 +3998,13 @@ final class L10nTranslationsIt {
                 "Sblocca ora");
         table.put("Unlock started. Settings open in 24 hours unless you cancel.",
                 "Sblocco avviato. Le impostazioni si sbloccano tra 24 ore se non annulli.");
+    }
+
+    private static void fill32(Map<String, String> table) {
         table.put("Unlock your phone to play voice and video messages.",
                 "Sblocca il telefono per riprodurre i messaggi vocali e video.");
         table.put("Unmute",
                 "Riattiva audio");
-    }
-
-    private static void fill32(Map<String, String> table) {
         table.put("Unpin",
                 "Togli il pin");
         table.put("Unpinned proxies sort by speed again.",
@@ -4117,13 +4121,13 @@ final class L10nTranslationsIt {
                 "Messaggi vocali nascosti nei gruppi");
         table.put("Voice messages in the music player",
                 "Messaggi vocali nel lettore musicale");
+    }
+
+    private static void fill33(Map<String, String> table) {
         table.put("Voice messages only",
                 "Solo messaggi vocali");
         table.put("Voice messages show again",
                 "I messaggi vocali tornano visibili");
-    }
-
-    private static void fill33(Map<String, String> table) {
         table.put("Volume keys only change the volume. They no longer start the video or round video on screen with sound. Tap a video to hear it.",
                 "I tasti del volume cambiano solo il volume. Non avviano pi\u00f9 il video o il video rotondo sullo schermo con l'audio. Tocca un video per ascoltarlo.");
         table.put("Wait %1$s seconds, then try again.",
@@ -4240,13 +4244,13 @@ final class L10nTranslationsIt {
                 "Donna");
         table.put("Words to hide",
                 "Parole da nascondere");
+    }
+
+    private static void fill34(Map<String, String> table) {
         table.put("Works with Allow screenshots in chats that don't allow saving on. Secret chats, their photos and profiles can be captured too. Telegram tells the other person when you take one, unless Suppress screenshot notification is on. Their view-once media stays blocked.",
                 "Funziona con Consenti screenshot nelle chat che non consentono il salvataggio attivo. Anche le chat segrete, le loro foto e i profili possono essere acquisiti. Telegram avvisa l'altra persona quando fai uno screenshot, a meno che Nascondi notifica screenshot sia attivo. I loro media monouso restano bloccati.");
         table.put("Works with Allow screenshots in chats that don't allow saving on. The screen that opens view-once and self-destructing photos and videos can be captured too. In a secret chat it also needs Also allow screenshots in secret chats, and Telegram tells the other person unless Suppress screenshot notification is on.",
                 "Funziona con Consenti screenshot nelle chat che non consentono il salvataggio attivo. Si pu\u00f2 catturare anche la schermata che apre foto e video a visualizzazione singola e autodistruttivi. In una chat segreta serve anche Consenti screenshot anche nelle chat segrete, e Telegram avvisa l'altra persona a meno che Nascondi notifica screenshot non sia attivo.");
-    }
-
-    private static void fill34(Map<String, String> table) {
         table.put("Works with Also save from chats that don't allow saving on. Files, photos and videos from secret chats get copied too, and the message menu's Save to Downloads shows up there. Their view-once and timed media also need Also save view-once and timed media. A secret chat is meant to stay on your two phones, so only use it where the other person is fine with that.",
                 "Funziona con l'opzione Salva anche dalle chat che non consentono il salvataggio attiva. Anche i file, le foto e i video delle chat segrete vengono copiati, e la voce Salva in Download del menu del messaggio compare anche l\u00ec. I loro media a visualizzazione singola e temporizzati richiedono anche l'opzione Salva anche i media a visualizzazione singola e temporizzati. Una chat segreta \u00e8 pensata per restare sui due telefoni, quindi usalo solo quando l'altra persona \u00e8 d'accordo.");
         table.put("Works with Show file sizes on media on.",
@@ -4363,13 +4367,13 @@ final class L10nTranslationsIt {
                 "chiedere conferma prima dell'invio di un messaggio scritto");
         table.put("asking before you join a voice chat",
                 "chiedere conferma prima di entrare in una chat vocale");
+    }
+
+    private static void fill35(Map<String, String> table) {
         table.put("asking your own assistant about messages",
                 "le domande al tuo assistente sui messaggi");
         table.put("asking your own assistant about unread messages",
                 "le domande al tuo assistente sui messaggi non letti");
-    }
-
-    private static void fill35(Map<String, String> table) {
         table.put("attach menu Wallet button",
                 "pulsante Wallet nel menu degli allegati");
         table.put("audio track and subtitle choice",
@@ -4486,13 +4490,13 @@ final class L10nTranslationsIt {
                 "l'apertura nel browser esterno");
         table.put("file icons and thumbnails in Shared media",
                 "le icone e le miniature dei file nei Media condivisi");
+    }
+
+    private static void fill36(Map<String, String> table) {
         table.put("file icons and thumbnails in chats",
                 "le icone e le miniature dei file nelle chat");
         table.put("file sizes on media",
                 "le dimensioni dei file sui contenuti multimediali");
-    }
-
-    private static void fill36(Map<String, String> table) {
         table.put("file types and search in Shared media",
                 "i tipi di file e la ricerca nei Media condivisi");
         table.put("files that share a name",
@@ -4609,13 +4613,13 @@ final class L10nTranslationsIt {
                 "reazioni al doppio tocco nell'anteprima");
         table.put("profile Gifts tabs",
                 "schede Regali del profilo");
+    }
+
+    private static void fill37(Map<String, String> table) {
         table.put("profile local IDs",
                 "ID locali del profilo");
         table.put("profile menu Send Gram item",
                 "voce Invia Gram nel menu del profilo");
-    }
-
-    private static void fill37(Map<String, String> table) {
         table.put("profile menu Send a Gift item",
                 "voce Invia un regalo nel menu del profilo");
         table.put("promotional suggestions",
@@ -4732,13 +4736,13 @@ final class L10nTranslationsIt {
                 "il filtro Amministratori");
         table.put("the All Chats tab",
                 "la scheda Tutte le chat");
+    }
+
+    private static void fill38(Map<String, String> table) {
         table.put("the administrators list",
                 "l'elenco degli amministratori");
         table.put("the app passcode for hidden chats",
                 "il codice dell'app per le chat nascoste");
-    }
-
-    private static void fill38(Map<String, String> table) {
         table.put("the cache size limit",
                 "il limite di dimensione della cache");
         table.put("the camera's shutter sound",

@@ -274,6 +274,7 @@ public final class SettingsBackup {
             Settings.KEEP_DELETED_SKIP_BOTS,
             Settings.KEEP_EDIT_HISTORY,
             Settings.KEEP_TIMED_MEDIA,
+            Settings.KEEP_TIMED_OPENED,
             Settings.KEEP_SECRET_TIMED,
             Settings.KEEP_REMOVED_CHATS,
             Settings.ASK_BEFORE_STICKER,

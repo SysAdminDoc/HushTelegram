@@ -1053,6 +1053,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_keep_timed_media", FALSE);
 
     /**
+     * Opening kept view-once or timed media tells the sender it was opened whenever read receipts go
+     * out, and Mark as opened also sends that message's read receipt while Ghost mode holds it (#82).
+     */
+    public static final BooleanSetting KEEP_TIMED_OPENED =
+            new BooleanSetting("hushtelegram_timed_opened_with_reads", FALSE);
+
+    /**
      * Messages in secret chats stay on this phone when their self-destruct timer runs out (#82). The
      * key says encrypted, since the diagnostic report hides the value of any name with secret in it.
      */
