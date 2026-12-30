@@ -20,6 +20,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,6 +30,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
+import javax.net.ssl.SSLSocket;
 import javax.net.ssl.TrustManager;
 import org.junit.After;
 import org.junit.Before;
@@ -436,6 +440,77 @@ public class V2RayTunnelsTest {
     }
 
     @Test
+    public void aWebSocketRefusedUnderTlsEndsTheTlsSessionToo() throws Exception {
+        ServerSocket listener = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
+        open.add(listener);
+        AtomicReference<Object> below = new AtomicReference<>();
+        Thread server = new Thread(() -> {
+            try (Socket raw = listener.accept()) {
+                raw.setSoTimeout(10_000);
+                SSLSocket tls = (SSLSocket) TestCert.get().server().getSocketFactory()
+                        .createSocket(raw, raw.getInetAddress().getHostAddress(), raw.getPort(), false);
+                tls.setUseClientMode(false);
+                tls.startHandshake();
+                InputStream in = tls.getInputStream();
+                for (int matched = 0; matched < 4; ) {
+                    int b = in.read();
+                    if (b < 0) throw new IOException("the upgrade request was cut short");
+                    matched = b == (matched % 2 == 0 ? '\r' : '\n') ? matched + 1 : b == '\r' ? 1 : 0;
+                }
+                tls.getOutputStream().write(ascii("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"));
+                tls.getOutputStream().flush();
+                // Under TLS: the client's close_notify record, or nothing at all before it hangs up.
+                InputStream wire = raw.getInputStream();
+                int count = 0;
+                try {
+                    while (wire.read() >= 0) count++;
+                } catch (IOException reset) {
+                    // A reset ends it the same way.
+                }
+                below.set(count);
+            } catch (Throwable failure) {
+                below.set(failure);
+            }
+        }, "tls-refusing-server");
+        server.setDaemon(true);
+        server.start();
+        IOException failure = assertDialFails(V2RayLinks.parseLink("vless://" + ID + "@127.0.0.1:" + listener.getLocalPort()
+                + "?type=ws&security=tls&sni=" + TestCert.NAME));
+        assertEquals("the server didn't take the WebSocket", failure.getMessage());
+        server.join(15_000);
+        Object counted = below.get();
+        if (counted instanceof Throwable) throw new AssertionError("the server failed", (Throwable) counted);
+        assertTrue("the client closed its TLS session (close_notify) before hanging up: " + counted, (Integer) counted > 0);
+    }
+
+    @Test
+    public void aWebSocketControlFrameMustBeShortAndWhole() throws Exception {
+        byte[][] refused = {
+                serverFrame(0x89, new byte[126]),
+                serverFrame(0x09, ascii("part")),
+                serverFrame(0x88, new byte[200]),
+                serverFrame(0x8A, new byte[126]),
+        };
+        for (byte[] frame : refused) {
+            ByteArrayOutputStream pongs = new ByteArrayOutputStream();
+            V2RayDialer.WsIn in = new V2RayDialer.WsIn(
+                    new ByteArrayInputStream(concat(frame, serverFrame(0x82, ascii("data")))), new V2RayDialer.WsOut(pongs));
+            try {
+                int b = in.read();
+                fail(String.format("control frame %02x of %d bytes was taken, then read %d", frame[0] & 0xff, frame.length, b));
+            } catch (IOException expected) {
+                // RFC 6455 5.5: at most 125 bytes, never fragmented.
+            }
+            assertEquals("nothing was answered", 0, pongs.size());
+        }
+        ByteArrayOutputStream pongs = new ByteArrayOutputStream();
+        V2RayDialer.WsIn in = new V2RayDialer.WsIn(new ByteArrayInputStream(
+                concat(serverFrame(0x89, new byte[125]), serverFrame(0x82, ascii("data")))), new V2RayDialer.WsOut(pongs));
+        assertEquals('d', in.read());
+        assertEquals("the longest ping allowed got its pong", 2 + 4 + 125, pongs.size());
+    }
+
+    @Test
     public void theDestinationEndingReadsAsTheEndForEveryKind() throws Exception {
         Object[][] cases = {
                 {V2RayLinks.SS, PASSWORD, "aes-256-gcm", false, false, "ss://aes-256-gcm:pass%20word@127.0.0.1:PORT"},
@@ -602,6 +677,21 @@ public class V2RayTunnelsTest {
         wire.write(size >> 8);
         wire.write(size);
         wire.write(sealed, 0, sealed.length);
+    }
+
+    /** A server's WebSocket frame, unmasked: [first] carries FIN and the opcode. */
+    private static byte[] serverFrame(int first, byte[] payload) {
+        ByteArrayOutputStream frame = new ByteArrayOutputStream(payload.length + 4);
+        frame.write(first);
+        if (payload.length < 126) {
+            frame.write(payload.length);
+        } else {
+            frame.write(126);
+            frame.write(payload.length >> 8);
+            frame.write(payload.length);
+        }
+        frame.write(payload, 0, payload.length);
+        return frame.toByteArray();
     }
 
     private static byte[] payload(int length, int seed) {

@@ -142,6 +142,7 @@ Every HushTelegram release, newest first.
 * **Telegram:** A server from **Your proxy lists** can't turn off the certificate check anymore. Only a link you pasted into **Your V2Ray links** with allowInsecure, insecure or skip-cert-verify still connects without checking the server's certificate, and a list's server needs one that checks out.
 * **Telegram:** A V2Ray link you take out of **Your V2Ray links** stops being used right away, and your pick goes with it if you'd picked that server. Turning **V2Ray-style servers** off always stops its small proxy now, even when Telegram is busy.
 * **Telegram:** **Free proxies** skips any proxy on your phone or your own network, like 127.0.0.1 or 192.168.1.1, and any name that leads to one. A list could point Telegram at them before.
+* **Telegram:** Opening two videos in another app at once no longer leaves a second stream running where Stop can't reach it, and a stream that was slow to start no longer sits waiting for three minutes. A V2Ray server that turns down a WebSocket or fails its TLS handshake now gets a proper close of the encrypted session.
 
 ## 0.0.29 (2026-12-09)
 

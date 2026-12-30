@@ -429,6 +429,24 @@ public class VideoStreamServerTest {
         assertEquals(503, reply(connect()).status);
     }
 
+    @Test public void turnedAwayClientsThatNeverReadDontHoldUpTheNext() throws Exception {
+        started(patient());
+        Waiting video = new Waiting();
+        String address = addVideo("one", video);
+        for (int i = 0; i < VideoStreamServer.MAX_CONNECTIONS; i++) watching(address, video);
+        // Past the limit: clients that send a request and never read the answer.
+        for (int i = 0; i < 3 * VideoStreamServer.MAX_CONNECTIONS; i++) {
+            try {
+                send(connect(), "GET", path(address));
+            } catch (IOException turnedAway) {
+                // Already answered and closed.
+            }
+        }
+        long start = System.nanoTime();
+        assertEquals(503, reply(connect()).status);
+        assertTrue("the next one was answered at once", System.nanoTime() - start < TimeUnit.SECONDS.toNanos(2));
+    }
+
     @Test public void theFifthVideoPushesOutOneNobodyIsWatching() throws Exception {
         started(patient());
         Waiting watched = new Waiting();
