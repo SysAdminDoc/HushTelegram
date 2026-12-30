@@ -455,6 +455,68 @@ public class SettingsBackupTest {
         }
     }
 
+    /**
+     * A file that changes a switch does what the switch's row does as it's flipped: Do Not Disturb
+     * starts off again and the accounts picked to power off follow Power off accounts. A file that
+     * leaves those switches as they are does neither.
+     */
+    @Test
+    public void aFileThatChangesASwitchDoesWhatItsRowDoes() throws Exception {
+        List<Integer> reached = app.hushtelegram.extension.telegram.misc.AccountGuardForTests.record();
+        app.hushtelegram.extension.telegram.misc.DoNotDisturbForTests.on(true);
+        Settings.POWERED_OFF_ACCOUNTS.save("0,2");
+        try {
+            assertEquals(2, SettingsBackup.apply(SettingsBackup.parse(
+                    fileWith(Settings.DND_MENU, true, Settings.POWER_OFF_ACCOUNTS, true))));
+            ShadowLooper.idleMainLooper();
+            assertFalse("Do Not Disturb starts off as its switch changes",
+                    app.hushtelegram.extension.telegram.misc.DoNotDisturbForTests.isOn());
+            assertEquals("each account picked to power off follows the switch", Arrays.asList(0, 2), reached);
+
+            app.hushtelegram.extension.telegram.misc.DoNotDisturbForTests.on(true);
+            reached.clear();
+            assertEquals(1, SettingsBackup.apply(SettingsBackup.parse(
+                    fileWith(Settings.DND_MENU, true, Settings.POWER_OFF_ACCOUNTS, true, Settings.HIDE_ADS, false))));
+            ShadowLooper.idleMainLooper();
+            assertTrue(app.hushtelegram.extension.telegram.misc.DoNotDisturbForTests.isOn());
+            assertEquals(new ArrayList<Integer>(), reached);
+        } finally {
+            Settings.DND_MENU.resetToDefault();
+            Settings.POWER_OFF_ACCOUNTS.resetToDefault();
+            Settings.POWERED_OFF_ACCOUNTS.resetToDefault();
+            Settings.HIDE_ADS.resetToDefault();
+            app.hushtelegram.extension.telegram.misc.DoNotDisturbForTests.forget();
+            app.hushtelegram.extension.telegram.misc.AccountGuardForTests.reset();
+        }
+    }
+
+    /**
+     * An import that puts the hidden chats and accounts behind the passcode shows their rows locked
+     * at once, as their own switches do, rather than naming them until the page opens again.
+     */
+    @Test
+    public void anImportThatLocksTheHiddenListsShowsTheirRowsLocked() throws Exception {
+        app.hushtelegram.extension.telegram.misc.AppPasscodeForTests.use("2468");
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            HushTelegramPreferenceFragment page = SettingsL10nTest.pageOf(SettingsL10nTest.show(activity));
+            String locked = "Locked with your Telegram passcode.";
+            Preference chats = page.findPreference(HushTelegramPreferenceFragment.HIDDEN_CHATS_ROW);
+            Preference accounts = page.findPreference(HushTelegramPreferenceFragment.HIDDEN_ACCOUNTS_ROW);
+            assertFalse(locked.equals(String.valueOf(chats.getSummary())));
+            assertFalse(locked.equals(String.valueOf(accounts.getSummary())));
+
+            importFile(activity, page, fileWith(Settings.HIDDEN_CHATS_PASSCODE, true, Settings.HIDDEN_ACCOUNTS_LOCK, true));
+            assertTrue(Settings.HIDDEN_CHATS_PASSCODE.savedValue());
+            assertEquals(locked, String.valueOf(chats.getSummary()));
+            assertEquals(locked, String.valueOf(accounts.getSummary()));
+        } finally {
+            app.hushtelegram.extension.telegram.misc.AppPasscodeForTests.restore();
+            Settings.HIDDEN_CHATS_PASSCODE.resetToDefault();
+            Settings.HIDDEN_ACCOUNTS_LOCK.resetToDefault();
+        }
+    }
+
     @Test
     public void aFailedCommitIsPutBackAndSaysSo() throws Exception {
         String file = fileWith(Settings.HIDE_ADS, false, Settings.DISABLE_UPDATE_CHECKS, false);

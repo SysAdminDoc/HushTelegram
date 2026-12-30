@@ -582,6 +582,9 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         if (font != null) font.setSummary(fontFileSummary(getContext()));
         Preference code = findPreference(CODE_FONT_ROW);
         if (code != null) code.setSummary(codeFontSummary());
+        // Their passcode switches lock these lists, and a row naming the chats must say so at once.
+        refreshHiddenChatsRow();
+        refreshHiddenAccountsRow();
         refreshClearUrlsRows();
     }
 

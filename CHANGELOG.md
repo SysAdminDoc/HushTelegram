@@ -147,6 +147,7 @@ Every HushTelegram release, newest first.
 * **Telegram:** **Free proxies** skips any proxy on your phone or your own network, like 127.0.0.1 or 192.168.1.1, and any name that leads to one. A list could point Telegram at them before.
 * **Telegram:** Opening two videos in another app at once no longer leaves a second stream running where Stop can't reach it, and a stream that was slow to start no longer sits waiting for three minutes. A V2Ray server that turns down a WebSocket or fails its TLS handshake now gets a proper close of the encrypted session.
 * **Telegram:** Importing a settings file asks for your Telegram passcode first when the file would turn off **Hide picked chats**, **Hide accounts** or the passcode switch that guards either one. A file could show your hidden chats and accounts again without it. Cancel leaves the whole file out.
+* **Telegram:** Importing settings now does what flipping each switch by hand does. The chat list sorts and counts again, folder tabs and chat pictures redraw, Do Not Disturb starts off, and the VPN proxy switch, Keep-Alive Service, powered off accounts, home screen shortcut and IPv4 or IPv6 choice take effect right away. Some of them waited for a restart before. The Chats to hide and Accounts to hide rows also show as locked as soon as a file turns their passcode on.
 
 ## 0.0.29 (2026-12-09)
 

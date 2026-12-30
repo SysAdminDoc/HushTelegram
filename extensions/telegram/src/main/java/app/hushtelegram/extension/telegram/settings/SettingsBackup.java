@@ -39,14 +39,22 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.settings.BooleanSetting;
 import app.hushtelegram.extension.shared.settings.IntegerSetting;
 import app.hushtelegram.extension.shared.settings.Setting;
 import app.hushtelegram.extension.shared.settings.SettingsJson;
 import app.hushtelegram.extension.shared.settings.StringSetting;
+import app.hushtelegram.extension.telegram.misc.AccountGuard;
+import app.hushtelegram.extension.telegram.misc.BottomFolderTabs;
 import app.hushtelegram.extension.telegram.misc.CallVoice;
 import app.hushtelegram.extension.telegram.misc.ChatListAvatar;
 import app.hushtelegram.extension.telegram.misc.Bookmarks;
+import app.hushtelegram.extension.telegram.misc.DoNotDisturb;
+import app.hushtelegram.extension.telegram.misc.HiddenChats;
+import app.hushtelegram.extension.telegram.misc.KeepAlive;
+import app.hushtelegram.extension.telegram.misc.TabFit;
+import app.hushtelegram.extension.telegram.misc.VpnProxy;
 import app.hushtelegram.extension.telegram.misc.ChatListBanner;
 import app.hushtelegram.extension.telegram.misc.IpFirst;
 import app.hushtelegram.extension.telegram.misc.KeepDeleted;
@@ -1086,6 +1094,7 @@ public final class SettingsBackup {
             // What the Data Saver row does once saved, so Telegram's download queue follows now.
             if (changes.containsKey(Settings.DATA_SAVER_DOWNLOADS)) DataSaverDownloads.switched();
             if (changes.containsKey(Settings.ULTRA_LITE)) UltraLite.switched();
+            followRows(changes);
             return changes.size();
         } catch (Setting.BatchFailed failed) {
             throw new ApplyFailed(failed.restored, failed);
@@ -1093,5 +1102,37 @@ public final class SettingsBackup {
             // Refused before anything was written.
             throw new ApplyFailed(true, refused);
         }
+    }
+
+    /**
+     * What each switch's own row sets off once it's saved, for the ones a file changed: the chat
+     * list sorted and counted again, the folder tabs and chat pictures drawn again, Do Not Disturb
+     * starting off, and the VPN proxy switch, Keep-Alive Service, powered off accounts, the home
+     * screen shortcut and the IPv4 or IPv6 choice followed now rather than at the next restart.
+     * Each is handed to the main thread, where the row runs it, so nothing here can throw after
+     * the write.
+     */
+    private static void followRows(Map<Setting<?>, Object> changes) {
+        if (changes.containsKey(Settings.HIDE_SPONSORED_PROXY) || changes.containsKey(Settings.HIDE_FOLDER_COUNTERS)
+                || changes.containsKey(Settings.HIDDEN_CHATS) || changes.containsKey(Settings.SORT_BY_DATE)
+                || changes.containsKey(Settings.SORT_OLDEST_FIRST)) {
+            Utils.runOnMainThread(HiddenChats::refreshAll);
+        }
+        if (changes.containsKey(Settings.FIT_ALL_TABS)) Utils.runOnMainThread(TabFit::refreshAll);
+        if (changes.containsKey(Settings.FOLDER_TABS_BOTTOM)) Utils.runOnMainThread(BottomFolderTabs::refreshAll);
+        if (changes.containsKey(Settings.CHAT_LIST_AVATAR) || changes.containsKey(Settings.CHAT_LIST_AVATAR_SIZE)) {
+            Utils.runOnMainThread(ChatListAvatar::resizeAll);
+        }
+        if (changes.containsKey(Settings.DND_MENU)) Utils.runOnMainThread(DoNotDisturb::switched);
+        if (changes.containsKey(Settings.VPN_PROXY_OFF)) Utils.runOnMainThread(VpnProxy::switched);
+        if (changes.containsKey(Settings.KEEP_ALIVE_RUNNING)) Utils.runOnMainThread(KeepAlive::switched);
+        if (changes.containsKey(Settings.POWER_OFF_ACCOUNTS)) {
+            boolean on = Boolean.TRUE.equals(changes.get(Settings.POWER_OFF_ACCOUNTS));
+            Utils.runOnMainThread(() -> AccountGuard.masterChanged(on));
+        }
+        if (changes.containsKey(SettingsRoutes.SHORTCUT)) {
+            Utils.runOnMainThread(() -> SettingsEntry.syncShortcut(Utils.getContext()));
+        }
+        if (changes.containsKey(Settings.IP_FIRST)) IpFirst.changed();
     }
 }
