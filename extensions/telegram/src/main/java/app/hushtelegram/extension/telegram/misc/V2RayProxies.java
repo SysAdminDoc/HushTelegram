@@ -217,10 +217,16 @@ public final class V2RayProxies {
             }
             takeOut(store);
             Stored.RESUME.save(false);
-            Utils.runInOrderOnBackgroundThread(() -> {
+            Runnable stop = () -> {
                 stopServer();
                 Utils.runOnMainThread(V2RayProxies::changed);
-            });
+            };
+            if (!Utils.runInOrderOnBackgroundThread(stop)) {
+                // The worker's queue is full, and the switch is off: the local proxy still has to stop.
+                Thread stopping = new Thread(stop, "hushtelegram-v2ray-stop");
+                stopping.setDaemon(true);
+                stopping.start();
+            }
         } catch (Throwable failure) {
             Logger.printException(() -> "V2Ray proxy: the switch couldn't take effect", failure);
         }
@@ -238,6 +244,11 @@ public final class V2RayProxies {
             try {
                 link = startServer();
                 startFailed = false;
+                // A stop that couldn't queue behind this start may have run first: the switch decides.
+                if (!Settings.V2RAY_PROXIES.get()) {
+                    stopServer();
+                    return;
+                }
             } catch (IOException | RuntimeException failure) {
                 startFailed = true;
                 Logger.printException(() -> "V2Ray proxy: the local proxy couldn't start", failure);
@@ -506,10 +517,43 @@ public final class V2RayProxies {
 
     /** Keeps [links] as the pasted ones in place of any before, and tests them while the switch is on. Off the main thread. */
     public static boolean saveLinks(List<String> links) {
+        Set<String> removed = linksOf(V2RayLinks.parse(SecretPrefs.read(Stored.LINKS)).servers);
         if (!SecretPrefs.saveCommitted(Stored.LINKS, String.join("\n", links))) return false;
         known = Collections.unmodifiableList(V2RayLinks.parse(String.join("\n", links)).servers);
+        removed.removeAll(linksOf(known));
+        if (!removed.isEmpty()) forget(removed);
         if (wanted()) testNow();
         return true;
+    }
+
+    private static Set<String> linksOf(List<V2RayLinks.Server> servers) {
+        Set<String> links = new LinkedHashSet<>();
+        for (V2RayLinks.Server server : servers) links.add(server.link);
+        return links;
+    }
+
+    /**
+     * Forgets the links the person took out: their times from the last test, kept or in memory, and
+     * the pick when it was one of them, so a server taken out isn't used again before the next test.
+     */
+    private static void forget(Set<String> removed) {
+        List<V2RayLinks.Server> kept = new ArrayList<>();
+        for (V2RayLinks.Server server : answered) {
+            if (!removed.contains(server.link)) kept.add(server);
+        }
+        answered = Collections.unmodifiableList(kept);
+        StringBuilder found = new StringBuilder();
+        for (String line : Stored.FOUND.get().split("\n")) {
+            int tab = line.indexOf('\t');
+            if (tab <= 0 || removed.contains(line.substring(tab + 1))) continue;
+            if (found.length() > 0) found.append('\n');
+            found.append(line);
+        }
+        Stored.FOUND.save(found.toString());
+        String pick = Stored.PICK.get();
+        for (String link : removed) {
+            if (V2RayLinks.idOf(link).equals(pick)) Stored.PICK.save("");
+        }
     }
 
     // ---- Testing the servers ---------------------------------------------------------------------

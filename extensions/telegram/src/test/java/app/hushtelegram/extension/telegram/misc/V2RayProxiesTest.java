@@ -169,6 +169,39 @@ public class V2RayProxiesTest {
         assertFalse(V2RayProxies.Stored.RESUME.get());
     }
 
+    @Test public void switchingOffWithTheWorkerBackedUpStillStopsTheLocalProxy() throws Exception {
+        switchOn();
+        int port = V2RayProxies.port();
+        assertTrue(port > 0);
+        CountDownLatch holding = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        try {
+            assertTrue(Utils.runInOrderOnBackgroundThread(() -> {
+                holding.countDown();
+                try {
+                    release.await(20, TimeUnit.SECONDS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            }));
+            assertTrue(holding.await(10, TimeUnit.SECONDS));
+            boolean full = false;
+            for (int i = 0; i < 100 && !full; i++) full = !Utils.runInOrderOnBackgroundThread(() -> { });
+            assertTrue("the ordered worker's queue filled", full);
+
+            Settings.V2RAY_PROXIES.save(false);
+            V2RayProxies.switched();
+            long deadline = System.currentTimeMillis() + 10_000;
+            while (V2RayProxies.running() && System.currentTimeMillis() < deadline) Thread.sleep(20);
+            assertFalse("a full queue left the local proxy running", V2RayProxies.running());
+        } finally {
+            release.countDown();
+        }
+        settle();
+        assertNothingListens(port);
+        assertEquals("", V2RayProxies.Stored.ENTRY.get());
+    }
+
     @Test public void switchingOnLeavesAProxyOfThePersonsOwnInUse() {
         list.add(OWN);
         list.use(OWN);
@@ -490,6 +523,32 @@ public class V2RayProxiesTest {
             // Refused, as any other certificate nothing vouches for.
         }
         V2RayDialer.dial(route.get(1)).close();
+    }
+
+    @Test public void takingOutAPastedLinkForgetsItsTimeAndItsPick() throws Exception {
+        String alpha = "trojan://pw@a.example.com:443#Alpha";
+        String beta = "trojan://pw@b.example.com:443#Beta";
+        String delta = "trojan://pw@d.example.com:443#Delta";
+        V2RayProxies.Stored.LINKS.save(alpha + "\n" + beta);
+        FreeProxies.Stored.LISTS.save("https://lists.example.com/mine");
+        FreeProxies.transport = new Lists(delta);
+        times.put("a.example.com", 10L);
+        times.put("b.example.com", 20L);
+        times.put("d.example.com", 30L);
+        V2RayProxies.test(1L);
+        assertEquals(Arrays.asList("a.example.com", "b.example.com", "d.example.com"), hosts(V2RayProxies.route()));
+        assertTrue(V2RayProxies.pick(V2RayProxies.route().get(0).id()));
+
+        assertTrue(V2RayProxies.saveLinks(Arrays.asList(beta)));
+        settle();
+        assertEquals("the pick went with its link", "", V2RayProxies.picked());
+        assertEquals(Arrays.asList("b.example.com", "d.example.com"), hosts(V2RayProxies.route()));
+        assertEquals("20\t" + beta + "\n30\t" + delta, V2RayProxies.Stored.FOUND.get());
+
+        V2RayProxies.resetForTests();
+        V2RayProxies.choices();
+        assertEquals("and stays gone after a new start", Arrays.asList("b.example.com", "d.example.com"),
+                hosts(V2RayProxies.route()));
     }
 
     // ---- The timing's request --------------------------------------------------------------------
