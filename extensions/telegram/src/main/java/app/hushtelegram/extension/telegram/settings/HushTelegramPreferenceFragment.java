@@ -1579,7 +1579,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             if (PatchFamily.Capability.SECRET_TIMED.installed()) {
                 String secretSummary = L10n.t("Messages, photos and videos in secret chats"
                         + " stay on this phone when their self-destruct timer runs out. The other person's copy still"
-                        + " disappears on their own timer, and they aren't told.");
+                        + " disappears on their own timer, and they aren't told.")
+                        + " " + L10n.t("With Keep deleted messages on, a message whose timer ran out is marked deleted.");
                 // The other person's deletes in a secret chat are held only where the patch found them (#120).
                 if (PatchFamily.Capability.SECRET_DELETES.installed()) {
                     secretSummary += " " + L10n.t("With Keep deleted messages on, a message the other person deletes in a"

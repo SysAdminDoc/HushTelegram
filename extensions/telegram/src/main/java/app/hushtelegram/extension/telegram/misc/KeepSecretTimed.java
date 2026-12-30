@@ -21,7 +21,8 @@ import java.util.Map;
  * of it goes to the other person, whose copy goes on their own timer. With the switch on, the patch
  * hands each chat's due messages over first, and a secret chat's come back as an empty list, which
  * Telegram's deleting and emptying both skip. The task's own list is left whole, so storage still
- * clears it and it doesn't run again. Ordinary chats stay stock; their timed media has Keep
+ * clears it and it doesn't run again. With Keep deleted messages on too, the kept messages go on its
+ * kept list and show its deleted label. Ordinary chats stay stock; their timed media has Keep
  * view-once and timed media.
  *
  * <p>The other person deleting messages in a secret chat comes in as their random IDs, which
@@ -72,10 +73,37 @@ public final class KeepSecretTimed {
         try {
             if (messages == null || messages.isEmpty() || !on() || !telegram.secretDialog(dialogId)) return messages;
             HookStatus.counted(FamilyNames.KEEP_DELETED_MESSAGES, "self-destructing secret chat messages kept");
+            if (KeepDeleted.on()) label(messages, dialogId);
             return new ArrayList();
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.KEEP_DELETED_MESSAGES, "secret chat timer", failure);
             return messages;
+        }
+    }
+
+    /**
+     * With Keep deleted messages on too, messages whose timer ran out get its deleted label (#82).
+     * The task names no account, so each signed-in one looks for them on its own storage queue, and
+     * only the one that has them puts them on its kept list. A label that fails leaves the messages
+     * kept without it.
+     */
+    @SuppressWarnings("rawtypes")
+    private static void label(ArrayList messages, long dialogId) {
+        List<KeepDeleted.Source> accounts;
+        ArrayList<Integer> ids = new ArrayList<>(messages.size());
+        try {
+            for (Object id : messages) ids.add(((Number) id).intValue());
+            accounts = KeepDeleted.accounts.signedIn();
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.KEEP_DELETED_MESSAGES, "secret chat timer label", failure);
+            return;
+        }
+        for (KeepDeleted.Source source : accounts) {
+            try {
+                source.post(() -> KeepDeleted.markTimedOut(source, dialogId, ids));
+            } catch (Throwable failure) {
+                HookStatus.threw(FamilyNames.KEEP_DELETED_MESSAGES, "secret chat timer label", failure);
+            }
         }
     }
 

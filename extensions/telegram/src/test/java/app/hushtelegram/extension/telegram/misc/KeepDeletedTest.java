@@ -320,6 +320,42 @@ public class KeepDeletedTest {
         assertTrue(String.join("\n", HookStatus.report()).contains("secret chat deletion"));
     }
 
+    @Test public void aSecretChatMessageWhoseTimerRanOutIsLabelledOnTheAccountThatHasIt() {
+        // #82: kept by Keep self-destructing secret chat messages, it shows the deleted label too.
+        KeepSecretTimed.telegram = dialogId -> dialogId == SECRET;
+        Settings.KEEP_SECRET_TIMED.save(true);
+        Fake owner = new Fake(
+                new KeepDeleted.Row(SECRET, -7, false, true, false),
+                new KeepDeleted.Row(SECRET, -8, true, true, false));
+        Fake other = new Fake();
+        other.self = 77;
+        KeepDeleted.accounts = () -> Arrays.asList(owner, other);
+        ArrayList<Object> due = new ArrayList<>(Arrays.asList(-7, -8));
+
+        assertTrue(KeepSecretTimed.task(due, SECRET).isEmpty());
+        assertTrue("with Keep deleted messages off nothing is labelled", owner.posted.isEmpty());
+
+        Settings.KEEP_DELETED_MESSAGES.save(true);
+        assertTrue("still kept", KeepSecretTimed.task(due, SECRET).isEmpty());
+        assertEquals(Arrays.asList(-7, -8), due);
+        assertEquals("each account looks on its storage queue", 1, owner.posted.size());
+        assertEquals(1, other.posted.size());
+        assertFalse(KeepDeleted.isKept(SELF, SECRET, -7));
+        owner.posted.get(0).run();
+        other.posted.get(0).run();
+
+        assertTrue("theirs", KeepDeleted.isKept(SELF, SECRET, -7));
+        assertTrue("and yours, since the timer ran out on both", KeepDeleted.isKept(SELF, SECRET, -8));
+        assertFalse(KeepDeleted.isKept(77, SECRET, -7));
+        assertTrue("nothing goes to Telegram's deletion", owner.stock.isEmpty());
+
+        owner.refusePost = true;
+        assertTrue("a queue that won't take it leaves it kept, unlabelled", KeepSecretTimed.task(new ArrayList<>(Arrays.asList(-9)), SECRET).isEmpty());
+        KeepDeleted.accounts = () -> { throw new ClassNotFoundException("no Telegram"); };
+        assertTrue(KeepSecretTimed.task(new ArrayList<>(Arrays.asList(-9)), SECRET).isEmpty());
+        assertTrue(String.join("\n", HookStatus.report()).contains("secret chat timer label"));
+    }
+
     @Test public void viewOnceMediaTheSenderDeletesStaysWhileKeepTimedMediaHoldsIt() {
         // #120: a view-once or timed photo or video, with no chat auto-delete timer on the message.
         Settings.KEEP_DELETED_MESSAGES.save(true);

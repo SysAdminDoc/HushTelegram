@@ -515,6 +515,32 @@ public final class KeepDeleted {
         return true;
     }
 
+    /**
+     * A secret chat's messages whose self-destruct timer ran out while Keep self-destructing secret
+     * chat messages kept them (#82). The ones [source]'s account has go on its kept list, so they
+     * show the deleted label like any kept message; nothing goes to Telegram's deletion, except what
+     * the cap pushes off the list.
+     */
+    static void markTimedOut(Source source, long dialogId, List<Integer> ids) {
+        ArrayList<long[]> kept = new ArrayList<>();
+        long self;
+        try {
+            self = source.self();
+            if (self <= 0) return;
+            for (Row row : source.rows(dialogId, ids)) kept.add(new long[] {row.dialog, row.id});
+            if (kept.isEmpty()) return;
+            List<String> dropped = remember(self, kept);
+            if (dropped == null) throw new IllegalStateException("the kept messages weren't saved");
+            HookStatus.counted(FamilyNames.KEEP_DELETED_MESSAGES, "self-destructed secret chat messages labelled");
+            if (!dropped.isEmpty()) HookStatus.counted(FamilyNames.KEEP_DELETED_MESSAGES, "oldest kept messages handed back");
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.KEEP_DELETED_MESSAGES, "secret chat timer label", failure);
+            return;
+        }
+        handBackWaiting(source, self, false);
+        redraw(source, self, kept);
+    }
+
     /** Takes [messages] off [owner]'s kept list again, after a Delete for them that couldn't go out. */
     static synchronized void forget(long owner, List<long[]> messages) {
         LinkedHashSet<String> kept = new LinkedHashSet<>(load(owner));
