@@ -1524,6 +1524,22 @@ public class PatchFamilyTest {
     }
 
     @Test
+    public void everyFamilySwitchKeyLeadsBackToTheFirstFamilyCarryingIt() {
+        for (PatchFamily family : PatchFamily.values()) {
+            for (BooleanSetting setting : family.switches) {
+                PatchFamily first = null;
+                for (PatchFamily candidate : PatchFamily.values()) {
+                    for (BooleanSetting other : candidate.switches) {
+                        if (first == null && other.key.equals(setting.key)) first = candidate;
+                    }
+                }
+                assertSame(setting.key, first, PatchFamily.Group.owner(setting.key));
+            }
+        }
+        assertNull(PatchFamily.Group.owner("hushtelegram_not_a_switch"));
+    }
+
+    @Test
     public void contactsBlockHasItsOwnOffByDefaultSwitchApartFromTheContactsPrompt() {
         PatchFamily family = PatchFamily.HIDE_CONTACTS_BLOCK;
         assertEquals("Hide contacts on Telegram", family.patchName);

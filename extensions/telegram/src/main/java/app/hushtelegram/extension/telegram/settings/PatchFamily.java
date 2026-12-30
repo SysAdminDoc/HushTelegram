@@ -17,6 +17,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -356,10 +357,20 @@ public enum PatchFamily {
         /** The family whose switch carries this key, or null for a row that isn't a family's switch. */
         @Nullable
         static PatchFamily owner(String key) {
-            for (PatchFamily family : PatchFamily.values()) {
-                for (BooleanSetting setting : family.switches) if (setting.key.equals(key)) return family;
+            return Owners.BY_KEY.get(key);
+        }
+
+        /** Every family switch's key with its family, gathered the first time a row asks. */
+        private static final class Owners {
+            static final Map<String, PatchFamily> BY_KEY = gather();
+
+            private static Map<String, PatchFamily> gather() {
+                Map<String, PatchFamily> owners = new HashMap<>();
+                for (PatchFamily family : PatchFamily.values()) {
+                    for (BooleanSetting setting : family.switches) owners.putIfAbsent(setting.key, family);
+                }
+                return owners;
             }
-            return null;
         }
 
         /** The heading as shown, written out so the translation check sees each one. */

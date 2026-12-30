@@ -45,6 +45,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.Utils;
@@ -119,6 +120,8 @@ final class SettingsNavigation extends BaseAdapter {
             "Pause", "Diagnostics", "Ways in", "Settings backup", "About"));
     /** Words a search for Support also finds it by, in English whatever the phone's language. */
     private static final String SUPPORT_ALIASES = "Ko-fi coffee donate tip";
+    /** Accents and other combining marks, which search drops so a plain letter finds an accented one. */
+    private static final Pattern MARKS = Pattern.compile("\\p{M}+");
 
     private final HushTelegramPreferenceFragment page;
     private final SettingsDialog host;
@@ -914,29 +917,30 @@ final class SettingsNavigation extends BaseAdapter {
         boolean bottom = terms.isEmpty() && home() && !listMode;
         for (Preference backup : page.backupRows()) CategoryTiles.wear(backup, bottom ? CategoryTiles.GREEN : 0);
         if (!terms.isEmpty()) {
+            String[] words = terms.split("\\s+");
             for (Section section : sections) {
                 boolean headingAdded = false;
                 for (int i = 0; i < section.category.getPreferenceCount(); i++) {
                     Preference row = section.category.getPreference(i);
                     // A red ! switch is found by its red line too, which is how the notice's See them lists them.
-                    if (!matches(terms, section.category.getTitle(), row.getTitle(), ownSummary(row), patchName(row),
+                    if (!matches(words, section.category.getTitle(), row.getTitle(), ownSummary(row), patchName(row),
                             TelegramSees.marked(row) ? TelegramSees.line() : null)) continue;
                     if (!headingAdded) visible.add(section.category);
                     headingAdded = true;
                     visible.add(row);
                 }
             }
-            if (matches(terms, report.getTitle(), report.getSummary())) visible.add(report);
-            boolean suspendedMatches = matches(terms, suspended.getTitle(), suspended.getSummary());
+            if (matches(words, report.getTitle(), report.getSummary())) visible.add(report);
+            boolean suspendedMatches = matches(words, suspended.getTitle(), suspended.getSummary());
             List<Preference> steps = new ArrayList<>();
             for (Preference step : suspendedRows()) {
-                if (suspendedMatches || matches(terms, step.getTitle(), step.getSummary())) steps.add(step);
+                if (suspendedMatches || matches(words, step.getTitle(), step.getSummary())) steps.add(step);
             }
             if (suspendedMatches || !steps.isEmpty()) {
                 visible.add(suspended);
                 visible.addAll(steps);
             }
-            if (matches(terms, support.getTitle(), SUPPORT_ALIASES)) visible.add(support);
+            if (matches(words, support.getTitle(), SUPPORT_ALIASES)) visible.add(support);
             host.showResults(visible.size() - headings());
             if (visible.isEmpty()) visible.add(empty);
             else addPageStatus(0);
@@ -1218,12 +1222,12 @@ final class SettingsNavigation extends BaseAdapter {
         return row.getSummary();
     }
 
-    /** Whether every one of [terms] is in one of [texts], accents and case aside. */
-    private static boolean matches(String terms, CharSequence... texts) {
+    /** Whether every one of [words], the search split once, is in one of [texts], accents and case aside. */
+    private static boolean matches(String[] words, CharSequence... texts) {
         StringBuilder all = new StringBuilder();
         for (CharSequence text : texts) if (text != null) all.append(text).append(' ');
         String haystack = normalized(all.toString());
-        for (String term : terms.split("\\s+")) if (!haystack.contains(term)) return false;
+        for (String word : words) if (!haystack.contains(word)) return false;
         return true;
     }
 
@@ -1241,14 +1245,12 @@ final class SettingsNavigation extends BaseAdapter {
     @Nullable
     private static String patchNameOf(@Nullable String key) {
         if (key == null) return null;
-        for (PatchFamily family : PatchFamily.values()) {
-            for (BooleanSetting setting : family.switches) if (setting.key.equals(key)) return family.patchName;
-        }
-        return null;
+        PatchFamily family = PatchFamily.Group.owner(key);
+        return family == null ? null : family.patchName;
     }
 
     private static String normalized(String value) {
-        return Normalizer.normalize(value, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
+        return MARKS.matcher(Normalizer.normalize(value, Normalizer.Form.NFD)).replaceAll("").toLowerCase(Locale.ROOT);
     }
 
     private int originalPosition(Preference item) {
