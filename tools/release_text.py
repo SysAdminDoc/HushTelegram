@@ -16,7 +16,11 @@ there has to be at least one. No new Unreleased heading goes above it: the next 
 The README's version badge and its alt text take the version. --intro holds the notes' opening
 paragraph to the notes' rules now, so publish can't refuse it after the walk.
 
-guide has nothing to do: HushTelegram keeps no developer guide with a source snapshot in it.
+guide syncs no developer guide (HushTelegram keeps none). The driver runs it once gradle.properties
+has the version and the catalog is regenerated, so it points the README's latest release sentence
+at the version from there, with the regenerated catalog's patch count and Telegram builds, as the
+staged release's prepare did. The facts check lets the sentence name the source's version before
+it's published.
 
 github-notes lays the GitHub release out like every Hush repository's: the intro, the version's
 bullets less the **Tooling:** ones under New in this release, Fixes and Other changes, a link to the
@@ -28,9 +32,11 @@ index writes patches-bundle.json: the facts (version, both Telegram builds, the 
 Messenger's share), the bundle summary, the test counts and the walk, the Manager floor, then the
 version's bullets less the Tooling ones under "### What's new", which Manager lists for the release
 a phone is on. The test counts come from this checkout's JUnit results (or --runtime and --patch),
-read the way validate-release-facts.ps1 reads them. It also points the README's latest release
-sentence and the bug form's version placeholder at the release. The README sentence keeps its fixed
-form, so the readme summary is accepted and left out.
+read the way validate-release-facts.ps1 reads them. It also points the bug form's version
+placeholder at the release and writes the README's latest release sentence again, which leaves it
+as guide wrote it on a cut that went through the driver. That keeps README.md out of the index
+push, so its pre-push hook checks the release facts without running the test suites again. The README sentence
+keeps its fixed form, so the readme summary is accepted and left out.
 
 Copyright 2026 HushTelegram contributors. https://github.com/SysAdminDoc/HushTelegram
 GPL-3.0-only.
@@ -443,6 +449,14 @@ def latest_release_line(readme: str, version: str, count: int, telegram_words: s
     return new
 
 
+def readme_for_release(readme: str, catalog: dict, version: str) -> str:
+    """The README's latest release sentence for this version, from the catalog and the Manager floor."""
+    full, _ = catalog_targets(catalog)
+    _, telegram_words = builds_sentence(target_of(full, WEB), target_of(full, PLAY))
+    return latest_release_line(readme, version, len(catalog["patches"]), telegram_words,
+                               version_pin(ROOT, "manager-floor"))
+
+
 # --- the commands ----------------------------------------------------------------------------------
 
 def cut(args) -> None:
@@ -463,7 +477,17 @@ def cut(args) -> None:
 
 
 def guide(args) -> None:
-    print("[release] HushTelegram keeps no developer guide to sync")
+    # The driver runs this right after it sets the version in gradle.properties and regenerates the
+    # catalog, so the sentence names the build and count the release ships, not a catalog the
+    # sources moved past (0.0.29's prepare regenerated it from 13.4.4 to 13.4.6).
+    match = re.search(r"(?m)^version = (\d+\.\d+\.\d+)\s*$", read(ROOT / "gradle.properties"))
+    if not match:
+        raise ReleaseTextError('gradle.properties has no "version = X.Y.Z" line.')
+    version = match.group(1)
+    readme_path = ROOT / "README.md"
+    write(readme_path, readme_for_release(read(readme_path), json.loads(read(ROOT / "patches-list.json")), version))
+    print(f"[release] HushTelegram keeps no developer guide to sync; the README's latest release sentence says "
+          f"v{version}")
 
 
 def github_notes(args) -> None:
@@ -479,7 +503,7 @@ def index(args) -> None:
     catalog = json.loads(read(ROOT / "patches-list.json"))
     changelog = read(ROOT / "CHANGELOG.md")
     full, _ = catalog_targets(catalog)
-    web, play = target_of(full, WEB), target_of(full, PLAY)
+    web = target_of(full, WEB)
     floor = version_pin(ROOT, "manager-floor")
     runtime = args.runtime if args.runtime is not None else count_results(ROOT, RUNTIME_RESULTS, "runtime")
     patch = args.patch if args.patch is not None else count_results(ROOT, PATCH_RESULTS, "patch")
@@ -488,8 +512,7 @@ def index(args) -> None:
     public_key_path = ROOT / "morphe-signing.pub"
     public_key = read(public_key_path).strip() if public_key_path.is_file() else None
     index_text = manager_index(args.version, args.created, description, public_key)
-    _, telegram_words = builds_sentence(web, play)
-    readme = latest_release_line(read(ROOT / "README.md"), args.version, len(catalog["patches"]), telegram_words, floor)
+    readme = readme_for_release(read(ROOT / "README.md"), catalog, args.version)
     bug_form_path = ROOT / ".github/ISSUE_TEMPLATE/bug_report.yml"
     bug_form = bug_form_version(read(bug_form_path), args.version, web["versions"][0])
     write(ROOT / "patches-bundle.json", index_text)
