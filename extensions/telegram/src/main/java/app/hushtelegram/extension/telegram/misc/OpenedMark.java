@@ -89,7 +89,7 @@ public final class OpenedMark {
                     SENT.add(key(account, dialog, id));
                 }
                 HookStatus.counted(FAMILY, "media marked opened from the message menu");
-                if (withReads()) sendRead(account, dialog, id);
+                if (withReads()) sendRead(account, dialog, id, MessageMenu.date(message));
             }
         } catch (Throwable failure) {
             HookStatus.threw(FAMILY, "mark as opened", failure);
@@ -102,9 +102,9 @@ public final class OpenedMark {
      * Mark it opened with your read receipts (#82): the message's read receipt goes with its opened
      * mark when Ghost mode keeps that chat's reads back. Elsewhere it went out when the chat was read.
      */
-    private static void sendRead(int account, long dialog, int id) {
+    private static void sendRead(int account, long dialog, int id, int date) {
         try {
-            Object read = ReadReceipt.telegram.request(account, dialog, id);
+            Object read = ReadReceipt.telegram.request(account, dialog, id, date);
             if (read == null || !GhostMode.keepsBack(read)) return;
             if (GhostMode.sendOwn(account, read)) HookStatus.counted(FAMILY, "read receipts sent with an opened mark");
         } catch (Throwable failure) {
