@@ -3948,3 +3948,11 @@ asking your own assistant about unread messages	вопросы собствен�
 the chat list's long press menu	меню при удержании чата в списке
 # context: names a part of a patch in the settings status, after a phrase like "not in this build:". The font code in messages is drawn in
 the font for code	шрифт кода
+# context: Name of an app icon color in Telegram's App Icon picker: Telegram's paper plane on a deep navy blue.
+Navy	Тёмно-синий
+# context: Name of an app icon color in Telegram's App Icon picker: Telegram's paper plane on a silver gray.
+Silver	Серебро
+# context: Name of an app icon color in Telegram's App Icon picker: Telegram's paper plane on a deep red.
+Crimson	Багрянец
+# context: Name of an app icon color in Telegram's App Icon picker: Telegram's paper plane on a coffee brown.
+Mocha	Мокко
