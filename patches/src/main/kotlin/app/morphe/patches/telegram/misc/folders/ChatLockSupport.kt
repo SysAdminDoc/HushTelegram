@@ -25,6 +25,9 @@ import app.morphe.patches.telegram.misc.localcontrols.controlSingle
 import app.morphe.patches.telegram.misc.localcontrols.controlString
 import app.morphe.patches.telegram.misc.localcontrols.forEachClassMentioning
 import app.morphe.patches.telegram.misc.localcontrols.requireReachable
+import app.morphe.patches.telegram.ads.GET_SPONSORED_PEERS
+import app.morphe.patches.telegram.misc.drafts.GLOBAL_MESSAGES
+import app.morphe.patches.telegram.misc.drafts.USERNAMES
 import app.morphe.patches.telegram.misc.mymessages.screenBase
 import app.morphe.util.ControlFlow
 import app.morphe.util.namedRegisters
@@ -33,12 +36,15 @@ import app.morphe.util.names.origDefiningClass
 import app.morphe.util.names.origName
 import app.morphe.util.names.origReturnType
 import app.morphe.util.names.origType
+import app.morphe.util.names.replaceInstruction
 import app.morphe.util.names.tgClassDefByOrNull
 import app.morphe.util.names.tgMutableClassDefBy
+import app.morphe.util.writesReaching
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 
 internal const val CHAT_LOCK = "$EXTENSION_PACKAGE/misc/ChatLock;"
@@ -412,5 +418,168 @@ internal fun BytecodePatchContext.writeTopicsStubs(gate: TopicsGate) {
         new-instance v1, ${gate.topics}
         invoke-direct {v1, v0}, ${gate.topics}-><init>($CHAT_BUNDLE)V
         return-object v1
+    """)
+}
+
+internal const val CHAT_LOCK_FOUND = "$CHAT_LOCK->keepFound(Ljava/util/ArrayList;Ljava/lang/Object;)Z"
+private const val FOUND_MESSAGE = "Lorg/telegram/messenger/MessageObject;"
+private const val FOUND_LIST = "Ljava/util/ArrayList;"
+private const val FOUND_ADD = "$FOUND_LIST->add(Ljava/lang/Object;)Z"
+
+/** A list search shows that the hook can't take: [part] names it, and [why] says what's off. */
+internal class FoundGap(val part: String, val why: String)
+
+/** Instruction [index] of [method] adds a message search found to the list [part] shows. */
+internal class FoundSite(val part: String, val method: MutableMethod, val index: Int) {
+    /** Hands the add to the extension, which leaves a locked chat's message out: same registers, same size. */
+    fun apply(into: (MutableMethod) -> MutableMethod = { it }) {
+        val target = into(method)
+        val add = target.getInstruction(index)
+        check(add.opcode == Opcode.INVOKE_VIRTUAL && add.controlRef() == FOUND_ADD) { "$part's add moved" }
+        val (list, message) = add.namedRegisters()
+        target.replaceInstruction(index, "invoke-static {v$list, v$message}, $CHAT_LOCK_FOUND")
+    }
+}
+
+/** The lists search fills with messages it found in every chat: each one's add, or why it's left out. */
+internal class ChatSearchPlan(val sites: List<FoundSite>, val gaps: List<FoundGap>) {
+    fun apply(into: (MutableMethod) -> MutableMethod = { it }) = sites.forEach { it.apply(into) }
+}
+
+/**
+ * Search's lists of messages found in every chat: the Chats tab's Messages, under the chats and
+ * contacts, and the Channels and Apps tabs. Each pages through `messages.searchGlobal` by the last
+ * message of the list it shows, and one place adds each message the server sends to that list. That
+ * add goes to the extension instead, which leaves out a locked chat's message. Each list is found on
+ * its own and rehearsed on a copy, and one this build can't take comes back as a gap.
+ *
+ * The chat search adapter is the class that builds the sponsored accounts request; the Channels and
+ * Apps tabs are the two searches that ask for messages and for public accounts, told apart by the
+ * kind of account each asks for.
+ */
+internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
+    try {
+        controlHook(CHAT_LOCK, "keepFound", listOf(FOUND_LIST, "Ljava/lang/Object;"), "Z")
+        controlHook(CHAT_LOCK, "foundChat", listOf("Ljava/lang/Object;"), "J")
+        controlHook(CHAT_LOCK, "foundAccount", listOf("Ljava/lang/Object;"), "I")
+        controlMembers(FOUND_MESSAGE, "currentAccount:I", "getDialogId()J")
+    } catch (failed: PatchException) {
+        return ChatSearchPlan(emptyList(), listOf(FoundGap("search", gateMissing(failed) ?: "the search hook is missing")))
+    }
+    val searches = mutableListOf<Method>()
+    forEachClassMentioning(Mention.type(GLOBAL_MESSAGES)) { cls ->
+        if (cls.origType.startsWith("Lapp/hushtelegram/")) return@forEachClassMentioning
+        cls.methods.filterTo(searches) { it.builds(GLOBAL_MESSAGES) }
+    }
+    val sites = mutableListOf<FoundSite>()
+    val gaps = mutableListOf<FoundGap>()
+    fun part(part: String, find: () -> Method) {
+        try {
+            val search = find()
+            val list = search.pagedLists().controlSingle("the list $part pages through")
+            sites += foundAdd(part, list).also { site -> site.apply { MutableMethod(ImmutableMethod.of(it)) } }
+        } catch (failed: PatchException) {
+            gaps += FoundGap(part, gateMissing(failed) ?: "$part can't be read")
+        } catch (failed: RuntimeException) {
+            gaps += FoundGap(part, "$part can't be read (${failed.javaClass.simpleName}: ${failed.message})")
+        }
+    }
+    var adapter: String? = null
+    part("the Chats tab's Messages") {
+        val builders = mutableListOf<Method>()
+        forEachClassMentioning(Mention.type(GET_SPONSORED_PEERS)) { cls ->
+            if (cls.origType.startsWith("Lapp/hushtelegram/")) return@forEachClassMentioning
+            cls.methods.filterTo(builders) { it.builds(GET_SPONSORED_PEERS) }
+        }
+        adapter = builders.controlSingle("chat search").definingClass
+        searches.filter { it.definingClass == adapter }.controlSingle("chat search's message search")
+    }
+    for ((part, kind) in listOf("the Channels tab" to "broadcasts", "the Apps tab" to "bots")) {
+        part(part) {
+            searches.filter { search ->
+                search.definingClass != adapter && search.builds(USERNAMES) &&
+                    search.controlBody().any { it.opcode == Opcode.IPUT_BOOLEAN && it.controlRef() == "$USERNAMES->$kind:Z" }
+            }.controlSingle("$part's search")
+        }
+    }
+    return ChatSearchPlan(sites, gaps)
+}
+
+/** Whether this method makes a [request]. */
+private fun Method.builds(request: String) = controlBody().any { it.opcode == Opcode.NEW_INSTANCE && it.controlRef() == request }
+
+/**
+ * The lists this search pages through: `offset_id` is the id of the list's last message,
+ * `iput (check-cast (last list)).getId(), request.offset_id`, each step the one write that reaches the next.
+ */
+private fun Method.pagedLists(): List<String> {
+    val body = controlBody()
+    val flow = ControlFlow.of(this)
+    fun only(use: Int, register: Int) = flow.writesReaching(use, register).singleOrNull()?.takeIf { it > 0 }
+    val lists = mutableSetOf<String>()
+    for (at in body.indices) {
+        if (body[at].opcode != Opcode.IPUT || body[at].controlRef() != "$GLOBAL_MESSAGES->offset_id:I") continue
+        val id = only(at, body[at].namedRegisters()[0]) ?: continue
+        val getId = body[id - 1]
+        if (body[id].opcode != Opcode.MOVE_RESULT || getId.opcode != Opcode.INVOKE_VIRTUAL || getId.controlRef() != "$FOUND_MESSAGE->getId()I") continue
+        val cast = only(id - 1, getId.namedRegisters()[0]) ?: continue
+        if (body[cast].opcode != Opcode.CHECK_CAST || body[cast].controlRef() != FOUND_MESSAGE) continue
+        val last = only(cast, body[cast].namedRegisters()[0]) ?: continue
+        if (body[last].opcode != Opcode.MOVE_RESULT_OBJECT) continue
+        for (register in body[last - 1].namedRegisters()) {
+            val read = only(last - 1, register) ?: continue
+            val field = body[read].controlField()
+            if (body[read].opcode == Opcode.IGET_OBJECT && field?.type == FOUND_LIST) lists += field.key()
+        }
+    }
+    return lists.toList()
+}
+
+private fun FieldReference.key() = "$definingClass->$name:$type"
+
+/**
+ * The one place in the app that adds a message to [list]: `invoke-virtual {l, m}, ArrayList.add`
+ * where `l` can only be [list] read off its owner and `m` only a message just made or cast.
+ */
+private fun BytecodePatchContext.foundAdd(part: String, list: String): FoundSite {
+    val found = mutableListOf<Pair<String, Pair<String, Int>>>()
+    forEachClassMentioning(Mention.type(list.substringBefore("->"))) { cls ->
+        if (cls.origType.startsWith("Lapp/hushtelegram/")) return@forEachClassMentioning
+        for (method in cls.methods) {
+            val body = method.controlBody()
+            val adds = body.indices.filter { body[it].opcode == Opcode.INVOKE_VIRTUAL && body[it].controlRef() == FOUND_ADD }
+            if (adds.isEmpty()) continue
+            val flow = ControlFlow.of(method)
+            for (at in adds) {
+                val (into, message) = body[at].namedRegisters()
+                val lists = flow.writesReaching(at, into)
+                if (lists.size != 1 || lists.single() < 0) continue
+                val read = body[lists.single()]
+                if (read.opcode != Opcode.IGET_OBJECT || read.controlField()?.key() != list) continue
+                val made = flow.writesReaching(at, message)
+                if (made.isEmpty() || made.any { it < 0 || body[it].opcode !in MADE || body[it].controlRef() != FOUND_MESSAGE }) continue
+                found += cls.type to (method.toString() to at)
+            }
+        }
+    }
+    val (type, site) = found.controlSingle("what adds to the list $part shows")
+    val method = tgMutableClassDefBy(type).methods.single { it.toString() == site.first }
+    return FoundSite(part, method, site.second)
+}
+
+private val MADE = setOf(Opcode.NEW_INSTANCE, Opcode.CHECK_CAST)
+
+/** Gives the search hook's stubs Telegram's message: the chat it's in and its account. */
+internal fun BytecodePatchContext.writeChatSearchStubs() {
+    writeStub(CHAT_LOCK, "foundChat", 3, """
+        check-cast p0, $FOUND_MESSAGE
+        invoke-virtual {p0}, $FOUND_MESSAGE->getDialogId()J
+        move-result-wide v0
+        return-wide v0
+    """)
+    writeStub(CHAT_LOCK, "foundAccount", 2, """
+        check-cast p0, $FOUND_MESSAGE
+        iget v0, p0, $FOUND_MESSAGE->currentAccount:I
+        return v0
     """)
 }

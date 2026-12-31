@@ -165,6 +165,16 @@ val hideFolderCountersPatch = bytecodePatch(
                 "the topic list's stubs don't build (${failed.javaClass.simpleName}: ${failed.message})"
             }
         }
+        // And search, which leaves a locked chat's messages out of what it finds in every chat.
+        val search = if (lock != null && noLock == null) resolveChatSearchLists() else null
+        val noSearch = search?.takeIf { it.sites.isNotEmpty() }?.let {
+            try {
+                writeChatSearchStubs()
+                null
+            } catch (failed: Exception) {
+                "the search's stubs don't build (${failed.javaClass.simpleName}: ${failed.message})"
+            }
+        }
         insertCounterAnswer(counter)
         enableStatus("hideFolderCounters")
         if (missing == null) {
@@ -258,6 +268,14 @@ val hideFolderCountersPatch = bytecodePatch(
                         screens.topics.apply()
                     } else {
                         patchLog.warning("Hide folder tab counters: $noTopics. Lock picked chats goes on without asking before a locked forum's topics open.")
+                    }
+                    if (noSearch == null) {
+                        search!!.apply()
+                        for (gap in search.gaps) {
+                            patchLog.warning("Hide folder tab counters: ${gap.why}. Lock picked chats goes on, and ${gap.part} can still show a locked chat's messages.")
+                        }
+                    } else {
+                        patchLog.warning("Hide folder tab counters: $noSearch. Lock picked chats goes on, and search can still show a locked chat's messages.")
                     }
                 } else if (noLock != null) {
                     patchLog.warning("Hide folder tab counters: $noLock. Hidden chats go on without Lock picked chats.")

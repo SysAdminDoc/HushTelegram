@@ -39,8 +39,9 @@ class HideFolderCountersFixtureTest {
             val counter = context.resolveHideFolderCounters()
             val old = ImmutableMethod.of(counter)
             assertEquals(name, stockWarnings(build), PatchLogCapture.warnings { hideFolderCountersPatch.execute(context) })
-            // Lock picked chats goes in whole: the chat, its profile and media, a forum's topics.
+            // Lock picked chats goes in whole: the chat, its profile and media, a forum's topics, and search.
             assertChatScreensAsk(context, build)
+            assertChatSearchAsks(context, build)
 
             val before = old.controlBody()
             val after = counter.controlBody()

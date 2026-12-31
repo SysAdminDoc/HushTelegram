@@ -19,12 +19,12 @@ import androidx.annotation.Nullable;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.Utils;
@@ -46,6 +46,7 @@ import app.hushtelegram.extension.telegram.settings.SettingsLock;
  * and shared media ask the same way ({@link #profileOpens}, {@link #mediaOpens}), and so does a locked
  * forum's topic list ({@link #topicsOpens}); one unlock opens them all. An unlock lasts until Telegram
  * goes to the background: then it's forgotten, and each locked chat's screen still open closes.
+ * Until then search leaves a locked chat's messages out of what it finds in every chat ({@link #keepFound}).
  *
  * <p>The lock is on only while the switch is and Telegram has a passcode, so it's never weaker than
  * Telegram's own lock screen: the passcode is Telegram's, checked by Telegram, with the same count of
@@ -91,6 +92,12 @@ public final class ChatLock {
         /** A topic list for the same forum, made to show full screen, or null. */
         @Nullable
         Object freshTopics(Object topics);
+
+        /** The chat a message search found is in. */
+        long foundChat(Object message);
+
+        /** The account slot a message search found belongs to. */
+        int foundAccount(Object message);
     }
 
     static Telegram telegram = new Stubs();
@@ -106,8 +113,8 @@ public final class ChatLock {
 
     static Prompt prompt = ChatLock::askNow;
 
-    // Main thread only, all of it.
-    private static final Set<String> UNLOCKED = new HashSet<>();
+    // Main thread only, all of it, but the unlocks: search reads them on Telegram's network thread too.
+    private static final Set<String> UNLOCKED = ConcurrentHashMap.newKeySet();
     /** Each locked chat's screen open now (the chat, its profile or media, a forum's topics), so going to the background can close it. */
     private static final Map<Object, Boolean> OPEN = new WeakHashMap<>();
     /** The screen waiting for an answer, the keys it unlocks, and whether it's the side panel's topic list. */
@@ -159,6 +166,48 @@ public final class ChatLock {
      */
     public static boolean topicsOpens(Object topics) {
         return gate(topics, Screen.TOPICS);
+    }
+
+    /**
+     * Called in place of Telegram's add of a message search found in every chat to the list it shows:
+     * the Chats tab's Messages and the Channels and Apps tabs. A message of a locked chat that hasn't
+     * been unlocked since Telegram came to the front stays out, and every other message goes in as
+     * stock. The chat's own row in the Chats tab stays, and opening it asks as always.
+     */
+    public static boolean keepFound(ArrayList<Object> results, Object message) {
+        if (leavesOut(message)) {
+            HookStatus.counted(FAMILY, "locked chat search results left out");
+            return false;
+        }
+        return results.add(message);
+    }
+
+    /** Whether [message] is in a locked chat that isn't unlocked now. One it can't read goes in. */
+    static boolean leavesOut(@Nullable Object message) {
+        HookStatus.invoked(FAMILY);
+        long dialog;
+        int account;
+        try {
+            if (message == null || !active()) return false;
+            dialog = telegram.foundChat(message);
+            if (dialog == 0) return false;
+            account = telegram.foundAccount(message);
+        } catch (Throwable failure) {
+            HookStatus.threw(FAMILY, "chat lock search", failure);
+            return false;
+        }
+        long user = 0;
+        Set<Long> locked = null;
+        try {
+            user = HiddenChats.telegram.userId(account);
+            if (user == 0) return false;
+            locked = lockedChats(user);
+        } catch (Throwable failure) {
+            // The chat is known but not whether it's locked: left out, as its screen would ask.
+            HookStatus.threw(FAMILY, "chat lock list", failure);
+        }
+        if (locked != null && !locked.contains(dialog)) return false;
+        return !UNLOCKED.contains(user + ":" + dialog);
     }
 
     /** The screens the lock stands in front of, each with the name its failures go on record under. */
@@ -618,6 +667,8 @@ public final class ChatLock {
         @Override public boolean fingerprintOn() { return ChatLock.fingerprintOn(); }
         @Override public boolean slidingTopics(Object topics) { return ChatLock.slidingTopics(topics); }
         @Override public Object freshTopics(Object topics) { return ChatLock.freshTopics(topics); }
+        @Override public long foundChat(Object message) { return ChatLock.foundChat(message); }
+        @Override public int foundAccount(Object message) { return ChatLock.foundAccount(message); }
     }
 
     // Stubs. The patch gives each one Telegram's code; until then they do nothing.
@@ -644,4 +695,10 @@ public final class ChatLock {
     /** {@code new TopicsFragment(((BaseFragment) topics).getArguments())}. */
     @Nullable
     public static Object freshTopics(Object topics) { return null; }
+
+    /** {@code ((MessageObject) message).getDialogId()}. */
+    public static long foundChat(Object message) { return 0; }
+
+    /** {@code ((MessageObject) message).currentAccount}. */
+    public static int foundAccount(Object message) { return 0; }
 }

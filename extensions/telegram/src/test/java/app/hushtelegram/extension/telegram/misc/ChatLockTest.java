@@ -80,6 +80,15 @@ public class ChatLockTest {
             fresh.put(topics, made);
             return made;
         }
+
+        /** The chat each message search found is in. */
+        final Map<Object, Long> found = new HashMap<>();
+
+        @Override public long foundChat(Object message) {
+            Long dialog = found.get(message);
+            return dialog == null ? 0 : dialog;
+        }
+        @Override public int foundAccount(Object message) { return 0; }
     }
 
     /** Each question put, answered by the test. */
@@ -419,6 +428,61 @@ public class ChatLockTest {
         screens.onActivityStopped(activity);
         assertEquals("the open locked chat goes", Collections.singletonList(locked), telegram.closed);
         assertFalse("and the unlock is forgotten", ChatLock.opens(locked));
+    }
+
+    /** A message search found in [dialog]. */
+    private Object message(long dialog) {
+        Object message = new Object();
+        telegram.found.put(message, dialog);
+        return message;
+    }
+
+    /**
+     * Search's lists of messages found in every chat leave a locked chat's out, and take them once the
+     * chat is unlocked, until Telegram goes to the background.
+     */
+    @Test public void searchLeavesALockedChatsMessagesOutUntilItsUnlocked() {
+        Settings.CHAT_LOCK.save(true);
+        assertTrue(ChatLock.lockChats(USER, ids(7L)));
+        Object locked = message(7);
+        Object other = message(8);
+        ArrayList<Object> results = new ArrayList<>();
+        assertFalse(ChatLock.keepFound(results, locked));
+        assertTrue(ChatLock.keepFound(results, other));
+        assertEquals(Collections.singletonList(other), results);
+
+        Activity activity = resumed();
+        screens.onActivityStarted(activity);
+        assertFalse(ChatLock.opens(chat("user_id", 7)));
+        prompt.right();
+        assertTrue("unlocked", ChatLock.keepFound(results, locked));
+        assertEquals(Arrays.asList(other, locked), results);
+
+        screens.onActivityPaused(activity);
+        screens.onActivityStopped(activity);
+        ArrayList<Object> later = new ArrayList<>();
+        assertFalse("locked again", ChatLock.keepFound(later, locked));
+        assertTrue(later.isEmpty());
+    }
+
+    @Test public void offPausedOrWithoutAPasscodeSearchFindsEveryChatAsStock() {
+        assertTrue(ChatLock.lockChats(USER, ids(7L)));
+        Object locked = message(7);
+        ArrayList<Object> results = new ArrayList<>();
+        assertTrue("off", ChatLock.keepFound(results, locked));
+
+        Settings.CHAT_LOCK.save(true);
+        PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+        assertTrue("paused", ChatLock.keepFound(results, locked));
+        PauseForTests.resume();
+
+        AppPasscodeForTests.use("");
+        assertTrue("no Telegram passcode", ChatLock.keepFound(results, locked));
+        AppPasscodeForTests.use("2468");
+        assertFalse(ChatLock.keepFound(results, locked));
+        // A message whose chat can't be read goes in.
+        assertTrue(ChatLock.keepFound(results, new Object()));
+        assertEquals(4, results.size());
     }
 
     @Test public void theFingerprintGoesFirstOnlyWhenTelegramUnlocksWithIt() {

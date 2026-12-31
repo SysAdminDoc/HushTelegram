@@ -13,6 +13,9 @@ import app.morphe.hostsOf
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.patches.telegram.ads.GET_SPONSORED_PEERS
+import app.morphe.patches.telegram.misc.drafts.GLOBAL_MESSAGES
+import app.morphe.patches.telegram.misc.drafts.USERNAMES
 import app.morphe.patches.telegram.misc.extension.localRegisterCount
 import app.morphe.patches.telegram.misc.localcontrols.controlBody
 import app.morphe.patches.telegram.misc.localcontrols.controlRef
@@ -24,6 +27,7 @@ import app.morphe.util.names.origName
 import app.morphe.util.names.origRef
 import app.morphe.util.names.origReturnType
 import app.morphe.util.names.origString
+import app.morphe.util.names.replaceInstruction
 import app.morphe.util.names.tgClassDefByOrNull
 import app.morphe.util.names.tgMutableClassDefBy
 import app.morphe.util.refusedByVerifier
@@ -33,6 +37,7 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -205,6 +210,84 @@ class ChatLockFixtureTest {
             assertEquals("$name: nothing edited", stock, create(noMain, build).stock())
         }
     }
+
+    @Test fun `search hands each message it found in every chat to the lock before it lists it`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = context(build)
+            val plan = context.resolveChatSearchLists()
+            assertEquals("$name: gaps", emptyList<String>(), plan.gaps.map { "${it.part}: ${it.why}" })
+            assertEquals(name, FOUND_ADDS.getValue(flavor(build)), plan.sites.map { it.part to "${it.method}@${it.index}" })
+            val methods = plan.sites.map { it.method }.distinctBy { System.identityHashCode(it) }
+            val before = methods.map { it.code() }
+            val refused = methods.map { context.refusals(ImmutableMethod.of(it)) }
+
+            context.writeChatSearchStubs()
+            plan.apply()
+
+            for ((i, method) in methods.withIndex()) {
+                val expected = before[i].toMutableList()
+                for (site in plan.sites.filter { it.method === method }) {
+                    val stock = expected[site.index]
+                    assertEquals("$name: ${site.part} adds", listOf(Opcode.INVOKE_VIRTUAL, "Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z"),
+                        listOf(stock[0], stock[2]))
+                    expected[site.index] = listOf(Opcode.INVOKE_STATIC, stock[1], CHAT_LOCK_FOUND)
+                }
+                assertEquals("$name: $method, the add and nothing else", expected, method.code())
+            }
+            assertEquals("$name: the verifier's answer", refused, methods.map { context.refusals(it) })
+
+            val stubs = context.tgMutableClassDefBy(CHAT_LOCK)
+            fun refs(method: String) = stubs.methods.single { it.origName == method }.implementation!!.instructions
+                .filterIsInstance<ReferenceInstruction>().map { it.reference.origString() }
+            assertEquals("$name: its chat", listOf(MESSAGE_OBJECT, "$MESSAGE_OBJECT->getDialogId()J"), refs("foundChat"))
+            assertEquals("$name: its account", listOf(MESSAGE_OBJECT, "$MESSAGE_OBJECT->currentAccount:I"), refs("foundAccount"))
+        }
+    }
+
+    @Test fun `a search list the hook can't take is left out on its own`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = context(build)
+            // The Apps tab's add turned into something else: nothing adds a message to its list any more.
+            val apps = FOUND_ADDS.getValue(flavor(build)).single { it.first == "the Apps tab" }.second
+            val method = context.tgMutableClassDefBy(apps.substringBefore("->")).methods.single { it.toString() == apps.substringBefore("@") }
+            val index = apps.substringAfter("@").toInt()
+            val (list, message) = method.getInstruction(index).namedRegisters()
+            method.replaceInstruction(index, "invoke-virtual {v$list, v$message}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z")
+            val stock = method.code()
+
+            val plan = context.resolveChatSearchLists()
+            assertEquals("$name: only the Apps tab", listOf("the Apps tab: what adds to the list the Apps tab shows is missing or ambiguous"),
+                plan.gaps.map { "${it.part}: ${it.why}" })
+            assertEquals("$name: the others go on", listOf("the Chats tab's Messages", "the Channels tab"), plan.sites.map { it.part })
+            plan.apply()
+            val channels = plan.sites.single { it.part == "the Channels tab" }
+            val expected = stock.toMutableList()
+            if (channels.method.toString() == method.toString()) expected[channels.index] = listOf(Opcode.INVOKE_STATIC, stock[channels.index][1], CHAT_LOCK_FOUND)
+            assertEquals("$name: the Apps tab as it was", expected, method.code())
+        }
+    }
+}
+
+private const val MESSAGE_OBJECT = "Lorg/telegram/messenger/MessageObject;"
+
+/** Every instruction of a method, nops included, so an index reads the same before and after. */
+private fun Method.code() = controlBody().map { listOf(it.opcode, it.namedRegisters(), it.origRef()) }
+
+/** Where each pinned build adds a message search found to the Chats tab's Messages and the Channels and Apps tabs, from the dex. */
+private val FOUND_ADDS = mapOf(
+    "web" to listOf("the Chats tab's Messages" to "Lvg3;->run()V@138", "the Channels tab" to "Lsf3;->run()V@464", "the Apps tab" to "Lsf3;->run()V@517"),
+    "play" to listOf("the Chats tab's Messages" to "Lvg3;->run()V@138", "the Channels tab" to "Lsf3;->run()V@464", "the Apps tab" to "Lsf3;->run()V@517"),
+    "plus" to listOf("the Chats tab's Messages" to "Lg64;->run()V@160", "the Channels tab" to "Ld54;->run()V@428", "the Apps tab" to "Ld54;->run()V@481"),
+)
+
+/** Throws unless each list search fills with messages found in every chat in [context] hands them to the lock. */
+internal fun assertChatSearchAsks(context: BytecodePatchContext, build: File) {
+    for ((part, site) in FOUND_ADDS.getValue(flavor(build))) {
+        val method = context.tgMutableClassDefBy(site.substringBefore("->")).methods.single { it.toString() == site.substringBefore("@") }
+        assertEquals("${build.name}: $part", CHAT_LOCK_FOUND, method.controlBody()[site.substringAfter("@").toInt()].controlRef())
+    }
 }
 
 private const val BASE_FRAGMENT = "Lorg/telegram/ui/ActionBar/e;"
@@ -253,7 +336,8 @@ private val CHAT_SCREEN_HOSTS = KeptClasses<String, ClassDef>()
 /**
  * The chat screen, with its parents up to BaseFragment, and LaunchActivity, which the chat lock's stubs
  * reach. And the other screens of a locked chat: its profile, its shared media, the topic list, and the
- * class whose side panel opens a forum.
+ * class whose side panel opens a forum. And search's lists of messages found in every chat
+ * ([chatSearchHosts]).
  */
 internal fun chatScreenHosts(build: File): List<ClassDef> = CHAT_SCREEN_HOSTS.hostsOf(build.path) {
     val screens = FixtureDex.classesWhere(build, { true }) { it.opensChatForTest() }
@@ -270,7 +354,27 @@ internal fun chatScreenHosts(build: File): List<ClassDef> = CHAT_SCREEN_HOSTS.ho
     }
     val topics = TOPICS_SCREENS.getValue(flavor(build))
     found += FixtureDex.classesWhere(build, { true }) { m -> m.controlBody().any { it.controlRef() == "$topics->onFragmentCreate()Z" } }
-    found + FixtureDex.classes(build, setOf(LAUNCH_ACTIVITY)).values
+    found + FixtureDex.classes(build, setOf(LAUNCH_ACTIVITY)).values + chatSearchHosts(build)
+}
+
+/**
+ * The chat search adapter (it builds the sponsored accounts request), every search that asks for
+ * messages and public accounts both (the Channels and Apps tabs), each class that adds a message to a
+ * list one of them owns, and the message class the stubs reach.
+ */
+private fun chatSearchHosts(build: File): List<ClassDef> {
+    val searches = FixtureDex.classesWhere(build, { true }) { m ->
+        val made = m.controlBody().filter { it.opcode == Opcode.NEW_INSTANCE }.map { it.controlRef() }
+        GET_SPONSORED_PEERS in made || GLOBAL_MESSAGES in made && USERNAMES in made
+    }
+    val owners = searches.map { it.type }.toSet()
+    val adders = FixtureDex.classesWhere(build, { true }) { m ->
+        val body = m.controlBody()
+        body.any { it.opcode == Opcode.IGET_OBJECT && ((it as ReferenceInstruction).reference as FieldReference).definingClass in owners } &&
+            body.any { it.opcode == Opcode.INVOKE_VIRTUAL && it.controlRef() == "Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z" } &&
+            body.any { (it.opcode == Opcode.NEW_INSTANCE || it.opcode == Opcode.CHECK_CAST) && it.controlRef() == MESSAGE_OBJECT }
+    }
+    return (searches + adders + FixtureDex.classes(build, setOf(MESSAGE_OBJECT)).values).distinctBy { it.type }
 }
 
 private fun Method.loadsForTest(keys: List<String>) = controlBody().mapNotNull { it.controlString() }.toSet().containsAll(keys)
