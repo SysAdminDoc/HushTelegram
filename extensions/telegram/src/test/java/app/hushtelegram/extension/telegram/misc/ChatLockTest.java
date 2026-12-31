@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +59,10 @@ public class ChatLockTest {
         final Map<Object, Bundle> screens = new HashMap<>();
         final List<Object> shown = new ArrayList<>();
         final List<Object> closed = new ArrayList<>();
+        /** Topic lists the chat list opened in its side panel. */
+        final Set<Object> sliding = new HashSet<>();
+        /** Each full screen topic list made for one from the side panel, by the one it stands in for. */
+        final Map<Object, Object> fresh = new HashMap<>();
         boolean fingerprint;
 
         @Override public Bundle arguments(Object chat) { return screens.get(chat); }
@@ -68,6 +73,13 @@ public class ChatLockTest {
         }
         @Override public void close(Object chat) { closed.add(chat); }
         @Override public boolean fingerprintOn() { return fingerprint; }
+        @Override public boolean slidingTopics(Object topics) { return sliding.contains(topics); }
+        @Override public Object freshTopics(Object topics) {
+            Object made = new Object();
+            screens.put(made, screens.get(topics));
+            fresh.put(topics, made);
+            return made;
+        }
     }
 
     /** Each question put, answered by the test. */
@@ -132,6 +144,23 @@ public class ChatLockTest {
         return chat;
     }
 
+    /** A screen opened with [arguments], which a test fills in. */
+    private Object screen(Bundle arguments) {
+        Object screen = new Object();
+        telegram.screens.put(screen, arguments);
+        return screen;
+    }
+
+    private static Bundle longs(Object... pairs) {
+        Bundle arguments = new Bundle();
+        for (int i = 0; i < pairs.length; i += 2) {
+            Object value = pairs[i + 1];
+            if (value instanceof Boolean) arguments.putBoolean((String) pairs[i], (Boolean) value);
+            else arguments.putLong((String) pairs[i], ((Number) value).longValue());
+        }
+        return arguments;
+    }
+
     private Activity resumed() {
         Activity activity = controller.get();
         screens.onActivityResumed(activity);
@@ -185,6 +214,91 @@ public class ChatLockTest {
 
         AppPasscodeForTests.use("2468");
         assertFalse(ChatLock.opens(locked));
+    }
+
+    /**
+     * A locked chat's profile and shared media ask the same question as the chat, and one unlock opens
+     * all three until Telegram goes to the background. A profile counts every chat it shows: the person
+     * or group, a secret chat with them, and Saved Messages for a saved chat's profile.
+     */
+    @Test public void aLockedChatsProfileAndMediaAskTheSameQuestionAndShareItsUnlock() {
+        Settings.CHAT_LOCK.save(true);
+        long secret = 0x4000000000000003L;
+        assertTrue(ChatLock.lockChats(USER, ids(7L, -55L, secret)));
+        resumed();
+
+        Object profile = screen(longs("user_id", 7));
+        assertFalse(ChatLock.profileOpens(profile));
+        assertEquals(1, prompt.biometric.size());
+        prompt.right();
+        assertEquals("the right answer shows that same profile", Collections.singletonList(profile), telegram.shown);
+        assertTrue(ChatLock.profileOpens(profile));
+        assertTrue("the chat's media shares the unlock", ChatLock.mediaOpens(screen(longs("dialog_id", 7))));
+        assertTrue("and so does the chat", ChatLock.opens(chat("user_id", 7)));
+        assertEquals(1, prompt.biometric.size());
+
+        Object group = screen(longs("chat_id", 55));
+        assertFalse("a locked group's profile", ChatLock.profileOpens(group));
+        prompt.ended.run();
+        assertFalse("a locked group's media", ChatLock.mediaOpens(screen(longs("dialog_id", -55))));
+        prompt.ended.run();
+        assertFalse("a secret chat's profile", ChatLock.profileOpens(screen(longs("user_id", 9, "dialog_id", secret))));
+        prompt.ended.run();
+        assertEquals(4, prompt.biometric.size());
+        assertTrue("someone whose chat isn't locked", ChatLock.profileOpens(screen(longs("user_id", 9))));
+        assertTrue(ChatLock.mediaOpens(screen(longs("dialog_id", 9))));
+
+        // Saved Messages locked: a saved chat's profile shows what's in it, and your own profile tab isn't a screen to stop.
+        assertTrue(ChatLock.lockChats(USER, ids(7L, USER)));
+        assertFalse(ChatLock.profileOpens(screen(longs("user_id", 9, "saved", true))));
+        prompt.ended.run();
+        assertTrue(ChatLock.profileOpens(screen(longs("user_id", USER, "my_profile", true, "hasMainTabs", true))));
+        assertEquals(5, prompt.biometric.size());
+
+        // Leaving Telegram closes the unlocked profile and asks again next time.
+        ChatLock.wentBack();
+        assertTrue(telegram.closed.contains(profile));
+        assertFalse(ChatLock.profileOpens(profile));
+    }
+
+    /**
+     * A locked forum's topic list asks like its chat. The chat list opens a forum in a side panel and
+     * doesn't heed a no, so a locked forum opens full screen instead, where leaving Telegram can close it.
+     */
+    @Test public void aLockedForumsTopicsAskAndTheSidePanelOpensThemFullScreen() {
+        Settings.CHAT_LOCK.save(true);
+        assertTrue(ChatLock.lockChats(USER, ids(-55L)));
+        resumed();
+
+        Object topics = screen(longs("chat_id", 55));
+        assertFalse(ChatLock.topicsOpens(topics));
+        prompt.right();
+        assertEquals(Collections.singletonList(topics), telegram.shown);
+        assertTrue(ChatLock.topicsOpens(topics));
+
+        // Unlocked, the side panel still says no and the forum opens full screen right after.
+        Object panel = screen(longs("chat_id", 55));
+        telegram.sliding.add(panel);
+        assertFalse(ChatLock.topicsOpens(panel));
+        ShadowLooper.idleMainLooper();
+        Object full = telegram.fresh.get(panel);
+        assertEquals(Arrays.asList(topics, full), telegram.shown);
+        assertTrue(ChatLock.topicsOpens(full));
+        assertEquals(1, prompt.biometric.size());
+
+        // Locked again, the side panel asks, and the right answer opens it full screen too.
+        ChatLock.wentBack();
+        assertTrue(telegram.closed.containsAll(Arrays.asList(topics, full)));
+        Object again = screen(longs("chat_id", 55));
+        telegram.sliding.add(again);
+        assertFalse(ChatLock.topicsOpens(again));
+        prompt.right();
+        assertEquals(telegram.fresh.get(again), telegram.shown.get(telegram.shown.size() - 1));
+
+        Object open = screen(longs("chat_id", 56));
+        telegram.sliding.add(open);
+        assertTrue("a forum that isn't locked stays in the side panel", ChatLock.topicsOpens(open));
+        assertEquals(2, prompt.biometric.size());
     }
 
     /**

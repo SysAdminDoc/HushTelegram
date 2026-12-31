@@ -155,6 +155,16 @@ val hideFolderCountersPatch = bytecodePatch(
                 "the chat lock's stubs don't build (${failed.javaClass.simpleName}: ${failed.message})"
             }
         }
+        // And the locked chat's other screens: its profile, its shared media and a locked forum's topics.
+        val screens = if (lock != null && noLock == null) resolveChatLockScreens(lock.refs!!.base) else null
+        val noTopics = screens?.topics?.let {
+            it.missing ?: try {
+                writeTopicsStubs(it)
+                null
+            } catch (failed: Exception) {
+                "the topic list's stubs don't build (${failed.javaClass.simpleName}: ${failed.message})"
+            }
+        }
         insertCounterAnswer(counter)
         enableStatus("hideFolderCounters")
         if (missing == null) {
@@ -237,6 +247,18 @@ val hideFolderCountersPatch = bytecodePatch(
                 if (lock != null && noLock == null) {
                     lock.apply()
                     enableCapability("chatLock")
+                    for (gate in listOf(screens!!.profile, screens.media)) {
+                        if (gate.missing == null) {
+                            gate.apply()
+                        } else {
+                            patchLog.warning("Hide folder tab counters: ${gate.missing}. Lock picked chats goes on without asking before ${gate.what} opens.")
+                        }
+                    }
+                    if (noTopics == null) {
+                        screens.topics.apply()
+                    } else {
+                        patchLog.warning("Hide folder tab counters: $noTopics. Lock picked chats goes on without asking before a locked forum's topics open.")
+                    }
                 } else if (noLock != null) {
                     patchLog.warning("Hide folder tab counters: $noLock. Hidden chats go on without Lock picked chats.")
                 }

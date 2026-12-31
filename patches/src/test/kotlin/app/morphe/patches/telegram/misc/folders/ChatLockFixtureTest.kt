@@ -11,6 +11,7 @@ import app.morphe.KeptClasses
 import app.morphe.PatchContexts
 import app.morphe.hostsOf
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.telegram.misc.extension.localRegisterCount
 import app.morphe.patches.telegram.misc.localcontrols.controlBody
@@ -23,11 +24,16 @@ import app.morphe.util.names.origName
 import app.morphe.util.names.origRef
 import app.morphe.util.names.origReturnType
 import app.morphe.util.names.origString
+import app.morphe.util.names.tgClassDefByOrNull
 import app.morphe.util.names.tgMutableClassDefBy
+import app.morphe.util.refusedByVerifier
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -44,6 +50,9 @@ class ChatLockFixtureTest {
 
     private fun Method.stock() = controlBody().filter { it.opcode != Opcode.NOP }
         .map { listOf(it.opcode, it.namedRegisters(), it.origRef()) }
+
+    private fun BytecodePatchContext.refusals(method: Method) = refusedByVerifier(method, { tgClassDefByOrNull(it)?.superclass },
+        { type -> tgClassDefByOrNull(type)?.let { AccessFlags.INTERFACE.isSet(it.accessFlags) } }).size
 
     @Test fun `the chat screen asks the lock first and a no keeps it from showing`() {
         for (build in Fixtures.declaredBuilds()) {
@@ -83,6 +92,99 @@ class ChatLockFixtureTest {
         }
     }
 
+    @Test fun `a locked chat's profile, media and topic list ask first and the side panel heeds the answer`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = context(build)
+            val screens = context.resolveChatLockScreens(BASE_FRAGMENT)
+            assertNull("$name: ${screens.profile.missing}", screens.profile.missing)
+            assertNull("$name: ${screens.media.missing}", screens.media.missing)
+            val topics = screens.topics
+            assertNull("$name: ${topics.missing}", topics.missing)
+            assertEquals("$name: the topic list", TOPICS_SCREENS.getValue(flavor(build)), topics.topics)
+            assertEquals("$name: the side panel", PANELS.getValue(flavor(build)), topics.panel.toString())
+            assertEquals("$name: the chat list it hands its topic list", PANEL_PARENTS.getValue(flavor(build)), topics.parent)
+
+            val creates = listOf(screens.profile.create!!, screens.media.create!!, topics.create!!)
+            assertEquals("$name: each screen", screenHooks(build).map { it.first }, creates.map { it.definingClass })
+            val stock = creates.map { it.stock() }
+            val panel = topics.panel!!
+            val before = panel.controlBody()
+            val call = before.indexOfFirst { it.controlRef() == "${topics.topics}->onFragmentCreate()Z" }
+            // The paused check's way past: `iget-boolean vP, panel.paused; if-nez vP, past`, just before the call.
+            val check = (call - 1 downTo call - 4).first { before[it].opcode == Opcode.IF_NEZ && before[it - 1].opcode == Opcode.IGET_BOOLEAN }
+            val past = before[ControlFlow.of(panel).normal[check].single { it != check + 1 }]
+            val refused = (creates + panel).map { context.refusals(ImmutableMethod.of(it)) }
+
+            context.writeTopicsStubs(topics)
+            screens.profile.apply()
+            screens.media.apply()
+            topics.apply()
+
+            for ((i, create) in creates.withIndex()) {
+                val hook = screenHooks(build)[i].second
+                val after = create.controlBody().filter { it.opcode != Opcode.NOP }
+                assertEquals(listOf(Opcode.INVOKE_STATIC_RANGE, Opcode.MOVE_RESULT, Opcode.IF_NEZ, Opcode.CONST_4, Opcode.RETURN),
+                    after.take(5).map { it.opcode })
+                assertEquals("$name: $hook", hook, after[0].controlRef())
+                assertEquals("$name: the screen itself", listOf(create.localRegisterCount()), after[0].namedRegisters())
+                assertEquals("$name: a yes runs the stock screen", listOf(3, 5), ControlFlow.of(create).normal[2].sorted())
+                assertEquals("$name: the stock screen after", stock[i], after.drop(5).map { listOf(it.opcode, it.namedRegisters(), it.origRef()) })
+            }
+
+            // The two can move a switch's payload, and dexlib2 pads it with a nop of its own.
+            val after = panel.controlBody()
+            // And a goto the two push out of reach comes back wider.
+            fun List<Instruction>.code() = filter { it.opcode != Opcode.NOP }.map {
+                listOf(if (it.opcode == Opcode.GOTO_16 || it.opcode == Opcode.GOTO_32) Opcode.GOTO else it.opcode, it.namedRegisters(), it.origRef())
+            }
+            assertEquals("$name: two instructions", before.code().size + 2, after.code().size)
+            assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ), listOf(after[call + 1].opcode, after[call + 2].opcode))
+            assertEquals("$name: the answer is what it checks", after[call + 1].namedRegisters(), after[call + 2].namedRegisters())
+            assertEquals("$name: a no goes the paused way past", listOf(call + 3, after.indexOf(past)).sorted(),
+                ControlFlow.of(panel).normal[call + 2].sorted())
+            assertEquals("$name: the rest as it was", before.drop(call + 1).code(), after.drop(call + 3).code())
+            assertEquals("$name: the verifier's answer", refused, (creates + panel).map { context.refusals(it) })
+
+            val stubs = context.tgMutableClassDefBy(CHAT_LOCK)
+            fun refs(method: String) = stubs.methods.single { it.origName == method }.implementation!!.instructions
+                .filterIsInstance<ReferenceInstruction>().map { it.reference.origString() }
+            assertEquals("$name: a side panel's own", listOf(topics.topics, topics.parent), refs("slidingTopics"))
+            assertEquals("$name: a full screen one", listOf(BASE_FRAGMENT, "$BASE_FRAGMENT->getArguments()Landroid/os/Bundle;", topics.topics,
+                "${topics.topics}-><init>(Landroid/os/Bundle;)V"), refs("freshTopics"))
+        }
+    }
+
+    @Test fun `a screen the gate can't take is left out on its own`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val context = context(build)
+            val profile = context.tgMutableClassDefBy(PROFILE_SCREEN).methods.single { it.origName == "onFragmentCreate" && it.parameterTypes.isEmpty() }
+            profile.addInstructionsWithLabels(1, "goto :hush_back", ExternalLabel("hush_back", profile.getInstruction(0)))
+            val stockProfile = profile.stock()
+            val screens = context.resolveChatLockScreens(BASE_FRAGMENT)
+            assertEquals("$name: jump", "something jumps back to the start of the profile", screens.profile.missing)
+            assertNull("$name: media goes on", screens.media.missing)
+            assertNull("$name: topics go on", screens.topics.missing)
+            screens.profile.apply()
+            assertEquals("$name: nothing edited", stockProfile, profile.stock())
+
+            // A side panel that opens a forum without checking it's paused has no way past to send a no.
+            val panel = screens.topics.panel!!
+            val body = panel.controlBody()
+            val call = body.indexOfFirst { it.controlRef() == "${screens.topics.topics}->onFragmentCreate()Z" }
+            val check = (call - 1 downTo call - 4).first { body[it].opcode == Opcode.IF_NEZ }
+            panel.addInstructionsWithLabels(check, "nop")
+            val stockPanel = panel.stock()
+            val stockTopics = screens.topics.create!!.stock()
+            val unchecked = context.resolveChatLockScreens(BASE_FRAGMENT).topics
+            assertEquals("$name: paused", "the side panel no longer checks it's paused before it opens a topic list", unchecked.missing)
+            unchecked.apply()
+            assertEquals("$name: side panel untouched", stockPanel, panel.stock())
+            assertEquals("$name: topic list untouched", stockTopics, screens.topics.create!!.stock())
+        }
+    }
+
     @Test fun `a chat screen the gate can't take is left as it is`() {
         for (build in Fixtures.declaredBuilds()) {
             val name = build.name
@@ -111,6 +213,32 @@ private const val BASE_FRAGMENT = "Lorg/telegram/ui/ActionBar/e;"
 private val CHAT_SCREENS = mapOf("web" to "Lvr1;", "play" to "Lvr1;", "plus" to "Ll62;")
 private val LAST_FRAGMENT = mapOf("web" to "P", "play" to "O", "plus" to "W")
 
+/** ProfileActivity keeps its name; MediaActivity and TopicsFragment don't. From the dex. */
+private const val PROFILE_SCREEN = "Lorg/telegram/ui/ProfileActivity;"
+private val MEDIA_SCREENS = mapOf("web" to "Lci6;", "play" to "Lzh6;", "plus" to "Lns7;")
+private val TOPICS_SCREENS = mapOf("web" to "Lwvb;", "play" to "Lvub;", "plus" to "Lgyd;")
+
+/** DialogsActivity's click handler, which opens a forum in its side panel, and the field it hands the topic list itself in. */
+private val PANELS = mapOf("web" to "Lgf3;->D4(Landroid/view/View;ILg49;)V", "play" to "Lgf3;->C4(Landroid/view/View;ILy39;)V",
+    "plus" to "Lr44;->B5(Landroid/view/View;ILrra;)V")
+private val PANEL_PARENTS = mapOf("web" to "Lwvb;->N0:Lgf3;", "play" to "Lvub;->N0:Lgf3;", "plus" to "Lgyd;->f1:Lr44;")
+
+/** Which screen's onFragmentCreate takes which gate, on [build]. */
+private fun screenHooks(build: File) = listOf(PROFILE_SCREEN to CHAT_LOCK_PROFILE,
+    MEDIA_SCREENS.getValue(flavor(build)) to CHAT_LOCK_MEDIA, TOPICS_SCREENS.getValue(flavor(build)) to CHAT_LOCK_TOPICS)
+
+/** Throws unless the profile, shared media and topic list in [context] each ask their gate first, and the side panel heeds it. */
+internal fun assertChatScreensAsk(context: BytecodePatchContext, build: File) {
+    for ((type, hook) in screenHooks(build)) {
+        val create = context.tgMutableClassDefBy(type).methods.single { it.origName == "onFragmentCreate" && it.parameterTypes.isEmpty() }
+        assertEquals("${build.name}: $type", hook, create.controlBody().first().controlRef())
+    }
+    val panel = PANELS.getValue(flavor(build))
+    val body = context.tgMutableClassDefBy(panel.substringBefore("->")).methods.single { it.toString() == panel }.controlBody()
+    val call = body.indexOfFirst { it.controlRef() == "${TOPICS_SCREENS.getValue(flavor(build))}->onFragmentCreate()Z" }
+    assertEquals("${build.name}: the side panel reads the answer", Opcode.MOVE_RESULT, body[call + 1].opcode)
+}
+
 private fun flavor(build: File) = when {
     build.name.startsWith("plus-") -> "plus"
     build.name.startsWith("telegram-play-") -> "play"
@@ -122,7 +250,11 @@ private fun Method.opensChatForTest() = origName == "onFragmentCreate" && parame
 
 private val CHAT_SCREEN_HOSTS = KeptClasses<String, ClassDef>()
 
-/** The chat screen, with its parents up to BaseFragment, and LaunchActivity, which the chat lock's stubs reach. */
+/**
+ * The chat screen, with its parents up to BaseFragment, and LaunchActivity, which the chat lock's stubs
+ * reach. And the other screens of a locked chat: its profile, its shared media, the topic list, and the
+ * class whose side panel opens a forum.
+ */
 internal fun chatScreenHosts(build: File): List<ClassDef> = CHAT_SCREEN_HOSTS.hostsOf(build.path) {
     val screens = FixtureDex.classesWhere(build, { true }) { it.opensChatForTest() }
     val found = screens.toMutableList()
@@ -132,5 +264,13 @@ internal fun chatScreenHosts(build: File): List<ClassDef> = CHAT_SCREEN_HOSTS.ho
         found += cls
         parent = cls.superclass
     }
+    found += FixtureDex.classesWhere(build, { true }) { m ->
+        m.origName == "onFragmentCreate" && m.loadsForTest(PROFILE_SCREEN_KEYS) || m.origName == "onFragmentCreate" && m.loadsForTest(MEDIA_SCREEN_KEYS) ||
+            m.origName == "<init>" && m.loadsForTest(TOPICS_SCREEN_KEYS) && m.parameterTypes.map(CharSequence::toString) == listOf("Landroid/os/Bundle;")
+    }
+    val topics = TOPICS_SCREENS.getValue(flavor(build))
+    found += FixtureDex.classesWhere(build, { true }) { m -> m.controlBody().any { it.controlRef() == "$topics->onFragmentCreate()Z" } }
     found + FixtureDex.classes(build, setOf(LAUNCH_ACTIVITY)).values
 }
+
+private fun Method.loadsForTest(keys: List<String>) = controlBody().mapNotNull { it.controlString() }.toSet().containsAll(keys)

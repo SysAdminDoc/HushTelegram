@@ -42,8 +42,10 @@ import app.hushtelegram.extension.telegram.settings.SettingsLock;
  * when Telegram unlocks with the fingerprint. The patch asks {@link #opens} at the start of the chat
  * screen's onFragmentCreate, which every way into a chat goes through: the chat list, search, a
  * notification, a link, a preview and a forward's go to chat alike. A no there stops Telegram from
- * showing the screen at all, and the right answer shows that same screen again. An unlock lasts
- * until Telegram goes to the background: then it's forgotten, and a locked chat still open closes.
+ * showing the screen at all, and the right answer shows that same screen again. The chat's profile
+ * and shared media ask the same way ({@link #profileOpens}, {@link #mediaOpens}), and so does a locked
+ * forum's topic list ({@link #topicsOpens}); one unlock opens them all. An unlock lasts until Telegram
+ * goes to the background: then it's forgotten, and each locked chat's screen still open closes.
  *
  * <p>The lock is on only while the switch is and Telegram has a passcode, so it's never weaker than
  * Telegram's own lock screen: the passcode is Telegram's, checked by Telegram, with the same count of
@@ -82,6 +84,13 @@ public final class ChatLock {
 
         /** Whether Telegram unlocks with the fingerprint. */
         boolean fingerprintOn();
+
+        /** Whether the topic list is one the chat list made for its side panel. */
+        boolean slidingTopics(Object topics);
+
+        /** A topic list for the same forum, made to show full screen, or null. */
+        @Nullable
+        Object freshTopics(Object topics);
     }
 
     static Telegram telegram = new Stubs();
@@ -99,11 +108,12 @@ public final class ChatLock {
 
     // Main thread only, all of it.
     private static final Set<String> UNLOCKED = new HashSet<>();
-    /** Each locked chat screen open now, so going to the background can close it. */
+    /** Each locked chat's screen open now (the chat, its profile or media, a forum's topics), so going to the background can close it. */
     private static final Map<Object, Boolean> OPEN = new WeakHashMap<>();
-    /** The chat screen waiting for an answer, and the key it unlocks. */
+    /** The screen waiting for an answer, the keys it unlocks, and whether it's the side panel's topic list. */
     private static Object waiting;
-    private static String waitingKey;
+    private static List<String> waitingKeys = Collections.emptyList();
+    private static boolean waitingSliding;
     private static boolean asking;
     private static WeakReference<Activity> askedOver = new WeakReference<>(null);
     /** Telegram's screen that's resumed, which the question goes over. */
@@ -125,16 +135,55 @@ public final class ChatLock {
      * instead, and the right answer shows this same screen again.
      */
     public static boolean opens(Object chat) {
+        return gate(chat, Screen.CHAT);
+    }
+
+    /**
+     * Called first in a profile's onFragmentCreate, like {@link #opens}: a locked person's or group's
+     * profile, a locked secret chat's, and a saved chat's while Saved Messages is locked all ask. The
+     * profile tab of Telegram's main screen is yours, and its host can't keep it closed.
+     */
+    public static boolean profileOpens(Object profile) {
+        return gate(profile, Screen.PROFILE);
+    }
+
+    /** Called first in the shared media screen's onFragmentCreate, like {@link #opens}. */
+    public static boolean mediaOpens(Object media) {
+        return gate(media, Screen.MEDIA);
+    }
+
+    /**
+     * Called first in a forum's topic list onFragmentCreate, like {@link #opens}. The chat list opens a
+     * forum in a side panel, which the patch makes heed a no; a locked forum opens full screen instead,
+     * where leaving Telegram can close it like any other screen.
+     */
+    public static boolean topicsOpens(Object topics) {
+        return gate(topics, Screen.TOPICS);
+    }
+
+    /** The screens the lock stands in front of, each with the name its failures go on record under. */
+    private enum Screen {
+        CHAT("chat lock"), PROFILE("chat lock profile"), MEDIA("chat lock media"), TOPICS("chat lock topics");
+
+        final String what;
+
+        Screen(String what) {
+            this.what = what;
+        }
+    }
+
+    private static boolean gate(Object screen, Screen kind) {
         HookStatus.invoked(FAMILY);
-        long dialog;
+        Bundle arguments;
         int account;
         try {
             if (!active()) return true;
-            dialog = dialogOf(telegram.arguments(chat));
-            if (dialog == 0) return true;
-            account = telegram.account(chat);
+            arguments = telegram.arguments(screen);
+            if (arguments == null || kind == Screen.CHAT && dialogOf(arguments) == 0) return true;
+            if (kind == Screen.PROFILE && arguments.getBoolean("hasMainTabs", false)) return true;
+            account = telegram.account(screen);
         } catch (Throwable failure) {
-            HookStatus.threw(FAMILY, "chat lock", failure);
+            HookStatus.threw(FAMILY, kind.what, failure);
             return true;
         }
         long user = 0;
@@ -147,15 +196,63 @@ public final class ChatLock {
             // The chat is known but not whether it's locked: it asks rather than opens.
             HookStatus.threw(FAMILY, "chat lock list", failure);
         }
-        if (locked != null && !locked.contains(dialog)) return true;
-        String key = user + ":" + dialog;
-        if (UNLOCKED.contains(key)) {
-            OPEN.put(chat, Boolean.TRUE);
+        Set<Long> shown = kind == Screen.CHAT ? Collections.singleton(dialogOf(arguments)) : dialogsOf(arguments, user);
+        List<String> keys = new ArrayList<>();
+        for (long dialog : shown) {
+            if (locked == null || locked.contains(dialog)) keys.add(user + ":" + dialog);
+        }
+        if (keys.isEmpty()) return true;
+        boolean sliding = kind == Screen.TOPICS && sliding(screen);
+        if (UNLOCKED.containsAll(keys)) {
+            if (sliding) {
+                openFullScreen(screen);
+                return false;
+            }
+            OPEN.put(screen, Boolean.TRUE);
             return true;
         }
         HookStatus.counted(FAMILY, "locked chats asked for");
-        request(chat, key);
+        request(screen, keys, sliding);
         return false;
+    }
+
+    /**
+     * Every chat a profile, shared media or topic list shows, from its arguments: the group or person,
+     * a secret chat with them, and Saved Messages ([self]) for a saved chat's profile.
+     */
+    static Set<Long> dialogsOf(Bundle arguments, long self) {
+        Set<Long> dialogs = new LinkedHashSet<>();
+        long chat = arguments.getLong("chat_id", 0);
+        if (chat != 0) dialogs.add(-chat);
+        long user = arguments.getLong("user_id", 0);
+        if (user != 0) dialogs.add(user);
+        long dialog = arguments.getLong("dialog_id", 0);
+        if (dialog != 0) dialogs.add(dialog);
+        if (self != 0 && arguments.getBoolean("saved", false)) dialogs.add(self);
+        return dialogs;
+    }
+
+    private static boolean sliding(Object topics) {
+        try {
+            return telegram.slidingTopics(topics);
+        } catch (Throwable failure) {
+            HookStatus.threw(FAMILY, "chat lock side panel", failure);
+            return false;
+        }
+    }
+
+    /** Shows the side panel's locked forum full screen instead, once the side panel's own call is over. */
+    private static void openFullScreen(Object panel) {
+        Utils.runOnMainThreadDelayed(() -> showUnlocked(panel, true), 0);
+    }
+
+    private static void showUnlocked(Object screen, boolean sliding) {
+        try {
+            Object shown = sliding ? telegram.freshTopics(screen) : screen;
+            if (shown == null || !telegram.present(shown)) HookStatus.counted(FAMILY, "unlocked chats Telegram didn't show");
+        } catch (Throwable failure) {
+            HookStatus.threw(FAMILY, "unlocked chat", failure);
+        }
     }
 
     /**
@@ -192,7 +289,7 @@ public final class ChatLock {
         return 0;
     }
 
-    private static void request(Object chat, String key) {
+    private static void request(Object chat, List<String> keys, boolean sliding) {
         if (questionRefused()) {
             HookStatus.counted(FAMILY, "locked chats kept shut after a crash");
             Utils.showToastShort(L10n.t("Locked with your Telegram passcode."));
@@ -201,7 +298,8 @@ public final class ChatLock {
         // One question at a time: a second chat asked for meanwhile stays closed.
         if (asking) return;
         waiting = chat;
-        waitingKey = key;
+        waitingKeys = keys;
+        waitingSliding = sliding;
         Activity activity = inFront();
         // Opened from a notification, the chat list's screen isn't in front yet: it asks once it is.
         if (activity != null) show(activity);
@@ -216,30 +314,29 @@ public final class ChatLock {
     private static void show(Activity activity) {
         if (waiting == null || asking) return;
         Object chat = waiting;
-        String key = waitingKey;
+        List<String> keys = waitingKeys;
+        boolean sliding = waitingSliding;
         asking = true;
         askedOver = new WeakReference<>(activity);
         try {
-            prompt.ask(activity, fingerprint(), () -> granted(chat, key), ChatLock::ended);
+            prompt.ask(activity, fingerprint(), () -> granted(chat, keys, sliding), ChatLock::ended);
         } catch (Throwable failure) {
             HookStatus.threw(FAMILY, "chat lock question", failure);
             ended();
         }
     }
 
-    private static void granted(Object chat, String key) {
-        UNLOCKED.add(key);
-        try {
-            if (!telegram.present(chat)) HookStatus.counted(FAMILY, "unlocked chats Telegram didn't show");
-        } catch (Throwable failure) {
-            HookStatus.threw(FAMILY, "unlocked chat", failure);
-        }
+    /** The right answer unlocks every chat the screen shows, and shows it, full screen for one from the side panel. */
+    private static void granted(Object chat, List<String> keys, boolean sliding) {
+        UNLOCKED.addAll(keys);
+        showUnlocked(chat, sliding);
     }
 
     private static void ended() {
         asking = false;
         waiting = null;
-        waitingKey = null;
+        waitingKeys = Collections.emptyList();
+        waitingSliding = false;
         askedOver = new WeakReference<>(null);
     }
 
@@ -257,7 +354,8 @@ public final class ChatLock {
         UNLOCKED.clear();
         if (!asking) {
             waiting = null;
-            waitingKey = null;
+            waitingKeys = Collections.emptyList();
+            waitingSliding = false;
         }
         List<Object> open = new ArrayList<>(OPEN.keySet());
         OPEN.clear();
@@ -518,6 +616,8 @@ public final class ChatLock {
         @Override public boolean present(Object chat) { return ChatLock.present(chat); }
         @Override public void close(Object chat) { ChatLock.close(chat); }
         @Override public boolean fingerprintOn() { return ChatLock.fingerprintOn(); }
+        @Override public boolean slidingTopics(Object topics) { return ChatLock.slidingTopics(topics); }
+        @Override public Object freshTopics(Object topics) { return ChatLock.freshTopics(topics); }
     }
 
     // Stubs. The patch gives each one Telegram's code; until then they do nothing.
@@ -537,4 +637,11 @@ public final class ChatLock {
 
     /** {@code SharedConfig.useFingerprintLock}. */
     public static boolean fingerprintOn() { return false; }
+
+    /** {@code ((TopicsFragment) topics).parentDialogsActivity != null}: the chat list put it in its side panel. */
+    public static boolean slidingTopics(Object topics) { return false; }
+
+    /** {@code new TopicsFragment(((BaseFragment) topics).getArguments())}. */
+    @Nullable
+    public static Object freshTopics(Object topics) { return null; }
 }
