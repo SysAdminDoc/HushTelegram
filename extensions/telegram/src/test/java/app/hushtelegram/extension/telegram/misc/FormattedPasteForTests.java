@@ -9,6 +9,6 @@ public final class FormattedPasteForTests {
     private FormattedPasteForTests() {}
 
     public static boolean converts(String html) {
-        return FormattedPaste.html(html, false) != html;
+        return FormattedPaste.convert(html, false) != html;
     }
 }

@@ -46,19 +46,19 @@ public class FormattedPasteTest {
 
     @Test public void offByDefault() {
         assertFalse(Settings.FORMATTED_PASTE.get());
-        assertSame(LIST, FormattedPaste.html(LIST, false));
+        assertSame(LIST, FormattedPaste.convert(LIST, false));
         assertTrue("the hook still says it ran", report().contains(FamilyNames.FORMATTED_PASTE));
     }
 
     @Test public void convertsWhenOnAndNotAllowed() {
         Settings.FORMATTED_PASTE.save(true);
-        assertEquals("<p>\u2022  a</p>", FormattedPaste.html(LIST, false));
+        assertEquals("<p>\u2022  a</p>", FormattedPaste.convert(LIST, false));
         assertTrue(report().contains("formatted paste"));
     }
 
     @Test public void leavesPremiumAlone() {
         Settings.FORMATTED_PASTE.save(true);
-        assertSame(LIST, FormattedPaste.html(LIST, true));
+        assertSame(LIST, FormattedPaste.convert(LIST, true));
     }
 
     /** Without the patch's answer the account counts as one that has the rich editor. */
@@ -69,8 +69,8 @@ public class FormattedPasteTest {
 
     @Test public void nullAndEmptyComeBack() {
         Settings.FORMATTED_PASTE.save(true);
-        assertNull(FormattedPaste.html(null, false));
-        assertEquals("", FormattedPaste.html("", false));
+        assertNull(FormattedPaste.convert(null, false));
+        assertEquals("", FormattedPaste.convert("", false));
     }
 
     @Test public void hopelessNestingComesBackAsItWas() {
@@ -78,11 +78,11 @@ public class FormattedPasteTest {
         StringBuilder deep = new StringBuilder();
         for (int i = 0; i < 200_000; i++) deep.append("<ul>");
         String html = deep.toString();
-        assertSame(html, FormattedPaste.html(html, false));
+        assertSame(html, FormattedPaste.convert(html, false));
     }
 
     @Test public void aBrokenSwitchLeavesThePasteAsItWas() {
         SettingReadsForTests.breakReads(Settings.FORMATTED_PASTE);
-        assertSame(LIST, FormattedPaste.html(LIST, false));
+        assertSame(LIST, FormattedPaste.convert(LIST, false));
     }
 }

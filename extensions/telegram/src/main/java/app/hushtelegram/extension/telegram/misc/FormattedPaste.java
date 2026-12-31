@@ -25,10 +25,10 @@ public final class FormattedPaste {
             HookStatus.threw(FamilyNames.FORMATTED_PASTE, "rich editor question", failure);
             return html;
         }
-        return html(html, rich);
+        return convert(html, rich);
     }
 
-    static String html(String html, boolean richAllowed) {
+    static String convert(String html, boolean richAllowed) {
         HookStatus.invoked(FamilyNames.FORMATTED_PASTE);
         try {
             if (richAllowed || !Utils.settingsReady() || !Settings.FORMATTED_PASTE.get()) return html;
