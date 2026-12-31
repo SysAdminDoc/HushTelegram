@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** With **Also save from chats that don't allow saving** on, a video from such a chat now gets its copy in whichever quality Telegram downloaded. Before, only its best quality was copied, so a video Telegram played in a lower quality stayed in Telegram.
 * **Telegram:** Telegram queues an "opened" mark for view-once and timed media until the server gets it. With **Keep view-once and timed media** on, a mark still in that queue from before you turned the switch on now stays there, instead of going out the next time Telegram starts. (#9)
 * **Telegram:** With **Hide Contacts tab** on, a swipe skips the hidden Contacts page. Swiping from Chats lands on the next tab, and swiping back from there lands on Chats. Before, the swipe stopped where you were, so a swipe back from Settings never reached Chats. The highlight in the bottom bar follows along. (#12)
 * **Telegram:** New **Centered titles** switch on the Look and feel page, under the chat list banner rows, off by default. With it on, a screen's title and the subtitle under it sit in the middle of the top bar instead of just past the back arrow. A title too long for the middle stays where Telegram puts it, so it never runs under the back arrow or the buttons. Restart Telegram after turning it on or off.

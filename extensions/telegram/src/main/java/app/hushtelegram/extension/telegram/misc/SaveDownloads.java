@@ -67,7 +67,8 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  * videos have Telegram's own Save to gallery, and GIFs, voice and round videos stay put. Nothing
  * from a secret chat, self-destructing media, or a chat or message that doesn't allow saving. A
  * second switch, off until turned on, lets that last kind through (#29), and with it photos and
- * videos from such a chat too, since Save to gallery is gone there. A third, also off until turned
+ * videos from such a chat too, since Save to gallery is gone there. A video counts in whichever of
+ * its qualities Telegram streamed or downloaded, see {@link #finished}. A third, also off until turned
  * on, lets view-once and self-destructing photos, videos, voice and round videos through (#9).
  * Telegram keeps those encrypted, so their copy is decrypted on the way, see {@link #open}. A
  * fourth, off until turned on, lets a secret chat's through as well, on top of the second (#82).
@@ -128,6 +129,9 @@ public final class SaveDownloads {
 
         /** Whether the message is view-once or self-destructing media, in any chat. False for anything that isn't a message. */
         boolean timedMedia(Object message);
+
+        /** Each quality Telegram has of the message's video, its own document first, or null for anything that isn't a message. */
+        List<?> qualities(Object message);
     }
 
     static Telegram telegram = new Telegram() {
@@ -179,6 +183,11 @@ public final class SaveDownloads {
         @Override
         public boolean timedMedia(Object message) {
             return SaveDownloads.timedMedia(message);
+        }
+
+        @Override
+        public List<?> qualities(Object message) {
+            return SaveDownloads.qualities(message);
         }
     };
 
@@ -479,7 +488,7 @@ public final class SaveDownloads {
     /** The copy a message's finished file gets, or null when it stays in Telegram. */
     private static Runnable check(String name, File file, Object message) {
         if (telegram.timedMedia(message)) return timed(name, file, message);
-        Object document = telegram.document(message);
+        Object document = finished(name, message);
         // A message's thumbnail or cover loads with the message as its parent too; only the document itself counts.
         if (document == null || !name.equals(telegram.attachName(document)) || !telegram.fileOrSong(message)) {
             return restrictedMedia(name, file, message, document);
@@ -495,6 +504,23 @@ public final class SaveDownloads {
         if (!ticked(kind)) return null;
         if (restricted) HookStatus.counted(FamilyNames.SAVE_DOWNLOADS, secret ? SECRET : RESTRICTED);
         return () -> save(file, display, name, restricted, secret, false, kind);
+    }
+
+    /**
+     * The message's document, or the quality of its video that finished. Telegram names a video it
+     * has in other qualities by the best one, while it streams and downloads whichever quality it
+     * picked, each under its own name, so that one stands in for the video under the same rules.
+     */
+    private static Object finished(String name, Object message) {
+        Object document = telegram.document(message);
+        if (document == null || name.equals(telegram.attachName(document))) return document;
+        List<?> qualities = telegram.qualities(message);
+        if (qualities != null) {
+            for (Object quality : qualities) {
+                if (quality != null && name.equals(telegram.attachName(quality))) return quality;
+            }
+        }
+        return document;
     }
 
     /**
@@ -529,7 +555,7 @@ public final class SaveDownloads {
      * from a secret chat only with the fourth on as well (#82).
      */
     private static Runnable timed(String name, File file, Object message) {
-        Object document = telegram.document(message);
+        Object document = finished(name, message);
         // A video's or voice message's file is its document, a photo's the size the chat shows.
         Object media = document != null ? document : telegram.photo(message);
         if (media == null || !name.equals(telegram.attachName(media))) return null;
@@ -889,6 +915,9 @@ public final class SaveDownloads {
 
     /** {@code isSecretMedia()}: view-once or self-destructing media, in a secret chat or not. */
     public static boolean timedMedia(Object message) { return false; }
+
+    /** {@code messageOwner.media.document}, then each of {@code messageOwner.media.alt_documents}, or null for anything that isn't a message. */
+    public static List<?> qualities(Object message) { return null; }
 
     /** {@code FileLoader.getDocumentFileName(document)}. */
     public static String documentName(Object document) { return null; }
