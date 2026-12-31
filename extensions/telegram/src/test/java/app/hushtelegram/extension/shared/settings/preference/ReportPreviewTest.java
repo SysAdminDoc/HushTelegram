@@ -15,6 +15,9 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.pm.ApplicationInfo;
+import android.content.res.Configuration;
 import android.os.Environment;
 import android.view.View;
 import android.view.ViewGroup;
@@ -153,6 +156,47 @@ public class ReportPreviewTest {
             assertNull("Cancel copied something", clipboard());
             assertEquals("Cancel saved something", 0, savedFiles().length);
             assertFalse(row.isBusy());
+        }
+    }
+
+    // Telegram turns the framework's right to left layout off. In Arabic both dialogs lay out right
+    // to left the way CustomDialog does, English words included, while the report still reads left
+    // to right and the host keeps its own flags.
+    @Test public void inARightToLeftLanguageTheRowsAndBoxesMirrorButTheReportStaysLeftToRight() throws Exception {
+        Locale was = Locale.getDefault();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            Configuration configuration = new Configuration(activity.getResources().getConfiguration());
+            configuration.setLocale(new Locale("ar"));
+            activity.getResources().updateConfiguration(configuration, activity.getResources().getDisplayMetrics());
+            Locale.setDefault(new Locale("ar"));
+            Context host = new ContextWrapper(activity) {
+                private final ApplicationInfo info = new ApplicationInfo(activity.getApplicationInfo());
+                { info.flags &= ~ApplicationInfo.FLAG_SUPPORTS_RTL; }
+                @Override public ApplicationInfo getApplicationInfo() { return info; }
+            };
+            ExportDiagnosticReportPreference row = new ExportDiagnosticReportPreference(host);
+
+            row.getOnPreferenceClickListener().onPreferenceClick(row);
+            AlertDialog choices = (AlertDialog) ShadowAlertDialog.getLatestAlertDialog();
+            View choicesRoot = laidOut(choices);
+            assertEquals(View.LAYOUT_DIRECTION_RTL, choicesRoot.getLayoutDirection());
+            assertEquals(View.LAYOUT_DIRECTION_RTL, choices.getListView().getLayoutDirection());
+            assertEquals(View.TEXT_DIRECTION_LOCALE, choices.getListView().getTextDirection());
+
+            ViewGroup content = openPreview(row);
+            laidOut((AlertDialog) ShadowAlertDialog.getLatestAlertDialog());
+            assertEquals(View.LAYOUT_DIRECTION_RTL, content.getLayoutDirection());
+            for (CheckBox box : boxes(content)) {
+                assertEquals(box.getText().toString(), View.LAYOUT_DIRECTION_RTL, box.getLayoutDirection());
+                assertEquals(box.getText().toString(), View.TEXT_DIRECTION_LOCALE, box.getTextDirection());
+            }
+            TextView body = body(content);
+            assertEquals(View.LAYOUT_DIRECTION_LTR, body.getLayoutDirection());
+            assertEquals(View.TEXT_DIRECTION_LTR, body.getTextDirection());
+            assertEquals(0, host.getApplicationInfo().flags & ApplicationInfo.FLAG_SUPPORTS_RTL);
+        } finally {
+            Locale.setDefault(was);
         }
     }
 
@@ -392,6 +436,17 @@ public class ReportPreviewTest {
         ViewGroup content = previewContent();
         assertNotNull("the preview didn't open", content);
         return content;
+    }
+
+    /** Measures and lays out a shown dialog, so its views have worked out their direction. */
+    private static View laidOut(AlertDialog dialog) {
+        ShadowLooper.idleMainLooper();
+        View root = dialog.getWindow().getDecorView();
+        int width = Math.round(360 * root.getResources().getDisplayMetrics().density);
+        root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(width * 2, View.MeasureSpec.AT_MOST));
+        root.layout(0, 0, width, root.getMeasuredHeight());
+        return root;
     }
 
     private static ViewGroup previewContent() {

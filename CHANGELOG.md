@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** With Telegram in a right to left language, the **Export diagnostic report** and **Preview the report** dialogs now put their rows and boxes on the right like HushTelegram's other dialogs. Before, only their buttons moved. The report itself still reads left to right.
 * **Telegram:** With **Keep voice messages quiet while locked** on, the lock screen now says why a voice message didn't play. The note used to be a toast, and Android draws an app's toasts under the lock screen, so nobody saw it. It's now also a silent notification the lock screen shows, and it goes away when you unlock.
 * **Telegram:** New **Show how often posts were forwarded** switch under Show user and chat IDs on the Look and feel page, off by default. A channel post shows how many times it was forwarded right after its view count, written the same way as the views (in full with Exact numbers on). The count comes with the post, so nothing extra is asked of Telegram. (#91)
 * **Telegram:** The diagnostics report shows where Telegram froze or crashed natively, from the trace Android kept, and lists the last five times Telegram closed instead of only the last one. A crash like that leaves no Java error behind, so the report used to say only that it happened.
