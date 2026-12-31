@@ -50,8 +50,11 @@ val voiceOneAtATimePatch = bytecodePatch(
         val setter = resolveVoiceOneAtATime()
         requireStatusMethod("lockedVoice")
         requireStatusMethod("voiceChanger")
+        requireStatusMethod("profileMusic")
         val guard = resolveLockedVoiceGuard()
         val changer = resolveVoiceChanger()
+        // Rehearsed on a copy as it's found.
+        val music = resolveProfileMusicTap()
         controlShape(guard.play !== setter, "the voice playlist setter is the play method")
         // Assembled on copies first, so a refusal leaves the app untouched.
         insertQueue(MutableMethod(ImmutableMethod.of(setter)))
@@ -72,6 +75,13 @@ val voiceOneAtATimePatch = bytecodePatch(
             enableCapability("voiceChanger")
         } else {
             patchLog.warning("Play voice messages one at a time: ${changer.missing}. The patch goes on without the voice changer.")
+        }
+        // The profile music tap's own target: a build whose profile changed keeps the rest.
+        if (music.missing == null) {
+            music.apply()
+            enableCapability("profileMusic")
+        } else {
+            patchLog.warning("Play voice messages one at a time: ${music.missing}. The patch goes on without Keep my music playing.")
         }
         enableStatus("voiceOneAtATime")
     }

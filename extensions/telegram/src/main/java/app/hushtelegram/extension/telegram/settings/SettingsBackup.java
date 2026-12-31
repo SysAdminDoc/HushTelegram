@@ -217,6 +217,7 @@ public final class SettingsBackup {
             Settings.PHONE_LAYOUT,
             Settings.VOICE_ONE_AT_A_TIME,
             Settings.LOCKED_VOICE_GUARD,
+            Settings.PROFILE_MUSIC_KEEPS_PLAYING,
             Settings.NO_HAPTICS,
             Settings.REACTION_EFFECTS_OFF,
             Settings.HIDE_FOLDER_COUNTERS,

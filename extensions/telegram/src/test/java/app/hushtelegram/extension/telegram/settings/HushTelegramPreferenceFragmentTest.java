@@ -3870,6 +3870,36 @@ public class HushTelegramPreferenceFragmentTest {
         }
     }
 
+    /**
+     * Keep my music playing gets its own switch after the locked phone guard, off until turned on,
+     * only in a build where the profile's music tap took its hook.
+     */
+    @Test
+    public void profileMusicHasItsOwnSwitchWhenItsHookIsIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.VOICE_ONE_AT_A_TIME);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.LOCKED_VOICE);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull("a build without the hook has no switch",
+                        pageOf(controller).findPreference(Settings.PROFILE_MUSIC_KEEPS_PLAYING.key));
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.LOCKED_VOICE, PatchFamily.Capability.PROFILE_MUSIC);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.PROFILE_MUSIC_KEEPS_PLAYING.key);
+                assertEquals("Keep my music playing when I tap a profile's track", String.valueOf(toggle.getTitle()));
+                assertEquals("A tap on the music on someone's profile opens the player without stopping what's playing. "
+                        + "With nothing playing, their track starts as usual.", String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                SwitchPreference guard = (SwitchPreference) page.findPreference(Settings.LOCKED_VOICE_GUARD.key);
+                assertSame(guard.getParent(), toggle.getParent());
+                assertEquals(guard.getOrder() + 1, toggle.getOrder());
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
     /** Forward counts get their own switch under forward dates, off until turned on, only in a build where their hook went in. */
     @Test
     public void forwardCountsHaveTheirOwnSwitchWhenTheirHookIsIn() throws Exception {

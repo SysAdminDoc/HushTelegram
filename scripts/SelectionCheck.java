@@ -504,6 +504,7 @@ public final class SelectionCheck {
         hook(calls, flags, "limit60Hz", "misc/RefreshRate", "rate");
         hook(calls, flags, "voiceOneAtATime", "misc/VoicePlaylist", "queue");
         hook(calls, flags, "lockedVoice", "misc/LockedVoice", "refuse");
+        hook(calls, flags, "profileMusic", "misc/ProfileMusic", "keepPlaying");
         hook(calls, flags, "noHaptics", "misc/Haptics", "tap");
         hook(calls, flags, "reactionEffectsOff", "misc/ReactionEffects", "skipped");
         hook(calls, flags, "reactionSelection", "misc/DoubleTapReactions", "selection");

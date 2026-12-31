@@ -1771,6 +1771,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "whether from headphones, a car, the notification or the lock screen. One that's already playing "
                                 + "finishes. Music and other videos play as usual.")));
             }
+            if (PatchFamily.Capability.PROFILE_MUSIC.installed()) {
+                on(pages, PatchFamily.VOICE_ONE_AT_A_TIME).addPreference(toggle(context, Settings.PROFILE_MUSIC_KEEPS_PLAYING,
+                        L10n.t("Keep my music playing when I tap a profile's track"),
+                        L10n.t("A tap on the music on someone's profile opens the player without stopping what's playing. "
+                                + "With nothing playing, their track starts as usual.")));
+            }
             if (PatchFamily.Capability.VOICE_CHANGER.installed()) {
                 on(pages, PatchFamily.VOICE_ONE_AT_A_TIME).addPreference(voiceChangerRow(context));
             }

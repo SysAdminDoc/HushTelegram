@@ -457,6 +457,12 @@ While your phone is locked, voice and round video messages don't start, resume o
 Unlock your phone to play voice and video messages.	Desbloqueie o celular para ouvir mensagens de voz e vídeo.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the locked phone part of Play voice messages one at a time.
 voice playback while locked	reprodução de voz com o celular bloqueado
+# context: Title of a switch under Play voice messages one at a time on the Playback page. Telegram profiles can show a song under the person's details; a tap on it normally stops whatever is playing and plays that song
+Keep my music playing when I tap a profile's track	Continuar minha música ao tocar na faixa de um perfil
+# context: Summary under the Keep my music playing when I tap a profile's track switch. The player is Telegram's music player screen
+A tap on the music on someone's profile opens the player without stopping what's playing. With nothing playing, their track starts as usual.	Tocar na música do perfil de alguém abre o player sem parar o que está tocando. Se nada estiver tocando, a faixa começa como de costume.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Play voice messages one at a time that handles a tap on the song on a profile
+taps on a profile's music	toques na música de um perfil
 Stop vibrations on taps	Parar as vibrações ao tocar
 Taps, long presses, swipes and wrong entries no longer vibrate the phone. Incoming calls still vibrate, and notifications follow your own settings.	Toques, pressões longas, deslizes e entradas erradas não fazem mais o celular vibrar. Chamadas recebidas continuam vibrando e as notificações seguem as suas configurações.
 Turn off reaction effects	Desativar os efeitos das reações

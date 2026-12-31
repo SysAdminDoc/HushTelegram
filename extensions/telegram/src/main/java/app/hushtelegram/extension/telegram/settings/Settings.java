@@ -612,6 +612,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_locked_voice_guard", FALSE);
 
     /**
+     * A tap on the music of somebody's profile opens the player on what's already playing instead
+     * of replacing it. With nothing playing the profile's track starts as usual ({@link app.hushtelegram.extension.telegram.misc.ProfileMusic}).
+     */
+    public static final BooleanSetting PROFILE_MUSIC_KEEPS_PLAYING =
+            new BooleanSetting("hushtelegram_profile_music_keeps_playing", FALSE);
+
+    /**
      * The voice changer (#79): empty records voice messages as they are, otherwise one of
      * {@link app.hushtelegram.extension.telegram.misc.VoiceChanger#PRESETS}. Each recording keeps
      * the voice it started with.

@@ -428,6 +428,12 @@ While your phone is locked, voice and round video messages don't start, resume o
 Unlock your phone to play voice and video messages.	解锁手机后才能播放语音和视频消息.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the locked phone part of Play voice messages one at a time.
 voice playback while locked	锁屏时的语音播放
+# context: Title of a switch under Play voice messages one at a time on the Playback page. Telegram profiles can show a song under the person's details; a tap on it normally stops whatever is playing and plays that song
+Keep my music playing when I tap a profile's track	点按资料页中的曲目时继续播放我的音乐
+# context: Summary under the Keep my music playing when I tap a profile's track switch. The player is Telegram's music player screen
+A tap on the music on someone's profile opens the player without stopping what's playing. With nothing playing, their track starts as usual.	点按别人资料页中的音乐会打开播放器，而不会停止正在播放的内容。如果没有在播放，对方的曲目会照常开始播放.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Play voice messages one at a time that handles a tap on the song on a profile
+taps on a profile's music	点按资料页音乐
 Stop vibrations on taps	点按时不振动
 Taps, long presses, swipes and wrong entries no longer vibrate the phone. Incoming calls still vibrate, and notifications follow your own settings.	点按、长按、滑动和输入错误时手机不再振动。来电仍会振动，通知则遵循你自己的设置.
 Turn off reaction effects	关闭表情回应特效

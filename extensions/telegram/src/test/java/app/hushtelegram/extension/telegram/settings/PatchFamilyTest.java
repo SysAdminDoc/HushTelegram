@@ -143,6 +143,7 @@ public class PatchFamilyTest {
         Settings.LIMIT_60_HZ.resetToDefault();
         Settings.PHONE_LAYOUT.resetToDefault();
         Settings.VOICE_ONE_AT_A_TIME.resetToDefault();
+        Settings.PROFILE_MUSIC_KEEPS_PLAYING.resetToDefault();
         Settings.NO_HAPTICS.resetToDefault();
         Settings.REACTION_EFFECTS_OFF.resetToDefault();
         Settings.HIDE_FOLDER_COUNTERS.resetToDefault();
@@ -1193,14 +1194,17 @@ public class PatchFamilyTest {
     public void voiceOneAtATimeHasItsOwnOffByDefaultSwitchThatAppliesAtOnce() {
         PatchFamily family = PatchFamily.VOICE_ONE_AT_A_TIME;
         assertEquals("Play voice messages one at a time", family.patchName);
-        // The second switch, the locked phone guard, starts off too and works with or without the first.
-        assertEquals(Arrays.asList(Settings.VOICE_ONE_AT_A_TIME, Settings.LOCKED_VOICE_GUARD), family.switches);
+        // The locked phone guard and the profile music tap start off too and work with or without the first.
+        assertEquals(Arrays.asList(Settings.VOICE_ONE_AT_A_TIME, Settings.LOCKED_VOICE_GUARD, Settings.PROFILE_MUSIC_KEEPS_PLAYING),
+                family.switches);
         for (BooleanSetting setting : family.switches) {
             assertFalse(setting.key, setting.defaultValue);
             // Each play asks again, so both apply at once.
             assertFalse(setting.key, setting.rebootApp);
         }
-        assertEquals(EnumSet.of(PatchFamily.Capability.LOCKED_VOICE, PatchFamily.Capability.VOICE_CHANGER), family.expectedCapabilities());
+        assertEquals(EnumSet.of(PatchFamily.Capability.LOCKED_VOICE, PatchFamily.Capability.VOICE_CHANGER,
+                PatchFamily.Capability.PROFILE_MUSIC), family.expectedCapabilities());
+        assertEquals("profileMusic", PatchFamily.Capability.PROFILE_MUSIC.statusMethod);
         // The voice is a choice, not a switch, and each recording reads it as it starts.
         assertEquals("", Settings.VOICE_CHANGER.defaultValue);
         assertFalse(Settings.VOICE_CHANGER.rebootApp);
