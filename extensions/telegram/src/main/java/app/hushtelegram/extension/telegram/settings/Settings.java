@@ -347,6 +347,14 @@ public class Settings extends BaseSettings {
             new IntegerSetting("hushtelegram_chat_list_banner_zoom", 100).withRange(100, 200);
 
     /**
+     * Each screen's title and subtitle in the middle of the top bar when they fit there without
+     * running under the back arrow or the buttons ({@link app.hushtelegram.extension.telegram.misc.CenteredTitle}).
+     * A bar keeps the place it laid its title out at until it lays out again, so a change waits for a restart.
+     */
+    public static final BooleanSetting CENTERED_TITLES =
+            new BooleanSetting("hushtelegram_centered_titles", FALSE, true);
+
+    /**
      * Medium, italic, extra bold, condensed and monospace text in the phone's own font instead of
      * Telegram's bundled Roboto files. Telegram keeps the faces it loaded, so a change waits for a restart.
      */

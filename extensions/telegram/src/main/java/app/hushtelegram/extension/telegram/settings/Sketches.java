@@ -128,6 +128,7 @@ final class Sketches {
         put(sketches, Settings.HIDE_CHANNEL_SHARE, Sketches::channelShare);
         put(sketches, Settings.USE_SYSTEM_FONT, Sketches::systemFont);
         put(sketches, Settings.HOLIDAY_LOOK, Sketches::holidayLook);
+        put(sketches, Settings.CENTERED_TITLES, Sketches::centeredTitles);
         put(sketches, Settings.MESSAGE_SECONDS, Sketches::messageSeconds);
         put(sketches, Settings.EXACT_NUMBERS, Sketches::exactNumbers);
         put(sketches, Settings.REACTION_EFFECTS_OFF, Sketches::reactionEffects);
@@ -1001,6 +1002,28 @@ final class Sketches {
     }
 
     /** The chat list's title: Telegram's name, or your own text in its place. */
+    /**
+     * A screen's top bar with back at the start and the menu at the end: its title and the
+     * subtitle under it just past back, or in the middle of the bar while the switch is on.
+     */
+    private static void centeredTitles(PicturePair.Pen p, boolean on) {
+        int quiet = p.palette.quiet;
+        int accent = p.palette.changed;
+        p.box(0, 0, 1, 0.1f, 0, p.palette.quieter);
+        p.text(0.06f, 0.045f, 0.06f, quiet);
+        for (int i = 0; i < 3; i++) p.dot(0.92f, 0.03f + i * 0.02f, 0.008f, quiet);
+        float title = 0.36f;
+        float subtitle = 0.22f;
+        p.text(on ? 0.5f - title / 2 : 0.18f, 0.033f, title, accent);
+        p.text(on ? 0.5f - subtitle / 2 : 0.18f, 0.064f, subtitle, accent);
+        for (int i = 0; i < 6; i++) {
+            float y = 0.15f + i * 0.13f;
+            p.dot(0.12f, y + 0.02f, 0.045f, quiet);
+            p.text(0.24f, y, 0.5f, quiet);
+            p.text(0.24f, y + 0.035f, 0.32f, quiet);
+        }
+    }
+
     private static void chatListTitle(PicturePair.Pen p, boolean on) {
         int quiet = p.palette.quiet;
         for (int i = 0; i < 3; i++) p.box(0.07f, 0.035f + i * 0.02f, 0.09f, 0.008f, 0.004f, quiet);

@@ -6167,6 +6167,37 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Centered titles (#14) get their own switch under the banner's rows, off until turned on, only
+     * in a build where the top bar's layout took its hook.
+     */
+    @Test
+    public void centeredTitlesHaveTheirOwnSwitchWhenTheirHookIsIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.HOLIDAY_LOOK);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CHAT_LIST_TITLE, PatchFamily.Capability.CHAT_LIST_BANNER);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull("a build without the hook has no switch", pageOf(controller).findPreference(Settings.CENTERED_TITLES.key));
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CHAT_LIST_TITLE, PatchFamily.Capability.CHAT_LIST_BANNER,
+                    PatchFamily.Capability.CENTERED_TITLES);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.CENTERED_TITLES.key);
+                assertEquals("Centered titles", String.valueOf(toggle.getTitle()));
+                assertEquals("Puts each screen's title in the middle of the top bar, with its subtitle under it. A title too long "
+                        + "to sit in the middle without running under the back arrow or the buttons stays where Telegram puts it. "
+                        + "Restart Telegram to see the change.", String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                Preference zoom = page.findPreference(HushTelegramPreferenceFragment.BANNER_ZOOM_ROW);
+                assertSame(zoom.getParent(), toggle.getParent());
+                assertEquals(zoom.getOrder() + 1, toggle.getOrder());
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
+    /**
      * The banner's opacity and picture zoom (#116) sit right under the Chat list banner row, only in
      * a build where the bar's hooks went in, and each saves a percent from its list at once.
      */

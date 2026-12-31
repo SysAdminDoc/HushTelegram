@@ -489,11 +489,15 @@ public class PatchFamilyTest {
         assertEquals("Holiday look all year", family.patchName);
         assertEquals("holidayLook", family.statusMethod);
         // The emoji and the title's text are text, not switches: Pause reaches them through their own
-        // empty paused values. The own title has a switch of its own, off by default.
-        assertEquals(Arrays.asList(Settings.HOLIDAY_LOOK, Settings.CHAT_LIST_TITLE), family.switches);
+        // empty paused values. The own title and Centered titles have switches of their own, off by default.
+        assertEquals(Arrays.asList(Settings.HOLIDAY_LOOK, Settings.CHAT_LIST_TITLE, Settings.CENTERED_TITLES), family.switches);
         assertEquals(EnumSet.of(PatchFamily.Capability.TITLE_EMOJI, PatchFamily.Capability.CHAT_LIST_TITLE,
-                        PatchFamily.Capability.CHAT_LIST_BANNER),
+                        PatchFamily.Capability.CHAT_LIST_BANNER, PatchFamily.Capability.CENTERED_TITLES),
                 family.expectedCapabilities());
+        assertEquals("centeredTitles", PatchFamily.Capability.CENTERED_TITLES.statusMethod);
+        assertEquals(Boolean.FALSE, Settings.CENTERED_TITLES.defaultValue);
+        // The top bar lays its title out when a screen opens, so the switch shows after a restart.
+        assertTrue(Settings.CENTERED_TITLES.rebootApp);
         assertEquals("titleEmoji", PatchFamily.Capability.TITLE_EMOJI.statusMethod);
         assertEquals("chatListTitle", PatchFamily.Capability.CHAT_LIST_TITLE.statusMethod);
         // The chat list banner (#86) is a choice, not a switch: empty is Telegram's own bar, and it shows at once.

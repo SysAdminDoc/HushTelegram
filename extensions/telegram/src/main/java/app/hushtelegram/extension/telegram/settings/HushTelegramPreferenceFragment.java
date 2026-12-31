@@ -2276,6 +2276,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                         L10n.t("Banner picture zoom"), Settings.CHAT_LIST_BANNER_ZOOM, ChatListBanner.ZOOMS,
                         HushTelegramPreferenceFragment::bannerZoomSummary));
             }
+            if (PatchFamily.Capability.CENTERED_TITLES.installed()) {
+                on(pages, PatchFamily.HOLIDAY_LOOK).addPreference(toggle(context, Settings.CENTERED_TITLES, L10n.t("Centered titles"),
+                        L10n.t("Puts each screen's title in the middle of the top bar, with its subtitle under it. A title too long "
+                                + "to sit in the middle without running under the back arrow or the buttons stays where Telegram puts "
+                                + "it. Restart Telegram to see the change.")));
+            }
         }
         if (build.contains(PatchFamily.USE_SYSTEM_FONT)) {
             on(pages, PatchFamily.USE_SYSTEM_FONT).addPreference(toggle(context, Settings.USE_SYSTEM_FONT, L10n.t("Use system font"),

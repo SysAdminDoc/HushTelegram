@@ -181,6 +181,7 @@ public final class SettingsBackup {
             Settings.QUIET_CONTACTS_NAG,
             Settings.HOLIDAY_LOOK,
             Settings.CHAT_LIST_TITLE,
+            Settings.CENTERED_TITLES,
             Settings.USE_SYSTEM_FONT,
             Settings.AMOLED_BLACK,
             Settings.LIST_BACKGROUND,

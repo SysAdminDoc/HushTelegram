@@ -2788,6 +2788,12 @@ Banner picture zoom	Масштаб картинки баннера
 %1$s. Higher shows the middle of your picture larger.	%1$s. Чем больше, тем крупнее середина вашей картинки.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of New Year look all year that paints the chat list's top bar with colors or a picture.
 the chat list banner	баннер списка чатов
+# context: Title of a switch on the Look and feel page, under the chat list banner rows. With it on, the title at the top of screens such as Settings sits in the middle of the top bar instead of just past the back arrow.
+Centered titles	Заголовки по центру
+# context: Summary under the Centered titles switch. The top bar is the bar at the top of each screen; the back arrow is at its start and the screen's buttons at its end.
+Puts each screen's title in the middle of the top bar, with its subtitle under it. A title too long to sit in the middle without running under the back arrow or the buttons stays where Telegram puts it. Restart Telegram to see the change.	Ставит заголовок каждого экрана по центру верхней панели, а подзаголовок под ним. Заголовок, который не помещается по центру, не заходя под стрелку «Назад» или кнопки, остаётся там, где его ставит Telegram. Перезапустите Telegram, чтобы увидеть изменение.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the Centered titles part of New Year look all year.
+centered titles	заголовки по центру
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Bookmark in the message menu and the Bookmarks page
 bookmarking messages	закладки на сообщения
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names Remind me in the message menu

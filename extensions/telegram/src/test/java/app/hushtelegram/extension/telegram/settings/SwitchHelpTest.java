@@ -255,7 +255,7 @@ public class SwitchHelpTest {
             off.recycle();
             on.recycle();
         }
-        assertEquals(91, count);
+        assertEquals(92, count);
         assertNull(SettingPictures.view(controller.get(), Settings.HIDE_ADS.key, "Hide ads"));
         assertNull(SettingPictures.view(controller.get(), null, "Nothing"));
     }

@@ -102,6 +102,7 @@ public final class SettingsStatus {
     public static boolean titleEmoji() { return false; }
     public static boolean chatListTitle() { return false; }
     public static boolean chatListBanner() { return false; }
+    public static boolean centeredTitles() { return false; }
     public static boolean useSystemFont() { return false; }
     public static boolean customFont() { return false; }
     public static boolean codeFont() { return false; }

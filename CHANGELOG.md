@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** New **Centered titles** switch on the Look and feel page, under the chat list banner rows, off by default. With it on, a screen's title and the subtitle under it sit in the middle of the top bar instead of just past the back arrow. A title too long for the middle stays where Telegram puts it, so it never runs under the back arrow or the buttons. Restart Telegram after turning it on or off.
 * **Telegram:** New **Keep my music playing when I tap a profile's track** switch on the Playback page, under Play voice messages one at a time, off by default. With it on, tapping the music on someone's profile opens the player and leaves what you're listening to alone. With nothing playing, their track starts as usual.
 * **Telegram:** Picking a sticker size and saving the chat list title's emoji or text close their dialogs faster. The dialog goes first, and only the row it changed is drawn again instead of the whole settings page.
 * **Telegram:** With Telegram in a right to left language, the **Export diagnostic report** and **Preview the report** dialogs now put their rows and boxes on the right like HushTelegram's other dialogs. Before, only their buttons moved. The report itself still reads left to right.
