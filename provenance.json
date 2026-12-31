@@ -602,6 +602,8 @@
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/folders/HiddenAccountsSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/PasscodePrompt.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/folders/AppPasscodeSupport.kt",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/ChatLock.java",
+        "patches/src/main/kotlin/app/morphe/patches/telegram/misc/folders/ChatLockSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/SideMenu.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/SideMenuPanel.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/ReactionAlerts.java",

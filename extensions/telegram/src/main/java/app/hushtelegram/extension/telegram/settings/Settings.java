@@ -690,6 +690,14 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDDEN_CHATS_PASSCODE =
             new BooleanSetting("hushtelegram_hidden_chats_lock", FALSE);
 
+    /**
+     * Chats locked from the chat list's long press menu ask for Telegram's app passcode before they
+     * open ({@link app.hushtelegram.extension.telegram.misc.ChatLock}). The locked chats themselves
+     * stay on this phone, outside the settings.
+     */
+    public static final BooleanSetting CHAT_LOCK =
+            new BooleanSetting("hushtelegram_chat_lock", FALSE);
+
     /** The side menu gets an Administrators row that limits the chat list to the chats you manage. */
     public static final BooleanSetting ADMIN_CHATS =
             new BooleanSetting("hushtelegram_admin_chats", FALSE);

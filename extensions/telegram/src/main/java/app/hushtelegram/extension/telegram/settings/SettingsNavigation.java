@@ -1466,6 +1466,16 @@ final class SettingsNavigation extends BaseAdapter {
         // Resume always goes through. Pause, or Undo on a resume, waits for the settings lock.
         if (!nextPaused && SettingsLock.refuses()) return;
         if (pageStatusAction && row != null) pageStatusHeight = Math.max(pageStatusHeight, row.getHeight());
+        if (!nextPaused && HushTelegramPreferenceFragment.chatLockOn()) {
+            // Paused, locked chats open like any other after the restart, so pausing takes the passcode they ask for.
+            page.askPasscode(() -> acted(false, row));
+            return;
+        }
+        acted(nextPaused, row);
+    }
+
+    /** Pause, Resume or Undo itself, once nothing holds it back. */
+    private void acted(boolean nextPaused, @Nullable View row) {
         if (nextPaused) {
             page.resumeFromOverview();
         } else {

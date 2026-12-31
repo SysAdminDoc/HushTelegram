@@ -155,6 +155,7 @@ public final class SettingsStatus {
     public static boolean tabIcons() { return false; }
     public static boolean bottomTabs() { return false; }
     public static boolean hiddenPasscode() { return false; }
+    public static boolean chatLock() { return false; }
     public static boolean adminChats() { return false; }
     public static boolean hiddenAccounts() { return false; }
     public static boolean hiddenUnread() { return false; }

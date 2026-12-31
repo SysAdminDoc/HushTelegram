@@ -228,6 +228,7 @@ public final class SettingsBackup {
             Settings.SORT_BY_DATE,
             Settings.SORT_OLDEST_FIRST,
             Settings.HIDDEN_CHATS_PASSCODE,
+            Settings.CHAT_LOCK,
             Settings.ADMIN_CHATS,
             Settings.HIDE_ACCOUNTS,
             Settings.HIDDEN_ACCOUNTS_LOCK,

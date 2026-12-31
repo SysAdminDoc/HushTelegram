@@ -261,7 +261,7 @@ public class SettingsBackupTest {
                         Settings.SPECIAL_CONTACTS, Settings.LOCAL_NAMES, Settings.HIDE_PROFILE_PICTURES, Settings.COPY_PROFILE_NAME, Settings.ADMIN_LIST, Settings.SHOW_PACK_CREATOR, Settings.DISABLE_DOUBLE_TAP_REACTIONS, Settings.HIDE_REACTION_ROWS, Settings.HIDE_REACTION_PICKER, Settings.HIDE_EMOJI_PACK_NOTE, Settings.QUIET_CONTACTS_NAG, Settings.HOLIDAY_LOOK, Settings.CHAT_LIST_TITLE, Settings.CENTERED_TITLES, Settings.USE_SYSTEM_FONT, Settings.AMOLED_BLACK, Settings.LIST_BACKGROUND, Settings.IGNORE_CHAT_WALLPAPERS, Settings.PLAIN_REPLIES, Settings.DYNAMIC_COLORS,
                         Settings.HIDE_TRANSLATE_BAR, Settings.HIDE_PINNED_BAR, Settings.ALWAYS_SHOW_TRANSLATE_BAR, Settings.EXACT_NUMBERS, Settings.REVEAL_SPOILERS, Settings.REVEAL_MENU, Settings.SEARCH_OPENS_QUOTES, Settings.REVEAL_TIMED_MEDIA, Settings.FILTER_ZALGO, Settings.HIDE_KEYBOARD_ON_SCROLL, Settings.KEEP_VIDEOS_MUTED, Settings.VIDEO_EITHER_LANDSCAPE, Settings.VIDEO_ONLY_FROM_BUTTON, Settings.VIDEO_STARTS_SILENT, Settings.VIDEO_TRACKS, Settings.VIDEO_MUTE_BUTTON, Settings.EXTERNAL_PLAYER, Settings.VIDEO_FILES, Settings.PAUSE_BACKGROUND_VIDEO, Settings.STOP_VIDEO_DOWNLOADS, Settings.SWIPE_BACK_ON_PROFILES,
                         Settings.HIDE_PHONE_NUMBER, Settings.SHARE_NUMBER_UNTICKED, Settings.MESSAGE_SECONDS, Settings.ALLOW_CHAT_BLUR, Settings.SLOWER_PHONE, Settings.LIMIT_60_HZ, Settings.PHONE_LAYOUT, Settings.VOICE_ONE_AT_A_TIME, Settings.LOCKED_VOICE_GUARD, Settings.PROFILE_MUSIC_KEEPS_PLAYING, Settings.NO_HAPTICS, Settings.REACTION_EFFECTS_OFF,
-                        Settings.HIDE_FOLDER_COUNTERS, Settings.LAUNCH_FOLDER, Settings.HIDE_ALL_CHATS, Settings.HIDDEN_CHATS, Settings.SORT_BY_DATE, Settings.SORT_OLDEST_FIRST, Settings.HIDDEN_CHATS_PASSCODE,
+                        Settings.HIDE_FOLDER_COUNTERS, Settings.LAUNCH_FOLDER, Settings.HIDE_ALL_CHATS, Settings.HIDDEN_CHATS, Settings.SORT_BY_DATE, Settings.SORT_OLDEST_FIRST, Settings.HIDDEN_CHATS_PASSCODE, Settings.CHAT_LOCK,
                         Settings.ADMIN_CHATS, Settings.HIDE_ACCOUNTS, Settings.HIDDEN_ACCOUNTS_LOCK, Settings.FIT_ALL_TABS, Settings.FOLDER_TABS_BOTTOM, Settings.FOLDER_TAB_ICONS, Settings.CHAT_LIST_AVATAR, Settings.SAVED_MEDIA_FIRST, Settings.FORWARD_HIDE_SENDER, Settings.VOICE_MUSIC_PLAYER, Settings.PLAYBACK_POSITION, Settings.VOICE_SKIP, Settings.LYRICS, Settings.SONG_DATES, Settings.SLEEP_TIMER, Settings.SELECT_BETWEEN, Settings.SELECTION_SCREENSHOT, Settings.SELECTION_REDACTION, Settings.SELECT_ALL, Settings.SELECTION_HIDE,
                         Settings.SILENCE_NON_CONTACTS, Settings.READ_NOTICES, Settings.READ_NOTICES_GROUPS, Settings.READ_NOTICES_PICKED, Settings.REACTION_ALERTS, Settings.REACTION_SOUND, Settings.DISABLE_ARCHIVE_PULL, Settings.REAR_CAMERA_FIRST, Settings.MUTE_CAMERA_SHUTTER, Settings.HIDE_GALLERY_CAMERA_TILE, Settings.HIDE_STICKER_TIME, Settings.CHANGE_STICKER_SIZE, Settings.KEEP_STICKER_CACHE,
                         Settings.IGNORE_MUTED_MENTIONS, Settings.HIDE_BLOCKED_IN_GROUPS, Settings.IGNORE_LIST, Settings.HIDE_BLOCKED_REPLIES, Settings.UNBLOCK_ALL, Settings.HIDE_BY_KEYWORD, Settings.HIDE_FEATURES_AND_INVITE, Settings.MESSAGE_MENU_REPEAT, Settings.KEEP_DELETED_MESSAGES, Settings.RED_DELETED_LABEL, Settings.FADE_DELETED, Settings.KEEP_OWN_DELETED, Settings.KEEP_DELETED_SKIP_BOTS, Settings.KEEP_EDIT_HISTORY,
@@ -3293,6 +3293,19 @@ public class SettingsBackupTest {
                 }
             }
 
+            // Lock picked chats is the same: off, every locked chat opens freely.
+            PatchFamily.capabilitiesForTests = java.util.EnumSet.of(PatchFamily.Capability.CHAT_LOCK);
+            Settings.CHAT_LOCK.save(true);
+            ShadowAlertDialog.reset();
+            importFile(activity, page, fileWith(Settings.CHAT_LOCK, false));
+            AlertDialog locked = ShadowAlertDialog.getLatestAlertDialog();
+            assertNotNull("the chat lock: nothing asked", locked);
+            assertEquals("Passcode needed", String.valueOf(shadowOf(locked).getTitle()));
+            locked.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+            settle();
+            assertTrue("a cancel keeps the chats locked", Settings.CHAT_LOCK.savedValue());
+            PatchFamily.capabilitiesForTests = null;
+
             // Cancel leaves the whole file out.
             Settings.HIDDEN_CHATS.save(true);
             Settings.HIDDEN_CHATS_PASSCODE.save(true);
@@ -3315,8 +3328,9 @@ public class SettingsBackupTest {
             assertEquals("Settings imported. 1 switch changed.", ShadowToast.getTextOfLatestToast());
         } finally {
             app.hushtelegram.extension.telegram.misc.AppPasscodeForTests.restore();
+            PatchFamily.capabilitiesForTests = null;
             for (BooleanSetting setting : new BooleanSetting[]{Settings.HIDDEN_CHATS, Settings.HIDDEN_CHATS_PASSCODE,
-                    Settings.HIDE_ACCOUNTS, Settings.HIDDEN_ACCOUNTS_LOCK, Settings.HIDE_ADS}) {
+                    Settings.HIDE_ACCOUNTS, Settings.HIDDEN_ACCOUNTS_LOCK, Settings.HIDE_ADS, Settings.CHAT_LOCK}) {
                 setting.resetToDefault();
             }
         }

@@ -811,6 +811,27 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     });
                     folderTabs.addPreference(passcode);
                 }
+                if (PatchFamily.Capability.CHAT_LOCK.installed()) {
+                    SwitchPreference chatLock = toggle(context, Settings.CHAT_LOCK, L10n.t("Lock picked chats"),
+                            L10n.t("Chats you lock from the chat list's long press menu ask for your Telegram passcode before "
+                                    + "they open, from the chat list, search, a notification or a link alike. If Telegram "
+                                    + "unlocks with your fingerprint, so do locked chats. A chat stays unlocked until you leave "
+                                    + "Telegram. Turning this off asks for the passcode, and so does pausing HushTelegram while "
+                                    + "it's on. Names and message previews still show in the chat list and in notifications."));
+                    chatLock.setOnPreferenceChangeListener((row, value) -> {
+                        if (Boolean.TRUE.equals(value) && !AppPasscode.isSet()) {
+                            Utils.showToastLong(L10n.t("Set a Telegram passcode first."));
+                            return false;
+                        }
+                        if (Boolean.FALSE.equals(value) && chatLockOn()) {
+                            // Off, every locked chat opens freely, so it takes the passcode they ask for.
+                            askPasscode(() -> ((SwitchPreference) row).setChecked(false));
+                            return false;
+                        }
+                        return true;
+                    });
+                    folderTabs.addPreference(chatLock);
+                }
             }
             if (PatchFamily.Capability.ADMIN_CHATS.installed()) {
                 folderTabs.addPreference(toggle(context, Settings.ADMIN_CHATS, L10n.t("Administrators row in the side menu"),
@@ -2842,9 +2863,18 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     /** Pause, what it can't reach in this build, and the settings lock, which holds Pause too. */
     private void addPausePage(Context context, PreferenceScreen screen, Set<PatchFamily> build) {
         PreferenceCategory pause = category(screen, L10n.t("Pause"));
-        pause.addPreference(mark(toggle(context, BaseSettings.PAUSED, L10n.t("Pause HushTelegram"),
+        SwitchPreference paused = toggle(context, BaseSettings.PAUSED, L10n.t("Pause HushTelegram"),
                 L10n.t("After Telegram restarts, every switch except Debug logging acts as if it were off. Your "
-                        + "choices stay saved. Edits made when you patched stay in.")), SettingsIcons.PATCHED));
+                        + "choices stay saved. Edits made when you patched stay in."));
+        paused.setOnPreferenceChangeListener((row, value) -> {
+            if (Boolean.TRUE.equals(value) && chatLockOn()) {
+                // Paused, locked chats open like any other after the restart, so pausing takes the passcode they ask for.
+                askPasscode(() -> ((SwitchPreference) row).setChecked(true));
+                return false;
+            }
+            return true;
+        });
+        pause.addPreference(mark(paused, SettingsIcons.PATCHED));
         String stays = PatchFamily.staysWhilePausedSummary(build);
         if (stays != null) pause.addPreference(mark(info(context, L10n.t(STAYS_WHILE_PAUSED), stays), SettingsIcons.ABOUT));
         pause.addPreference(mark(new LockRow(context), SettingsIcons.PRIVACY));
@@ -5013,6 +5043,14 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     /** Whether the hidden chats are behind Telegram's passcode: the switch is on and there is a passcode to ask for. */
     static boolean passcodeOn() {
         return Settings.HIDDEN_CHATS_PASSCODE.savedValue() && AppPasscode.isSet();
+    }
+
+    /**
+     * Whether locked chats ask for Telegram's passcode: the lock is in this build, its switch is on and
+     * there is a passcode to ask for. Saved, not paused, since a pause would let them open freely.
+     */
+    static boolean chatLockOn() {
+        return PatchFamily.Capability.CHAT_LOCK.installed() && Settings.CHAT_LOCK.savedValue() && AppPasscode.isSet();
     }
 
     /** Asks for Telegram's passcode over the page, then runs [granted]. */

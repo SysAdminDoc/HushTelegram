@@ -507,6 +507,7 @@ public final class DuressWipe {
             clearPrefs(context, HiddenMessages.PREFS);
             HiddenMessages.forget();
             clearPrefs(context, HiddenAccounts.PREFS);
+            clearPrefs(context, ChatLock.PREFS);
         });
         step("app passcode", DecoyAccounts::forgetPicks);
         step("duress chat lists", () -> {

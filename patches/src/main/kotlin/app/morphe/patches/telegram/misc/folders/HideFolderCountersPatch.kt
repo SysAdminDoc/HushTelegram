@@ -144,6 +144,17 @@ val hideFolderCountersPatch = bytecodePatch(
                 "the account hider's stubs don't build (${failed.javaClass.simpleName}: ${failed.message})"
             }
         }
+        // And the chat lock, which asks for Telegram's passcode before a locked chat opens. Chats are
+        // locked from the long press menu and the question is Telegram's passcode, so it needs both.
+        val lock = if (menu != null && noMenu == null && noPasscode == null) resolveChatLock() else null
+        val noLock = lock?.let {
+            it.missing ?: try {
+                writeChatLockStubs(it.refs!!)
+                null
+            } catch (failed: Exception) {
+                "the chat lock's stubs don't build (${failed.javaClass.simpleName}: ${failed.message})"
+            }
+        }
         insertCounterAnswer(counter)
         enableStatus("hideFolderCounters")
         if (missing == null) {
@@ -222,6 +233,13 @@ val hideFolderCountersPatch = bytecodePatch(
             if (noMenu == null) {
                 menu!!.apply()
                 enableCapability("chatListMenu")
+                // Without the passcode switch there's nothing to ask, and its warning says so already.
+                if (lock != null && noLock == null) {
+                    lock.apply()
+                    enableCapability("chatLock")
+                } else if (noLock != null) {
+                    patchLog.warning("Hide folder tab counters: $noLock. Hidden chats go on without Lock picked chats.")
+                }
             } else {
                 patchLog.warning("Hide folder tab counters: $noMenu. Hidden chats go on without Hide from chat list in the long press menu.")
             }

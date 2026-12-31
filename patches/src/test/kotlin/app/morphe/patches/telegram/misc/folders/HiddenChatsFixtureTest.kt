@@ -797,7 +797,8 @@ internal fun menuHosts(build: File, clicks: Boolean = true): List<ClassDef> = ME
         clicks && m.origDefiningClass != list && m.origReturnType == "V" && m.parameterTypes.map(CharSequence::toString) == listOf("I") &&
             m.controlBody().any { it.opcode == Opcode.IGET_OBJECT && it.controlRef()?.endsWith(":$list") == true }
     }
-    (launchFolderHosts(build) + found + FixtureDex.classes(build, setOf(more)).values).distinctBy { it.type }
+    // The chat screen and LaunchActivity too: Lock picked chats goes in with the long press menu.
+    (launchFolderHosts(build) + found + FixtureDex.classes(build, setOf(more)).values + chatScreenHosts(build)).distinctBy { it.type }
 }
 
 private fun Method.isCreateActionMode() = parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;") &&

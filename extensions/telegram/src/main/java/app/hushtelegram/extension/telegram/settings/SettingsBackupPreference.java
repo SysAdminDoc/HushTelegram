@@ -706,14 +706,15 @@ public class SettingsBackupPreference extends Preference {
 
     /**
      * Whether [snapshot] would turn off Hide picked chats or its passcode while that passcode is on,
-     * or Hide accounts or its lock while that lock is on.
+     * Hide accounts or its lock while that lock is on, or Lock picked chats while it's on.
      */
     static boolean unlocksHidden(SettingsBackup.Snapshot snapshot) {
         Map<Setting<?>, Object> changes = snapshot.changes();
         return HushTelegramPreferenceFragment.passcodeOn()
                 && (turnsOff(changes, Settings.HIDDEN_CHATS) || turnsOff(changes, Settings.HIDDEN_CHATS_PASSCODE))
                 || HushTelegramPreferenceFragment.accountsLockOn()
-                && (turnsOff(changes, Settings.HIDE_ACCOUNTS) || turnsOff(changes, Settings.HIDDEN_ACCOUNTS_LOCK));
+                && (turnsOff(changes, Settings.HIDE_ACCOUNTS) || turnsOff(changes, Settings.HIDDEN_ACCOUNTS_LOCK))
+                || HushTelegramPreferenceFragment.chatLockOn() && turnsOff(changes, Settings.CHAT_LOCK);
     }
 
     private static boolean turnsOff(Map<Setting<?>, Object> changes, BooleanSetting setting) {

@@ -3541,6 +3541,54 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Lock picked chats needs a Telegram passcode to turn on, and once on, turning it off or pausing
+     * HushTelegram takes that passcode, since either would let every locked chat open freely.
+     */
+    @Test
+    public void theChatLockAsksForThePasscodeToComeOffOrPause() {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.HIDE_FOLDER_COUNTERS);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.HIDDEN_CHATS, PatchFamily.Capability.CHAT_LOCK);
+        AppPasscodeForTests.use(null);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            SwitchPreference lock = (SwitchPreference) page.findPreference(Settings.CHAT_LOCK.key);
+            assertEquals("Lock picked chats", String.valueOf(lock.getTitle()));
+            assertFalse("off until turned on", lock.isChecked());
+            assertFalse("no passcode, no lock", lock.getOnPreferenceChangeListener().onPreferenceChange(lock, true));
+            ShadowLooper.idleMainLooper();
+            assertEquals("Set a Telegram passcode first.", String.valueOf(ShadowToast.getTextOfLatestToast()));
+
+            AppPasscodeForTests.use("2468");
+            assertTrue(lock.getOnPreferenceChangeListener().onPreferenceChange(lock, true));
+            lock.setChecked(true);
+            Settings.CHAT_LOCK.save(true);
+            SwitchPreference pause = (SwitchPreference) page.findPreference(BaseSettings.PAUSED.key);
+            assertFalse("pausing asks first", pause.getOnPreferenceChangeListener().onPreferenceChange(pause, true));
+            AlertDialog prompt = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertEquals("Passcode needed", String.valueOf(shadowOf(prompt).getTitle()));
+            prompt.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertFalse("a cancel leaves it running", BaseSettings.PAUSED.savedValue());
+
+            assertFalse("turning it off asks first", lock.getOnPreferenceChangeListener().onPreferenceChange(lock, false));
+            AlertDialog off = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            ((android.widget.EditText) off.findViewById(android.R.id.edit)).setText("1111");
+            off.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertTrue("a wrong passcode keeps it on", lock.isChecked());
+            ((android.widget.EditText) off.findViewById(android.R.id.edit)).setText("2468");
+            off.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertFalse("the right one turns it off", lock.isChecked());
+            assertFalse(Settings.CHAT_LOCK.savedValue());
+            assertTrue("and pausing no longer asks", pause.getOnPreferenceChangeListener().onPreferenceChange(pause, true));
+        } finally {
+            AppPasscodeForTests.restore();
+            Settings.CHAT_LOCK.resetToDefault();
+            BaseSettings.PAUSED.resetToDefault();
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
+    /**
      * Hide accounts lists the signed-in accounts to tick, says what it does and doesn't do, refuses
      * to hide every account, and asks for the passcode once the lock is on.
      */
