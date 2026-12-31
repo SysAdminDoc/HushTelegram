@@ -226,9 +226,34 @@ class ChatLockFixtureTest {
             val refused = methods.map { context.refusals(ImmutableMethod.of(it)) }
             val endsBefore = plan.ends.map { it.method.code() }
             val endsRefused = plan.ends.map { context.refusals(ImmutableMethod.of(it.method)) }
+            assertEquals(name, FOUND_TOTALS.getValue(flavor(build)), plan.totals.map { "${it.part}: ${it.method}@${it.index}" })
+            assertEquals("$name: every total's method is a list's", true, plan.totals.all { total -> methods.any { it === total.method } })
+            val pager = plan.pager
+            assertEquals("$name: the request send", true, pager != null)
+            val pages = listOf(pager!!.send, pager.cancel)
+            val pagesBefore = pages.map { it.stock() }
+            val pagesRefused = pages.map { context.refusals(ImmutableMethod.of(it)) }
+            val sendLocals = pager.send.localRegisterCount()
+            val cancelLocals = pager.cancel.localRegisterCount()
 
             context.writeChatSearchStubs(plan)
             plan.apply()
+
+            // The send's first registers hold nothing yet: the manager, request, callback (p2) and token (p10) go to the lock,
+            // and its answer comes back as the callback.
+            assertEquals("$name: the request send hands its callback to the lock first", listOf(
+                listOf(Opcode.MOVE_OBJECT_FROM16, listOf(0, sendLocals), null),
+                listOf(Opcode.MOVE_OBJECT_FROM16, listOf(1, sendLocals + 1), null),
+                listOf(Opcode.MOVE_OBJECT_FROM16, listOf(2, sendLocals + 2), null),
+                listOf(Opcode.MOVE_FROM16, listOf(3, sendLocals + 10), null),
+                listOf(Opcode.INVOKE_STATIC, listOf(0, 1, 2, 3), CHAT_LOCK_FOUND_SEND),
+                listOf(Opcode.MOVE_RESULT_OBJECT, listOf(2), null),
+                listOf(Opcode.CHECK_CAST, listOf(2), REQUEST_CALLBACK_TYPE),
+                listOf(Opcode.MOVE_OBJECT_FROM16, listOf(sendLocals + 2, 2), null),
+            ) + pagesBefore[0], pager.send.stock())
+            assertEquals("$name: the request cancel tells the lock first", listOf(listOf(Opcode.INVOKE_STATIC_RANGE, listOf(cancelLocals + 1), CHAT_LOCK_FOUND_CANCEL)) +
+                pagesBefore[1], pager.cancel.stock())
+            assertEquals("$name: the verifier's answer at the send", pagesRefused, pages.map { context.refusals(it) })
 
             for ((i, end) in plan.ends.withIndex()) {
                 val stock = endsBefore[i]
@@ -251,7 +276,16 @@ class ChatLockFixtureTest {
                     assertEquals("$name: ${site.part} adds", listOf(Opcode.INVOKE_VIRTUAL, call), listOf(stock[0], stock[2]))
                     expected[site.index] = listOf(Opcode.INVOKE_STATIC, stock[1], hook)
                 }
-                assertEquals("$name: $method, the add and nothing else", expected, method.code())
+                for (total in plan.totals.filter { it.method === method }.sortedByDescending { it.index }) {
+                    val test = expected[total.index]
+                    assertEquals("$name: ${total.part} tests", Opcode.IF_NE, test[0])
+                    val (size, count) = test[1] as List<*>
+                    expected.addAll(total.index, listOf(
+                        listOf(Opcode.INVOKE_STATIC, listOf(total.page, total.account, size, count), CHAT_LOCK_FOUND_TOTAL),
+                        listOf(Opcode.MOVE_RESULT, listOf(count), null),
+                    ))
+                }
+                assertEquals("$name: $method, the add (and the music player's total) and nothing else", expected, method.code())
             }
             assertEquals("$name: the verifier's answer", refused, methods.map { context.refusals(it) })
 
@@ -263,6 +297,11 @@ class ChatLockFixtureTest {
             val entry = AUDIO_ENTRIES.getValue(flavor(build))
             assertEquals("$name: an entry's message", listOf(entry.substringBefore("->"), entry), refs("foundEntry"))
             assertEquals("$name: a page's count", listOf(FOUND_PAGE, "$FOUND_PAGE->count:I"), refs("pageCount"))
+            assertEquals("$name: the chat a request names", listOf("$MESSAGES_CONTROLLER->getInstance(I)$MESSAGES_CONTROLLER",
+                "$MESSAGES_CONTROLLER->getInputPeer(J)Lorg/telegram/tgnet/TLRPC\$InputPeer;"), refs("inputPeer"))
+            assertEquals("$name: a page asked again", listOf(CONNECTIONS, "Lorg/telegram/tgnet/TLObject;", REQUEST_CALLBACK_TYPE,
+                "$CONNECTIONS->sendRequest(Lorg/telegram/tgnet/TLObject;$REQUEST_CALLBACK_TYPE)I"), refs("resend"))
+            assertEquals("$name: the callback's type", listOf(REQUEST_CALLBACK_TYPE), refs("callbackType"))
         }
     }
 
@@ -294,6 +333,10 @@ class ChatLockFixtureTest {
 }
 
 private const val MESSAGE_OBJECT = "Lorg/telegram/messenger/MessageObject;"
+private const val CONNECTIONS = "Lorg/telegram/tgnet/ConnectionsManager;"
+private const val MESSAGES_CONTROLLER = "Lorg/telegram/messenger/MessagesController;"
+private const val BASE_CONTROLLER = "Lorg/telegram/messenger/BaseController;"
+private const val REQUEST_CALLBACK_TYPE = "Lorg/telegram/tgnet/RequestDelegate;"
 
 /** Every instruction of a method, nops included, so an index reads the same before and after. */
 private fun Method.code() = controlBody().map { listOf(it.opcode, it.namedRegisters(), it.origRef()) }
@@ -336,6 +379,13 @@ private val FOUND_ENDS = mapOf(
     "plus" to listOf("the media tabs' end: Lk65;->run()V@67 Lk65;->n:Ljava/util/ArrayList;"),
 )
 
+/** Where each pinned build's music player tests a search playlist's size against the total the search found, from the dex. */
+private val FOUND_TOTALS = mapOf(
+    "web" to listOf("the music player's end: Lgw0;->run()V@495"),
+    "play" to listOf("the music player's end: Liw0;->run()V@495"),
+    "plus" to listOf("the music player's end: Ly71;->run()V@519"),
+)
+
 /** What each list's add calls and the hook it calls instead, by part; "" for a list that adds a message. */
 private val FOUND_CALLS = mapOf(
     "" to ("Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z" to CHAT_LOCK_FOUND),
@@ -358,6 +408,16 @@ internal fun assertChatSearchAsks(context: BytecodePatchContext, build: File) {
         val method = context.tgMutableClassDefBy(site.substringBefore("->")).methods.single { it.toString() == site.substringBefore("@") }
         assertEquals("${build.name}: ${end.substringBefore(":")}", CHAT_LOCK_FOUND_COUNT, method.controlBody()[site.substringAfter("@").toInt() + 1].controlRef())
     }
+    for (total in FOUND_TOTALS.getValue(flavor(build))) {
+        val site = total.substringAfter(": ")
+        val method = context.tgMutableClassDefBy(site.substringBefore("->")).methods.single { it.toString() == site.substringBefore("@") }
+        assertEquals("${build.name}: ${total.substringBefore(":")}", CHAT_LOCK_FOUND_TOTAL, method.controlBody()[site.substringAfter("@").toInt()].controlRef())
+    }
+    val manager = context.tgMutableClassDefBy(CONNECTIONS)
+    val send = manager.methods.single { it.origName == "sendRequestInternal" }
+    assertEquals("${build.name}: the request send", true, send.controlBody().any { it.controlRef() == CHAT_LOCK_FOUND_SEND })
+    val cancel = manager.methods.single { it.origName == "cancelRequest" && it.parameterTypes.size == 3 }
+    assertEquals("${build.name}: the request cancel", CHAT_LOCK_FOUND_CANCEL, cancel.controlBody().first().controlRef())
 }
 
 private const val BASE_FRAGMENT = "Lorg/telegram/ui/ActionBar/e;"
@@ -486,8 +546,9 @@ private fun chatSearchHosts(build: File): List<ClassDef> {
     val handed = FixtureDex.classes(build, made).values.flatMap { it.methods }.flatMap { m ->
         m.controlBody().filter { it.opcode == Opcode.NEW_INSTANCE }.map { ((it as ReferenceInstruction).reference as TypeReference).type }
     }.filterNot { it.startsWith("Ljava/") }.toSet()
+    // The request send the lock pages through, and what it asks a page again with.
     return (searches + adders + views + runnables + FixtureDex.classes(build, made + entries + handed).values +
-        FixtureDex.classes(build, setOf(MESSAGE_OBJECT)).values).distinctBy { it.type }
+        FixtureDex.classes(build, setOf(MESSAGE_OBJECT, CONNECTIONS, MESSAGES_CONTROLLER, BASE_CONTROLLER)).values).distinctBy { it.type }
 }
 
 private fun Method.loadsForTest(keys: List<String>) = controlBody().mapNotNull { it.controlString() }.toSet().containsAll(keys)

@@ -102,6 +102,66 @@ public class ChatLockTest {
             Integer count = counts.get(page);
             return count == null ? 0 : count;
         }
+
+        @Override public List<?> pageMessages(Object page) { return ((FakePage) page).messages; }
+        @Override public int pageNextRate(Object page) { return ((FakePage) page).nextRate; }
+        @Override public long rawChat(Object message) { return ((FakeRaw) message).chat; }
+        @Override public int rawId(Object message) { return ((FakeRaw) message).id; }
+        @Override public int requestLimit(Object request) { return request instanceof FakeRequest ? ((FakeRequest) request).limit : 0; }
+        @Override public ChatLock.Offsets offsets(Object request) { return ((FakeRequest) request).offsets; }
+        @Override public void setOffsets(Object request, ChatLock.Offsets offsets) { ((FakeRequest) request).offsets = offsets; }
+        @Override public Object inputPeer(int account, long dialog) { return "peer " + dialog; }
+        @Override public int connectionsAccount(Object connections) { return 0; }
+        @Override public Class<?> callbackType() { return Callback.class; }
+
+        /** The offsets each request sent again asked from, in order. */
+        final List<ChatLock.Offsets> resent = new ArrayList<>();
+
+        @Override public void resend(Object connections, Object request, Object callback) {
+            resent.add(((FakeRequest) request).offsets);
+        }
+    }
+
+    /** Telegram's request callback, as the test's own type. */
+    public interface Callback {
+        void run(Object response, Object error);
+    }
+
+    /** A paged search request: how many it asks for and where from. */
+    private static final class FakeRequest {
+        final int limit;
+        ChatLock.Offsets offsets = new ChatLock.Offsets(0, 0, null);
+
+        FakeRequest(int limit) { this.limit = limit; }
+    }
+
+    /** A message as the server sent it. */
+    private static final class FakeRaw {
+        final int id;
+        final long chat;
+
+        FakeRaw(int id, long chat) {
+            this.id = id;
+            this.chat = chat;
+        }
+    }
+
+    /** A page of search results. */
+    private static final class FakePage {
+        final ArrayList<Object> messages = new ArrayList<>();
+        final int nextRate;
+
+        /** [chats] in order, the first with ID [firstId] and each after it one lower. */
+        FakePage(int nextRate, int firstId, long... chats) {
+            this.nextRate = nextRate;
+            for (int i = 0; i < chats.length; i++) messages.add(new FakeRaw(firstId - i, chats[i]));
+        }
+    }
+
+    private static long[] chats(long chat, int count) {
+        long[] all = new long[count];
+        Arrays.fill(all, chat);
+        return all;
     }
 
     /** Each question put, answered by the test. */
@@ -537,6 +597,69 @@ public class ChatLockTest {
         PauseForTests.resume();
         AppPasscodeForTests.use("");
         assertEquals("no Telegram passcode", 40, ChatLock.foundCount(page, new ArrayList<>()));
+    }
+
+    @Test public void aPageOfOnlyLockedChatsAsksForTheNextPageRightAway() {
+        List<Object> heard = new ArrayList<>();
+        Callback callback = (response, error) -> heard.add(response);
+        FakeRequest request = new FakeRequest(20);
+        assertTrue("off", ChatLock.foundSend("connections", request, callback, 11) == callback);
+
+        Settings.CHAT_LOCK.save(true);
+        assertTrue(ChatLock.lockChats(USER, ids(7L)));
+        assertTrue("not a paged search", ChatLock.foundSend("connections", new Object(), callback, 11) == callback);
+        Callback pages = (Callback) ChatLock.foundSend("connections", request, callback, 11);
+        assertFalse(pages == callback);
+
+        pages.run(new FakePage(5, 100, chats(7L, 20)), null);
+        assertTrue("an all locked page never reaches the list", heard.isEmpty());
+        assertEquals(1, telegram.resent.size());
+        ChatLock.Offsets next = telegram.resent.get(0);
+        assertEquals("after the page's last message", 81, next.id);
+        assertEquals(5, next.rate);
+        assertEquals("peer 7", next.peer);
+
+        FakePage mixed = new FakePage(6, 80, 7L, 8L);
+        pages.run(mixed, null);
+        assertEquals(Collections.singletonList(mixed), heard);
+        assertEquals("the list reads the offsets it asked with", 0, request.offsets.id);
+
+        // A short page of locked chats only is the server's last: the list gets it as it is.
+        heard.clear();
+        Callback last = (Callback) ChatLock.foundSend("connections", new FakeRequest(20), callback, 12);
+        FakePage end = new FakePage(0, 40, 7L, 7L);
+        last.run(end, null);
+        assertEquals(Collections.singletonList(end), heard);
+        assertEquals(1, telegram.resent.size());
+
+        // A search the app cancels while the lock goes past a page never hears back.
+        Callback cancelled = (Callback) ChatLock.foundSend("connections", new FakeRequest(20), callback, 13);
+        cancelled.run(new FakePage(5, 100, chats(7L, 20)), null);
+        ChatLock.foundCancel(13);
+        cancelled.run(mixed, null);
+        assertEquals(1, heard.size());
+    }
+
+    @Test public void aSearchGoesPastFiveLockedPagesThenEndsTheList() {
+        List<Object> heard = new ArrayList<>();
+        Callback callback = (response, error) -> heard.add(response);
+        Settings.CHAT_LOCK.save(true);
+        assertTrue(ChatLock.lockChats(USER, ids(7L)));
+        Callback pages = (Callback) ChatLock.foundSend("connections", new FakeRequest(20), callback, 21);
+        for (int page = 0; page < ChatLock.SKIPPED_PAGES; page++) pages.run(new FakePage(5, 100 - 20 * page, chats(7L, 20)), null);
+        assertTrue(heard.isEmpty());
+        assertEquals(ChatLock.SKIPPED_PAGES, telegram.resent.size());
+        FakePage sixth = new FakePage(5, 0, chats(7L, 20));
+        pages.run(sixth, null);
+        assertEquals("the sixth reaches the list empty, which ends it", Collections.singletonList(sixth), heard);
+        assertTrue(sixth.messages.isEmpty());
+
+        // The music player's playlist ends on a page with nothing to add, as the media tabs do.
+        assertEquals("only locked tracks", 3, ChatLock.foundTotal(new FakePage(0, 9, 7L), 0, 3, 40));
+        assertEquals("empty", 3, ChatLock.foundTotal(new FakePage(0, 9), 0, 3, 40));
+        assertEquals("a track to add", 40, ChatLock.foundTotal(new FakePage(0, 9, 7L, 8L), 0, 3, 40));
+        Settings.CHAT_LOCK.save(false);
+        assertEquals("off", 40, ChatLock.foundTotal(new FakePage(0, 9, 7L), 0, 3, 40));
     }
 
     @Test public void offPausedOrWithoutAPasscodeSearchFindsEveryChatAsStock() {

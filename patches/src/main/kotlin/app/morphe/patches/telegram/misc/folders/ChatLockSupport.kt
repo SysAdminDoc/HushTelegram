@@ -9,7 +9,10 @@ import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.patches.telegram.misc.extension.CONNECTIONS_MANAGER
 import app.morphe.patches.telegram.misc.extension.EXTENSION_PACKAGE
+import app.morphe.patches.telegram.misc.extension.SEND_REQUEST_INTERNAL
+import app.morphe.patches.telegram.misc.extension.SEND_REQUEST_INTERNAL_PARAMETERS
 import app.morphe.patches.telegram.misc.extension.freeLocalsAt
 import app.morphe.patches.telegram.misc.extension.localRegisterCount
 import app.morphe.patches.telegram.misc.extension.requireStatusMethod
@@ -42,6 +45,7 @@ import app.morphe.util.names.origType
 import app.morphe.util.names.replaceInstruction
 import app.morphe.util.names.tgClassDefByOrNull
 import app.morphe.util.names.tgMutableClassDefBy
+import app.morphe.util.names.tgMutableClassDefByOrNull
 import app.morphe.util.writesReaching
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -471,6 +475,59 @@ internal class FoundEnd(val part: String, val method: MutableMethod, val index: 
     }
 }
 
+internal const val CHAT_LOCK_FOUND_SEND = "$CHAT_LOCK->foundSend(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;I)Ljava/lang/Object;"
+internal const val CHAT_LOCK_FOUND_CANCEL = "$CHAT_LOCK->foundCancel(I)V"
+internal const val CHAT_LOCK_FOUND_TOTAL = "$CHAT_LOCK->foundTotal(Ljava/lang/Object;III)I"
+private const val SEARCH_CALLBACK = "Lorg/telegram/tgnet/RequestDelegate;"
+private const val SEARCH_CONTROLLER = "Lorg/telegram/messenger/MessagesController;"
+private const val SEARCH_CONTROLLERS = "Lorg/telegram/messenger/BaseController;"
+private const val SEARCH_INPUT_PEER = "$SEARCH_CONTROLLER->getInputPeer(J)Lorg/telegram/tgnet/TLRPC\$InputPeer;"
+private const val SEARCH_RESEND = "$CONNECTIONS_MANAGER->sendRequest(Lorg/telegram/tgnet/TLObject;$SEARCH_CALLBACK)I"
+private const val PAGE_MESSAGES = "$FOUND_PAGE->messages:Ljava/util/ArrayList;"
+private const val FOUND_MESSAGE_MADE = "$FOUND_MESSAGE-><init>(ILorg/telegram/tgnet/TLRPC\$Message;ZZ)V"
+private const val PLAYLIST_SIZE = "$FOUND_LIST->size()I"
+
+/**
+ * ConnectionsManager's one request send, [send], and its cancelRequest, [cancel]. The send's
+ * callback goes through the extension first, which hands back its own for a search the lock pages
+ * past locked chats in; a cancel tells the extension the token the app gave up on.
+ */
+internal class FoundPager(val send: MutableMethod, val cancel: MutableMethod) {
+    fun apply(into: (MutableMethod) -> MutableMethod = { it }) {
+        // The send's first registers hold nothing yet; the manager, request and callback are p0 to p2, the token p10.
+        into(send).addInstructions(0, """
+            move-object/from16 v0, p0
+            move-object/from16 v1, p1
+            move-object/from16 v2, p2
+            move/from16 v3, p10
+            invoke-static {v0, v1, v2, v3}, $CHAT_LOCK_FOUND_SEND
+            move-result-object v2
+            check-cast v2, $SEARCH_CALLBACK
+            move-object/from16 p2, v2
+        """)
+        into(cancel).addInstructions(0, "invoke-static/range {p1 .. p1}, $CHAT_LOCK_FOUND_CANCEL")
+    }
+}
+
+/**
+ * Instruction [index] of [method] is the music player's test of whether a playlist search made has
+ * ended: the playlist's size against the total the search found. The page the server sent is in
+ * register [page] and the account in [account] there.
+ */
+internal class FoundTotal(val part: String, val method: MutableMethod, val index: Int, val page: Int, val account: Int) {
+    /** Asks the extension for the total first, right before the test, where nothing branches. */
+    fun apply(into: (MutableMethod) -> MutableMethod = { it }) {
+        val target = into(method)
+        val test = target.getInstruction(index)
+        check(test.opcode == Opcode.IF_NE) { "$part moved" }
+        val (size, total) = test.namedRegisters()
+        target.addInstructions(index, """
+            invoke-static {v$page, v$account, v$size, v$total}, $CHAT_LOCK_FOUND_TOTAL
+            move-result v$total
+        """)
+    }
+}
+
 /**
  * How a list takes what search found, and the hook that takes it instead: a message added
  * ([MESSAGE]), an entry that holds one added ([ENTRY]), or a message put at a place in the list ([PLACED]).
@@ -497,10 +554,13 @@ internal class FoundSite(val part: String, val method: MutableMethod, val index:
 }
 
 /** The lists search fills with messages it found in every chat: each one's add, or why it's left out. */
-internal class ChatSearchPlan(val sites: List<FoundSite>, val gaps: List<FoundGap>, val ends: List<FoundEnd> = emptyList()) {
+internal class ChatSearchPlan(val sites: List<FoundSite>, val gaps: List<FoundGap>, val ends: List<FoundEnd> = emptyList(),
+                              val pager: FoundPager? = null, val totals: List<FoundTotal> = emptyList()) {
     fun apply(into: (MutableMethod) -> MutableMethod = { it }) {
         sites.forEach { it.apply(into) }
         ends.forEach { it.apply(into) }
+        totals.forEach { it.apply(into) }
+        pager?.apply(into)
     }
 
     /** The field an entry the attach menu's music search lists keeps its message in, once that list is found. */
@@ -530,6 +590,12 @@ internal class ChatSearchPlan(val sites: List<FoundSite>, val gaps: List<FoundGa
  * entries that each hold one; the music player asks for the next page of a playlist that came from
  * search, putting each message at the top of it. The attach menu's file search is the other runnable
  * that asks for messages in every chat, the one the filtered search view doesn't start.
+ *
+ * Each list asks for its next page after the last message it holds, so a page of only locked chats'
+ * messages would add nothing and end it or ask the same page again. Every search request goes through
+ * ConnectionsManager's one send, where the extension takes such a page and asks for the one after it
+ * right away ([FoundPager]). The music player ends a playlist once it holds as many tracks as the
+ * search found, which a playlist with tracks left out never does ([FoundTotal]).
  */
 internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
     try {
@@ -623,11 +689,103 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
         val runs = searches.filter { it.origName == "run" && it.parameterTypes.isEmpty() && it.origReturnType == "V" && !startsFiltered(it.definingClass) }
         foundAdd("the attach menu's file search", runs.controlSingle("the attach menu's file search").pagedLists(GLOBAL_MESSAGES))
     }
+    var player: FoundSite? = null
     part("the music player's next page") {
-        val player = searches.filter { it.origDefiningClass == PLAYER }.controlSingle("the music player's next page")
-        foundAdd("the music player's next page", player.pagedLists(GLOBAL_MESSAGES), FoundKind.PLACED)
+        val search = searches.filter { it.origDefiningClass == PLAYER }.controlSingle("the music player's next page")
+        foundAdd("the music player's next page", search.pagedLists(GLOBAL_MESSAGES), FoundKind.PLACED).also { player = it }
     }
-    return ChatSearchPlan(sites, gaps, ends)
+    val totals = mutableListOf<FoundTotal>()
+    try {
+        totals += musicTotal("the music player's end", player).also { total -> total.apply { MutableMethod(ImmutableMethod.of(it)) } }
+    } catch (failed: PatchException) {
+        gaps += FoundGap("the music player's end", gateMissing(failed) ?: "the music player's end can't be read", MUSIC_AFTER)
+    } catch (failed: RuntimeException) {
+        gaps += FoundGap("the music player's end", "the music player's end can't be read (${failed.javaClass.simpleName}: ${failed.message})", MUSIC_AFTER)
+    }
+    var pager: FoundPager? = null
+    try {
+        pager = searchPager().also { found -> found.apply { MutableMethod(ImmutableMethod.of(it)) } }
+    } catch (failed: PatchException) {
+        gaps += FoundGap("search", gateMissing(failed) ?: "the request send can't be read", PAGER_AFTER)
+    } catch (failed: RuntimeException) {
+        gaps += FoundGap("search", "the request send can't be read (${failed.javaClass.simpleName}: ${failed.message})", PAGER_AFTER)
+    }
+    return ChatSearchPlan(sites, gaps, ends, pager, totals)
+}
+
+private const val MUSIC_AFTER = "can keep loading at the end of a playlist it left a locked chat's tracks out of"
+private const val PAGER_AFTER = "can stop at a page of only locked chats' messages while other chats have more"
+
+/**
+ * ConnectionsManager's one request send, which every `sendRequest` ends in with the token the app
+ * holds, and the cancelRequest every cancel ends in, for [FoundPager]. The extension asks for a page
+ * again through `sendRequest(request, callback)`, from the last message's chat as MessagesController
+ * hands it to a request, and reads the account a manager sends for off BaseController's own field.
+ */
+private fun BytecodePatchContext.searchPager(): FoundPager {
+    controlHook(CHAT_LOCK, "foundSend", listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;", "I"), "Ljava/lang/Object;")
+    controlHook(CHAT_LOCK, "foundCancel", listOf("I"), "V")
+    controlHook(CHAT_LOCK, "inputPeer", listOf("I", "J"), "Ljava/lang/Object;")
+    controlHook(CHAT_LOCK, "resend", listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"), "V")
+    controlHook(CHAT_LOCK, "callbackType", emptyList(), "Ljava/lang/Class;")
+    controlMembers(SEARCH_CONTROLLER, "static getInstance(I)$SEARCH_CONTROLLER", "getInputPeer(J)Lorg/telegram/tgnet/TLRPC\$InputPeer;")
+    controlMembers(CONNECTIONS_MANAGER, "sendRequest(Lorg/telegram/tgnet/TLObject;$SEARCH_CALLBACK)I")
+    controlShape(tgClassDefByOrNull(SEARCH_CONTROLLERS)?.fields?.any { it.origName == "currentAccount" && it.type == "I" &&
+        !AccessFlags.STATIC.isSet(it.accessFlags) } == true, "$SEARCH_CONTROLLERS no longer has currentAccount")
+    val manager = tgMutableClassDefByOrNull(CONNECTIONS_MANAGER)
+    controlShape(manager != null, "ConnectionsManager is missing")
+    val send = manager!!.methods.filter { it.origName == SEND_REQUEST_INTERNAL }.controlSingle("ConnectionsManager's request send")
+    controlShape(!AccessFlags.STATIC.isSet(send.accessFlags) && send.parameterTypes.map { it.toString() } == SEND_REQUEST_INTERNAL_PARAMETERS &&
+        send.implementation != null && send.localRegisterCount() >= 4, "ConnectionsManager's request send changed shape")
+    val cancel = manager.methods.filter { it.origName == "cancelRequest" && it.parameterTypes.map(CharSequence::toString) == listOf("I", "Z", "Ljava/lang/Runnable;") }
+        .controlSingle("ConnectionsManager's request cancel")
+    controlShape(!AccessFlags.STATIC.isSet(cancel.accessFlags) && cancel.implementation != null, "ConnectionsManager's request cancel changed shape")
+    for (method in listOf(send, cancel)) {
+        val flow = ControlFlow.of(method)
+        controlShape(!flow.normal.any { 0 in it } && !flow.exceptional.any { 0 in it }, "something jumps back to the start of ${method.name}")
+    }
+    return FoundPager(send, cancel)
+}
+
+/**
+ * Where the music player ends a playlist search made. After putting a page's tracks at the top of the
+ * playlist ([player] is that add) it sets `ended = playlist.size() == total`, the total the search
+ * found: `if-ne size, total` with `size` the playlist's `size()` and `total` an int read off the
+ * search's holder. The page is the one the tracks were read off (`iget-object _, page,
+ * messages_Messages->messages`, the last before the add) and the account the one each track's
+ * MessageObject is made for, both still in their registers at the test.
+ */
+private fun BytecodePatchContext.musicTotal(part: String, player: FoundSite?): FoundTotal {
+    controlHook(CHAT_LOCK, "foundTotal", listOf("Ljava/lang/Object;", "I", "I", "I"), "I")
+    controlShape(player != null, "the music player's add is missing")
+    val method = player!!.method
+    val body = method.controlBody()
+    val flow = ControlFlow.of(method)
+    val add = player.index
+    val playlist = flow.writesReaching(add, body[add].namedRegisters()[0])
+    val read = (add downTo 0).firstOrNull { body[it].opcode == Opcode.IGET_OBJECT && body[it].controlRef() == PAGE_MESSAGES }
+    controlShape(read != null, "the page the music player adds from is missing")
+    val page = body[read!!].namedRegisters()[1]
+    val made = (read until add).filter { body[it].opcode == Opcode.INVOKE_DIRECT && body[it].controlRef() == FOUND_MESSAGE_MADE }
+        .controlSingle("the music player's track")
+    val account = body[made].namedRegisters()[1]
+    val at = (add + 1 until body.size).firstOrNull { test ->
+        if (body[test].opcode != Opcode.IF_NE) return@firstOrNull false
+        val (size, total) = body[test].namedRegisters()
+        val sized = flow.writesReaching(test, size).singleOrNull()?.takeIf { it > 0 } ?: return@firstOrNull false
+        val counted = flow.writesReaching(test, total).singleOrNull()?.takeIf { it >= 0 } ?: return@firstOrNull false
+        val call = body[sized - 1]
+        body[sized].opcode == Opcode.MOVE_RESULT && call.opcode == Opcode.INVOKE_VIRTUAL && call.controlRef() == PLAYLIST_SIZE &&
+            flow.writesReaching(sized - 1, call.namedRegisters()[0]) == playlist &&
+            body[counted].opcode == Opcode.IGET && body[counted].controlField()?.type == "I"
+    }
+    controlShape(at != null, "the music player's end is missing")
+    val (size, total) = body[at!!].namedRegisters()
+    controlShape(flow.writesReaching(at, page) == flow.writesReaching(read, page), "the music player's page is gone where it ends")
+    controlShape(flow.writesReaching(at, account) == flow.writesReaching(made, account), "the music player's account is gone where it ends")
+    controlShape(listOf(page, account, size, total).all { it < 16 }, "the music player's end is read past v15")
+    controlShape(!flow.landsOn(at), "something branches onto the music player's end")
+    return FoundTotal(part, method, at, page, account)
 }
 
 /** Whether the filtered search view's search (see [isFilteredSearch]) starts [runnable]. */
@@ -894,7 +1052,8 @@ private fun ControlFlow.readsOnly(body: List<Instruction>, at: Int, register: In
 /**
  * Gives the search hook's stubs Telegram's message: the chat it's in and its account. And, once [plan]
  * found the attach menu's music search, the message an entry of that list holds, and the count of a
- * page the server sent, for the media tabs' end.
+ * page the server sent, for the media tabs' end. Once it found the request send, what the extension
+ * asks a page again with: the chat a request names, the send itself and the callback's type.
  */
 internal fun BytecodePatchContext.writeChatSearchStubs(plan: ChatSearchPlan) {
     plan.entry?.let { entry ->
@@ -919,5 +1078,24 @@ internal fun BytecodePatchContext.writeChatSearchStubs(plan: ChatSearchPlan) {
         check-cast p0, $FOUND_PAGE
         iget v0, p0, $PAGE_COUNT
         return v0
+    """)
+    if (plan.pager == null) return
+    writeStub(CHAT_LOCK, "inputPeer", 4, """
+        invoke-static {p0}, $SEARCH_CONTROLLER->getInstance(I)$SEARCH_CONTROLLER
+        move-result-object v0
+        invoke-virtual {v0, p1, p2}, $SEARCH_INPUT_PEER
+        move-result-object v0
+        return-object v0
+    """)
+    writeStub(CHAT_LOCK, "resend", 3, """
+        check-cast p0, $CONNECTIONS_MANAGER
+        check-cast p1, Lorg/telegram/tgnet/TLObject;
+        check-cast p2, $SEARCH_CALLBACK
+        invoke-virtual {p0, p1, p2}, $SEARCH_RESEND
+        return-void
+    """)
+    writeStub(CHAT_LOCK, "callbackType", 1, """
+        const-class v0, $SEARCH_CALLBACK
+        return-object v0
     """)
 }
