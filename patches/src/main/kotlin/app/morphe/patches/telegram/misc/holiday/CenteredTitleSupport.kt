@@ -29,6 +29,8 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 internal const val CENTERED_TITLE = "$EXTENSION_PACKAGE/misc/CenteredTitle;"
 private const val CENTERED_VIEW = "Landroid/view/View;"
 private const val CENTERED_FRAME = "Landroid/widget/FrameLayout;"
+private const val CENTERED_TEXT = "Ljava/lang/CharSequence;"
+private const val CENTERED_PAINT = "Landroid/text/TextPaint;"
 private val CENTERED_RETURNS = setOf(Opcode.RETURN_VOID, Opcode.RETURN, Opcode.RETURN_WIDE, Opcode.RETURN_OBJECT)
 
 /** The bar's getters each line stub reads, by the stub's name. */
@@ -44,7 +46,9 @@ private val CENTERED_LINES = linkedMapOf(
  * CenteredTitle.layOut gets the bar after Telegram placed its title, subtitle and buttons. [lines]
  * are the bar's getters for its title lines, by the stub that reads each, [overlay] its getter for
  * the line it can show over the subtitle, [centers] the flag Telegram sets when it centers the
- * title itself, and [width] how wide a title line draws its whole text.
+ * title itself, [width] how wide a title line's letters and icons measure, and [text] and [paint]
+ * the line's text and the paint it measures with, so a picture spanned over the letters (the chat
+ * list's wordmark) counts at the width it draws.
  */
 internal class CenteredTitleSite(
     val layout: MutableMethod,
@@ -54,6 +58,8 @@ internal class CenteredTitleSite(
     val overlay: Method,
     val centers: FieldReference,
     val width: Method,
+    val text: Method,
+    val paint: Method,
 ) {
     /** The stubs built and checked, and the hook on a copy, so a refusal leaves the app untouched. */
     fun rehearse(context: BytecodePatchContext) {
@@ -93,11 +99,11 @@ internal class CenteredTitleSite(
             :none
             return v0
         """, install)
-        val text = width.definingClass
+        val view = width.definingClass
         writeStub(CENTERED_TITLE, "textWidth", 2, """
-            instance-of v0, p0, $text
+            instance-of v0, p0, $view
             if-eqz v0, :none
-            check-cast p0, $text
+            check-cast p0, $view
             invoke-virtual {p0}, ${width.centeredReference()}
             move-result v0
             return v0
@@ -105,6 +111,19 @@ internal class CenteredTitleSite(
             const/4 v0, 0x0
             return v0
         """, install)
+        for ((stub, getter) in listOf("text" to text, "textPaint" to paint)) {
+            writeStub(CENTERED_TITLE, stub, 2, """
+                instance-of v0, p0, $view
+                if-eqz v0, :none
+                check-cast p0, $view
+                invoke-virtual {p0}, ${getter.centeredReference()}
+                move-result-object v0
+                return-object v0
+                :none
+                const/4 v0, 0x0
+                return-object v0
+            """, install)
+        }
     }
 }
 
@@ -124,6 +143,8 @@ internal fun BytecodePatchContext.resolveCenteredTitle(sites: HolidayLookSites):
     for (stub in CENTERED_LINES.keys + "overlay") controlHook(CENTERED_TITLE, stub, listOf(CENTERED_VIEW), CENTERED_VIEW)
     controlHook(CENTERED_TITLE, "telegramCenters", listOf(CENTERED_VIEW), "I")
     controlHook(CENTERED_TITLE, "textWidth", listOf(CENTERED_VIEW), "F")
+    controlHook(CENTERED_TITLE, "text", listOf(CENTERED_VIEW), CENTERED_TEXT)
+    controlHook(CENTERED_TITLE, "textPaint", listOf(CENTERED_VIEW), CENTERED_PAINT)
 
     val bar = sites.readers.filter { it.origName == "drawChild" }.map { it.definingClass }.distinct().controlSingle("top bar")
     val barClass = tgMutableClassDefBy(bar)
@@ -164,10 +185,14 @@ internal fun BytecodePatchContext.resolveCenteredTitle(sites: HolidayLookSites):
     controlShape(textClass != null && AccessFlags.PUBLIC.isSet(textClass.accessFlags), "the top bar's title is no longer a public view")
     val overlay = getter("getAdditionalSubTitleOverlayContainer")
     controlShape(overlay.returnType.startsWith("L"), "the top bar's overlay line is no longer a view")
-    val width = textClass!!.methods.filter {
-        it.name == "getExactWidth" && it.parameterTypes.isEmpty() && it.returnType == "F" && !AccessFlags.STATIC.isSet(it.accessFlags)
-    }.controlSingle("top bar title's width")
-    requireReachable(width.centeredReference(), static = false)
+    // Its letters and icons as getExactWidth measures them, and the text and paint it measures, so a
+    // picture spanned over letters counts at its own width.
+    fun textGetter(name: String, type: String, what: String) = textClass!!.methods.filter {
+        it.name == name && it.parameterTypes.isEmpty() && it.returnType == type && !AccessFlags.STATIC.isSet(it.accessFlags)
+    }.controlSingle(what).also { requireReachable(it.centeredReference(), static = false) }
+    val width = textGetter("getExactWidth", "F", "top bar title's width")
+    val shown = textGetter("getText", CENTERED_TEXT, "top bar title's text")
+    val paint = textGetter("getPaint", CENTERED_PAINT, "top bar title's paint")
 
-    return CenteredTitleSite(layout, exit, bar, lines, overlay, centers, width)
+    return CenteredTitleSite(layout, exit, bar, lines, overlay, centers, width, shown, paint)
 }

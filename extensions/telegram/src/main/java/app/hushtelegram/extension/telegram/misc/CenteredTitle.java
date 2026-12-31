@@ -4,6 +4,10 @@
  */
 package app.hushtelegram.extension.telegram.misc;
 
+import android.graphics.Paint;
+import android.text.Spanned;
+import android.text.TextPaint;
+import android.text.style.DynamicDrawableSpan;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -38,7 +42,9 @@ public final class CenteredTitle {
             if (telegramCenters(bar) != 0 || shown(extraSubtitle(bar)) || holdsSomething(overlay(bar))) return;
             View[] lines = {title(bar), secondTitle(bar), subtitle(bar)};
             float[] widths = new float[lines.length];
-            for (int i = 0; i < lines.length; i++) widths[i] = shown(lines[i]) ? textWidth(lines[i]) : 0;
+            for (int i = 0; i < lines.length; i++) {
+                widths[i] = shown(lines[i]) ? drawnWidth(textWidth(lines[i]), text(lines[i]), textPaint(lines[i])) : 0;
+            }
             if (center(bar.getMeasuredWidth(), lines, widths)) {
                 HookStatus.counted(FamilyNames.HOLIDAY_LOOK, "title centered");
             }
@@ -87,6 +93,26 @@ public final class CenteredTitle {
         return start >= from && start + width <= to ? start : NO_ROOM;
     }
 
+    /**
+     * How wide a title line whose whole text and icons measure [exact] (getExactWidth) draws, with
+     * [text] in it measured by [paint]. getExactWidth measures the letters, but a picture spanned
+     * over some of them draws in their place at its own width: the chat list's title is Telegram's
+     * wordmark spanned over the app name, in every language, so the wordmark sat 7 dp left of the
+     * middle in English and German and about 4 dp right of it in Arabic (device pass, 2026-12-31).
+     * A line with no picture in it keeps [exact].
+     */
+    static float drawnWidth(float exact, CharSequence text, Paint paint) {
+        if (!(text instanceof Spanned) || paint == null) return exact;
+        Spanned spanned = (Spanned) text;
+        float width = exact;
+        for (DynamicDrawableSpan picture : spanned.getSpans(0, spanned.length(), DynamicDrawableSpan.class)) {
+            int start = spanned.getSpanStart(picture), end = spanned.getSpanEnd(picture);
+            if (start < 0 || end <= start) continue;
+            width += picture.getSize(paint, spanned, start, end, null) - paint.measureText(spanned, start, end);
+        }
+        return width;
+    }
+
     private static boolean shown(View view) {
         return view != null && view.getVisibility() == View.VISIBLE && view.getWidth() > 0;
     }
@@ -130,4 +156,10 @@ public final class CenteredTitle {
 
     /** How wide [text], one of the bar's title lines, draws its whole text and icons. Replaced when patching. */
     public static float textWidth(View text) { return 0; }
+
+    /** The text [line], one of the bar's title lines, shows, pictures spanned over it included, or null. Replaced when patching. */
+    public static CharSequence text(View line) { return null; }
+
+    /** The paint [line], one of the bar's title lines, measures its text with, or null. Replaced when patching. */
+    public static TextPaint textPaint(View line) { return null; }
 }

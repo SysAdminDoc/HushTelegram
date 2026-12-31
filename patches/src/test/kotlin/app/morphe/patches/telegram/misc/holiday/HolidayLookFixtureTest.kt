@@ -228,6 +228,9 @@ class HolidayLookFixtureTest {
             assertTrue("$name: telegramCenters reads what setCenterTitleAndGlass stores",
                 stub("telegramCenters").any { it.opcode == Opcode.IGET_BOOLEAN && it.reference() == stored })
             assertTrue("$name: textWidth asks the title view its whole width", stub("textWidth").any { it.reference() == "$text->getExactWidth()F" })
+            // And what it draws: its text with any picture spanned over it, and the paint it measures with.
+            assertTrue("$name: text asks the title view its text", stub("text").any { it.reference() == "$text->getText()Ljava/lang/CharSequence;" })
+            assertTrue("$name: textPaint asks the title view its paint", stub("textPaint").any { it.reference() == "$text->getPaint()Landroid/text/TextPaint;" })
             assertEquals("$name: centered titles build fact", 1, flag(context, "centeredTitles"))
         }
     }
