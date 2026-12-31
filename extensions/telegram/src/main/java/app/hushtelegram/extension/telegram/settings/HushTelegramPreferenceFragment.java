@@ -378,7 +378,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
         Context context = themed(getContext());
         View view = super.onCreateView(inflater.cloneInContext(context), parent, savedInstanceState);
-        view.setLayoutDirection(context.getResources().getConfiguration().getLayoutDirection());
+        // From the language: Telegram leaves the activity's configuration left to right in Arabic.
+        view.setLayoutDirection(Utils.languageLayoutDirection());
         return view;
     }
 

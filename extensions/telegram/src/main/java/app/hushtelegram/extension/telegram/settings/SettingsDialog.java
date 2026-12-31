@@ -48,6 +48,7 @@ import androidx.annotation.Nullable;
 
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.Logger;
+import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.telegram.misc.MainTabs;
 import app.hushtelegram.extension.telegram.misc.PinnedSearch;
 import app.hushtelegram.extension.telegram.misc.TranslateBar;
@@ -212,7 +213,7 @@ public final class SettingsDialog extends DialogFragment {
         // The column scrolls; the restart and undo bars stay under it at the foot of the screen.
         LinearLayout frame = new LinearLayout(getContext());
         frame.setOrientation(LinearLayout.VERTICAL);
-        frame.setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
+        frame.setLayoutDirection(Utils.languageLayoutDirection());
         frame.setBackgroundColor(palette.background);
         HeaderColumn root = new HeaderColumn(getContext());
         column = root;
@@ -1064,8 +1065,11 @@ public final class SettingsDialog extends DialogFragment {
                 getResources().getDisplayMetrics()));
     }
 
-    /** Whether the phone's language reads right to left, so the way back points right. */
-    private boolean rightToLeft() {
-        return getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+    /**
+     * Whether Telegram's language reads right to left, so the way back points right. Read from the
+     * language: Telegram leaves the activity's configuration left to right in Arabic.
+     */
+    private static boolean rightToLeft() {
+        return Utils.languageLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
     }
 }

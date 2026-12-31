@@ -1356,7 +1356,7 @@ final class SettingsNavigation extends BaseAdapter {
         boolean open = suspendedOpen;
         View arrow = row.findViewWithTag(ScreenColors.CHEVRON);
         if (arrow != null) {
-            boolean rtl = row.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            boolean rtl = Utils.languageLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
             arrow.setRotation(open ? 90 * (rtl ? -1 : 1) : 0);
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) row.setStateDescription(L10n.t(open ? "Expanded" : "Collapsed"));
