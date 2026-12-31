@@ -21,7 +21,7 @@ final class L10nTranslationsIn {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4690);
+        Map<String, String> table = new HashMap<>(4692);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4248,6 +4248,8 @@ final class L10nTranslationsIn {
     }
 
     private static void fill34(Map<String, String> table) {
+        table.put("With Keep deleted messages on, a message whose timer ran out is marked deleted, and one the other person deletes stays too, marked deleted. A secret chat they delete stays in your chats with its messages, and if they clear its history for both of you, its messages stay, marked deleted.",
+                "Saat Simpan pesan yang dihapus aktif, pesan yang waktunya sudah habis ditandai dihapus, dan pesan yang dihapus orang lain juga tetap ada, ditandai dihapus. Obrolan rahasia yang dihapusnya tetap ada di daftar obrolan Anda beserta pesannya, dan jika ia menghapus riwayatnya untuk kalian berdua, pesannya tetap ada, ditandai dihapus.");
         table.put("With Keep deleted messages on, a message whose timer ran out is marked deleted.",
                 "Saat Simpan pesan yang dihapus aktif, pesan yang waktunya sudah habis ditandai dihapus.");
         table.put("With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.",
@@ -4366,11 +4368,11 @@ final class L10nTranslationsIn {
                 "Pengaturan Anda terkunci. Ketuk untuk memulai masa tunggu 24 jam. Anda bisa membatalkannya selama masih berjalan.");
         table.put("Your story videos go out at the highest bitrate Telegram uses for stories, and photos at 1080 x 1920 even when the picture is small. Telegram still limits story videos to 720 x 1280. Uploads get bigger.",
                 "Video ceritamu terkirim dengan bitrate tertinggi yang dipakai Telegram untuk cerita, dan foto dalam 1080 x 1920 walaupun gambarnya kecil. Telegram tetap membatasi video cerita hingga 720 x 1280. Unggahan jadi lebih besar.");
-        table.put("Your switches already match that file, so nothing will change.",
-                "Sakelar Anda sudah sesuai dengan file itu, jadi tidak ada yang akan berubah.");
     }
 
     private static void fill35(Map<String, String> table) {
+        table.put("Your switches already match that file, so nothing will change.",
+                "Sakelar Anda sudah sesuai dengan file itu, jadi tidak ada yang akan berubah.");
         table.put("Your switches are working.",
                 "Sakelar Anda aktif.");
         table.put("Your text changed, so it stays as it is.",
@@ -4489,11 +4491,11 @@ final class L10nTranslationsIn {
                 "menggabungkan pesan");
         table.put("compose text paste",
                 "tempel teks saat menulis");
-        table.put("connecting over IPv4 or IPv6 first",
-                "koneksi lewat IPv4 atau IPv6 dulu");
     }
 
     private static void fill36(Map<String, String> table) {
+        table.put("connecting over IPv4 or IPv6 first",
+                "koneksi lewat IPv4 atau IPv6 dulu");
         table.put("copied links",
                 "tautan yang disalin");
         table.put("copying a profile's name with a long press",
@@ -4612,11 +4614,11 @@ final class L10nTranslationsIn {
                 "sebutan berdasarkan ID");
         table.put("names given on this phone",
                 "nama yang diberikan di ponsel ini");
-        table.put("new message button",
-                "tombol pesan baru");
     }
 
     private static void fill37(Map<String, String> table) {
+        table.put("new message button",
+                "tombol pesan baru");
         table.put("none",
                 "tidak ada");
         table.put("notifications when your messages are read",
@@ -4735,11 +4737,11 @@ final class L10nTranslationsIn {
                 "menampilkan tombol Unduhan setiap saat");
         table.put("side menu",
                 "menu samping");
-        table.put("similar channels and bots",
-                "saluran dan bot serupa");
     }
 
     private static void fill38(Map<String, String> table) {
+        table.put("similar channels and bots",
+                "saluran dan bot serupa");
         table.put("skipping between voice messages",
                 "lompat antar pesan suara");
         table.put("sleep timer in the music player",
@@ -4858,11 +4860,11 @@ final class L10nTranslationsIn {
                 "memulai video tanpa suara");
         table.put("view-once and timed media",
                 "media sekali lihat dan berwaktu");
-        table.put("view-once and timed media shown unblurred",
-                "media sekali lihat dan berwaktu tanpa buram");
     }
 
     private static void fill39(Map<String, String> table) {
+        table.put("view-once and timed media shown unblurred",
+                "media sekali lihat dan berwaktu tanpa buram");
         table.put("voice playback while locked",
                 "pemutaran suara saat ponsel terkunci");
         table.put("website sign-in tokens",

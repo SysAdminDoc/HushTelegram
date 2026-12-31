@@ -21,7 +21,7 @@ final class L10nTranslationsTr {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4690);
+        Map<String, String> table = new HashMap<>(4692);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4248,6 +4248,8 @@ final class L10nTranslationsTr {
     }
 
     private static void fill34(Map<String, String> table) {
+        table.put("With Keep deleted messages on, a message whose timer ran out is marked deleted, and one the other person deletes stays too, marked deleted. A secret chat they delete stays in your chats with its messages, and if they clear its history for both of you, its messages stay, marked deleted.",
+                "Silinen mesajlar\u0131 sakla a\u00e7\u0131kken, s\u00fcresi dolan bir mesaj silindi olarak i\u015faretlenir, kar\u015f\u0131 taraf\u0131n sildi\u011fi bir mesaj da silindi olarak i\u015faretlenip kal\u0131r. Kar\u015f\u0131 taraf\u0131n sildi\u011fi bir gizli sohbet mesajlar\u0131yla birlikte sohbetlerinizde kal\u0131r, ge\u00e7mi\u015fini ikiniz i\u00e7in temizlerse de mesajlar silindi olarak i\u015faretlenip kal\u0131r.");
         table.put("With Keep deleted messages on, a message whose timer ran out is marked deleted.",
                 "Silinen mesajlar\u0131 sakla a\u00e7\u0131kken, s\u00fcresi dolan bir mesaj silindi olarak i\u015faretlenir.");
         table.put("With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.",
@@ -4366,11 +4368,11 @@ final class L10nTranslationsTr {
                 "Ayarlar\u0131n kilitli. 24 saatlik beklemeyi ba\u015flatmak i\u00e7in dokun. S\u00fcrerken iptal edebilirsin.");
         table.put("Your story videos go out at the highest bitrate Telegram uses for stories, and photos at 1080 x 1920 even when the picture is small. Telegram still limits story videos to 720 x 1280. Uploads get bigger.",
                 "Hik\u00e2ye videolar\u0131n Telegram'\u0131n hik\u00e2yeler i\u00e7in kulland\u0131\u011f\u0131 en y\u00fcksek bit h\u0131z\u0131yla, foto\u011fraflar ise resim k\u00fc\u00e7\u00fck olsa bile 1080 x 1920 olarak gider. Telegram hik\u00e2ye videolar\u0131n\u0131 yine 720 x 1280 ile s\u0131n\u0131rlar. Y\u00fcklemeler b\u00fcy\u00fcr.");
-        table.put("Your switches already match that file, so nothing will change.",
-                "Anahtarlar\u0131n zaten o dosyayla ayn\u0131, bu y\u00fczden hi\u00e7bir \u015fey de\u011fi\u015fmeyecek.");
     }
 
     private static void fill35(Map<String, String> table) {
+        table.put("Your switches already match that file, so nothing will change.",
+                "Anahtarlar\u0131n zaten o dosyayla ayn\u0131, bu y\u00fczden hi\u00e7bir \u015fey de\u011fi\u015fmeyecek.");
         table.put("Your switches are working.",
                 "Anahtarlar\u0131n\u0131z \u00e7al\u0131\u015f\u0131yor.");
         table.put("Your text changed, so it stays as it is.",
@@ -4489,11 +4491,11 @@ final class L10nTranslationsTr {
                 "mesajlar\u0131 birle\u015ftirme");
         table.put("compose text paste",
                 "mesaj yazarken metin yap\u0131\u015ft\u0131rma");
-        table.put("connecting over IPv4 or IPv6 first",
-                "\u00f6nce IPv4 veya IPv6 ile ba\u011flanmay\u0131");
     }
 
     private static void fill36(Map<String, String> table) {
+        table.put("connecting over IPv4 or IPv6 first",
+                "\u00f6nce IPv4 veya IPv6 ile ba\u011flanmay\u0131");
         table.put("copied links",
                 "kopyalanan ba\u011flant\u0131lar");
         table.put("copying a profile's name with a long press",
@@ -4612,11 +4614,11 @@ final class L10nTranslationsTr {
                 "ID ile bahsetmeler");
         table.put("names given on this phone",
                 "bu telefonda verilen adlar");
-        table.put("new message button",
-                "yeni mesaj d\u00fc\u011fmesi");
     }
 
     private static void fill37(Map<String, String> table) {
+        table.put("new message button",
+                "yeni mesaj d\u00fc\u011fmesi");
         table.put("none",
                 "yok");
         table.put("notifications when your messages are read",
@@ -4735,11 +4737,11 @@ final class L10nTranslationsTr {
                 "\u0130ndir d\u00fc\u011fmesinin her zaman g\u00f6sterilmesini");
         table.put("side menu",
                 "yan men\u00fc");
-        table.put("similar channels and bots",
-                "benzer kanallar ve botlar");
     }
 
     private static void fill38(Map<String, String> table) {
+        table.put("similar channels and bots",
+                "benzer kanallar ve botlar");
         table.put("skipping between voice messages",
                 "sesli mesajlar aras\u0131nda ge\u00e7i\u015f");
         table.put("sleep timer in the music player",
@@ -4858,11 +4860,11 @@ final class L10nTranslationsTr {
                 "videolar\u0131 sessiz ba\u015flatma");
         table.put("view-once and timed media",
                 "tek g\u00f6r\u00fcnt\u00fclemelik ve s\u00fcreli medyalar\u0131");
-        table.put("view-once and timed media shown unblurred",
-                "tek g\u00f6r\u00fcnt\u00fclemelik ve s\u00fcreli medyalar\u0131n bulan\u0131kla\u015ft\u0131r\u0131lmadan g\u00f6sterilmesini");
     }
 
     private static void fill39(Map<String, String> table) {
+        table.put("view-once and timed media shown unblurred",
+                "tek g\u00f6r\u00fcnt\u00fclemelik ve s\u00fcreli medyalar\u0131n bulan\u0131kla\u015ft\u0131r\u0131lmadan g\u00f6sterilmesini");
         table.put("voice playback while locked",
                 "telefon kilitliyken ses oynatma");
         table.put("website sign-in tokens",

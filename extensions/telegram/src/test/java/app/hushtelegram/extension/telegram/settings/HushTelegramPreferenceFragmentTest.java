@@ -1307,11 +1307,10 @@ public class HushTelegramPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.KEEP_SECRET_TIMED.key).getTitle()));
             assertEquals("Messages, photos and videos in secret chats stay on this phone when their self-destruct timer "
                     + "runs out. The other person's copy still disappears on their own timer, and they aren't told. "
-                    + "With Keep deleted messages on, a message whose timer ran out is marked deleted. "
-                    + "With Keep deleted messages on, a message the other person deletes in a secret chat stays too, marked deleted. "
-                    + "With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages. "
-                    + "With Keep deleted messages on, a secret chat's messages stay, marked deleted, when the other person "
-                    + "clears its history for both of you.",
+                    // With all three kept, the page's name comes once, not four times (device pass, 2026-12-30).
+                    + "With Keep deleted messages on, a message whose timer ran out is marked deleted, and one the other "
+                    + "person deletes stays too, marked deleted. A secret chat they delete stays in your chats with its "
+                    + "messages, and if they clear its history for both of you, its messages stay, marked deleted.",
                     String.valueOf(page.findPreference(Settings.KEEP_SECRET_TIMED.key).getSummary()));
             // A secret chat's timer deletes as usual until the switch is turned on.
             assertFalse(Settings.KEEP_SECRET_TIMED.key,

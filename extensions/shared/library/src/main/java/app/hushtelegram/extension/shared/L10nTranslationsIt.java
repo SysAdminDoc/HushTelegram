@@ -21,7 +21,7 @@ final class L10nTranslationsIt {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4690);
+        Map<String, String> table = new HashMap<>(4692);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4248,6 +4248,8 @@ final class L10nTranslationsIt {
     }
 
     private static void fill34(Map<String, String> table) {
+        table.put("With Keep deleted messages on, a message whose timer ran out is marked deleted, and one the other person deletes stays too, marked deleted. A secret chat they delete stays in your chats with its messages, and if they clear its history for both of you, its messages stay, marked deleted.",
+                "Con Conserva i messaggi eliminati attivo, un messaggio il cui timer \u00e8 scaduto viene segnato come eliminato, e anche uno che l'altra persona elimina resta qui, segnato come eliminato. Una chat segreta che elimina resta tra le tue chat con i suoi messaggi, e se ne cancella la cronologia per entrambi, i suoi messaggi restano qui, segnati come eliminati.");
         table.put("With Keep deleted messages on, a message whose timer ran out is marked deleted.",
                 "Con Conserva i messaggi eliminati attivo, un messaggio il cui timer \u00e8 scaduto viene segnato come eliminato.");
         table.put("With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.",
@@ -4366,11 +4368,11 @@ final class L10nTranslationsIt {
                 "Le tue impostazioni sono bloccate. Tocca per avviare l'attesa di 24 ore. Puoi annullarla mentre \u00e8 in corso.");
         table.put("Your story videos go out at the highest bitrate Telegram uses for stories, and photos at 1080 x 1920 even when the picture is small. Telegram still limits story videos to 720 x 1280. Uploads get bigger.",
                 "I video delle tue storie partono con il bitrate pi\u00f9 alto che Telegram usa per le storie, e le foto a 1080 x 1920 anche quando l'immagine \u00e8 piccola. Telegram limita ancora i video delle storie a 720 x 1280. I caricamenti diventano pi\u00f9 pesanti.");
-        table.put("Your switches already match that file, so nothing will change.",
-                "I tuoi interruttori corrispondono gi\u00e0 a quel file, quindi non cambier\u00e0 nulla.");
     }
 
     private static void fill35(Map<String, String> table) {
+        table.put("Your switches already match that file, so nothing will change.",
+                "I tuoi interruttori corrispondono gi\u00e0 a quel file, quindi non cambier\u00e0 nulla.");
         table.put("Your switches are working.",
                 "I tuoi interruttori funzionano.");
         table.put("Your text changed, so it stays as it is.",
@@ -4489,11 +4491,11 @@ final class L10nTranslationsIt {
                 "unione dei messaggi");
         table.put("compose text paste",
                 "incolla testo nel campo del messaggio");
-        table.put("connecting over IPv4 or IPv6 first",
-                "la connessione prima su IPv4 o IPv6");
     }
 
     private static void fill36(Map<String, String> table) {
+        table.put("connecting over IPv4 or IPv6 first",
+                "la connessione prima su IPv4 o IPv6");
         table.put("copied links",
                 "link copiati");
         table.put("copying a profile's name with a long press",
@@ -4612,11 +4614,11 @@ final class L10nTranslationsIt {
                 "le menzioni per ID");
         table.put("names given on this phone",
                 "i nomi dati su questo telefono");
-        table.put("new message button",
-                "il pulsante nuovo messaggio");
     }
 
     private static void fill37(Map<String, String> table) {
+        table.put("new message button",
+                "il pulsante nuovo messaggio");
         table.put("none",
                 "nessuno");
         table.put("notifications when your messages are read",
@@ -4735,11 +4737,11 @@ final class L10nTranslationsIt {
                 "il pulsante Download sempre visibile");
         table.put("side menu",
                 "menu laterale");
-        table.put("similar channels and bots",
-                "canali e bot simili");
     }
 
     private static void fill38(Map<String, String> table) {
+        table.put("similar channels and bots",
+                "canali e bot simili");
         table.put("skipping between voice messages",
                 "il salto tra i messaggi vocali");
         table.put("sleep timer in the music player",
@@ -4858,11 +4860,11 @@ final class L10nTranslationsIt {
                 "avviare i video senza audio");
         table.put("view-once and timed media",
                 "i media a visualizzazione singola e a tempo");
-        table.put("view-once and timed media shown unblurred",
-                "i media a visualizzazione singola e a tempo mostrati senza sfocatura");
     }
 
     private static void fill39(Map<String, String> table) {
+        table.put("view-once and timed media shown unblurred",
+                "i media a visualizzazione singola e a tempo mostrati senza sfocatura");
         table.put("voice playback while locked",
                 "riproduzione vocale con telefono bloccato");
         table.put("website sign-in tokens",

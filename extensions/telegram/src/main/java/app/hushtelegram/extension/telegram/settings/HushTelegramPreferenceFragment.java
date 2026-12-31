@@ -1608,22 +1608,33 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             if (PatchFamily.Capability.SECRET_TIMED.installed()) {
                 String secretSummary = L10n.t("Messages, photos and videos in secret chats"
                         + " stay on this phone when their self-destruct timer runs out. The other person's copy still"
-                        + " disappears on their own timer, and they aren't told.")
-                        + " " + L10n.t("With Keep deleted messages on, a message whose timer ran out is marked deleted.");
-                // The other person's deletes in a secret chat are held only where the patch found them (#120).
-                if (PatchFamily.Capability.SECRET_DELETES.installed()) {
-                    secretSummary += " " + L10n.t("With Keep deleted messages on, a message the other person deletes in a"
-                            + " secret chat stays too, marked deleted.");
-                }
-                // So is a whole secret chat they delete for both of you, where the patch found it (#82).
-                if (PatchFamily.Capability.SECRET_HISTORY.installed()) {
-                    secretSummary += " " + L10n.t("With Keep deleted messages on, a secret chat the other person deletes"
-                            + " stays in your chats with its messages.");
-                }
-                // And a secret chat's history they clear for both of you, where the patch found it (#82).
-                if (PatchFamily.Capability.SECRET_CLEARED.installed()) {
-                    secretSummary += " " + L10n.t("With Keep deleted messages on, a secret chat's messages stay, marked"
-                            + " deleted, when the other person clears its history for both of you.");
+                        + " disappears on their own timer, and they aren't told.");
+                if (PatchFamily.Capability.SECRET_DELETES.installed() && PatchFamily.Capability.SECRET_HISTORY.installed()
+                        && PatchFamily.Capability.SECRET_CLEARED.installed()) {
+                    // With all three below kept, one pair of sentences names the page once instead of four that each
+                    // open with it (device pass, 2026-12-30). A build missing one keeps the sentences it has.
+                    secretSummary += " " + L10n.t("With Keep deleted messages on, a message whose timer ran out is marked"
+                            + " deleted, and one the other person deletes stays too, marked deleted. A secret chat they"
+                            + " delete stays in your chats with its messages, and if they clear its history for both of you,"
+                            + " its messages stay, marked deleted.");
+                } else {
+                    secretSummary += " " + L10n.t("With Keep deleted messages on, a message whose timer ran out is marked"
+                            + " deleted.");
+                    // The other person's deletes in a secret chat are held only where the patch found them (#120).
+                    if (PatchFamily.Capability.SECRET_DELETES.installed()) {
+                        secretSummary += " " + L10n.t("With Keep deleted messages on, a message the other person deletes"
+                                + " in a secret chat stays too, marked deleted.");
+                    }
+                    // So is a whole secret chat they delete for both of you, where the patch found it (#82).
+                    if (PatchFamily.Capability.SECRET_HISTORY.installed()) {
+                        secretSummary += " " + L10n.t("With Keep deleted messages on, a secret chat the other person"
+                                + " deletes stays in your chats with its messages.");
+                    }
+                    // And a secret chat's history they clear for both of you, where the patch found it (#82).
+                    if (PatchFamily.Capability.SECRET_CLEARED.installed()) {
+                        secretSummary += " " + L10n.t("With Keep deleted messages on, a secret chat's messages stay,"
+                                + " marked deleted, when the other person clears its history for both of you.");
+                    }
                 }
                 on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(toggle(context, Settings.KEEP_SECRET_TIMED,
                         L10n.t("Keep self-destructing secret chat messages"), secretSummary));
