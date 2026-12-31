@@ -381,6 +381,14 @@ public class Settings extends BaseSettings {
             new StringSetting("hushtelegram_code_font", "", true);
 
     /**
+     * Telegram's emoji pictures drawn from the phone's own emoji font, in messages, the chat list,
+     * the message box, the emoji keyboard and reactions ({@link app.hushtelegram.extension.telegram.misc.SystemEmoji}).
+     * Telegram keeps every picture it loaded for the rest of the process, so a change waits for a restart.
+     */
+    public static final BooleanSetting USE_SYSTEM_EMOJI =
+            new BooleanSetting("hushtelegram_use_system_emoji", FALSE, true);
+
+    /**
      * Pure black backgrounds for Telegram's built-in Night and Dark themes. Telegram keeps the colors
      * it loaded until it applies a theme again, so a change waits for a restart.
      */

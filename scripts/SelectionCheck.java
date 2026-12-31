@@ -476,6 +476,7 @@ public final class SelectionCheck {
         hook(calls, flags, "useSystemFont", "misc/SystemFont", "typeface", "built");
         hook(calls, flags, "customFont", "misc/CustomFont", "paint", "view", "regular", "bold");
         hook(calls, flags, "codeFont", "misc/SystemFont", "monospace");
+        hook(calls, flags, "systemEmoji", "misc/SystemEmoji", "image");
         hook(calls, flags, "amoledBlack", "misc/BlackTheme", "loaded");
         hook(calls, flags, "listBackground", "misc/ListBackground", "refreshing", "mark", "laidOut");
         hook(calls, flags, "ignoreChatWallpapers", "misc/ChatWallpapers", "person", "group", "saved");

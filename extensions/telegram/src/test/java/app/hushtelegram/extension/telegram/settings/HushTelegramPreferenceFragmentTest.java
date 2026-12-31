@@ -6331,6 +6331,36 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Use system emoji (#80) gets its own switch under the Code font row, off until turned on, only
+     * in a build where the emoji picture loader took its hook.
+     */
+    @Test
+    public void systemEmojiHasItsOwnSwitchWhenItsHookIsIn() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.USE_SYSTEM_FONT);
+        try {
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CODE_FONT);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                assertNull("a build without the hook has no switch", pageOf(controller).findPreference(Settings.USE_SYSTEM_EMOJI.key));
+            }
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.CODE_FONT, PatchFamily.Capability.SYSTEM_EMOJI);
+            try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+                HushTelegramPreferenceFragment page = pageOf(controller);
+                SwitchPreference toggle = (SwitchPreference) page.findPreference(Settings.USE_SYSTEM_EMOJI.key);
+                assertEquals("Use system emoji", String.valueOf(toggle.getTitle()));
+                assertEquals("Emoji in chats, the chat list, the message box and the emoji keyboard are drawn in your phone's style "
+                        + "instead of Telegram's. Animated and custom emoji stay as they are, and so does any emoji your phone "
+                        + "can't draw. Restart Telegram to see the change.", String.valueOf(toggle.getSummary()));
+                assertFalse("off until turned on", toggle.isChecked());
+                Preference code = page.findPreference(HushTelegramPreferenceFragment.CODE_FONT_ROW);
+                assertSame(code.getParent(), toggle.getParent());
+                assertEquals(code.getOrder() + 1, toggle.getOrder());
+            }
+        } finally {
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
+    /**
      * The banner's opacity and picture zoom (#116) sit right under the Chat list banner row, only in
      * a build where the bar's hooks went in, and each saves a percent from its list at once.
      */

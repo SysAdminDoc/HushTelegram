@@ -538,6 +538,7 @@
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/holiday/ChatListBannerSupport.kt",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/CenteredTitle.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/holiday/CenteredTitleSupport.kt",
+        "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/SystemEmoji.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/misc/Bookmarks.java",
         "extensions/telegram/src/main/java/app/hushtelegram/extension/telegram/settings/BookmarksPage.java",
         "patches/src/main/kotlin/app/morphe/patches/telegram/misc/messagemenu/BookmarksSupport.kt",

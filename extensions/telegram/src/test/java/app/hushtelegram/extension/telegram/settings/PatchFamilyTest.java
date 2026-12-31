@@ -1636,12 +1636,18 @@ public class PatchFamilyTest {
     public void systemFontHasItsOwnOffByDefaultSwitchThatWaitsForARestart() {
         PatchFamily family = PatchFamily.USE_SYSTEM_FONT;
         assertEquals("Use system font", family.patchName);
-        assertEquals(Collections.singletonList(Settings.USE_SYSTEM_FONT), family.switches);
+        // Use system emoji (#80) has a switch of its own, off by default.
+        assertEquals(Arrays.asList(Settings.USE_SYSTEM_FONT, Settings.USE_SYSTEM_EMOJI), family.switches);
         assertFalse(Settings.USE_SYSTEM_FONT.defaultValue);
         assertTrue(Settings.USE_SYSTEM_FONT.rebootApp);
         // A font file of your own is the part a build can miss when Telegram builds its text another way (#79).
-        assertEquals(EnumSet.of(PatchFamily.Capability.CUSTOM_FONT, PatchFamily.Capability.CODE_FONT), family.expectedCapabilities());
+        assertEquals(EnumSet.of(PatchFamily.Capability.CUSTOM_FONT, PatchFamily.Capability.CODE_FONT,
+                PatchFamily.Capability.SYSTEM_EMOJI), family.expectedCapabilities());
         assertEquals("customFont", PatchFamily.Capability.CUSTOM_FONT.statusMethod);
+        assertEquals("systemEmoji", PatchFamily.Capability.SYSTEM_EMOJI.statusMethod);
+        assertEquals(Boolean.FALSE, Settings.USE_SYSTEM_EMOJI.defaultValue);
+        // Telegram keeps each emoji picture it unpacked for the rest of the process.
+        assertTrue(Settings.USE_SYSTEM_EMOJI.rebootApp);
         assertEquals("", Settings.CUSTOM_FONT.defaultValue);
         assertTrue("the font is handed out once per start", Settings.CUSTOM_FONT.rebootApp);
         assertOnItsPage(family);

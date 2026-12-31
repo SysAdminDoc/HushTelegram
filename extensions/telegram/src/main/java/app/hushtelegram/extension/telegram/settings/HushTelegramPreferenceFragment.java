@@ -2332,6 +2332,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             if (PatchFamily.Capability.CODE_FONT.installed()) {
                 on(pages, PatchFamily.USE_SYSTEM_FONT).addPreference(codeFontRow(context));
             }
+            if (PatchFamily.Capability.SYSTEM_EMOJI.installed()) {
+                on(pages, PatchFamily.USE_SYSTEM_FONT).addPreference(toggle(context, Settings.USE_SYSTEM_EMOJI, L10n.t("Use system emoji"),
+                        L10n.t("Emoji in chats, the chat list, the message box and the emoji keyboard are drawn in your phone's style "
+                                + "instead of Telegram's. Animated and custom emoji stay as they are, and so does any emoji your phone "
+                                + "can't draw. Restart Telegram to see the change.")));
+            }
         }
         if (build.contains(PatchFamily.AMOLED_BLACK)) {
             on(pages, PatchFamily.AMOLED_BLACK).addPreference(toggle(context, Settings.AMOLED_BLACK, L10n.t("AMOLED black"),

@@ -3920,6 +3920,12 @@ asking your own assistant about unread messages	向你自己的助手询问未�
 the chat list's long press menu	聊天列表的长按菜单
 # context: names a part of a patch in the settings status, after a phrase like "not in this build:". The font code in messages is drawn in
 the font for code	代码字体
+# context: Switch under Use system font on the Look and feel page, off by default. When on, emoji are drawn with the phone's own emoji font instead of Telegram's built-in emoji pictures
+Use system emoji	使用系统表情符号
+# context: Help text of the Use system emoji switch. The message box is the field a message is typed in. Custom emoji are Telegram Premium's custom emoji
+Emoji in chats, the chat list, the message box and the emoji keyboard are drawn in your phone's style instead of Telegram's. Animated and custom emoji stay as they are, and so does any emoji your phone can't draw. Restart Telegram to see the change.	聊天、聊天列表、消息框和表情键盘中的表情符号按手机的样式绘制，而不是 Telegram 的样式。动态表情符号和自定义表情保持不变，手机无法绘制的表情符号也保持不变。重启 Telegram 后生效.
+# context: names a part of a patch in the settings status, after a phrase like "not in this build:". Emoji drawn with the phone's own emoji font
+emoji in your phone's style	手机样式的表情符号
 # context: Name of an app icon color in Telegram's App Icon picker: Telegram's paper plane on a deep navy blue.
 Navy	海军蓝
 # context: Name of an app icon color in Telegram's App Icon picker: Telegram's paper plane on a silver gray.

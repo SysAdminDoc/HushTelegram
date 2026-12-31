@@ -183,6 +183,7 @@ public final class SettingsBackup {
             Settings.CHAT_LIST_TITLE,
             Settings.CENTERED_TITLES,
             Settings.USE_SYSTEM_FONT,
+            Settings.USE_SYSTEM_EMOJI,
             Settings.AMOLED_BLACK,
             Settings.LIST_BACKGROUND,
             Settings.IGNORE_CHAT_WALLPAPERS,
