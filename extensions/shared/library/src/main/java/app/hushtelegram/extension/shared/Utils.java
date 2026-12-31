@@ -357,9 +357,13 @@ public class Utils {
         }
     }
 
-    /** Waits until background work submitted before this call has finished. */
+    /**
+     * Waits until background work submitted before this call has finished. It returns as soon as the
+     * queues drain; the 30 second ceiling only catches work that never ends, since a busy build machine
+     * can take longer than a few seconds of wall-clock time for honest work.
+     */
     public static void awaitBackgroundTasksForTests() throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
         while (true) {
             long remaining = deadline - System.nanoTime();
             if (remaining <= 0) throw new TimeoutException("Background tasks did not finish");
