@@ -98,6 +98,10 @@ public final class ChatLock {
 
         /** The account slot a message search found belongs to. */
         int foundAccount(Object message);
+
+        /** The message an entry of the attach menu's music search holds, or null. */
+        @Nullable
+        Object foundEntry(Object entry);
     }
 
     static Telegram telegram = new Stubs();
@@ -172,7 +176,8 @@ public final class ChatLock {
      * Called in place of Telegram's add of a message search found in every chat to the list it shows:
      * the Chats tab's Messages and the Channels and Apps tabs on the main thread, and the media tabs'
      * list on Telegram's network thread. The Posts tab, the public posts a hashtag finds (the Chats
-     * tab's few and Show more's list) and the search a hashtag in a chat opens go the same way. A
+     * tab's few and Show more's list) and the search a hashtag in a chat opens go the same way, and so
+     * do the music search sheet and the attach menu's file search. A
      * message of a locked chat that hasn't been unlocked since
      * Telegram came to the front stays out, and every other message goes in as stock. The chat's own
      * row in the Chats tab stays, and opening it asks as always.
@@ -183,6 +188,36 @@ public final class ChatLock {
             return false;
         }
         return results.add(message);
+    }
+
+    /**
+     * {@link #keepFound} for the attach menu's music search, whose list takes an entry holding the
+     * message rather than the message.
+     */
+    public static boolean keepFoundEntry(ArrayList<Object> results, Object entry) {
+        Object message = null;
+        try {
+            message = telegram.foundEntry(entry);
+        } catch (Throwable failure) {
+            HookStatus.threw(FAMILY, "chat lock search entry", failure);
+        }
+        if (leavesOut(message)) {
+            HookStatus.counted(FAMILY, "locked chat search results left out");
+            return false;
+        }
+        return results.add(entry);
+    }
+
+    /**
+     * {@link #keepFound} for the music player's next page of a playlist search made, which puts each
+     * message at {@code index}: a locked chat's track isn't queued.
+     */
+    public static void keepFoundAt(ArrayList<Object> results, int index, Object message) {
+        if (leavesOut(message)) {
+            HookStatus.counted(FAMILY, "locked chat search results left out");
+            return;
+        }
+        results.add(index, message);
     }
 
     /** Whether [message] is in a locked chat that isn't unlocked now. One it can't read goes in. */
@@ -672,6 +707,7 @@ public final class ChatLock {
         @Override public Object freshTopics(Object topics) { return ChatLock.freshTopics(topics); }
         @Override public long foundChat(Object message) { return ChatLock.foundChat(message); }
         @Override public int foundAccount(Object message) { return ChatLock.foundAccount(message); }
+        @Override public Object foundEntry(Object entry) { return ChatLock.foundEntry(entry); }
     }
 
     // Stubs. The patch gives each one Telegram's code; until then they do nothing.
@@ -704,4 +740,8 @@ public final class ChatLock {
 
     /** {@code ((MessageObject) message).currentAccount}. */
     public static int foundAccount(Object message) { return 0; }
+
+    /** {@code ((AudioEntry) entry).messageObject}, the attach menu's music search entry. */
+    @Nullable
+    public static Object foundEntry(Object entry) { return null; }
 }

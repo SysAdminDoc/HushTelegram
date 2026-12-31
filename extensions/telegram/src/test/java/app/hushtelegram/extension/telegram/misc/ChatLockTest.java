@@ -89,6 +89,11 @@ public class ChatLockTest {
             return dialog == null ? 0 : dialog;
         }
         @Override public int foundAccount(Object message) { return 0; }
+
+        /** The message each attach menu music entry holds. */
+        final Map<Object, Object> entries = new HashMap<>();
+
+        @Override public Object foundEntry(Object entry) { return entries.get(entry); }
     }
 
     /** Each question put, answered by the test. */
@@ -463,6 +468,43 @@ public class ChatLockTest {
         ArrayList<Object> later = new ArrayList<>();
         assertFalse("locked again", ChatLock.keepFound(later, locked));
         assertTrue(later.isEmpty());
+    }
+
+    /**
+     * The attach menu's music search lists entries holding a message, and the music player puts each
+     * track of a search playlist's next page at a place: both leave a locked chat's out the same way.
+     */
+    @Test public void musicEntriesAndThePlayersNextPageLeaveALockedChatsTracksOut() {
+        Settings.CHAT_LOCK.save(true);
+        assertTrue(ChatLock.lockChats(USER, ids(7L)));
+        Object lockedEntry = new Object();
+        Object otherEntry = new Object();
+        telegram.entries.put(lockedEntry, message(7));
+        telegram.entries.put(otherEntry, message(8));
+        ArrayList<Object> entries = new ArrayList<>();
+        assertFalse(ChatLock.keepFoundEntry(entries, lockedEntry));
+        assertTrue(ChatLock.keepFoundEntry(entries, otherEntry));
+        // An entry whose message can't be read goes in.
+        Object unread = new Object();
+        assertTrue(ChatLock.keepFoundEntry(entries, unread));
+        assertEquals(Arrays.asList(otherEntry, unread), entries);
+
+        Object first = message(8);
+        ArrayList<Object> playlist = new ArrayList<>(Collections.singletonList(first));
+        Object locked = message(7);
+        Object other = message(9);
+        ChatLock.keepFoundAt(playlist, 0, locked);
+        ChatLock.keepFoundAt(playlist, 0, other);
+        assertEquals(Arrays.asList(other, first), playlist);
+
+        Activity activity = resumed();
+        screens.onActivityStarted(activity);
+        assertFalse(ChatLock.opens(chat("user_id", 7)));
+        prompt.right();
+        ChatLock.keepFoundAt(playlist, 0, locked);
+        assertTrue("unlocked", ChatLock.keepFoundEntry(entries, lockedEntry));
+        assertEquals(Arrays.asList(locked, other, first), playlist);
+        assertEquals(Arrays.asList(otherEntry, unread, lockedEntry), entries);
     }
 
     @Test public void offPausedOrWithoutAPasscodeSearchFindsEveryChatAsStock() {

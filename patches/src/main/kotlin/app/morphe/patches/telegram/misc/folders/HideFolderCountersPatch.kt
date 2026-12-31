@@ -169,7 +169,7 @@ val hideFolderCountersPatch = bytecodePatch(
         val search = if (lock != null && noLock == null) resolveChatSearchLists() else null
         val noSearch = search?.takeIf { it.sites.isNotEmpty() }?.let {
             try {
-                writeChatSearchStubs()
+                writeChatSearchStubs(it)
                 null
             } catch (failed: Exception) {
                 "the search's stubs don't build (${failed.javaClass.simpleName}: ${failed.message})"

@@ -426,9 +426,14 @@ internal fun BytecodePatchContext.writeTopicsStubs(gate: TopicsGate) {
 }
 
 internal const val CHAT_LOCK_FOUND = "$CHAT_LOCK->keepFound(Ljava/util/ArrayList;Ljava/lang/Object;)Z"
+internal const val CHAT_LOCK_FOUND_ENTRY = "$CHAT_LOCK->keepFoundEntry(Ljava/util/ArrayList;Ljava/lang/Object;)Z"
+internal const val CHAT_LOCK_FOUND_AT = "$CHAT_LOCK->keepFoundAt(Ljava/util/ArrayList;ILjava/lang/Object;)V"
 private const val FOUND_MESSAGE = "Lorg/telegram/messenger/MessageObject;"
 private const val FOUND_LIST = "Ljava/util/ArrayList;"
 private const val FOUND_ADD = "$FOUND_LIST->add(Ljava/lang/Object;)Z"
+private const val FOUND_PLACE = "$FOUND_LIST->add(ILjava/lang/Object;)V"
+private const val MUSIC_FILTER = "Lorg/telegram/tgnet/TLRPC\$TL_inputMessagesFilterMusic;"
+private const val PLAYER = "Lorg/telegram/messenger/MediaController;"
 private const val FOUND_JOIN = "$FOUND_LIST->addAll(Ljava/util/Collection;)Z"
 private const val FOUND_TEXT = "Ljava/lang/String;"
 private const val FOUND_REQUESTS = "Lorg/telegram/tgnet/"
@@ -436,21 +441,37 @@ private const val FOUND_REQUESTS = "Lorg/telegram/tgnet/"
 /** A list search shows that the hook can't take: [part] names it, and [why] says what's off. */
 internal class FoundGap(val part: String, val why: String)
 
-/** Instruction [index] of [method] adds a message search found to the list [part] shows. */
-internal class FoundSite(val part: String, val method: MutableMethod, val index: Int) {
+/**
+ * How a list takes what search found, and the hook that takes it instead: a message added
+ * ([MESSAGE]), an entry that holds one added ([ENTRY]), or a message put at a place in the list ([PLACED]).
+ */
+internal enum class FoundKind(val call: String, val hook: String) {
+    MESSAGE(FOUND_ADD, CHAT_LOCK_FOUND),
+    ENTRY(FOUND_ADD, CHAT_LOCK_FOUND_ENTRY),
+    PLACED(FOUND_PLACE, CHAT_LOCK_FOUND_AT),
+}
+
+/**
+ * Instruction [index] of [method] adds what search found to the list [part] shows, the [kind] way.
+ * An entry's message is in its field [entry].
+ */
+internal class FoundSite(val part: String, val method: MutableMethod, val index: Int, val kind: FoundKind = FoundKind.MESSAGE,
+                         val entry: FieldReference? = null) {
     /** Hands the add to the extension, which leaves a locked chat's message out: same registers, same size. */
     fun apply(into: (MutableMethod) -> MutableMethod = { it }) {
         val target = into(method)
         val add = target.getInstruction(index)
-        check(add.opcode == Opcode.INVOKE_VIRTUAL && add.controlRef() == FOUND_ADD) { "$part's add moved" }
-        val (list, message) = add.namedRegisters()
-        target.replaceInstruction(index, "invoke-static {v$list, v$message}, $CHAT_LOCK_FOUND")
+        check(add.opcode == Opcode.INVOKE_VIRTUAL && add.controlRef() == kind.call) { "$part's add moved" }
+        target.replaceInstruction(index, "invoke-static {${add.namedRegisters().joinToString { "v$it" }}}, ${kind.hook}")
     }
 }
 
 /** The lists search fills with messages it found in every chat: each one's add, or why it's left out. */
 internal class ChatSearchPlan(val sites: List<FoundSite>, val gaps: List<FoundGap>) {
     fun apply(into: (MutableMethod) -> MutableMethod = { it }) = sites.forEach { it.apply(into) }
+
+    /** The field an entry the attach menu's music search lists keeps its message in, once that list is found. */
+    val entry get() = sites.firstNotNullOfOrNull { it.entry }
 }
 
 /**
@@ -470,12 +491,21 @@ internal class ChatSearchPlan(val sites: List<FoundSite>, val gaps: List<FoundGa
  * one, and that hand-over is how the Chats tab's list is found. A chat's hashtag search asks for your
  * messages, the chat's and public posts in one method, and pages by numbers kept in a holder whose
  * list it fills.
+ *
+ * Music is searched in every chat in three more places, each paging by its own list: the music search
+ * sheet and the attach menu's music search both ask for music, one listing messages and the other
+ * entries that each hold one; the music player asks for the next page of a playlist that came from
+ * search, putting each message at the top of it. The attach menu's file search is the other runnable
+ * that asks for messages in every chat, the one the filtered search view doesn't start.
  */
 internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
     try {
         controlHook(CHAT_LOCK, "keepFound", listOf(FOUND_LIST, "Ljava/lang/Object;"), "Z")
+        controlHook(CHAT_LOCK, "keepFoundEntry", listOf(FOUND_LIST, "Ljava/lang/Object;"), "Z")
+        controlHook(CHAT_LOCK, "keepFoundAt", listOf(FOUND_LIST, "I", "Ljava/lang/Object;"), "V")
         controlHook(CHAT_LOCK, "foundChat", listOf("Ljava/lang/Object;"), "J")
         controlHook(CHAT_LOCK, "foundAccount", listOf("Ljava/lang/Object;"), "I")
+        controlHook(CHAT_LOCK, "foundEntry", listOf("Ljava/lang/Object;"), "Ljava/lang/Object;")
         controlMembers(FOUND_MESSAGE, "currentAccount:I", "getDialogId()J")
     } catch (failed: PatchException) {
         return ChatSearchPlan(emptyList(), listOf(FoundGap("search", gateMissing(failed) ?: "the search hook is missing")))
@@ -538,7 +568,27 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
             .map { "${it.definingClass}->${it.name}:${it.type}" }
         foundAdd("hashtag search in a chat", lists)
     }
+    val music = searches.filter { it.builds(MUSIC_FILTER) }.flatMap { it.pagedLists(GLOBAL_MESSAGES) }.toSet()
+    part("the music search sheet") { foundAdd("the music search sheet", music) }
+    part("the attach menu's music search") { foundAdd("the attach menu's music search", music, FoundKind.ENTRY) }
+    part("the attach menu's file search") {
+        val runs = searches.filter { it.origName == "run" && it.parameterTypes.isEmpty() && it.origReturnType == "V" && !startsFiltered(it.definingClass) }
+        foundAdd("the attach menu's file search", runs.controlSingle("the attach menu's file search").pagedLists(GLOBAL_MESSAGES))
+    }
+    part("the music player's next page") {
+        val player = searches.filter { it.origDefiningClass == PLAYER }.controlSingle("the music player's next page")
+        foundAdd("the music player's next page", player.pagedLists(GLOBAL_MESSAGES), FoundKind.PLACED)
+    }
     return ChatSearchPlan(sites, gaps)
+}
+
+/** Whether the filtered search view's search (see [isFilteredSearch]) starts [runnable]. */
+private fun BytecodePatchContext.startsFiltered(runnable: String): Boolean {
+    var started = false
+    forEachClassMentioning(Mention.type(runnable)) { cls ->
+        if (cls.methods.any { it.isFilteredSearch() && it.controlBody().any { made -> made.makes(runnable) } }) started = true
+    }
+    return started
 }
 
 /**
@@ -595,11 +645,7 @@ private fun BytecodePatchContext.filteredAdd(part: String, searches: List<Method
     val found = mutableListOf<Pair<String, Pair<String, Int>>>()
     for (run in searches.filter { it.origName == "run" && it.parameterTypes.isEmpty() && it.origReturnType == "V" }) {
         val runnable = run.definingClass
-        var started = false
-        forEachClassMentioning(Mention.type(runnable)) { cls ->
-            if (cls.methods.any { it.isFilteredSearch() && it.controlBody().any { made -> made.makes(runnable) } }) started = true
-        }
-        if (!started) continue
+        if (!startsFiltered(runnable)) continue
         val made = run.controlBody().filter { it.opcode == Opcode.NEW_INSTANCE }.map { it.madeType() }.toSet() - runnable
         for (type in made) {
             val callback = tgClassDefByOrNull(type) ?: continue
@@ -686,29 +732,45 @@ private fun FieldReference.key() = "$definingClass->$name:$type"
 /**
  * The one place in the app that adds a message to one of [lists]: `invoke-virtual {l, m}, ArrayList.add`
  * where `l` can only be one of [lists] read off its owner and `m` only a message just made or cast.
+ * An [FoundKind.ENTRY] list takes an entry just made instead, of a class with one message field (a
+ * message isn't one, though it holds one other message: the one it replies to), and
+ * a [FoundKind.PLACED] list a message just made, put at a place: `ArrayList.add(i, m)`.
  */
-private fun BytecodePatchContext.foundAdd(part: String, lists: Collection<String>): FoundSite {
-    val found = mutableListOf<Pair<String, Pair<String, Int>>>()
+private fun BytecodePatchContext.foundAdd(part: String, lists: Collection<String>, kind: FoundKind = FoundKind.MESSAGE): FoundSite {
+    val found = mutableListOf<Triple<String, Pair<String, Int>, FieldReference?>>()
     controlShape(lists.isNotEmpty(), "the list $part shows is missing")
     forEachClassMentioning(Mention.anyOf(lists.map { Mention.type(it.substringBefore("->")) }.distinct())) { cls ->
         if (cls.origType.startsWith("Lapp/hushtelegram/")) return@forEachClassMentioning
         for (method in cls.methods) {
             val body = method.controlBody()
-            val adds = body.indices.filter { body[it].opcode == Opcode.INVOKE_VIRTUAL && body[it].controlRef() == FOUND_ADD }
+            val adds = body.indices.filter { body[it].opcode == Opcode.INVOKE_VIRTUAL && body[it].controlRef() == kind.call }
             if (adds.isEmpty()) continue
             val flow = ControlFlow.of(method)
             for (at in adds) {
-                val (into, message) = body[at].namedRegisters()
-                if (!flow.readsOnly(body, at, into, lists)) continue
-                if (!flow.madeMessage(body, at, message)) continue
-                found += cls.type to (method.toString() to at)
+                val registers = body[at].namedRegisters()
+                if (!flow.readsOnly(body, at, registers.first(), lists)) continue
+                val made = flow.writesReaching(at, registers.last())
+                if (made.isEmpty() || made.any { it < 0 || body[it].opcode !in MADE }) continue
+                val entry = when (kind) {
+                    FoundKind.MESSAGE -> if (made.all { body[it].controlRef() == FOUND_MESSAGE }) null else continue
+                    FoundKind.PLACED -> if (made.all { body[it].opcode == Opcode.NEW_INSTANCE && body[it].controlRef() == FOUND_MESSAGE }) null else continue
+                    FoundKind.ENTRY -> made.map { w ->
+                        body[w].takeIf { it.opcode == Opcode.NEW_INSTANCE && it.controlRef() != FOUND_MESSAGE }?.let { entryField(it.madeType()) }
+                    }
+                        .distinct().singleOrNull() ?: continue
+                }
+                found += Triple(cls.type, method.toString() to at, entry)
             }
         }
     }
-    val (type, site) = found.controlSingle("what adds to the list $part shows")
+    val (type, site, entry) = found.controlSingle("what adds to the list $part shows")
     val method = tgMutableClassDefBy(type).methods.single { it.toString() == site.first }
-    return FoundSite(part, method, site.second)
+    return FoundSite(part, method, site.second, kind, entry)
 }
+
+/** The one field of [type]'s that holds a message, if [type] has exactly one. */
+private fun BytecodePatchContext.entryField(type: String): FieldReference? =
+    tgClassDefByOrNull(type)?.fields?.filter { it.origType == FOUND_MESSAGE }?.singleOrNull()
 
 private val MADE = setOf(Opcode.NEW_INSTANCE, Opcode.CHECK_CAST)
 
@@ -723,8 +785,18 @@ private fun ControlFlow.readsOnly(body: List<Instruction>, at: Int, register: In
     }
 }
 
-/** Gives the search hook's stubs Telegram's message: the chat it's in and its account. */
-internal fun BytecodePatchContext.writeChatSearchStubs() {
+/**
+ * Gives the search hook's stubs Telegram's message: the chat it's in and its account. And, once [plan]
+ * found the attach menu's music search, the message an entry of that list holds.
+ */
+internal fun BytecodePatchContext.writeChatSearchStubs(plan: ChatSearchPlan) {
+    plan.entry?.let { entry ->
+        writeStub(CHAT_LOCK, "foundEntry", 2, """
+            check-cast p0, ${entry.definingClass}
+            iget-object v0, p0, ${entry.definingClass}->${entry.name}:${entry.type}
+            return-object v0
+        """)
+    }
     writeStub(CHAT_LOCK, "foundChat", 3, """
         check-cast p0, $FOUND_MESSAGE
         invoke-virtual {p0}, $FOUND_MESSAGE->getDialogId()J
