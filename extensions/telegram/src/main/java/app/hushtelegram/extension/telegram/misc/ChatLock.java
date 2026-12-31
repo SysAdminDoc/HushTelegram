@@ -170,9 +170,10 @@ public final class ChatLock {
 
     /**
      * Called in place of Telegram's add of a message search found in every chat to the list it shows:
-     * the Chats tab's Messages and the Channels and Apps tabs. A message of a locked chat that hasn't
-     * been unlocked since Telegram came to the front stays out, and every other message goes in as
-     * stock. The chat's own row in the Chats tab stays, and opening it asks as always.
+     * the Chats tab's Messages and the Channels and Apps tabs on the main thread, and the media tabs'
+     * list on Telegram's network thread. A message of a locked chat that hasn't been unlocked since
+     * Telegram came to the front stays out, and every other message goes in as stock. The chat's own
+     * row in the Chats tab stays, and opening it asks as always.
      */
     public static boolean keepFound(ArrayList<Object> results, Object message) {
         if (leavesOut(message)) {

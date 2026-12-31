@@ -38,6 +38,7 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -260,7 +261,7 @@ class ChatLockFixtureTest {
             val plan = context.resolveChatSearchLists()
             assertEquals("$name: only the Apps tab", listOf("the Apps tab: what adds to the list the Apps tab shows is missing or ambiguous"),
                 plan.gaps.map { "${it.part}: ${it.why}" })
-            assertEquals("$name: the others go on", listOf("the Chats tab's Messages", "the Channels tab"), plan.sites.map { it.part })
+            assertEquals("$name: the others go on", listOf("the Chats tab's Messages", "the Channels tab", "the media tabs"), plan.sites.map { it.part })
             plan.apply()
             val channels = plan.sites.single { it.part == "the Channels tab" }
             val expected = stock.toMutableList()
@@ -275,11 +276,17 @@ private const val MESSAGE_OBJECT = "Lorg/telegram/messenger/MessageObject;"
 /** Every instruction of a method, nops included, so an index reads the same before and after. */
 private fun Method.code() = controlBody().map { listOf(it.opcode, it.namedRegisters(), it.origRef()) }
 
-/** Where each pinned build adds a message search found to the Chats tab's Messages and the Channels and Apps tabs, from the dex. */
+/**
+ * Where each pinned build adds a message search found to the Chats tab's Messages, the Channels and
+ * Apps tabs, and the filtered search view behind the media tabs, from the dex.
+ */
 private val FOUND_ADDS = mapOf(
-    "web" to listOf("the Chats tab's Messages" to "Lvg3;->run()V@138", "the Channels tab" to "Lsf3;->run()V@464", "the Apps tab" to "Lsf3;->run()V@517"),
-    "play" to listOf("the Chats tab's Messages" to "Lvg3;->run()V@138", "the Channels tab" to "Lsf3;->run()V@464", "the Apps tab" to "Lsf3;->run()V@517"),
-    "plus" to listOf("the Chats tab's Messages" to "Lg64;->run()V@160", "the Channels tab" to "Ld54;->run()V@428", "the Apps tab" to "Ld54;->run()V@481"),
+    "web" to listOf("the Chats tab's Messages" to "Lvg3;->run()V@138", "the Channels tab" to "Lsf3;->run()V@464", "the Apps tab" to "Lsf3;->run()V@517",
+        "the media tabs" to "Lkc4;->a(Ljava/lang/Object;Ljava/lang/Object;)V@24"),
+    "play" to listOf("the Chats tab's Messages" to "Lvg3;->run()V@138", "the Channels tab" to "Lsf3;->run()V@464", "the Apps tab" to "Lsf3;->run()V@517",
+        "the media tabs" to "Lgc4;->a(Ljava/lang/Object;Ljava/lang/Object;)V@24"),
+    "plus" to listOf("the Chats tab's Messages" to "Lg64;->run()V@160", "the Channels tab" to "Ld54;->run()V@428", "the Apps tab" to "Ld54;->run()V@481",
+        "the media tabs" to "Lj65;->a(Ljava/lang/Object;Ljava/lang/Object;)V@24"),
 )
 
 /** Throws unless each list search fills with messages found in every chat in [context] hands them to the lock. */
@@ -360,13 +367,24 @@ internal fun chatScreenHosts(build: File): List<ClassDef> = CHAT_SCREEN_HOSTS.ho
 /**
  * The chat search adapter (it builds the sponsored accounts request), every search that asks for
  * messages and public accounts both (the Channels and Apps tabs), each class that adds a message to a
- * list one of them owns, and the message class the stubs reach.
+ * list one of them owns, and the message class the stubs reach. And the filtered search view behind
+ * the media tabs, every runnable that asks for messages in every chat, and what those make.
  */
 private fun chatSearchHosts(build: File): List<ClassDef> {
     val searches = FixtureDex.classesWhere(build, { true }) { m ->
         val made = m.controlBody().filter { it.opcode == Opcode.NEW_INSTANCE }.map { it.controlRef() }
         GET_SPONSORED_PEERS in made || GLOBAL_MESSAGES in made && USERNAMES in made
     }
+    val views = FixtureDex.classesWhere(build, { true }) { m ->
+        val params = m.parameterTypes.map(CharSequence::toString)
+        m.returnType == "V" && params.size == 8 && params.take(4) == listOf("J", "J", "J", "J") && params.drop(5) == listOf("Z", "Ljava/lang/String;", "Z")
+    }
+    val runnables = FixtureDex.classesWhere(build, { true }) { m ->
+        m.name == "run" && m.parameterTypes.isEmpty() && m.controlBody().any { it.opcode == Opcode.NEW_INSTANCE && it.controlRef() == GLOBAL_MESSAGES }
+    }
+    val made = runnables.flatMap { cls -> cls.methods.filter { it.name == "run" } }.flatMap { run ->
+        run.controlBody().filter { it.opcode == Opcode.NEW_INSTANCE }.map { ((it as ReferenceInstruction).reference as TypeReference).type }
+    }.toSet()
     val owners = searches.map { it.type }.toSet()
     val adders = FixtureDex.classesWhere(build, { true }) { m ->
         val body = m.controlBody()
@@ -374,7 +392,8 @@ private fun chatSearchHosts(build: File): List<ClassDef> {
             body.any { it.opcode == Opcode.INVOKE_VIRTUAL && it.controlRef() == "Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z" } &&
             body.any { (it.opcode == Opcode.NEW_INSTANCE || it.opcode == Opcode.CHECK_CAST) && it.controlRef() == MESSAGE_OBJECT }
     }
-    return (searches + adders + FixtureDex.classes(build, setOf(MESSAGE_OBJECT)).values).distinctBy { it.type }
+    return (searches + adders + views + runnables + FixtureDex.classes(build, made).values +
+        FixtureDex.classes(build, setOf(MESSAGE_OBJECT)).values).distinctBy { it.type }
 }
 
 private fun Method.loadsForTest(keys: List<String>) = controlBody().mapNotNull { it.controlString() }.toSet().containsAll(keys)

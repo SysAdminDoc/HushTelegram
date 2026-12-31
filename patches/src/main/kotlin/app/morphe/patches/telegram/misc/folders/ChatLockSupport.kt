@@ -44,7 +44,9 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 
 internal const val CHAT_LOCK = "$EXTENSION_PACKAGE/misc/ChatLock;"
@@ -473,19 +475,18 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
     }
     val sites = mutableListOf<FoundSite>()
     val gaps = mutableListOf<FoundGap>()
-    fun part(part: String, find: () -> Method) {
+    fun part(part: String, find: () -> FoundSite) {
         try {
-            val search = find()
-            val list = search.pagedLists().controlSingle("the list $part pages through")
-            sites += foundAdd(part, list).also { site -> site.apply { MutableMethod(ImmutableMethod.of(it)) } }
+            sites += find().also { site -> site.apply { MutableMethod(ImmutableMethod.of(it)) } }
         } catch (failed: PatchException) {
             gaps += FoundGap(part, gateMissing(failed) ?: "$part can't be read")
         } catch (failed: RuntimeException) {
             gaps += FoundGap(part, "$part can't be read (${failed.javaClass.simpleName}: ${failed.message})")
         }
     }
+    fun paged(part: String, find: () -> Method) = part(part) { foundAdd(part, find().pagedLists().controlSingle("the list $part pages through")) }
     var adapter: String? = null
-    part("the Chats tab's Messages") {
+    paged("the Chats tab's Messages") {
         val builders = mutableListOf<Method>()
         forEachClassMentioning(Mention.type(GET_SPONSORED_PEERS)) { cls ->
             if (cls.origType.startsWith("Lapp/hushtelegram/")) return@forEachClassMentioning
@@ -495,14 +496,72 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
         searches.filter { it.definingClass == adapter }.controlSingle("chat search's message search")
     }
     for ((part, kind) in listOf("the Channels tab" to "broadcasts", "the Apps tab" to "bots")) {
-        part(part) {
+        paged(part) {
             searches.filter { search ->
                 search.definingClass != adapter && search.builds(USERNAMES) &&
                     search.controlBody().any { it.opcode == Opcode.IPUT_BOOLEAN && it.controlRef() == "$USERNAMES->$kind:Z" }
             }.controlSingle("$part's search")
         }
     }
+    part("the media tabs") { filteredAdd("the media tabs", searches) }
     return ChatSearchPlan(sites, gaps)
+}
+
+/**
+ * The media tabs, and the Chats tab with a date or chat filter, show what the filtered search view
+ * finds. Its search (a chat, three more numbers, a filter, a switch, the text and whether to clear)
+ * starts a runnable that asks for messages in every chat, and the callback the runnable hands its
+ * request makes a message of each one the server sends and adds it to a list of its own, which goes
+ * to the view on the main thread. That add is the one place, among everything those runnables make.
+ */
+private fun BytecodePatchContext.filteredAdd(part: String, searches: List<Method>): FoundSite {
+    val found = mutableListOf<Pair<String, Pair<String, Int>>>()
+    for (run in searches.filter { it.origName == "run" && it.parameterTypes.isEmpty() && it.origReturnType == "V" }) {
+        val runnable = run.definingClass
+        var started = false
+        forEachClassMentioning(Mention.type(runnable)) { cls ->
+            if (cls.methods.any { it.isFilteredSearch() && it.controlBody().any { made -> made.makes(runnable) } }) started = true
+        }
+        if (!started) continue
+        val made = run.controlBody().filter { it.opcode == Opcode.NEW_INSTANCE }.map { it.madeType() }.toSet() - runnable
+        for (type in made) {
+            val callback = tgClassDefByOrNull(type) ?: continue
+            for (method in callback.methods) {
+                val body = method.controlBody()
+                val adds = body.indices.filter { body[it].opcode == Opcode.INVOKE_VIRTUAL && body[it].controlRef() == FOUND_ADD }
+                if (adds.isEmpty()) continue
+                val flow = ControlFlow.of(method)
+                for (at in adds) {
+                    val (into, message) = body[at].namedRegisters()
+                    val lists = flow.writesReaching(at, into)
+                    if (lists.size != 1 || lists.single() < 0 || !body[lists.single()].makes(FOUND_LIST)) continue
+                    if (!flow.madeMessage(body, at, message)) continue
+                    found += callback.type to (method.toString() to at)
+                }
+            }
+        }
+    }
+    val (type, site) = found.controlSingle("what adds to the list $part show")
+    val method = tgMutableClassDefBy(type).methods.single { it.toString() == site.first }
+    return FoundSite(part, method, site.second)
+}
+
+/** Whether this is the filtered search view's search: four numbers, a filter, a switch, the text and a switch. */
+private fun Method.isFilteredSearch(): Boolean {
+    val params = parameterTypes.map(CharSequence::toString)
+    return origReturnType == "V" && !AccessFlags.STATIC.isSet(accessFlags) && params.size == 8 &&
+        params.take(4) == listOf("J", "J", "J", "J") && params.drop(5) == listOf("Z", "Ljava/lang/String;", "Z")
+}
+
+/** The class a `new-instance` makes, as the build names it. */
+private fun Instruction.madeType() = ((this as ReferenceInstruction).reference as TypeReference).type
+
+private fun Instruction.makes(type: String) = opcode == Opcode.NEW_INSTANCE && (madeType() == type || controlRef() == type)
+
+/** Whether [register] can only hold a message just made or cast when it reaches [at]. */
+private fun ControlFlow.madeMessage(body: List<Instruction>, at: Int, register: Int): Boolean {
+    val made = writesReaching(at, register)
+    return made.isNotEmpty() && made.none { it < 0 || body[it].opcode !in MADE || body[it].controlRef() != FOUND_MESSAGE }
 }
 
 /** Whether this method makes a [request]. */
@@ -556,8 +615,7 @@ private fun BytecodePatchContext.foundAdd(part: String, list: String): FoundSite
                 if (lists.size != 1 || lists.single() < 0) continue
                 val read = body[lists.single()]
                 if (read.opcode != Opcode.IGET_OBJECT || read.controlField()?.key() != list) continue
-                val made = flow.writesReaching(at, message)
-                if (made.isEmpty() || made.any { it < 0 || body[it].opcode !in MADE || body[it].controlRef() != FOUND_MESSAGE }) continue
+                if (!flow.madeMessage(body, at, message)) continue
                 found += cls.type to (method.toString() to at)
             }
         }
