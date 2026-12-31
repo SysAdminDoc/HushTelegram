@@ -782,17 +782,25 @@ public final class LogBufferManager {
             List<ApplicationExitInfo> history =
                     manager.getHistoricalProcessExitReasons(packageName, 0, 0);
             if (history == null || history.isEmpty()) return "";
+            // Android hands them back newest first by the time each was stamped. One stamped later
+            // than now came from a clock that ran ahead (an earlier boot before the network set the
+            // time, a clock set by hand), so it's older than it says: it goes after the others
+            // instead of above a fresh crash, and says why.
+            long now = System.currentTimeMillis();
             List<ApplicationExitInfo> exits = new ArrayList<>();
+            List<ApplicationExitInfo> ahead = new ArrayList<>();
             for (ApplicationExitInfo candidate : history) {
-                if (packageName.equals(candidate.getProcessName())) exits.add(candidate);
+                if (!packageName.equals(candidate.getProcessName())) continue;
+                (candidate.getTimestamp() > now ? ahead : exits).add(candidate);
             }
-            Collections.sort(exits, (a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
+            exits.addAll(ahead);
             StringBuilder lines = new StringBuilder();
             int traceChars = 0;
             boolean traceCapped = false;
             for (ApplicationExitInfo exit : exits.subList(0, Math.min(5, exits.size()))) {
                 if (lines.length() > 0) lines.append('\n');
                 StringBuilder header = new StringBuilder("at: ").append(utcOf(exit.getTimestamp()))
+                        .append(exit.getTimestamp() > now ? " (clock ran ahead)" : "")
                         .append(", reason: ").append(exitReasonName(exit.getReason()))
                         .append(", status: ").append(exit.getStatus())
                         .append(", importance: ").append(exit.getImportance());

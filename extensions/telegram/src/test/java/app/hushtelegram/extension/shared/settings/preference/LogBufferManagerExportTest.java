@@ -729,6 +729,45 @@ public class LogBufferManagerExportTest {
         assertFalse("an exit with no trace to read got trace lines: " + section, section.contains("trace:"));
     }
 
+    /**
+     * The device pass: two exits from an earlier boot whose clock ran 13 hours ahead sat above a
+     * fresh crash. Android lists exits newest first by their stamps, so here they come back the
+     * same way, the two from the clock that ran ahead first.
+     */
+    @Test @Config(sdk = 30)
+    public void exitsStampedAheadOfTheClockGoBelowAFreshCrash() throws Exception {
+        app.hushtelegram.extension.shared.Utils.setContext(RuntimeEnvironment.getApplication());
+        reportEverything();
+        // The extension's own classes aren't instrumented, so its clock is the real one.
+        long now = System.currentTimeMillis();
+        android.app.ActivityManager manager = (android.app.ActivityManager) RuntimeEnvironment
+                .getApplication().getSystemService(Context.ACTIVITY_SERVICE);
+        long[] stamps = {now - 60_000L, now + 13 * 3_600_000L, now + 13 * 3_600_000L + 60_000L};
+        int[] reasons = {4, 10, 10};
+        // Added oldest stamp first: Robolectric hands back the last one added first.
+        for (int exit = 0; exit < stamps.length; exit++) {
+            org.robolectric.Shadows.shadowOf(manager).addApplicationExitInfo(
+                    org.robolectric.shadows.ShadowActivityManager.ApplicationExitInfoBuilder.newBuilder()
+                            .setReason(reasons[exit])
+                            .setPid(700 + exit)
+                            .setTimestamp(stamps[exit])
+                            .setProcessName(RuntimeEnvironment.getApplication().getPackageName())
+                            .build());
+        }
+
+        String section = lastExits(LogBufferManager.buildExportText());
+        java.util.List<String> exits = new java.util.ArrayList<>();
+        for (String line : section.split("\n")) if (line.startsWith("at: ")) exits.add(line);
+        assertEquals(section, 3, exits.size());
+        assertTrue("the fresh crash isn't first: " + section, exits.get(0).contains("reason: CRASH,"));
+        assertFalse("the fresh crash was called ahead of the clock: " + section, exits.get(0).contains("ahead"));
+        for (int exit = 1; exit < 3; exit++) {
+            assertTrue(section, exits.get(exit).contains("reason: USER_REQUESTED"));
+            assertTrue("an exit stamped ahead of the clock doesn't say so: " + section,
+                    exits.get(exit).contains("(clock ran ahead)"));
+        }
+    }
+
     /** An empty log with every category on, so the report holds only what the test puts in. */
     private static void reportEverything() {
         app.hushtelegram.extension.shared.settings.BaseSettings.DEBUG_LOG_FILTERS.save("all");
