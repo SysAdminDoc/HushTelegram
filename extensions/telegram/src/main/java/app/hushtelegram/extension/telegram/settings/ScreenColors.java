@@ -703,6 +703,10 @@ final class ScreenColors {
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         title.setLetterSpacing(0);
         title.setAllCaps(false);
+        // A section title starts where the page does, at the right in a right-to-left language, even
+        // in English: Android's section title aligns by its own letters, so Look and feel's Theme sat
+        // at the left over rows at the right (device pass 4, 2026-12-31, Arabic).
+        title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
     }
 
     /**

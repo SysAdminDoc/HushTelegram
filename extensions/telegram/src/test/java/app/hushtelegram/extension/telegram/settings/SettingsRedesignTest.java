@@ -215,6 +215,37 @@ public class SettingsRedesignTest {
         startsAtTheRight("the notice's line", showing(notice, SettingsDialog.shortRiskText()));
     }
 
+    /**
+     * In a right-to-left language a page's section titles (Theme on Look and feel) and the main
+     * page's group names start at the right too, English or not. Theme followed its English letters
+     * over to the left while the rows under it sat at the right (device pass 4, 2026-12-31, Arabic).
+     */
+    @Test @Config(qualifiers = "ar-ldrtl-w390dp-h844dp-night-xhdpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void sectionTitlesStartAtTheRightInARightToLeftLanguage() {
+        int label = -1;
+        for (int i = 0; i < list().getCount() && label < 0; i++) {
+            if (list().getItemAtPosition(i) instanceof SettingsNavigation.GroupLabel) label = i;
+        }
+        assertTrue("no group name on the main page", label >= 0);
+        startsAtTheRight("the main page's group name", rightToLeft(shown(label)).findViewById(android.R.id.title));
+        page.navigation.navigate("Look and feel");
+        ShadowLooper.idleMainLooper();
+        int theme = -1;
+        for (int i = 0; i < list().getCount(); i++) {
+            Object row = list().getItemAtPosition(i);
+            if (row instanceof HushTelegramPreferenceFragment.Heading && "Theme".contentEquals(((Preference) row).getTitle())) theme = i;
+        }
+        assertTrue("no Theme section on Look and feel", theme >= 0);
+        startsAtTheRight("Look and feel's Theme title", rightToLeft(shown(theme)).findViewById(android.R.id.title));
+    }
+
+    /** [view] laid out right to left, as the list lays out a row in a right-to-left language. */
+    private static View rightToLeft(View view) {
+        view.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        measure(view);
+        return view;
+    }
+
     /** Throws unless every line of [text] ends at its right edge, where a right-to-left line starts. */
     private static void startsAtTheRight(String what, TextView text) {
         assertNotNull(what + " isn't there", text);
