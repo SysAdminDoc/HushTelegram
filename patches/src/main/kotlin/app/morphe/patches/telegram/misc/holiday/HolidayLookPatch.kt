@@ -56,7 +56,8 @@ val holidayLookPatch = bytecodePatch(
     description = "Shows Telegram's Santa hat and New Year snow all year, not just around New Year. Starts off. Turn it" +
         " on in HushTelegram settings > Look and feel. The same page has Emoji next to the chat list title, which puts" +
         " an emoji or a few letters of your choice after Telegram's name, on this phone only. Plus Messenger writes" +
-        " its own title there, so it gets the hat, the snow and the banner.",
+        " its own title there, so it gets the hat, the snow and the banner. Centered titles, also off to start, puts" +
+        " each screen's title in the middle of the top bar when it fits there.",
     default = true,
 ) {
     category("Theme")
