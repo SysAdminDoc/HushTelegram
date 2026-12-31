@@ -1155,6 +1155,12 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                                 + "formatting, even a message you just sent or cleared, but never in another chat.")));
             }
         }
+        if (build.contains(PatchFamily.FORMATTED_PASTE)) {
+            on(pages, PatchFamily.FORMATTED_PASTE).addPreference(toggle(context, Settings.FORMATTED_PASTE, L10n.t("Paste formatted text"),
+                    PatchFamily.FORMATTED_PASTE.coverageSummary(L10n.t("Lists get bullets or numbers, headings turn bold and table rows "
+                            + "become lines, so the message sends like any other. Bold, links and quotes stay. Use normal paste wins "
+                            + "when both are on."))));
+        }
         if (build.contains(PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS)) {
             on(pages, PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS).addPreference(toggle(context, Settings.DISABLE_DOUBLE_TAP_REACTIONS, L10n.t("Disable double-tap reactions"),
                     PatchFamily.DISABLE_DOUBLE_TAP_REACTIONS.coverageSummary(L10n.t("Double-tapping a message no longer adds a reaction. Scrolling, normal taps, "

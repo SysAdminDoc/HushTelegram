@@ -611,6 +611,7 @@ public final class SelectionCheck {
         hook(calls, flags, "freeProxies", "misc/FreeProxies", "signInButton");
         hook(calls, flags, "myMessages", "misc/MyMessages", "headerMenu", "headerClick");
         hook(calls, flags, "textDirection", "misc/TextDirection", "menu", "chosen");
+        hook(calls, flags, "formattedPaste", "misc/FormattedPaste", "html");
         hook(calls, flags, "lyrics", "misc/Lyrics", "anchor", "menu");
         hook(calls, flags, "songDates", "misc/SongDates", "saving", "author");
         hook(calls, flags, "sleepTimer", "misc/SleepTimer", "trackEnded");
