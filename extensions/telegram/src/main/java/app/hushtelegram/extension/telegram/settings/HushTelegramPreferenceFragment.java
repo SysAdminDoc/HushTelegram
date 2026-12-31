@@ -54,6 +54,7 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -3074,14 +3075,52 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
      * @return whether the save started; false when it was held back for an import or one is already on its way
      */
     static boolean save(AlertDialog dialog, BooleanSupplier write, Consumer<Boolean> then) {
+        return startSave(dialog, write, saved -> {
+            reach(dialog, true);
+            then.accept(saved);
+        });
+    }
+
+    /**
+     * {@link #save} for a dialog that closes once its pick is saved, written so the frame that takes
+     * it away has little else to draw (a sticker size pick took 62 to 74 ms to close against Cancel's
+     * 22). Once saved, the dialog goes first, with its controls left as they are since it's going.
+     * On the next turn of the main thread [row] shows [line] by drawing itself again rather than the
+     * whole page, then [done] runs. A save that didn't land puts the controls back in reach and runs
+     * [kept].
+     *
+     * <p>The line is read on that turn rather than with the write on the worker: it's a few words,
+     * and read there a pick saved right after this one would leave the row showing this one.
+     *
+     * @return whether the save started, as {@link #save} says
+     */
+    static boolean saveThenClose(AlertDialog dialog, BooleanSupplier write, Supplier<? extends CharSequence> line,
+                                 Preference row, Runnable done, Runnable kept) {
+        return startSave(dialog, write, saved -> {
+            if (!saved) {
+                reach(dialog, true);
+                kept.run();
+                return;
+            }
+            dialog.dismiss();
+            Utils.runOnMainThread(() -> {
+                CharSequence text = line.get();
+                if (row instanceof Row) ((Row) row).showLine(text);
+                else row.setSummary(text);
+                done.run();
+            });
+        });
+    }
+
+    /** The save behind {@link #save} and {@link #saveThenClose}, handing [finish] whether it was saved. */
+    private static boolean startSave(AlertDialog dialog, BooleanSupplier write, Consumer<Boolean> finish) {
         if (heldForImport()) return false;
         if (!SAVING.add(dialog)) return false;
         reach(dialog, false);
-        Consumer<Boolean> finish = saved -> {
+        Consumer<Boolean> landed = saved -> {
             SAVING.remove(dialog);
             if (!dialog.isShowing()) return;
-            reach(dialog, true);
-            then.accept(saved);
+            finish.accept(saved);
         };
         boolean queued = Utils.runInOrderOnBackgroundThread(() -> {
             boolean saved = false;
@@ -3089,10 +3128,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 saved = write.getAsBoolean();
             } finally {
                 boolean result = saved;
-                Utils.runOnMainThread(() -> finish.accept(result));
+                Utils.runOnMainThread(() -> landed.accept(result));
             }
         });
-        if (!queued) finish.accept(false);
+        if (!queued) landed.accept(false);
         return true;
     }
 
@@ -3876,15 +3915,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         show(new AlertDialog.Builder(context)
                 .setTitle(L10n.t("Sticker size"))
                 .setSingleChoiceItems(labels, savedStickerChoice(), (dialog, which) -> {
-                    boolean started = save((AlertDialog) dialog,
-                            () -> Settings.STICKER_SIZE.saveCommitted(StickerSize.CHOICES[which]), landed -> {
-                                if (landed) {
-                                    row.setSummary(stickerSizeSummary());
-                                    dialog.dismiss();
-                                } else {
-                                    checkSavedStickerSize((AlertDialog) dialog);
-                                    Utils.showToastLong(L10n.t("Couldn't save the size. Try again in a moment."));
-                                }
+                    boolean started = saveThenClose((AlertDialog) dialog,
+                            () -> Settings.STICKER_SIZE.saveCommitted(StickerSize.CHOICES[which]),
+                            HushTelegramPreferenceFragment::stickerSizeSummary, row, () -> { }, () -> {
+                                checkSavedStickerSize((AlertDialog) dialog);
+                                Utils.showToastLong(L10n.t("Couldn't save the size. Try again in a moment."));
                             });
                     if (!started) checkSavedStickerSize((AlertDialog) dialog);
                 })
@@ -7067,6 +7102,10 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
          * review). A line put there later shows as before.
          */
         @Nullable CharSequence explained;
+        /** The line {@link #showLine} put in place of the summary, until the next setSummary. */
+        @Nullable private CharSequence shownLine;
+        /** The view this row was last drawn into, which the list may have handed to another row since. */
+        @Nullable private WeakReference<View> drawnInto;
 
         Row(Context context) {
             super(context);
@@ -7078,8 +7117,45 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
         }
 
         @Override
+        public CharSequence getSummary() {
+            return shownLine != null ? shownLine : super.getSummary();
+        }
+
+        @Override
+        public void setSummary(CharSequence summary) {
+            if (shownLine == null) {
+                super.setSummary(summary);
+                return;
+            }
+            shownLine = null;
+            CharSequence stored = super.getSummary();
+            super.setSummary(summary);
+            // The row shows the line, not the stored summary this may equal, so it's drawn again anyway.
+            if (TextUtils.equals(stored, summary)) notifyChanged();
+        }
+
+        /**
+         * Shows [line] as the summary by drawing only this row again, in the view it's on. A
+         * setSummary has the list build every row on show again, which a dialog closing over the
+         * page then waits for. A row that's off screen, or whose view now shows another row, takes
+         * the line the usual way.
+         */
+        void showLine(CharSequence line) {
+            View view = drawnInto == null ? null : drawnInto.get();
+            ListView list = view != null && view.getParent() instanceof ListView ? (ListView) view.getParent() : null;
+            int position = list == null ? AdapterView.INVALID_POSITION : list.getPositionForView(view);
+            if (position == AdapterView.INVALID_POSITION || list.getItemAtPosition(position) != this) {
+                setSummary(line);
+                return;
+            }
+            shownLine = line;
+            getView(view, list);
+        }
+
+        @Override
         protected void onBindView(View view) {
             super.onBindView(view);
+            drawnInto = new WeakReference<>(view);
             showAllText(view);
             ScreenColors.row(view, this);
             boolean behind = explained != null && TextUtils.equals(explained, getSummary());

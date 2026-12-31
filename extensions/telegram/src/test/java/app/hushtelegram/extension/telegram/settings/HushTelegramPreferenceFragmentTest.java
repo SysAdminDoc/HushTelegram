@@ -28,6 +28,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
+import android.database.DataSetObserver;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.ConnectivityManager;
@@ -2050,6 +2051,75 @@ public class HushTelegramPreferenceFragmentTest {
         } finally {
             Settings.STICKER_SIZE.resetToDefault();
         }
+    }
+
+    /**
+     * A sticker size pick closes the list before anything else is drawn, then the row shows the new
+     * size by drawing itself again, not the whole page: the close took 62 to 74 ms against Cancel's
+     * 22 while the row's setSummary had the list build every row again. The size reads back from
+     * the store.
+     */
+    @Test
+    public void aStickerSizePickClosesFirstAndRedrawsOnlyItsRow() throws Exception {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.CHANGE_STICKER_SIZE);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            Preference size = page.findPreference(HushTelegramPreferenceFragment.STICKER_SIZE_ROW);
+            ListView list = page.getView().findViewById(android.R.id.list);
+            View drawn = drawnRow(list, size);
+            assertEquals("75% of Telegram's size", summaryOf(drawn));
+            int[] rebuilt = new int[1];
+            DataSetObserver counter = new DataSetObserver() {
+                @Override public void onChanged() { rebuilt[0]++; }
+                @Override public void onInvalidated() { rebuilt[0]++; }
+            };
+            list.getAdapter().registerDataSetObserver(counter);
+            try {
+                AlertDialog picker = dialogOf(size);
+                shadowOf(picker).clickOnItem(3);
+                Utils.awaitBackgroundTasksForTests();
+                for (int i = 0; i < 50 && picker.isShowing(); i++) shadowOf(Looper.getMainLooper()).runOneTask();
+                assertFalse("the list stayed up after its pick was saved", picker.isShowing());
+                assertEquals("the row was drawn again before the list closed", "75% of Telegram's size", summaryOf(drawn));
+
+                ShadowLooper.idleMainLooper();
+                assertEquals("150% of Telegram's size", summaryOf(drawn));
+                assertEquals("150% of Telegram's size", String.valueOf(size.getSummary()));
+                assertEquals("the whole page was built again for one row", 0, rebuilt[0]);
+                assertEquals("150", String.valueOf(Setting.preferences.preferences.getAll().get(Settings.STICKER_SIZE.key)));
+
+                // A summary set the usual way afterwards still reaches the row.
+                size.setSummary("75% of Telegram's size");
+                assertEquals("75% of Telegram's size", String.valueOf(size.getSummary()));
+                assertTrue("a later setSummary didn't redraw", rebuilt[0] > 0);
+            } finally {
+                list.getAdapter().unregisterDataSetObserver(counter);
+            }
+        } finally {
+            Settings.STICKER_SIZE.resetToDefault();
+        }
+    }
+
+    /** Scrolls [row] to the top of [list] and lays the list out, then hands back the view it's drawn in. */
+    private static View drawnRow(ListView list, Preference row) {
+        int position = -1;
+        for (int i = 0; i < list.getCount(); i++) if (list.getItemAtPosition(i) == row) position = i;
+        assertTrue("no row in the list for " + row.getKey(), position >= 0);
+        list.setSelection(position);
+        int width = list.getResources().getDisplayMetrics().widthPixels;
+        int height = list.getResources().getDisplayMetrics().heightPixels;
+        list.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        list.layout(0, 0, width, height);
+        ShadowLooper.idleMainLooper();
+        for (int i = 0; i < list.getChildCount(); i++) {
+            if (list.getItemAtPosition(list.getFirstVisiblePosition() + i) == row) return list.getChildAt(i);
+        }
+        throw new AssertionError("the row isn't on show");
+    }
+
+    private static String summaryOf(View row) {
+        return String.valueOf(((TextView) row.findViewById(android.R.id.summary)).getText());
     }
 
     /**
