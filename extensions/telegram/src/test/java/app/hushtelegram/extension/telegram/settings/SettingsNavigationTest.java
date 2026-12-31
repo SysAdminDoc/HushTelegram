@@ -56,6 +56,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.android.controller.ActivityController;
+import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowToast;
 
@@ -474,6 +475,48 @@ public class SettingsNavigationTest {
         assertEquals(0, list().getFirstVisiblePosition());
         assertSame(card, list().getItemAtPosition(0));
         assertEquals(String.valueOf(card.getTitle()), focusedTitle(a11y));
+    }
+
+    /**
+     * Paused, locked chats open like any other after the restart, so the toolbar's Pause takes the
+     * passcode they ask for, the way the Pause row does: a cancel or a wrong passcode leaves
+     * HushTelegram running, and only the right one pauses it.
+     */
+    @Test public void theToolbarPauseAsksForThePasscodeWhileChatsAreLocked() {
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.HIDDEN_CHATS, PatchFamily.Capability.CHAT_LOCK);
+        app.hushtelegram.extension.telegram.misc.AppPasscodeForTests.use("2468");
+        Settings.CHAT_LOCK.save(true);
+        try {
+            layout(dialog.getView());
+            assertEquals("Pause", statusAction().getText().toString());
+            dialog.pauseAction.performClick();
+            ShadowLooper.idleMainLooper();
+            assertFalse("nothing is paused before the passcode", BaseSettings.PAUSED.savedValue());
+            // The settings dialog is the latest one until a question goes up over it.
+            android.app.Dialog latest = ShadowAlertDialog.getLatestDialog();
+            assertTrue("the toolbar's Pause asks first", latest instanceof AlertDialog);
+            AlertDialog prompt = (AlertDialog) latest;
+            assertEquals("Passcode needed", String.valueOf(org.robolectric.Shadows.shadowOf(prompt).getTitle()));
+            prompt.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertFalse("a cancel leaves it running", BaseSettings.PAUSED.savedValue());
+
+            dialog.pauseAction.performClick();
+            ShadowLooper.idleMainLooper();
+            AlertDialog again = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            EditText typed = again.findViewById(android.R.id.edit);
+            typed.setText("1111");
+            again.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertFalse("a wrong passcode leaves it running", BaseSettings.PAUSED.savedValue());
+            typed.setText("2468");
+            again.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertTrue("the right one pauses it", BaseSettings.PAUSED.savedValue());
+        } finally {
+            app.hushtelegram.extension.telegram.misc.AppPasscodeForTests.restore();
+            Settings.CHAT_LOCK.resetToDefault();
+        }
     }
 
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
