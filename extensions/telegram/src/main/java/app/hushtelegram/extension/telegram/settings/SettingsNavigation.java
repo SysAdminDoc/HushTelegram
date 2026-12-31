@@ -1010,7 +1010,6 @@ final class SettingsNavigation extends BaseAdapter {
         host.showChips(open != null && terms.isEmpty() ? chips() : null, route, this::navigate);
         showRestart();
         if (terms.isEmpty()) host.showResults(-1);
-        bindToolbar();
         // Undo can remove the entire status card. Reserve its former scroll range at the
         // bottom until navigation, without retaining a stale status row or changing choices.
         int bottomPadding = normalBottomPadding + (visible.contains(pageStatus) ? 0 : pageStatusHeight);
@@ -1397,24 +1396,6 @@ final class SettingsNavigation extends BaseAdapter {
     }
 
     /**
-     * The toolbar's Pause, Resume or Undo, on the main page while no search runs. It steps aside
-     * while the status card is drawn, which carries the same button beside what it means, and when
-     * this build has no Pause switch to turn on.
-     */
-    private void bindToolbar() {
-        Button action = host.pauseAction;
-        if (action == null) return;
-        boolean paused = HushTelegramPause.isPaused();
-        boolean nextPaused = HushTelegramPause.pausesNextStart(screen.getContext());
-        boolean shown = home() && query.isEmpty() && !visible.contains(screen.getPreference(0))
-                && page.findPreference(BaseSettings.PAUSED.key) instanceof SwitchPreference;
-        action.setVisibility(shown ? View.VISIBLE : View.GONE);
-        if (!shown) return;
-        action.setText(paused != nextPaused ? L10n.t("Undo") : nextPaused ? L10n.t("Resume") : L10n.t("Pause"));
-        action.setOnClickListener(ignored -> act(nextPaused, null, false));
-    }
-
-    /**
      * Pause, Resume or Undo in [row], whichever changes the next start. The list keeps its place,
      * so the page the button is on stays where it was.
      */
@@ -1461,21 +1442,21 @@ final class SettingsNavigation extends BaseAdapter {
         frame.setVisibility(View.VISIBLE);
     }
 
-    /** What a Pause, Resume or Undo button does. [row] is the status row it sits in, or null for the toolbar's. */
-    private void act(boolean nextPaused, @Nullable View row, boolean pageStatusAction) {
+    /** What a Pause, Resume or Undo button does. [row] is the status row it sits in. */
+    private void act(boolean nextPaused, View row, boolean pageStatusAction) {
         // Resume always goes through. Pause, or Undo on a resume, waits for the settings lock.
         if (!nextPaused && SettingsLock.refuses()) return;
-        if (pageStatusAction && row != null) pageStatusHeight = Math.max(pageStatusHeight, row.getHeight());
+        if (pageStatusAction) pageStatusHeight = Math.max(pageStatusHeight, row.getHeight());
         if (!nextPaused && HushTelegramPreferenceFragment.pauseOpensALock()) {
             // Paused, locked chats open and hidden chats and accounts show after the restart, so pausing takes the passcode they ask for.
-            page.askPasscode(() -> acted(false, row));
+            page.askPasscode(() -> acted(false));
             return;
         }
-        acted(nextPaused, row);
+        acted(nextPaused);
     }
 
     /** Pause, Resume or Undo itself, once nothing holds it back. */
-    private void acted(boolean nextPaused, @Nullable View row) {
+    private void acted(boolean nextPaused) {
         if (nextPaused) {
             page.resumeFromOverview();
         } else {
@@ -1483,14 +1464,6 @@ final class SettingsNavigation extends BaseAdapter {
             if (pause instanceof SwitchPreference) ((SwitchPreference) pause).setChecked(!nextPaused);
         }
         rebuild();
-        Preference card = screen.getPreference(0);
-        if (row == null && visible.contains(card)) {
-            // The toolbar's button steps aside for the card, which carries it from here. TalkBack's
-            // focus went with the button and nothing said what the tap did (S22, 2026-10-30), so
-            // the card comes into view and takes the focus.
-            refocus = card;
-            showAt(visible.indexOf(card), 0);
-        }
     }
 
     /** Presses the Pause, Resume or Undo the page's line shows. */
