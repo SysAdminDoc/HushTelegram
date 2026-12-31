@@ -3603,6 +3603,51 @@ public class HushTelegramPreferenceFragmentTest {
     }
 
     /**
+     * Paused, hidden chats and accounts show again after the restart, so while their passcode switch
+     * guards turning the hiding off, pausing takes that passcode too.
+     */
+    @Test
+    public void pausingAsksForThePasscodeWhileHiddenChatsOrAccountsAreBehindIt() {
+        PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.HIDE_FOLDER_COUNTERS);
+        PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.HIDDEN_CHATS, PatchFamily.Capability.HIDDEN_ACCOUNTS,
+                PatchFamily.Capability.HIDDEN_PASSCODE);
+        AppPasscodeForTests.use("2468");
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            SwitchPreference pause = (SwitchPreference) page.findPreference(BaseSettings.PAUSED.key);
+            Settings.HIDDEN_CHATS.save(true);
+            Settings.HIDE_ACCOUNTS.save(true);
+            assertTrue("no passcode switch on, nothing asked", pause.getOnPreferenceChangeListener().onPreferenceChange(pause, true));
+
+            Settings.HIDDEN_CHATS_PASSCODE.save(true);
+            assertFalse("hidden chats behind it", pause.getOnPreferenceChangeListener().onPreferenceChange(pause, true));
+            AlertDialog prompt = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertEquals("Passcode needed", String.valueOf(shadowOf(prompt).getTitle()));
+            prompt.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertFalse(BaseSettings.PAUSED.savedValue());
+
+            Settings.HIDDEN_CHATS.save(false);
+            assertTrue("nothing hidden, nothing to guard", pause.getOnPreferenceChangeListener().onPreferenceChange(pause, true));
+            Settings.HIDDEN_ACCOUNTS_LOCK.save(true);
+            assertFalse("hidden accounts behind it", pause.getOnPreferenceChangeListener().onPreferenceChange(pause, true));
+            AlertDialog again = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            ((android.widget.EditText) again.findViewById(android.R.id.edit)).setText("2468");
+            again.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            assertTrue("the right passcode pauses", pause.isChecked());
+        } finally {
+            AppPasscodeForTests.restore();
+            Settings.HIDDEN_CHATS.resetToDefault();
+            Settings.HIDDEN_CHATS_PASSCODE.resetToDefault();
+            Settings.HIDE_ACCOUNTS.resetToDefault();
+            Settings.HIDDEN_ACCOUNTS_LOCK.resetToDefault();
+            BaseSettings.PAUSED.resetToDefault();
+            PatchFamily.capabilitiesForTests = null;
+        }
+    }
+
+    /**
      * Hide accounts lists the signed-in accounts to tick, says what it does and doesn't do, refuses
      * to hide every account, and asks for the passcode once the lock is on.
      */

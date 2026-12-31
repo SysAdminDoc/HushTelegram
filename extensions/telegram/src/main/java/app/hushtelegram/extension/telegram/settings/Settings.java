@@ -19,9 +19,11 @@ import app.hushtelegram.extension.shared.Logger;
 import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.settings.BaseSettings;
 import app.hushtelegram.extension.shared.settings.BooleanSetting;
+import app.hushtelegram.extension.shared.settings.HushTelegramPause;
 import app.hushtelegram.extension.shared.settings.IntegerSetting;
 import app.hushtelegram.extension.shared.settings.Setting;
 import app.hushtelegram.extension.shared.settings.StringSetting;
+import app.hushtelegram.extension.telegram.misc.AppPasscode;
 
 /**
  * The switches behind the hooks that ask before they act.
@@ -735,6 +737,25 @@ public class Settings extends BaseSettings {
     /** The list of hidden accounts and the switch that hides them ask for Telegram's app passcode first. */
     public static final BooleanSetting HIDDEN_ACCOUNTS_LOCK =
             new BooleanSetting("hushtelegram_hidden_accounts_lock", FALSE);
+
+    static {
+        // The marker file and safe mode pause without anyone giving Telegram's passcode, so what only
+        // that passcode may open stays shut through them. Locked chats keep asking, or stay closed when
+        // the question is what crashed (ChatLock). Hidden chats and accounts can't hide without their
+        // own code running, so they step aside only when the last crash went through it.
+        Setting.keepWhenPausedIf(() -> HushTelegramPause.pausedWithoutPasscode() && AppPasscode.isSet(), CHAT_LOCK);
+        Setting.keepWhenPausedIf(() -> HIDDEN_CHATS_PASSCODE.savedValue()
+                && holdsThroughPause("HiddenChats"), HIDDEN_CHATS);
+        Setting.keepWhenPausedIf(() -> HIDDEN_ACCOUNTS_LOCK.savedValue()
+                && holdsThroughPause("HiddenAccounts"), HIDE_ACCOUNTS);
+    }
+
+    /** Whether a hiding feature whose code is [own] holds through a pause nobody gave the passcode for. */
+    private static boolean holdsThroughPause(String own) {
+        return HushTelegramPause.pausedWithoutPasscode()
+                && !HushTelegramPause.lastCrashWentThrough(own)
+                && AppPasscode.isSet();
+    }
 
     /** With the date order on, the chat with the oldest last message comes first instead of the newest. */
     public static final BooleanSetting SORT_OLDEST_FIRST =

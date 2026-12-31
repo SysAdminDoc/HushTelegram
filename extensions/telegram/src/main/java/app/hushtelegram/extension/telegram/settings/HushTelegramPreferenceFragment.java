@@ -2868,8 +2868,8 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                 L10n.t("After Telegram restarts, every switch except Debug logging acts as if it were off. Your "
                         + "choices stay saved. Edits made when you patched stay in."));
         paused.setOnPreferenceChangeListener((row, value) -> {
-            if (Boolean.TRUE.equals(value) && chatLockOn()) {
-                // Paused, locked chats open like any other after the restart, so pausing takes the passcode they ask for.
+            if (Boolean.TRUE.equals(value) && pauseOpensALock()) {
+                // Paused, locked chats open and hidden chats and accounts show after the restart, so pausing takes the passcode they ask for.
                 askPasscode(() -> ((SwitchPreference) row).setChecked(true));
                 return false;
             }
@@ -5052,6 +5052,16 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
      */
     static boolean chatLockOn() {
         return PatchFamily.Capability.CHAT_LOCK.installed() && Settings.CHAT_LOCK.savedValue() && AppPasscode.isSet();
+    }
+
+    /**
+     * Whether pausing would open something Telegram's passcode guards: locked chats, or hidden chats or
+     * accounts behind their passcode switch. Paused from the switch, those all act as off after the restart.
+     */
+    static boolean pauseOpensALock() {
+        return chatLockOn()
+                || passcodeOn() && Settings.HIDDEN_CHATS.savedValue()
+                || accountsLockOn() && Settings.HIDE_ACCOUNTS.savedValue();
     }
 
     /** Asks for Telegram's passcode over the page, then runs [granted]. */

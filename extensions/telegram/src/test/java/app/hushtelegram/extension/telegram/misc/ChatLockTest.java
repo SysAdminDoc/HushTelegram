@@ -187,6 +187,109 @@ public class ChatLockTest {
         assertFalse(ChatLock.opens(locked));
     }
 
+    /**
+     * The marker file and crash-loop safe mode pause HushTelegram without anyone giving the passcode,
+     * so locked chats still ask through them. Pausing from the switch took the passcode already.
+     */
+    @Test public void aPauseNobodyGaveThePasscodeForKeepsLockedChatsClosed() {
+        Settings.CHAT_LOCK.save(true);
+        assertTrue(ChatLock.lockChats(USER, ids(7L)));
+        Object locked = chat("user_id", 7);
+        resumed();
+        for (HushTelegramPause.Reason why : new HushTelegramPause.Reason[] {
+                HushTelegramPause.Reason.MARKER_FILE, HushTelegramPause.Reason.CRASH_LOOP}) {
+            PauseForTests.pause(why);
+            assertFalse(why + ": the chat still asks", ChatLock.opens(locked));
+            prompt.ended.run();
+        }
+        assertEquals("asked each time", 2, prompt.biometric.size());
+
+        PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+        assertTrue("the switch's pause took the passcode", ChatLock.opens(locked));
+        PauseForTests.pause(HushTelegramPause.Reason.MARKER_FILE);
+        AppPasscodeForTests.use("");
+        assertTrue("no Telegram passcode, nothing to hold it to", ChatLock.opens(locked));
+        assertEquals(2, prompt.biometric.size());
+    }
+
+    /**
+     * When the question itself is what crashed, or a start that held the lock through a pause crashed
+     * young, a locked chat stays closed without asking, so the lock can't keep a crash loop going.
+     */
+    @Test public void aQuestionThatCrashedIsntAskedAgainAndTheChatStaysClosed() {
+        Settings.CHAT_LOCK.save(true);
+        assertTrue(ChatLock.lockChats(USER, ids(7L)));
+        Object locked = chat("user_id", 7);
+        resumed();
+        PauseForTests.pause(HushTelegramPause.Reason.CRASH_LOOP);
+        PauseForTests.crashedIn("PasscodePrompt");
+        assertFalse(ChatLock.opens(locked));
+        assertTrue("nothing asked", prompt.biometric.isEmpty());
+        ShadowLooper.idleMainLooper();
+        assertEquals("Locked with your Telegram passcode.", String.valueOf(ShadowToast.getTextOfLatestToast()));
+
+        PauseForTests.resume();
+        PauseForTests.pause(HushTelegramPause.Reason.MARKER_FILE);
+        PauseForTests.locksCrashed();
+        assertFalse(ChatLock.opens(locked));
+        assertTrue(prompt.biometric.isEmpty());
+
+        // A crash somewhere else still lets it ask.
+        PauseForTests.resume();
+        PauseForTests.pause(HushTelegramPause.Reason.CRASH_LOOP);
+        PauseForTests.crashedIn("Ads");
+        assertFalse(ChatLock.opens(locked));
+        assertEquals(1, prompt.biometric.size());
+    }
+
+    /**
+     * Passcode for hidden chats and the hidden accounts' lock guard turning their hiding off, so the
+     * same two pauses leave hidden chats and accounts hidden, unless their own code is what crashed.
+     */
+    @Test public void hiddenChatsAndAccountsStayHiddenThroughTheSamePauses() {
+        Settings.HIDDEN_CHATS.save(true);
+        Settings.HIDDEN_CHATS_PASSCODE.save(true);
+        Settings.HIDE_ACCOUNTS.save(true);
+        Settings.HIDDEN_ACCOUNTS_LOCK.save(true);
+        try {
+            for (HushTelegramPause.Reason why : new HushTelegramPause.Reason[] {
+                    HushTelegramPause.Reason.MARKER_FILE, HushTelegramPause.Reason.CRASH_LOOP}) {
+                PauseForTests.pause(why);
+                assertTrue(why + ": chats", Settings.HIDDEN_CHATS.get());
+                assertTrue(why + ": accounts", Settings.HIDE_ACCOUNTS.get());
+            }
+            PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+            assertFalse(Settings.HIDDEN_CHATS.get());
+            assertFalse(Settings.HIDE_ACCOUNTS.get());
+
+            // Their own code on the last crash: they can't hide without running, so the pause takes them out.
+            PauseForTests.pause(HushTelegramPause.Reason.CRASH_LOOP);
+            PauseForTests.crashedIn("HiddenChats");
+            assertFalse(Settings.HIDDEN_CHATS.get());
+            assertTrue(Settings.HIDE_ACCOUNTS.get());
+            // A young crash anywhere else, one the shell can cause with am crash, leaves them hidden.
+            PauseForTests.resume();
+            PauseForTests.pause(HushTelegramPause.Reason.MARKER_FILE);
+            PauseForTests.locksCrashed();
+            assertTrue(Settings.HIDDEN_CHATS.get());
+            assertTrue(Settings.HIDE_ACCOUNTS.get());
+
+            // Nothing guards them without their passcode switch, or without a Telegram passcode.
+            PauseForTests.resume();
+            PauseForTests.pause(HushTelegramPause.Reason.MARKER_FILE);
+            Settings.HIDDEN_CHATS_PASSCODE.save(false);
+            assertFalse(Settings.HIDDEN_CHATS.get());
+            assertTrue(Settings.HIDE_ACCOUNTS.get());
+            AppPasscodeForTests.use("");
+            assertFalse(Settings.HIDE_ACCOUNTS.get());
+        } finally {
+            Settings.HIDDEN_CHATS.resetToDefault();
+            Settings.HIDDEN_CHATS_PASSCODE.resetToDefault();
+            Settings.HIDE_ACCOUNTS.resetToDefault();
+            Settings.HIDDEN_ACCOUNTS_LOCK.resetToDefault();
+        }
+    }
+
     @Test public void leavingTelegramLocksAgainAndClosesTheLockedChatsStillOpen() {
         Settings.CHAT_LOCK.save(true);
         assertTrue(ChatLock.lockChats(USER, ids(7L)));

@@ -29,6 +29,7 @@ import java.util.function.Function;
 import app.hushtelegram.extension.shared.L10n;
 import app.hushtelegram.extension.shared.Utils;
 import app.hushtelegram.extension.shared.diagnostics.HookStatus;
+import app.hushtelegram.extension.shared.settings.HushTelegramPause;
 import app.hushtelegram.extension.telegram.settings.FamilyNames;
 import app.hushtelegram.extension.telegram.settings.PasscodePrompt;
 import app.hushtelegram.extension.telegram.settings.PatchFamily;
@@ -157,9 +158,25 @@ public final class ChatLock {
         return false;
     }
 
-    /** Whether the lock is on: the switch, not paused, with a Telegram passcode set. */
+    /**
+     * Whether the lock is on: the switch, with a Telegram passcode set. The Pause switch turns it off
+     * (pausing asked for the passcode); the marker file and safe mode don't ({@link Settings}).
+     */
     static boolean active() {
         return Utils.settingsReady() && Settings.CHAT_LOCK.get() && AppPasscode.isSet();
+    }
+
+    /** HushTelegram classes the question runs through. */
+    private static final String[] QUESTION = {"ChatLock", "PasscodePrompt", "AppPasscode"};
+
+    /**
+     * Whether a pause nobody gave the passcode for follows a crash the question could have caused: it
+     * went through the question's code, or the start that held the lock crashed young. The locked chat
+     * then stays closed without asking, so the question can't keep a crash loop going.
+     */
+    static boolean questionRefused() {
+        return HushTelegramPause.pausedWithoutPasscode()
+                && (HushTelegramPause.locksCrashedWhilePaused() || HushTelegramPause.lastCrashWentThrough(QUESTION));
     }
 
     /** The dialog ID the chat screen's arguments name, the way the chat screen reads them, or 0. */
@@ -176,6 +193,11 @@ public final class ChatLock {
     }
 
     private static void request(Object chat, String key) {
+        if (questionRefused()) {
+            HookStatus.counted(FAMILY, "locked chats kept shut after a crash");
+            Utils.showToastShort(L10n.t("Locked with your Telegram passcode."));
+            return;
+        }
         // One question at a time: a second chat asked for meanwhile stays closed.
         if (asking) return;
         waiting = chat;
@@ -429,6 +451,10 @@ public final class ChatLock {
             if (picked.isEmpty() || user == 0 || !active()) return HiddenChats.CLOSE_SELECTION;
             if (id == LOCK_ID) {
                 change(user, picked, true);
+                return HiddenChats.CLOSE_SELECTION;
+            }
+            if (questionRefused()) {
+                Utils.showToastShort(L10n.t("Locked with your Telegram passcode."));
                 return HiddenChats.CLOSE_SELECTION;
             }
             Activity activity = inFront();
