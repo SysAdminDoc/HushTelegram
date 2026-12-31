@@ -1265,6 +1265,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushtelegram_text_direction", FALSE);
 
     /**
+     * A list, heading or table pasted into the message box stays there as ordinary formatted text,
+     * instead of opening Telegram's rich text editor, which only a Premium account can send from.
+     * Off by default.
+     */
+    public static final BooleanSetting FORMATTED_PASTE =
+            new BooleanSetting("hushtelegram_formatted_paste", FALSE);
+
+    /**
      * The phone number screen always shows Telegram's proxy button, which it otherwise keeps for
      * countries where Telegram is blocked, so a proxy can be set before signing in (#66). On by
      * default.

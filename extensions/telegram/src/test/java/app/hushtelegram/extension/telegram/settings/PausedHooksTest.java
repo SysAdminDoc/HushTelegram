@@ -589,6 +589,9 @@ public class PausedHooksTest {
                 PausedHooksTest::deleteMineOffered));
         probes.put(PatchFamily.TEXT_DIRECTION, Collections.singletonList(
                 () -> app.hushtelegram.extension.telegram.misc.TextDirectionForTests.active()));
+        // A list is turned into lines before Telegram reads it.
+        probes.put(PatchFamily.FORMATTED_PASTE, Collections.singletonList(
+                () -> app.hushtelegram.extension.telegram.misc.FormattedPasteForTests.converts("<ul><li>a</li></ul>")));
         probes.put(PatchFamily.LYRICS, Arrays.asList(
                 () -> app.hushtelegram.extension.telegram.misc.LyricsForTests.lyrics(),
                 () -> app.hushtelegram.extension.telegram.misc.LyricsForTests.songDates(),

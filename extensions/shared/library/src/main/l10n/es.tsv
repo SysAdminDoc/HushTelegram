@@ -900,6 +900,10 @@ Use normal paste	Usar pegado normal
 Show user and chat IDs	Mostrar IDs de usuario y chat
 Disable double-tap reactions	Desactivar reacciones al tocar dos veces
 Pastes text exactly as you copied it, without Telegram adding formatting, tables or code styling. Spaces and links stay as they were.	Pega el texto exactamente como lo copiaste, sin que Telegram añada formato, tablas ni estilo de código. Los espacios y los enlaces quedan como estaban.
+# context: Conversations page switch title, right after Use normal paste, off by default. It keeps the formatting of pasted lists, headings and tables in the message box, instead of Telegram opening its own editor for them.
+Paste formatted text	Pegar texto con formato
+# context: that switch's summary. Use normal paste is the switch above it on the same page, so use the same words as its title.
+Lists get bullets or numbers, headings turn bold and table rows become lines, so the message sends like any other. Bold, links and quotes stay. Use normal paste wins when both are on.	Las listas llevan viñetas o números, los títulos pasan a negrita y las filas de las tablas a líneas, así que el mensaje se envía como cualquier otro. La negrita, los enlaces y las citas se mantienen. Si ambos están activados, manda Usar pegado normal.
 Adds a copyable ID number for a user or chat to the profile's menu. Telegram isn't asked for anything extra.	Añade al menú del perfil un número de ID copiable del usuario o del chat. No se le pide nada extra a Telegram.
 Show where a profile photo is stored	Mostrar dónde se guarda una foto de perfil
 A profile's menu also shows which of Telegram's five data centers (its server locations) stores the profile photo. No photo, no number.	El menú del perfil también muestra en cuál de los cinco centros de datos de Telegram (sus ubicaciones de servidores) se guarda la foto de perfil. Sin foto, no hay número.

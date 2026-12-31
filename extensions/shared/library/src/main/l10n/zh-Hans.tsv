@@ -868,6 +868,10 @@ Use normal paste	使用普通粘贴
 Show user and chat IDs	显示用户和聊天 ID
 Disable double-tap reactions	关闭双击表情回应
 Pastes text exactly as you copied it, without Telegram adding formatting, tables or code styling. Spaces and links stay as they were.	按复制时的原样粘贴文字，Telegram 不会添加格式、表格或代码样式。空格和链接保持原样.
+# context: Conversations page switch title, right after Use normal paste, off by default. It keeps the formatting of pasted lists, headings and tables in the message box, instead of Telegram opening its own editor for them.
+Paste formatted text	粘贴带格式的文字
+# context: that switch's summary. Use normal paste is the switch above it on the same page, so use the same words as its title.
+Lists get bullets or numbers, headings turn bold and table rows become lines, so the message sends like any other. Bold, links and quotes stay. Use normal paste wins when both are on.	列表会加上项目符号或编号，标题变为粗体，表格的每一行变为一行文字，因此消息可以像其他消息一样发送。粗体、链接和引用会保留。两个开关都打开时，以“使用普通粘贴”为准。
 Adds a copyable ID number for a user or chat to the profile's menu. Telegram isn't asked for anything extra.	在个人资料菜单中添加可复制的用户或聊天 ID。不会向 Telegram 额外请求任何内容.
 Show where a profile photo is stored	显示头像的存储位置
 A profile's menu also shows which of Telegram's five data centers (its server locations) stores the profile photo. No photo, no number.	个人资料菜单还会显示头像存储在 Telegram 五个数据中心（即服务器所在地）中的哪一个。没有头像就不显示编号.

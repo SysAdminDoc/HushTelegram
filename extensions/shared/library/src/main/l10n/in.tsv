@@ -900,6 +900,10 @@ Use normal paste	Gunakan tempel biasa
 Show user and chat IDs	Tampilkan ID pengguna dan chat
 Disable double-tap reactions	Nonaktifkan reaksi ketuk dua kali
 Pastes text exactly as you copied it, without Telegram adding formatting, tables or code styling. Spaces and links stay as they were.	Menempel teks persis seperti yang Anda salin, tanpa Telegram menambahkan format, tabel, atau gaya kode. Spasi dan tautan tetap seperti semula.
+# context: Conversations page switch title, right after Use normal paste, off by default. It keeps the formatting of pasted lists, headings and tables in the message box, instead of Telegram opening its own editor for them.
+Paste formatted text	Tempel teks berformat
+# context: that switch's summary. Use normal paste is the switch above it on the same page, so use the same words as its title.
+Lists get bullets or numbers, headings turn bold and table rows become lines, so the message sends like any other. Bold, links and quotes stay. Use normal paste wins when both are on.	Daftar diberi poin atau nomor, judul menjadi tebal, dan baris tabel menjadi baris teks, sehingga pesan terkirim seperti pesan lainnya. Huruf tebal, tautan, dan kutipan tetap ada. Jika keduanya aktif, Gunakan tempel biasa yang berlaku.
 Adds a copyable ID number for a user or chat to the profile's menu. Telegram isn't asked for anything extra.	Menambahkan nomor ID yang bisa disalin untuk pengguna atau obrolan ke menu profil. Tidak ada permintaan tambahan ke Telegram.
 Show where a profile photo is stored	Tampilkan lokasi penyimpanan foto profil
 A profile's menu also shows which of Telegram's five data centers (its server locations) stores the profile photo. No photo, no number.	Menu profil juga menampilkan di mana dari lima pusat data Telegram (lokasi servernya) foto profil disimpan. Tanpa foto, tidak ada nomor.

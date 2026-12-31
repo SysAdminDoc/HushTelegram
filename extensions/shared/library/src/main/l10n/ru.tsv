@@ -930,6 +930,10 @@ Use normal paste	Обычная вставка
 Show user and chat IDs	Показывать ID пользователей и чатов
 Disable double-tap reactions	Отключить реакции двойным нажатием
 Pastes text exactly as you copied it, without Telegram adding formatting, tables or code styling. Spaces and links stay as they were.	Вставляет текст точно так, как вы его скопировали, без форматирования, таблиц и оформления кода от Telegram. Пробелы и ссылки остаются как были.
+# context: Conversations page switch title, right after Use normal paste, off by default. It keeps the formatting of pasted lists, headings and tables in the message box, instead of Telegram opening its own editor for them.
+Paste formatted text	Вставка форматированного текста
+# context: that switch's summary. Use normal paste is the switch above it on the same page, so use the same words as its title.
+Lists get bullets or numbers, headings turn bold and table rows become lines, so the message sends like any other. Bold, links and quotes stay. Use normal paste wins when both are on.	Списки получают маркеры или номера, заголовки становятся жирными, а строки таблиц превращаются в строки текста, поэтому сообщение отправляется как любое другое. Жирный шрифт, ссылки и цитаты остаются. Если включены оба переключателя, действует «Обычная вставка».
 Adds a copyable ID number for a user or chat to the profile's menu. Telegram isn't asked for anything extra.	Добавляет в меню профиля ID пользователя или чата, который можно скопировать. Telegram ничего дополнительно не запрашивает.
 Show where a profile photo is stored	Показывать, где хранится фото профиля
 A profile's menu also shows which of Telegram's five data centers (its server locations) stores the profile photo. No photo, no number.	Меню профиля также показывает, в каком из пяти дата-центров Telegram (мест расположения его серверов) хранится фото профиля. Нет фото, нет номера.

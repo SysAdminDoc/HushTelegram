@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** New **Paste formatted text** patch with a switch on the Conversations page, off by default. A copied list, heading or table used to open Telegram's rich text editor, which only sends with Premium. With the switch on it lands in the message box as ordinary text: lists keep their bullets or numbers, headings turn bold, a table gets a line for each row, and bold, links, code and quotes stay. Accounts with Premium keep Telegram's own editor. For Telegram from Google Play and telegram.org.
 * **Tooling:** A fixture check now covers **Suppress screenshot notification** on all three builds. Only the two screenshot notices change, and Telegram's other secret chat service actions and the windows that keep themselves out of screenshots stay exactly as Telegram has them.
 * **Tooling:** `:patches:writeProbeClasspath` writes the classpath a dex probe needs (the dexlib2, smali and Guava the patches build with) as one line, so a probe no longer depends on hand-written Gradle cache paths.
 * **Telegram:** With **Also save from chats that don't allow saving** on, a video from such a chat now gets its copy in whichever quality Telegram downloaded. Before, only its best quality was copied, so a video Telegram played in a lower quality stayed in Telegram.

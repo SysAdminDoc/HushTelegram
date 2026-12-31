@@ -900,6 +900,10 @@ Use normal paste	Normal yapıştırmayı kullan
 Show user and chat IDs	Kullanıcı ve sohbet kimliklerini göster
 Disable double-tap reactions	Çift dokunma tepkilerini kapat
 Pastes text exactly as you copied it, without Telegram adding formatting, tables or code styling. Spaces and links stay as they were.	Metni kopyaladığınız gibi yapıştırır, Telegram biçimlendirme, tablo veya kod stili eklemez. Boşluklar ve bağlantılar olduğu gibi kalır.
+# context: Conversations page switch title, right after Use normal paste, off by default. It keeps the formatting of pasted lists, headings and tables in the message box, instead of Telegram opening its own editor for them.
+Paste formatted text	Biçimli metni yapıştır
+# context: that switch's summary. Use normal paste is the switch above it on the same page, so use the same words as its title.
+Lists get bullets or numbers, headings turn bold and table rows become lines, so the message sends like any other. Bold, links and quotes stay. Use normal paste wins when both are on.	Listeler madde işareti veya numara alır, başlıklar kalın olur, tablo satırları metin satırlarına dönüşür; böylece mesaj diğerleri gibi gönderilir. Kalın yazı, bağlantılar ve alıntılar kalır. İkisi de açıksa Normal yapıştırmayı kullan geçerli olur.
 Adds a copyable ID number for a user or chat to the profile's menu. Telegram isn't asked for anything extra.	Profil menüsüne kullanıcı veya sohbet için kopyalanabilir bir kimlik numarası ekler. Telegram'dan fazladan bir şey istenmez.
 Show where a profile photo is stored	Profil fotoğrafının nerede saklandığını göster
 A profile's menu also shows which of Telegram's five data centers (its server locations) stores the profile photo. No photo, no number.	Profil menüsü ayrıca profil fotoğrafının Telegram'ın beş veri merkezinden (sunucu konumlarından) hangisinde saklandığını gösterir. Fotoğraf yoksa numara da yoktur.

@@ -436,7 +436,8 @@ public final class SettingsBackup {
             Settings.BOT_TOPICS,
             Settings.FIRST_MESSAGE,
             Settings.DELETE_MY_MESSAGES,
-            Settings.TEXT_DIRECTION));
+            Settings.TEXT_DIRECTION,
+            Settings.FORMATTED_PASTE));
 
     /**
      * The text a file carries besides the switches: the message filters, each list as a JSON array
