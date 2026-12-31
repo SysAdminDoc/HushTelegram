@@ -376,6 +376,31 @@ public class HushTelegramPreferenceFragmentTest {
         assertEquals(Collections.emptyList(), wrong);
     }
 
+    /**
+     * Marking kept media opened acts only on media Keep view-once and timed media kept, so with that
+     * off the row rests and names the switch to turn on, the way Debug's own rows do. The device
+     * pass found it taking taps with nothing to act on.
+     */
+    @Test
+    public void markingKeptMediaOpenedWaitsForKeepViewOnceAndTimedMedia() {
+        PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {
+            HushTelegramPreferenceFragment page = pageOf(controller);
+            Preference opened = page.findPreference(Settings.KEEP_TIMED_OPENED.key);
+            assertFalse("the row takes taps with no media kept to mark", opened.isEnabled());
+            assertEquals("Turn on " + L10n.isolate("Keep view-once and timed media") + " first.",
+                    String.valueOf(ScreenColors.restingLine(opened)));
+            // Greyed out, its title stands alone: "it" read as nothing in particular.
+            assertEquals("Mark kept media opened with your read receipts", String.valueOf(opened.getTitle()));
+
+            ((SwitchPreference) page.findPreference(Settings.KEEP_TIMED_MEDIA.key)).setChecked(true);
+            ShadowLooper.idleMainLooper();
+            assertTrue("turning Keep view-once and timed media on left the row resting", opened.isEnabled());
+        } finally {
+            Settings.KEEP_TIMED_MEDIA.resetToDefault();
+        }
+    }
+
     /** Each patch's row says what it does, in Telegram's own words. */
     @Test
     public void eachPatchsRowSaysWhatItDoes() {
@@ -1270,7 +1295,7 @@ public class HushTelegramPreferenceFragmentTest {
                     String.valueOf(page.findPreference(Settings.KEEP_OWN_DELETED.key).getSummary()));
             assertFalse(Settings.KEEP_OWN_DELETED.key,
                     ((SwitchPreference) page.findPreference(Settings.KEEP_OWN_DELETED.key)).isChecked());
-            assertEquals("Mark it opened with your read receipts",
+            assertEquals("Mark kept media opened with your read receipts",
                     String.valueOf(page.findPreference(Settings.KEEP_TIMED_OPENED.key).getTitle()));
             assertEquals("Opening kept media tells the sender it was opened whenever your read receipts go out, so it's "
                     + "gone for them as usual. Your copy stays. Mark as opened also sends that message's read receipt when "

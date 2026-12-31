@@ -2052,8 +2052,8 @@ final class L10nTranslationsZh_Hans {
                 "\u7ba1\u7406\u8bdd\u9898");
         table.put("Mark as opened",
                 "\u6807\u8bb0\u4e3a\u5df2\u6253\u5f00");
-        table.put("Mark it opened with your read receipts",
-                "\u968f\u5df2\u8bfb\u56de\u6267\u4e00\u8d77\u6807\u8bb0\u4e3a\u5df2\u6253\u5f00");
+        table.put("Mark kept media opened with your read receipts",
+                "\u968f\u5df2\u8bfb\u56de\u6267\u4e00\u8d77\u5c06\u4fdd\u7559\u7684\u5a92\u4f53\u6807\u8bb0\u4e3a\u5df2\u6253\u5f00");
         table.put("Mark translated messages",
                 "\u6807\u8bb0\u5df2\u7ffb\u8bd1\u7684\u6d88\u606f");
         table.put("Marked as opened.",

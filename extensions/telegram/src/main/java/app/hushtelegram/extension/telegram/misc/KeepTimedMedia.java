@@ -25,7 +25,7 @@ import app.hushtelegram.extension.telegram.settings.Settings;
  * Secret chats stay stock. Storage only knows the chat, so timed media you sent stays stored on this
  * phone too, and shows again when you reopen the chat after the other side opened it.
  *
- * <p>With Mark it opened with your read receipts on too, the server does hear it was opened, through
+ * <p>With Mark kept media opened with your read receipts on too, the server does hear it was opened, through
  * {@link OpenedMark#opened}, whenever read receipts go out (#82).
  */
 public final class KeepTimedMedia {
@@ -70,7 +70,7 @@ public final class KeepTimedMedia {
         try {
             if (message == null || !on() || !telegram.receivedTimedMedia(message) || telegram.secretChat(message)) return false;
             HookStatus.counted(FamilyNames.KEEP_DELETED_MESSAGES, "timed media kept");
-            // Mark it opened with your read receipts tells the sender, the copy here staying (#82).
+            // Mark kept media opened with your read receipts tells the sender, the copy here staying (#82).
             OpenedMark.opened(message);
             return true;
         } catch (Throwable failure) {

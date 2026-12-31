@@ -2052,8 +2052,8 @@ final class L10nTranslationsTr {
                 "Konular\u0131 y\u00f6netme");
         table.put("Mark as opened",
                 "A\u00e7\u0131ld\u0131 olarak i\u015faretle");
-        table.put("Mark it opened with your read receipts",
-                "Okundu bilgisiyle birlikte a\u00e7\u0131ld\u0131 olarak i\u015faretle");
+        table.put("Mark kept media opened with your read receipts",
+                "Saklanan medyalar\u0131 okundu bilgisiyle birlikte a\u00e7\u0131ld\u0131 olarak i\u015faretle");
         table.put("Mark translated messages",
                 "\u00c7evrilen mesajlar\u0131 i\u015faretle");
         table.put("Marked as opened.",

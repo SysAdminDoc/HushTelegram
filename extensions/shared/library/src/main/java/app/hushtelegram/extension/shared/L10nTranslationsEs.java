@@ -2052,8 +2052,8 @@ final class L10nTranslationsEs {
                 "Gestionar temas");
         table.put("Mark as opened",
                 "Marcar como abierto");
-        table.put("Mark it opened with your read receipts",
-                "Marcar como abierto junto con las confirmaciones de lectura");
+        table.put("Mark kept media opened with your read receipts",
+                "Marcar los medios conservados como abiertos junto con las confirmaciones de lectura");
         table.put("Mark translated messages",
                 "Marcar los mensajes traducidos");
         table.put("Marked as opened.",

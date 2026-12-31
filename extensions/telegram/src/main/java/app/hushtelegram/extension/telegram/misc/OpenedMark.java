@@ -30,9 +30,9 @@ import java.util.Set;
  * <p>Offered on view-once or timed media someone else sent you, outside secret chats, which mark
  * media opened through their own encrypted service message.
  *
- * <p>Mark it opened with your read receipts, a switch under Keep view-once and timed media, sends the
- * mark when such media opens, unless Ghost mode keeps reads back there, and has this row send the
- * message's read receipt too while Ghost mode keeps it back (#82).
+ * <p>Mark kept media opened with your read receipts, a switch under Keep view-once and timed media
+ * that waits for it, sends the mark when such media opens, unless Ghost mode keeps reads back there,
+ * and has this row send the message's read receipt too while Ghost mode keeps it back (#82).
  */
 public final class OpenedMark {
     private OpenedMark() {}
@@ -99,8 +99,9 @@ public final class OpenedMark {
     }
 
     /**
-     * Mark it opened with your read receipts (#82): the message's read receipt goes with its opened
-     * mark when Ghost mode keeps that chat's reads back. Elsewhere it went out when the chat was read.
+     * Mark kept media opened with your read receipts (#82): the message's read receipt goes with its
+     * opened mark when Ghost mode keeps that chat's reads back. Elsewhere it went out when the chat
+     * was read.
      */
     private static void sendRead(int account, long dialog, int id, int date) {
         try {
@@ -114,9 +115,9 @@ public final class OpenedMark {
 
     /**
      * Called when kept view-once or timed media opens, where Keep view-once and timed media held its
-     * timer back. With Mark it opened with your read receipts on, the opened mark goes out the way
-     * Telegram sends it, once per message, unless Ghost mode keeps reads back there (#82). The copy
-     * on this phone stays either way.
+     * timer back. With Mark kept media opened with your read receipts on, the opened mark goes out
+     * the way Telegram sends it, once per message, unless Ghost mode keeps reads back there (#82).
+     * The copy on this phone stays either way.
      */
     static void opened(Object message) {
         try {
@@ -144,7 +145,7 @@ public final class OpenedMark {
         }
     }
 
-    /** Whether Mark it opened with your read receipts is on and HushTelegram isn't paused. */
+    /** Whether Mark kept media opened with your read receipts is on and HushTelegram isn't paused. */
     static boolean withReads() {
         try {
             return Utils.settingsReady() && Settings.KEEP_TIMED_OPENED.get();

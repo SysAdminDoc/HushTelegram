@@ -2052,8 +2052,8 @@ final class L10nTranslationsIn {
                 "Kelola topik");
         table.put("Mark as opened",
                 "Tandai sudah dibuka");
-        table.put("Mark it opened with your read receipts",
-                "Tandai sudah dibuka bersama laporan dibaca");
+        table.put("Mark kept media opened with your read receipts",
+                "Tandai media yang disimpan sudah dibuka bersama laporan dibaca");
         table.put("Mark translated messages",
                 "Tandai pesan yang diterjemahkan");
         table.put("Marked as opened.",

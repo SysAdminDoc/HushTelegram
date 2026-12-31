@@ -1099,9 +1099,10 @@ public class Settings extends BaseSettings {
     /**
      * Opening kept view-once or timed media tells the sender it was opened whenever read receipts go
      * out, and Mark as opened also sends that message's read receipt while Ghost mode holds it (#82).
+     * Both act only on media {@link #KEEP_TIMED_MEDIA} kept, so the row waits for that switch.
      */
     public static final BooleanSetting KEEP_TIMED_OPENED =
-            new BooleanSetting("hushtelegram_timed_opened_with_reads", FALSE);
+            new BooleanSetting("hushtelegram_timed_opened_with_reads", FALSE, Setting.parent(KEEP_TIMED_MEDIA));
 
     /**
      * Messages in secret chats stay on this phone when their self-destruct timer runs out (#82). The

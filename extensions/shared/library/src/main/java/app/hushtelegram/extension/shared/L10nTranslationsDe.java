@@ -2052,8 +2052,8 @@ final class L10nTranslationsDe {
                 "Themen verwalten");
         table.put("Mark as opened",
                 "Als ge\u00f6ffnet markieren");
-        table.put("Mark it opened with your read receipts",
-                "Mit Lesebest\u00e4tigungen als ge\u00f6ffnet markieren");
+        table.put("Mark kept media opened with your read receipts",
+                "Behaltene Medien mit Lesebest\u00e4tigungen als ge\u00f6ffnet markieren");
         table.put("Mark translated messages",
                 "\u00dcbersetzte Nachrichten kennzeichnen");
         table.put("Marked as opened.",

@@ -2052,8 +2052,8 @@ final class L10nTranslationsPt_rBR {
                 "Gerenciar t\u00f3picos");
         table.put("Mark as opened",
                 "Marcar como aberto");
-        table.put("Mark it opened with your read receipts",
-                "Marcar como aberto junto com as confirma\u00e7\u00f5es de leitura");
+        table.put("Mark kept media opened with your read receipts",
+                "Marcar m\u00eddias mantidas como abertas junto com as confirma\u00e7\u00f5es de leitura");
         table.put("Mark translated messages",
                 "Marcar mensagens traduzidas");
         table.put("Marked as opened.",
