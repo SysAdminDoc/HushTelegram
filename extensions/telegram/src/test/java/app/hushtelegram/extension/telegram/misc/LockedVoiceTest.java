@@ -6,11 +6,16 @@ package app.hushtelegram.extension.telegram.misc;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.KeyguardManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Context;
+import android.content.Intent;
 
 import org.junit.After;
 import org.junit.Before;
@@ -21,6 +26,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowNotificationManager;
 import org.robolectric.shadows.ShadowSystemClock;
 import org.robolectric.shadows.ShadowToast;
 
@@ -69,6 +75,7 @@ public class LockedVoiceTest {
         LockedVoice.voice = wasVoice;
         LockedVoice.feedback = wasFeedback;
         LockedVoice.forgetToast();
+        LockedVoice.clearNote();
         PauseForTests.resume();
         SettingReadsForTests.mend(Settings.LOCKED_VOICE_GUARD);
         Settings.LOCKED_VOICE_GUARD.resetToDefault();
@@ -188,5 +195,52 @@ public class LockedVoiceTest {
         assertTrue(LockedVoice.refuse(VOICE, null, false));
         ShadowLooper.idleMainLooper();
         assertEquals(2, ShadowToast.shownToastCount());
+    }
+
+    // A toast from an app behind the keyguard is drawn under it, so the lock screen gets the same
+    // words as a silent notification, and the unlock takes it away.
+    @Test public void aRefusalOnALockedPhoneLeavesANoteTheLockScreenShowsUntilTheUnlock() {
+        Settings.LOCKED_VOICE_GUARD.save(true);
+        LockedVoice.feedback = wasFeedback;
+        assertEquals(0, notifications().size());
+        assertFalse(listensForUnlock());
+
+        assertTrue(LockedVoice.refuse(VOICE, null, false));
+        assertTrue(LockedVoice.refuse(ROUND, null, false));
+        ShadowLooper.idleMainLooper();
+        assertEquals(1, notifications().size());
+        Notification note = notifications().getNotification(LockedVoice.NOTIFICATION_ID);
+        assertEquals(LockedVoice.CHANNEL, note.getChannelId());
+        assertEquals(Notification.VISIBILITY_PUBLIC, note.visibility);
+        assertEquals("Keep voice messages quiet while locked",
+                String.valueOf(note.extras.getCharSequence(Notification.EXTRA_TITLE)));
+        assertEquals("Unlock your phone to play voice and video messages.",
+                String.valueOf(note.extras.getCharSequence(Notification.EXTRA_TEXT)));
+        NotificationChannel channel = context().getSystemService(NotificationManager.class)
+                .getNotificationChannel(LockedVoice.CHANNEL);
+        // Low importance can keep a notification off the lock screen, so it stays at default with no sound.
+        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, channel.getImportance());
+        assertNull(channel.getSound());
+        assertFalse(channel.shouldVibrate());
+        assertEquals(Notification.VISIBILITY_PUBLIC, channel.getLockscreenVisibility());
+        assertTrue(listensForUnlock());
+
+        context().sendBroadcast(new Intent(Intent.ACTION_USER_PRESENT));
+        ShadowLooper.idleMainLooper();
+        assertEquals(0, notifications().size());
+        assertFalse(listensForUnlock());
+        assertFalse(String.join("\n", HookStatus.report()).contains("locked phone note"));
+    }
+
+    private static Context context() {
+        return RuntimeEnvironment.getApplication();
+    }
+
+    private static ShadowNotificationManager notifications() {
+        return shadowOf((NotificationManager) context().getSystemService(Context.NOTIFICATION_SERVICE));
+    }
+
+    private static boolean listensForUnlock() {
+        return shadowOf(RuntimeEnvironment.getApplication()).hasReceiverForIntent(new Intent(Intent.ACTION_USER_PRESENT));
     }
 }
