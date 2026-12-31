@@ -7231,6 +7231,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             ScreenColors.row(view, this);
             boolean behind = explained != null && TextUtils.equals(explained, getSummary());
             if (behind) DescriptionInfo.bind(view, this, ScreenColors.DEFAULT);
+            else DescriptionInfo.clear(view);
             view.setAccessibilityDelegate(!isSelectable() ? null
                     : behind ? new DescribedSemantics(this, Button.class) : new RowSemantics(this, Button.class));
         }
@@ -7302,6 +7303,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             ScreenColors.row(view, this);
             boolean behind = DescriptionInfo.behindInfo(this);
             if (behind) DescriptionInfo.bind(view, this, ScreenColors.DEFAULT);
+            else DescriptionInfo.clear(view);
             // With the description behind the ?, a marked switch keeps only its red line in sight.
             TelegramSees.paint(view, this, ScreenColors.DEFAULT, behind && isEnabled()
                     && !DescriptionInfo.descriptionsShown(view.getContext()));
@@ -7454,6 +7456,7 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
             ScreenColors.row(view, this);
             boolean behind = isEnabled() && TextUtils.equals(restingSummary(), getSummary());
             if (behind) DescriptionInfo.bind(view, this, ScreenColors.DEFAULT);
+            else DescriptionInfo.clear(view);
             view.setAccessibilityDelegate(behind ? new DescribedSemantics(this, Button.class)
                     : new RowSemantics(this, Button.class));
         }

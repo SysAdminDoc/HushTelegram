@@ -220,13 +220,11 @@ public class SettingsNavigationTest {
                         assertNotEquals(heading.getText().toString(), name);
                         assertCompleteText(title);
                         if (page.findPreference(group[i]) instanceof SwitchPreference
-                                || DescriptionInfo.markAt(title.getText()) >= 0) {
+                                || DescriptionInfo.marked(title)) {
                             // A switch's description, or what Export and Import do, sits behind
-                            // the ? at its name's end, and a screen reader hears the name alone.
-                            android.text.Spanned shown = (android.text.Spanned) title.getText();
-                            assertEquals(name, shown.toString().substring(0, name.length()));
-                            assertEquals(group[i] + " has no ? after its name", 1,
-                                    shown.getSpans(name.length(), shown.length(), android.text.style.ImageSpan.class).length);
+                            // the ? at its title's end, and a screen reader hears the name alone.
+                            assertEquals(name, title.getText().toString().substring(0, name.length()));
+                            assertTrue(group[i] + " has no ? after its name", DescriptionInfo.marked(title));
                             assertEquals(name, String.valueOf(title.getContentDescription()));
                             assertEquals(View.GONE, summary.getVisibility());
                         } else {
