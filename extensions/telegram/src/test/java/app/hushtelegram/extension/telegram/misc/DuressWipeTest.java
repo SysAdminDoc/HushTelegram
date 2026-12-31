@@ -83,6 +83,12 @@ public class DuressWipeTest {
             DuressWipe.enter(typed);
             return DuressWipe.afterCheck(typed.equals(passcode) ? 1 : 0);
         }
+        // Telegram's own wait after wrong tries isn't what these tests are about.
+        @Override public long retryMillis() { return 0; }
+        @Override public long retryCounted() { return 0; }
+        @Override public void retryLeft(long millis, long at) {}
+        @Override public void missed() {}
+        @Override public void matched() {}
     }
 
     /** The accounts, their log-out and deletion, Telegram's folders and its start-over. */
