@@ -10,10 +10,13 @@ import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.patches.telegram.misc.extension.PatchLogCapture
 import app.morphe.patches.telegram.misc.extension.SETTINGS_STATUS
+import app.morphe.util.namedRegisters
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -26,8 +29,58 @@ import app.morphe.util.names.tgMutableClassDefBy
 private const val SCREENSHOT_REQUEST = "Lorg/telegram/tgnet/TLRPC\$TL_messages_sendScreenshotNotification;"
 private const val SCREENSHOT_SECRET = "Lorg/telegram/tgnet/TLRPC\$TL_decryptedMessageActionScreenshotMessages;"
 private const val SUPPRESS_HOOK = "Lapp/hushtelegram/extension/telegram/misc/ScreenshotNotification;->suppress(I)Z"
+private const val DECRYPTED_ACTION = "Lorg/telegram/tgnet/TLRPC\$TL_decryptedMessageAction"
+private const val FLAG_SECURE = 8192
+private val WINDOW_FLAGS = setOf("Landroid/view/Window;->addFlags(I)V", "Landroid/view/Window;->clearFlags(I)V",
+    "Landroid/view/Window;->setFlags(II)V", "Landroid/view/WindowManager\$LayoutParams;->flags:I")
+
+/** The service actions [this] builds for a secret chat, and the cloud screenshot notice. */
+private fun Method.actionsBuilt(): List<String> = implementation?.instructions?.mapNotNull {
+    if (it.opcode != Opcode.NEW_INSTANCE) return@mapNotNull null
+    (it as ReferenceInstruction).reference.origString().takeIf { type -> type.startsWith(DECRYPTED_ACTION) || type == SCREENSHOT_REQUEST }
+} ?: emptyList()
+
+/** Whether [this] adds or clears FLAG_SECURE on a window, the way the passcode screen keeps itself out of screenshots. */
+private fun Method.securesWindow(): Boolean {
+    val code = implementation?.instructions?.toList() ?: return false
+    return code.any { (it as? NarrowLiteralInstruction)?.narrowLiteral == FLAG_SECURE } &&
+        code.any { (it as? ReferenceInstruction)?.reference?.origString() in WINDOW_FLAGS }
+}
+
+/** Each instruction's kind, registers, reference and literal, padding left out and a widened goto read as a goto. */
+private fun Method.shape(): List<List<Any?>> = implementation?.instructions?.filter { it.opcode != Opcode.NOP }?.map {
+    val kind = if (it.opcode == Opcode.GOTO_16 || it.opcode == Opcode.GOTO_32) Opcode.GOTO else it.opcode
+    listOf(kind, it.namedRegisters(), it.origRef(), (it as? WideLiteralInstruction)?.wideLiteral)
+} ?: emptyList()
 
 class SuppressScreenshotNotificationFixtureTest {
+    @Test
+    fun `only the two screenshot notices are held, and other service actions and secure windows stay as Telegram has them`() {
+        for (build in Fixtures.declaredBuilds()) {
+            val name = build.name
+            val hosts = FixtureDex.classesWhere(build, { true }) { it.actionsBuilt().isNotEmpty() || it.securesWindow() }
+                .map(ImmutableClassDef::of)
+            val stock = hosts.flatMap { it.methods }.associate { it.toString() to it.shape() }
+            val others = hosts.flatMap { it.methods }.flatMap { it.actionsBuilt() }.toSet() - setOf(SCREENSHOT_REQUEST, SCREENSHOT_SECRET)
+            assertTrue("$name: other secret chat service actions", others.isNotEmpty())
+            assertTrue("$name: a window that keeps itself out of screenshots", hosts.any { host -> host.methods.any { it.securesWindow() } })
+            val context = PatchContexts.of(ExtensionDex.classes() + hosts)
+            suppressScreenshotNotificationPatch.execute(context)
+
+            val changed = hosts.flatMap { context.tgMutableClassDefBy(it.type).methods }.filter { it.shape() != stock.getValue(it.toString()) }
+            assertEquals("$name: ${changed.map { it.toString() }}", 1, changed.size)
+            val retry = changed.single()
+            assertEquals("$name: both notices are built where the hooks went", setOf(SCREENSHOT_REQUEST, SCREENSHOT_SECRET),
+                retry.actionsBuilt().filter { it == SCREENSHOT_REQUEST || it == SCREENSHOT_SECRET }.toSet())
+            val after = retry.shape()
+            val hooks = after.indices.filter { after[it][2] == SUPPRESS_HOOK }
+            assertEquals("$name: one hook per notice", 2, hooks.size)
+            // Each hook is const/4, the call, its answer and the skip; everything else in the method is Telegram's.
+            assertEquals("$name: the rest of the method", stock.getValue(retry.toString()),
+                after.filterIndexed { at, _ -> hooks.none { at in it - 1..it + 2 } })
+        }
+    }
+
     @Test
     fun `the screenshot notification guard hooks every declared build`() {
         for (build in Fixtures.declaredBuilds()) {
