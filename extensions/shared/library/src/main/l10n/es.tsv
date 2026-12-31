@@ -1352,10 +1352,14 @@ Gallery folder	Carpeta de la galería
 Pictures/Telegram and Movies/Telegram (Telegram's own)	Pictures/Telegram y Movies/Telegram (las de Telegram)
 # context: Summary under the gallery folder row. %1$s is the picked folder name, like DCIM/Telegram.
 Photos and videos you save to the gallery go to %1$s. Camera photos and automatic saving keep Telegram's folders.	Las fotos y los videos que guardas en la galería van a %1$s. Las fotos de la cámara y el guardado automático siguen usando las carpetas de Telegram.
+# context: Summary under the gallery folder row when the patched app copies camera photos and automatically saved media into a picked folder. %1$s is the picked folder name, like DCIM/Telegram.
+Photos and videos you save to the gallery go to %1$s. A folder you pick also gets a copy of camera photos and automatic saves.	Las fotos y los videos que guardas en la galería van a %1$s. Una carpeta que elijas también recibe una copia de las fotos de la cámara y de lo que se guarda automáticamente.
 # context: Line in the settings import preview when the file changes only the gallery folder.
 The gallery folder will change.	Cambiará la carpeta de la galería.
 # context: Lowercase noun phrase in a status line. It names the part of Save downloaded files that picks the gallery folder.
 gallery folder for saved photos and videos	carpeta de la galería para fotos y videos guardados
+# context: Lowercase noun phrase in a status line. It names the part of Save downloaded files that copies camera photos and automatically saved media into the picked gallery folder.
+camera photos and automatic saves in the gallery folder	fotos de la cámara y guardado automático en la carpeta de la galería
 # context: Conversations page row title under Translation service, and the title of the language list it opens. Tapping it picks the language outside translations are written in.
 Translate into	Traducir a
 # context: Summary under the Translate into row. %1$s is the picked language's name, or Telegram's language.

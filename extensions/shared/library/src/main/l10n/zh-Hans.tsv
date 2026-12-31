@@ -1320,10 +1320,14 @@ Gallery folder	相册文件夹
 Pictures/Telegram and Movies/Telegram (Telegram's own)	Pictures/Telegram 和 Movies/Telegram（Telegram 默认）
 # context: Summary under the gallery folder row. %1$s is the picked folder name, like DCIM/Telegram.
 Photos and videos you save to the gallery go to %1$s. Camera photos and automatic saving keep Telegram's folders.	你保存到相册的照片和视频会存到 %1$s。相机拍摄的照片和自动保存仍使用 Telegram 的文件夹.
+# context: Summary under the gallery folder row when the patched app copies camera photos and automatically saved media into a picked folder. %1$s is the picked folder name, like DCIM/Telegram.
+Photos and videos you save to the gallery go to %1$s. A folder you pick also gets a copy of camera photos and automatic saves.	你保存到相册的照片和视频会存到 %1$s。你选的文件夹还会收到相机照片和自动保存内容的副本.
 # context: Line in the settings import preview when the file changes only the gallery folder.
 The gallery folder will change.	相册文件夹将会更改.
 # context: Lowercase noun phrase in a status line. It names the part of Save downloaded files that picks the gallery folder.
 gallery folder for saved photos and videos	保存照片和视频的相册文件夹
+# context: Lowercase noun phrase in a status line. It names the part of Save downloaded files that copies camera photos and automatically saved media into the picked gallery folder.
+camera photos and automatic saves in the gallery folder	相册文件夹中的相机照片和自动保存内容
 # context: Conversations page row title under Translation service, and the title of the language list it opens. Tapping it picks the language outside translations are written in.
 Translate into	翻译为
 # context: Summary under the Translate into row. %1$s is the picked language's name, or Telegram's language.

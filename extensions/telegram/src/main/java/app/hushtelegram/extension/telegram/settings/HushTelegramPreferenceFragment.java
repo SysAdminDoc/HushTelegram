@@ -4577,8 +4577,13 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
     }
 
     static String galleryFolderSummary() {
+        String label = galleryFolderLabel(Settings.GALLERY_FOLDER.savedValue());
+        if (PatchFamily.Capability.GALLERY_SCAN.installed()) {
+            return L10n.f("Photos and videos you save to the gallery go to %1$s. A folder you pick also gets a copy of"
+                    + " camera photos and automatic saves.", label);
+        }
         return L10n.f("Photos and videos you save to the gallery go to %1$s. Camera photos and automatic saving keep"
-                + " Telegram's folders.", galleryFolderLabel(Settings.GALLERY_FOLDER.savedValue()));
+                + " Telegram's folders.", label);
     }
 
     /** The folder names as a choice list, each with its icon in the chosen pack beside it, or plain names with none chosen. */

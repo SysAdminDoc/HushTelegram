@@ -213,6 +213,11 @@ val saveDownloadsPatch = bytecodePatch(
             if (gallery.olderMissing != null) {
                 patchLog.warning("Save downloaded files: ${gallery.olderMissing}. Saves on Android 9 and older keep Telegram's folders.")
             }
+            if (gallery.scanMissing == null) {
+                enableCapability("galleryScan")
+            } else {
+                patchLog.warning("Save downloaded files: ${gallery.scanMissing}. Camera photos and automatic saving keep Telegram's folders.")
+            }
         } else {
             patchLog.warning("Save downloaded files: ${gallery.missing}. The patch goes on without the gallery folder choice.")
         }

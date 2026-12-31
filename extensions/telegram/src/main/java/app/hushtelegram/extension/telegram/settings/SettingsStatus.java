@@ -254,6 +254,7 @@ public final class SettingsStatus {
     public static boolean bestQualityStoryPosts() { return false; }
     public static boolean saveDownloads() { return false; }
     public static boolean galleryFolder() { return false; }
+    public static boolean galleryScan() { return false; }
     public static boolean storageFolder() { return false; }
     public static boolean storageKinds() { return false; }
     public static boolean plusStorageRows() { return false; }

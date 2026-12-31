@@ -571,6 +571,7 @@ public enum PatchFamily {
         ULTRA_LITE(FASTER_DOWNLOADS, "ultraLite", "ultra lite mode", true),
         SPEED_LIMIT(FASTER_DOWNLOADS, "speedLimit", "the download speed limit", true),
         GALLERY_FOLDER(SAVE_DOWNLOADS, "galleryFolder", "gallery folder for saved photos and videos", true),
+        GALLERY_SCAN(SAVE_DOWNLOADS, "galleryScan", "camera photos and automatic saves in the gallery folder", true),
         STORAGE_FOLDER(SAVE_DOWNLOADS, "storageFolder", "Telegram's own files in internal storage", true),
         STORAGE_KINDS(SAVE_DOWNLOADS, "storageKinds", "the choice of folders in shared storage", true),
         SLOWER_PHONE(ALLOW_CHAT_BLUR, "slowerPhone", "the phone's speed rating", true),

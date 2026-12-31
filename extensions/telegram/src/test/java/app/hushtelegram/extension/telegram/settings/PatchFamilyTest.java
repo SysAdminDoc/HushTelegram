@@ -1015,7 +1015,7 @@ public class PatchFamilyTest {
         // and both start on Telegram's folders.
         // Plus Messenger's own storage rows (#125) ride on it too, only in a Plus build.
         // Folders to keep in shared storage (#164) rides on the storage folder's own hook.
-        assertEquals(EnumSet.of(PatchFamily.Capability.GALLERY_FOLDER, PatchFamily.Capability.STORAGE_FOLDER,
+        assertEquals(EnumSet.of(PatchFamily.Capability.GALLERY_FOLDER, PatchFamily.Capability.GALLERY_SCAN, PatchFamily.Capability.STORAGE_FOLDER,
                 PatchFamily.Capability.STORAGE_KINDS, PatchFamily.Capability.PLUS_STORAGE_ROWS, PatchFamily.Capability.FILE_ICONS_CHAT,
                 PatchFamily.Capability.FILE_ICONS_SHARED, PatchFamily.Capability.FILE_TYPES, PatchFamily.Capability.KNOWN_FILES,
                 PatchFamily.Capability.SAME_NAME_FILES),
@@ -1031,6 +1031,7 @@ public class PatchFamilyTest {
         assertEquals("fileIconsShared", PatchFamily.Capability.FILE_ICONS_SHARED.statusMethod);
         assertEquals("fileTypes", PatchFamily.Capability.FILE_TYPES.statusMethod);
         assertEquals("galleryFolder", PatchFamily.Capability.GALLERY_FOLDER.statusMethod);
+        assertEquals("galleryScan", PatchFamily.Capability.GALLERY_SCAN.statusMethod);
         assertEquals("", Settings.GALLERY_FOLDER.defaultValue);
         assertFalse(Settings.GALLERY_FOLDER.rebootApp);
         assertOnItsPage(family);
@@ -1859,7 +1860,7 @@ public class PatchFamilyTest {
                 PatchFamily.HIDE_ADS.coverageSummary("usual"));
         List<String> report = PatchFamily.reportLines(build, false);
         assertTrue(report.toString(), report.contains(
-                "Save downloaded files coverage: switch only; missing: gallery folder for saved photos and videos, "
+                "Save downloaded files coverage: switch only; missing: gallery folder for saved photos and videos, camera photos and automatic saves in the gallery folder, "
                         + "Telegram's own files in internal storage, the choice of folders in shared storage, file icons and thumbnails in chats, "
                         + "file icons and thumbnails in Shared media, file types and search in Shared media, how files you already have show up, files that share a name"));
         assertTrue(report.toString(), report.contains(
@@ -1871,7 +1872,7 @@ public class PatchFamilyTest {
         PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.PLUS_STORAGE_ROWS);
         report = PatchFamily.reportLines(build, false);
         assertTrue(report.toString(), report.contains(
-                "Save downloaded files coverage: Plus Messenger's own storage folder settings; missing: gallery folder for saved photos and videos, "
+                "Save downloaded files coverage: Plus Messenger's own storage folder settings; missing: gallery folder for saved photos and videos, camera photos and automatic saves in the gallery folder, "
                         + "Telegram's own files in internal storage, the choice of folders in shared storage, file icons and thumbnails in chats, "
                         + "file icons and thumbnails in Shared media, file types and search in Shared media, how files you already have show up, files that share a name"));
 
@@ -1879,7 +1880,7 @@ public class PatchFamilyTest {
                 PatchFamily.Capability.DATA_SAVER_DOWNLOADS);
         report = PatchFamily.reportLines(build, false);
         assertTrue(report.toString(), report.contains("Save downloaded files coverage: gallery folder for saved photos and videos; "
-                + "missing: Telegram's own files in internal storage, the choice of folders in shared storage, file icons and thumbnails in chats, "
+                + "missing: camera photos and automatic saves in the gallery folder, Telegram's own files in internal storage, the choice of folders in shared storage, file icons and thumbnails in chats, "
                 + "file icons and thumbnails in Shared media, file types and search in Shared media, how files you already have show up, files that share a name"));
         assertTrue(report.toString(), report.contains("Faster downloads coverage: automatic downloads on Data Saver; missing: uploads, download manager, "
                 + "photos and videos in their best quality, stories in their best quality, posting stories in the best quality, ultra lite mode, the download speed limit"));

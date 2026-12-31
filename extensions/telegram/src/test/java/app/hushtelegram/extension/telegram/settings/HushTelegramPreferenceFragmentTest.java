@@ -2358,7 +2358,12 @@ public class HushTelegramPreferenceFragmentTest {
             assertFalse("it stores nothing itself", folder.isPersistent());
             assertEquals("Gallery folder", String.valueOf(folder.getTitle()));
             assertEquals("Photos and videos you save to the gallery go to Pictures/Telegram and Movies/Telegram (Telegram's own)."
-                    + " Camera photos and automatic saving keep Telegram's folders.", String.valueOf(folder.getSummary()));
+                    + " A folder you pick also gets a copy of camera photos and automatic saves.", String.valueOf(folder.getSummary()));
+            PatchFamily.capabilitiesForTests = EnumSet.of(PatchFamily.Capability.GALLERY_FOLDER);
+            assertEquals("a build without the scan says where those stay",
+                    "Photos and videos you save to the gallery go to Pictures/Telegram and Movies/Telegram (Telegram's own)."
+                    + " Camera photos and automatic saving keep Telegram's folders.", HushTelegramPreferenceFragment.galleryFolderSummary());
+            PatchFamily.capabilitiesForTests = null;
 
             assertTrue(folder.getOnPreferenceClickListener().onPreferenceClick(folder));
             ShadowLooper.idleMainLooper();
