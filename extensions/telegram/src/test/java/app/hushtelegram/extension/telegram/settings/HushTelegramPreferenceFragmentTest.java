@@ -233,7 +233,21 @@ public class HushTelegramPreferenceFragmentTest {
     private static final String TRANSLATE_FILE = "hushtelegram_outside_translate";
 
     @After
-    public void restore() {
+    public void restore() throws Exception {
+        // A row's save runs on the background worker, so a write queued near a test's end can land
+        // after that test put its switch back. Let the queue drain, then put back any switch still
+        // changed, or the next class starts with it (SettingsNavigationTest saw "1 switch differs").
+        Utils.awaitBackgroundTasksForTests();
+        for (java.lang.reflect.Field field : Settings.class.getFields()) {
+            try {
+                Object value = field.get(null);
+                if (value instanceof BooleanSetting && !((BooleanSetting) value).isSetToDefault()) {
+                    ((BooleanSetting) value).resetToDefault();
+                }
+            } catch (IllegalAccessException notPublic) {
+                throw new AssertionError(notPublic);
+            }
+        }
         PatchFamily.inBuildForTests = null;
         PatchFamily.staysWhilePausedForTests = null;
         PatchFamily.capabilitiesForTests = null;
