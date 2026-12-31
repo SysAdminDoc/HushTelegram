@@ -4,6 +4,7 @@ Every HushTelegram release, newest first.
 
 ## Unreleased
 
+* **Telegram:** Telegram queues an "opened" mark for view-once and timed media until the server gets it. With **Keep view-once and timed media** on, a mark still in that queue from before you turned the switch on now stays there, instead of going out the next time Telegram starts. (#9)
 * **Telegram:** With **Hide Contacts tab** on, a swipe skips the hidden Contacts page. Swiping from Chats lands on the next tab, and swiping back from there lands on Chats. Before, the swipe stopped where you were, so a swipe back from Settings never reached Chats. The highlight in the bottom bar follows along. (#12)
 * **Telegram:** New **Centered titles** switch on the Look and feel page, under the chat list banner rows, off by default. With it on, a screen's title and the subtitle under it sit in the middle of the top bar instead of just past the back arrow. A title too long for the middle stays where Telegram puts it, so it never runs under the back arrow or the buttons. Restart Telegram after turning it on or off.
 * **Telegram:** New **Keep my music playing when I tap a profile's track** switch on the Playback page, under Play voice messages one at a time, off by default. With it on, tapping the music on someone's profile opens the player and leaves what you're listening to alone. With nothing playing, their track starts as usual.
