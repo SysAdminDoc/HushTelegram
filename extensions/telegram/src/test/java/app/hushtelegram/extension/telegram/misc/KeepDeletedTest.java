@@ -270,6 +270,8 @@ public class KeepDeletedTest {
                     return chats;
                 }
 
+                @Override public ArrayList<Integer> inDialog(long dialogId) { throw new AssertionError("never read whole"); }
+
                 @Override public KeepDeleted.Source source() { return telegram; }
             };
         };
@@ -308,6 +310,8 @@ public class KeepDeletedTest {
 
             @Override public Map<Long, ArrayList<Integer>> byRandom(List<Long> randoms) { throw new AssertionError("never looked up"); }
 
+            @Override public ArrayList<Integer> inDialog(long dialogId) { throw new AssertionError("never read whole"); }
+
             @Override public KeepDeleted.Source source() { return telegram; }
         };
         ArrayList<Object> pending = new ArrayList<>(Arrays.asList(70L));
@@ -318,6 +322,79 @@ public class KeepDeletedTest {
         KeepSecretTimed.deletes(pending, new Object());
         assertEquals(Arrays.asList(70L), pending);
         assertTrue(String.join("\n", HookStatus.report()).contains("secret chat deletion"));
+    }
+
+    @Test public void aSecretChatHistoryTheyClearStaysMarkedDeletedOnlyWithBothSwitchesOn() {
+        // #82: clearing a secret chat's history for both sends one service message, and Telegram
+        // empties the whole chat on this phone right away, open or not.
+        KeepSecretTimed.telegram = dialogId -> dialogId == SECRET;
+        Fake telegram = new Fake(
+                new KeepDeleted.Row(SECRET, -7, false, false, false),
+                new KeepDeleted.Row(SECRET, -8, true, false, false));
+        List<Long> read = new ArrayList<>();
+        Object helper = new Object();
+        List<Object> helpersAsked = new ArrayList<>();
+        KeepSecretTimed.helpers = given -> {
+            helpersAsked.add(given);
+            return new KeepSecretTimed.Deletes() {
+                @Override public void post(Runnable work) { telegram.post(work); }
+
+                @Override public Map<Long, ArrayList<Integer>> byRandom(List<Long> randoms) { throw new AssertionError("never looked up"); }
+
+                @Override public ArrayList<Integer> inDialog(long dialogId) {
+                    read.add(dialogId);
+                    return ids(-7, -8);
+                }
+
+                @Override public KeepDeleted.Source source() { return telegram; }
+            };
+        };
+
+        assertFalse("off by default Telegram empties it", KeepSecretTimed.historyCleared(helper, SECRET));
+        Settings.KEEP_DELETED_MESSAGES.save(true);
+        assertFalse("with Keep self-destructing secret chat messages off", KeepSecretTimed.historyCleared(helper, SECRET));
+        Settings.KEEP_DELETED_MESSAGES.save(false);
+        Settings.KEEP_SECRET_TIMED.save(true);
+        assertFalse("with Keep deleted messages off", KeepSecretTimed.historyCleared(helper, SECRET));
+        assertTrue(telegram.posted.isEmpty());
+
+        Settings.KEEP_DELETED_MESSAGES.save(true);
+        assertTrue("with both on Telegram's emptying is skipped", KeepSecretTimed.historyCleared(helper, SECRET));
+        assertEquals(Arrays.asList(helper), helpersAsked);
+        assertEquals("the chat is read on the storage queue", 1, telegram.posted.size());
+        assertTrue(read.isEmpty());
+        telegram.posted.get(0).run();
+
+        assertEquals(Arrays.asList(SECRET), read);
+        assertTrue("theirs stays, marked deleted", KeepDeleted.isKept(SELF, SECRET, -7));
+        assertFalse(KeepDeleted.isKept(SELF, SECRET, -8));
+        assertEquals("yours goes Telegram's way", Arrays.asList(SECRET + ":[-8]:0"), telegram.stock);
+        String report = String.join("\n", HookStatus.report());
+        assertTrue(report, report.contains("secret chat histories the other person cleared kept"));
+
+        PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+        assertFalse("paused, Telegram empties it", KeepSecretTimed.historyCleared(helper, SECRET));
+    }
+
+    @Test public void aClearedSecretChatHistoryTheQueueWontTakeStaysWithTelegram() {
+        Settings.KEEP_DELETED_MESSAGES.save(true);
+        Settings.KEEP_SECRET_TIMED.save(true);
+        Fake telegram = new Fake();
+        telegram.refusePost = true;
+        KeepSecretTimed.helpers = given -> new KeepSecretTimed.Deletes() {
+            @Override public void post(Runnable work) { telegram.post(work); }
+
+            @Override public Map<Long, ArrayList<Integer>> byRandom(List<Long> randoms) { throw new AssertionError("never looked up"); }
+
+            @Override public ArrayList<Integer> inDialog(long dialogId) { throw new AssertionError("never read"); }
+
+            @Override public KeepDeleted.Source source() { return telegram; }
+        };
+        assertFalse(KeepSecretTimed.historyCleared(new Object(), SECRET));
+
+        KeepSecretTimed.helpers = given -> { throw new IllegalStateException("no account"); };
+        assertFalse(KeepSecretTimed.historyCleared(new Object(), SECRET));
+        assertTrue(String.join("\n", HookStatus.report()).contains("cleared secret chat"));
     }
 
     @Test public void aSecretChatMessageWhoseTimerRanOutIsLabelledOnTheAccountThatHasIt() {

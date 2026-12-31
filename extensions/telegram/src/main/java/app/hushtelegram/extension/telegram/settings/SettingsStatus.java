@@ -215,6 +215,7 @@ public final class SettingsStatus {
     public static boolean keepSecretTimed() { return false; }
     public static boolean keepSecretDeletes() { return false; }
     public static boolean keepSecretHistory() { return false; }
+    public static boolean keepSecretCleared() { return false; }
     public static boolean keepRemovedChats() { return false; }
     public static boolean askBeforeSending() { return false; }
     public static boolean askBeforeText() { return false; }

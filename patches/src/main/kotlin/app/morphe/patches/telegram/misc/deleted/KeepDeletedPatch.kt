@@ -164,6 +164,14 @@ val keepDeletedPatch = bytecodePatch(
             } else {
                 patchLog.warning("Keep deleted messages: ${secretHistory.missing}. The patch goes on with secret chats the other person deletes left to Telegram.")
             }
+            // A secret chat's history the other person clears for both of you, under the same switch (#82).
+            val secretCleared = resolveKeepSecretCleared()
+            if (secretCleared.missing == null) {
+                applyKeepSecretCleared(secretCleared)
+                enableCapability("keepSecretCleared")
+            } else {
+                patchLog.warning("Keep deleted messages: ${secretCleared.missing}. The patch goes on with secret chat histories the other person clears left to Telegram.")
+            }
         } else {
             patchLog.warning("Keep deleted messages: ${secretTimed.missing}. The patch goes on without Keep self-destructing secret chat messages.")
         }

@@ -705,6 +705,10 @@ secret chat messages the other person deletes	i messaggi delle chat segrete che 
 With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.	Con Conserva i messaggi eliminati attivo, una chat segreta che l'altra persona elimina resta tra le tue chat con i suoi messaggi.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep deleted messages that keeps a whole secret chat the other person deletes for both of you.
 secret chats the other person deletes	le chat segrete che l'altra persona elimina
+# context: added to the summary of Keep self-destructing secret chat messages when the patched app can also keep a secret chat's messages after the other person clears its history for both of you (#82). "Clears its history" is Telegram's Clear history; the messages show the deleted label.
+With Keep deleted messages on, a secret chat's messages stay, marked deleted, when the other person clears its history for both of you.	Con Conserva i messaggi eliminati attivo, i messaggi di una chat segreta restano qui, segnati come eliminati, quando l'altra persona ne cancella la cronologia per entrambi.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep deleted messages that keeps a secret chat's messages when the other person clears its history for both of you.
+secret chat history the other person clears	la cronologia delle chat segrete che l'altra persona cancella
 # context: a sixth switch under Keep deleted messages (#71). Turned on, a group or channel that removes you or bans you stays in the chat list with the messages this phone already saved, and opens read-only. Same removed and banned terms Telegram uses for a member an admin takes out.
 Keep chats you're removed from	Conserva le chat da cui vieni rimosso
 # context: that switch's summary. "Let it go" means deleting the kept chat from the chat list removes it for good, from the list and from this phone.

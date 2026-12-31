@@ -21,7 +21,7 @@ final class L10nTranslationsRu {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4800);
+        Map<String, String> table = new HashMap<>(4804);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -62,6 +62,7 @@ final class L10nTranslationsRu {
         fill37(table);
         fill38(table);
         fill39(table);
+        fill40(table);
         return table;
     }
 
@@ -4371,6 +4372,8 @@ final class L10nTranslationsRu {
     }
 
     private static void fill35(Map<String, String> table) {
+        table.put("With Keep deleted messages on, a secret chat's messages stay, marked deleted, when the other person clears its history for both of you.",
+                "\u041f\u0440\u0438 \u0432\u043a\u043b\u044e\u0447\u0451\u043d\u043d\u043e\u043c \u00ab\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0442\u044c \u0443\u0434\u0430\u043b\u0451\u043d\u043d\u044b\u0435 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f\u00bb \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f \u0441\u0435\u043a\u0440\u0435\u0442\u043d\u043e\u0433\u043e \u0447\u0430\u0442\u0430 \u043e\u0441\u0442\u0430\u043d\u0443\u0442\u0441\u044f \u0441 \u043f\u043e\u043c\u0435\u0442\u043a\u043e\u0439 \u00ab\u0443\u0434\u0430\u043b\u0435\u043d\u043e\u00bb, \u0435\u0441\u043b\u0438 \u0441\u043e\u0431\u0435\u0441\u0435\u0434\u043d\u0438\u043a \u043e\u0447\u0438\u0441\u0442\u0438\u0442 \u0435\u0433\u043e \u0438\u0441\u0442\u043e\u0440\u0438\u044e \u0434\u043b\u044f \u0432\u0430\u0441 \u043e\u0431\u043e\u0438\u0445.");
         table.put("With Save downloaded files on, files from chats whose owner turned off saving get copied too. Only use it where the owner is fine with you keeping a copy, since it goes past their setting. Secret chats need Also save from secret chats too.",
                 "\u041f\u0440\u0438 \u0432\u043a\u043b\u044e\u0447\u0451\u043d\u043d\u043e\u043c \u00ab\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0442\u044c \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u043d\u044b\u0435 \u0444\u0430\u0439\u043b\u044b\u00bb \u043a\u043e\u043f\u0438\u0440\u0443\u044e\u0442\u0441\u044f \u0438 \u0444\u0430\u0439\u043b\u044b \u0438\u0437 \u0447\u0430\u0442\u043e\u0432, \u0432\u043b\u0430\u0434\u0435\u043b\u0435\u0446 \u043a\u043e\u0442\u043e\u0440\u044b\u0445 \u0437\u0430\u043f\u0440\u0435\u0442\u0438\u043b \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435. \u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u044d\u0442\u043e \u0442\u043e\u043b\u044c\u043a\u043e \u0442\u0430\u043c, \u0433\u0434\u0435 \u0432\u043b\u0430\u0434\u0435\u043b\u0435\u0446 \u043d\u0435 \u043f\u0440\u043e\u0442\u0438\u0432, \u0432\u0435\u0434\u044c \u044d\u0442\u043e \u043e\u0431\u0445\u043e\u0434\u0438\u0442 \u0435\u0433\u043e \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0443. \u0414\u043b\u044f \u0441\u0435\u043a\u0440\u0435\u0442\u043d\u044b\u0445 \u0447\u0430\u0442\u043e\u0432 \u043d\u0443\u0436\u0435\u043d \u0435\u0449\u0451 \u043f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0430\u0442\u0435\u043b\u044c \u00ab\u0422\u0430\u043a\u0436\u0435 \u0438\u0437 \u0441\u0435\u043a\u0440\u0435\u0442\u043d\u044b\u0445 \u0447\u0430\u0442\u043e\u0432\u00bb.");
         table.put("With Save downloaded files on, view-once and self-destructing photos, videos, voice and video messages get copied to Download/Telegram when they download. The message menu's Save to Downloads shows up on them too. The sender meant them to disappear, so only use it where they're fine with you keeping a copy. Secret chats need Also save from secret chats too.",
@@ -4489,11 +4492,11 @@ final class L10nTranslationsRu {
                 "\u0412\u0430\u0448\u0438 \u043f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0430\u0442\u0435\u043b\u0438 \u0440\u0430\u0431\u043e\u0442\u0430\u044e\u0442.");
         table.put("Your text changed, so it stays as it is.",
                 "\u0422\u0435\u043a\u0441\u0442 \u0438\u0437\u043c\u0435\u043d\u0438\u043b\u0441\u044f, \u043f\u043e\u044d\u0442\u043e\u043c\u0443 \u043e\u0441\u0442\u0430\u0451\u0442\u0441\u044f \u043a\u0430\u043a \u0435\u0441\u0442\u044c.");
-        table.put("Your text, translated",
-                "\u0412\u0430\u0448 \u0442\u0435\u043a\u0441\u0442 \u0432 \u043f\u0435\u0440\u0435\u0432\u043e\u0434\u0435");
     }
 
     private static void fill36(Map<String, String> table) {
+        table.put("Your text, translated",
+                "\u0412\u0430\u0448 \u0442\u0435\u043a\u0441\u0442 \u0432 \u043f\u0435\u0440\u0435\u0432\u043e\u0434\u0435");
         table.put("Your word for deleted",
                 "\u0421\u0432\u043e\u0451 \u0441\u043b\u043e\u0432\u043e \u0432\u043c\u0435\u0441\u0442\u043e \u00ab\u0443\u0434\u0430\u043b\u0435\u043d\u043e\u00bb");
         table.put("Your word for edited",
@@ -4612,11 +4615,11 @@ final class L10nTranslationsRu {
                 "\u0441\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u0441\u0441\u044b\u043b\u043a\u0438");
         table.put("copying a profile's name with a long press",
                 "\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0438\u043c\u0435\u043d\u0438 \u043f\u0440\u043e\u0444\u0438\u043b\u044f \u0434\u043e\u043b\u0433\u0438\u043c \u043d\u0430\u0436\u0430\u0442\u0438\u0435\u043c");
-        table.put("dates on your profile songs",
-                "\u0434\u0430\u0442\u044b \u0443 \u043f\u0435\u0441\u0435\u043d \u0432 \u043f\u0440\u043e\u0444\u0438\u043b\u0435");
     }
 
     private static void fill37(Map<String, String> table) {
+        table.put("dates on your profile songs",
+                "\u0434\u0430\u0442\u044b \u0443 \u043f\u0435\u0441\u0435\u043d \u0432 \u043f\u0440\u043e\u0444\u0438\u043b\u0435");
         table.put("decoy accounts",
                 "\u0430\u043a\u043a\u0430\u0443\u043d\u0442\u044b \u0434\u043b\u044f \u0432\u0438\u0434\u0430");
         table.put("deleted",
@@ -4735,11 +4738,11 @@ final class L10nTranslationsRu {
                 "\u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u044f \u043e \u043f\u0440\u043e\u0447\u0442\u0435\u043d\u0438\u0438 \u0432\u0430\u0448\u0438\u0445 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0439");
         table.put("number sharing on new contacts",
                 "\u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043d\u043e\u043c\u0435\u0440\u0430 \u043d\u043e\u0432\u044b\u043c \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u0430\u043c");
-        table.put("opened link tracking",
-                "\u043e\u0442\u0441\u043b\u0435\u0436\u0438\u0432\u0430\u043d\u0438\u0435 \u0432 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u0445 \u0441\u0441\u044b\u043b\u043a\u0430\u0445");
     }
 
     private static void fill38(Map<String, String> table) {
+        table.put("opened link tracking",
+                "\u043e\u0442\u0441\u043b\u0435\u0436\u0438\u0432\u0430\u043d\u0438\u0435 \u0432 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u0445 \u0441\u0441\u044b\u043b\u043a\u0430\u0445");
         table.put("opening links in Instant View",
                 "\u043e\u0442\u043a\u0440\u044b\u0442\u0438\u0435 \u0441\u0441\u044b\u043b\u043e\u043a \u0432 \u0431\u044b\u0441\u0442\u0440\u043e\u043c \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u0435");
         table.put("opening links without asking",
@@ -4818,6 +4821,8 @@ final class L10nTranslationsRu {
                 "\u043e\u043f\u0435\u0440\u0430\u0442\u043e\u0440\u044b \u043f\u043e\u0438\u0441\u043a\u0430");
         table.put("searching a sender's messages",
                 "\u043f\u043e\u0438\u0441\u043a \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0439 \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u0435\u043b\u044f");
+        table.put("secret chat history the other person clears",
+                "\u0438\u0441\u0442\u043e\u0440\u0438\u044e \u0441\u0435\u043a\u0440\u0435\u0442\u043d\u044b\u0445 \u0447\u0430\u0442\u043e\u0432, \u043e\u0447\u0438\u0449\u0435\u043d\u043d\u0443\u044e \u0441\u043e\u0431\u0435\u0441\u0435\u0434\u043d\u0438\u043a\u043e\u043c");
         table.put("secret chat messages the other person deletes",
                 "\u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f \u0441\u0435\u043a\u0440\u0435\u0442\u043d\u044b\u0445 \u0447\u0430\u0442\u043e\u0432, \u0443\u0434\u0430\u043b\u0451\u043d\u043d\u044b\u0435 \u0441\u043e\u0431\u0435\u0441\u0435\u0434\u043d\u0438\u043a\u043e\u043c");
         table.put("secret chat requests",
@@ -4856,13 +4861,13 @@ final class L10nTranslationsRu {
                 "\u0442\u0430\u0439\u043c\u0435\u0440 \u0441\u043d\u0430 \u0432 \u043c\u0443\u0437\u044b\u043a\u0430\u043b\u044c\u043d\u043e\u043c \u043f\u043b\u0435\u0435\u0440\u0435");
         table.put("sound for reaction notifications",
                 "\u0437\u0432\u0443\u043a \u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u0439 \u043e \u0440\u0435\u0430\u043a\u0446\u0438\u044f\u0445");
+    }
+
+    private static void fill39(Map<String, String> table) {
         table.put("special contacts",
                 "\u043e\u0441\u043e\u0431\u044b\u0435 \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u044b");
         table.put("spoiler and quote items in the chat menu",
                 "\u043f\u0443\u043d\u043a\u0442\u044b \u0441\u043f\u043e\u0439\u043b\u0435\u0440\u043e\u0432 \u0438 \u0446\u0438\u0442\u0430\u0442 \u0432 \u043c\u0435\u043d\u044e \u0447\u0430\u0442\u0430");
-    }
-
-    private static void fill39(Map<String, String> table) {
         table.put("sticker files kept through cache cleanup",
                 "\u0444\u0430\u0439\u043b\u044b \u0441\u0442\u0438\u043a\u0435\u0440\u043e\u0432, \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u043c\u044b\u0435 \u043f\u0440\u0438 \u043e\u0447\u0438\u0441\u0442\u043a\u0435 \u043a\u044d\u0448\u0430");
         table.put("sticker pack creators",
@@ -4979,6 +4984,9 @@ final class L10nTranslationsRu {
                 "\u0442\u043e\u043a\u0435\u043d\u044b \u0432\u0445\u043e\u0434\u0430 \u043d\u0430 \u0441\u0430\u0439\u0442\u044b");
         table.put("which folder the chat list opens on",
                 "\u043d\u0430 \u043a\u0430\u043a\u043e\u0439 \u043f\u0430\u043f\u043a\u0435 \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u0441\u043f\u0438\u0441\u043e\u043a \u0447\u0430\u0442\u043e\u0432");
+    }
+
+    private static void fill40(Map<String, String> table) {
         table.put("your own chat list title",
                 "\u0441\u0432\u043e\u0439 \u0437\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a \u0441\u043f\u0438\u0441\u043a\u0430 \u0447\u0430\u0442\u043e\u0432");
         table.put("your own word for edited",

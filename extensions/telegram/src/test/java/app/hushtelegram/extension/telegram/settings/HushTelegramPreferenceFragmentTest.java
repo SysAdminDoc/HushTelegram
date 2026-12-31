@@ -1270,7 +1270,9 @@ public class HushTelegramPreferenceFragmentTest {
                     + "runs out. The other person's copy still disappears on their own timer, and they aren't told. "
                     + "With Keep deleted messages on, a message whose timer ran out is marked deleted. "
                     + "With Keep deleted messages on, a message the other person deletes in a secret chat stays too, marked deleted. "
-                    + "With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.",
+                    + "With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages. "
+                    + "With Keep deleted messages on, a secret chat's messages stay, marked deleted, when the other person "
+                    + "clears its history for both of you.",
                     String.valueOf(page.findPreference(Settings.KEEP_SECRET_TIMED.key).getSummary()));
             // A secret chat's timer deletes as usual until the switch is turned on.
             assertFalse(Settings.KEEP_SECRET_TIMED.key,

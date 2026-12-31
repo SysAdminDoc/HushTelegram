@@ -21,7 +21,7 @@ final class L10nTranslationsIt {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4672);
+        Map<String, String> table = new HashMap<>(4676);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4236,17 +4236,19 @@ final class L10nTranslationsIt {
                 "Con Conserva i messaggi eliminati attivo, un messaggio il cui timer \u00e8 scaduto viene segnato come eliminato.");
         table.put("With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.",
                 "Con Conserva i messaggi eliminati attivo, una chat segreta che l'altra persona elimina resta tra le tue chat con i suoi messaggi.");
+        table.put("With Keep deleted messages on, a secret chat's messages stay, marked deleted, when the other person clears its history for both of you.",
+                "Con Conserva i messaggi eliminati attivo, i messaggi di una chat segreta restano qui, segnati come eliminati, quando l'altra persona ne cancella la cronologia per entrambi.");
         table.put("With Save downloaded files on, files from chats whose owner turned off saving get copied too. Only use it where the owner is fine with you keeping a copy, since it goes past their setting. Secret chats need Also save from secret chats too.",
                 "Con Salva i file scaricati attivo, vengono copiati anche i file delle chat in cui il proprietario ha disattivato il salvataggio. Usalo solo quando il proprietario \u00e8 d'accordo che tu conservi una copia, perch\u00e9 va oltre la sua impostazione. Le chat segrete richiedono anche l'opzione Salva anche dalle chat segrete.");
         table.put("With Save downloaded files on, view-once and self-destructing photos, videos, voice and video messages get copied to Download/Telegram when they download. The message menu's Save to Downloads shows up on them too. The sender meant them to disappear, so only use it where they're fine with you keeping a copy. Secret chats need Also save from secret chats too.",
                 "Con Salva i file scaricati attivo, le foto, i video, i messaggi vocali e i videomessaggi a visualizzazione singola e autodistruttivi vengono copiati in Download/Telegram quando vengono scaricati. Anche Salva nei download compare per questi messaggi nel menu del messaggio. Il mittente voleva che scomparissero, quindi usalo solo quando \u00e8 d'accordo che tu conservi una copia. Le chat segrete richiedono anche l'opzione Salva anche dalle chat segrete.");
         table.put("With Sort chats by date on, the chat with the oldest last message comes first instead of the newest.",
                 "Con Ordina le chat per data attivo, la chat con l'ultimo messaggio pi\u00f9 vecchio viene prima di quella con il pi\u00f9 recente.");
-        table.put("With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new messages from private chats and small groups to a connected phone, and the phone can't turn that down.",
-                "Con la Modalit\u00e0 ultraleggera attiva, queste chat continuano ad aggiornarsi in background e ad avvisarti. Chiamate e codici di accesso arrivano sempre. Quello che ti sei perso altrove risulta non letto, senza notifiche in ritardo. Telegram invia comunque a un telefono connesso i nuovi messaggi di chat private e gruppi piccoli, e il telefono non pu\u00f2 rifiutarli.");
     }
 
     private static void fill34(Map<String, String> table) {
+        table.put("With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new messages from private chats and small groups to a connected phone, and the phone can't turn that down.",
+                "Con la Modalit\u00e0 ultraleggera attiva, queste chat continuano ad aggiornarsi in background e ad avvisarti. Chiamate e codici di accesso arrivano sempre. Quello che ti sei perso altrove risulta non letto, senza notifiche in ritardo. Telegram invia comunque a un telefono connesso i nuovi messaggi di chat private e gruppi piccoli, e il telefono non pu\u00f2 rifiutarli.");
         table.put("With a Telegram passcode set, Telegram locks a second or two after you leave it instead of waiting for Auto-lock. Turning this off brings your Auto-lock time back.",
                 "Con un codice Telegram impostato, Telegram si blocca un secondo o due dopo che lo lasci invece di attendere il blocco automatico. Disattivando questa opzione ripristina il tempo di blocco automatico.");
         table.put("With a key, the text you translate goes to this AI service instead of Google. Any service that takes OpenAI's chat format works, like OpenAI, OpenRouter, DeepSeek or Groq. The key stays on this phone and never goes in a settings file.",
@@ -4365,11 +4367,11 @@ final class L10nTranslationsIt {
                 "La tua parola per modificato");
         table.put("Zero width joiner",
                 "Unione a larghezza zero");
-        table.put("Zero width non-joiner",
-                "Non unione a larghezza zero");
     }
 
     private static void fill35(Map<String, String> table) {
+        table.put("Zero width non-joiner",
+                "Non unione a larghezza zero");
         table.put("Zero width space",
                 "Spazio a larghezza zero");
         table.put("a font file of your own",
@@ -4488,11 +4490,11 @@ final class L10nTranslationsIt {
                 "eliminato");
         table.put("deleting your messages in a group",
                 "l'eliminazione dei tuoi messaggi in un gruppo");
-        table.put("double tap skip length",
-                "la durata del salto con doppio tocco");
     }
 
     private static void fill36(Map<String, String> table) {
+        table.put("double tap skip length",
+                "la durata del salto con doppio tocco");
         table.put("download manager",
                 "il gestore download");
         table.put("draft syncing",
@@ -4611,11 +4613,11 @@ final class L10nTranslationsIt {
                 "l'apertura dei link senza chiedere");
         table.put("opening videos in another app",
                 "l'apertura dei video in un'altra app");
-        table.put("other Shadowsocks ciphers",
-                "altri cifrari di Shadowsocks");
     }
 
     private static void fill37(Map<String, String> table) {
+        table.put("other Shadowsocks ciphers",
+                "altri cifrari di Shadowsocks");
         table.put("pasted links",
                 "link incollati");
         table.put("pausing videos when you leave Telegram",
@@ -4686,6 +4688,8 @@ final class L10nTranslationsIt {
                 "gli operatori di ricerca");
         table.put("searching a sender's messages",
                 "la ricerca dei messaggi di un mittente");
+        table.put("secret chat history the other person clears",
+                "la cronologia delle chat segrete che l'altra persona cancella");
         table.put("secret chat messages the other person deletes",
                 "i messaggi delle chat segrete che l'altra persona elimina");
         table.put("secret chat requests",
@@ -4732,13 +4736,13 @@ final class L10nTranslationsIt {
                 "file degli sticker conservati nella pulizia della cache");
         table.put("sticker pack creators",
                 "i creatori dei pacchetti di sticker");
+    }
+
+    private static void fill38(Map<String, String> table) {
         table.put("sticker size in the sticker panel",
                 "dimensione degli sticker nel pannello degli sticker");
         table.put("stopping a video's download when you close it",
                 "l'interruzione del download di un video quando lo chiudi");
-    }
-
-    private static void fill38(Map<String, String> table) {
         table.put("stories in their best quality",
                 "storie alla massima qualit\u00e0");
         table.put("story bar kept to chats you're in",

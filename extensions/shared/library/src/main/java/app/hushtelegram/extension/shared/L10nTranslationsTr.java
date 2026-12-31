@@ -21,7 +21,7 @@ final class L10nTranslationsTr {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4672);
+        Map<String, String> table = new HashMap<>(4676);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4236,17 +4236,19 @@ final class L10nTranslationsTr {
                 "Silinen mesajlar\u0131 sakla a\u00e7\u0131kken, s\u00fcresi dolan bir mesaj silindi olarak i\u015faretlenir.");
         table.put("With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.",
                 "Silinen mesajlar\u0131 sakla a\u00e7\u0131kken, kar\u015f\u0131 taraf\u0131n sildi\u011fi bir gizli sohbet mesajlar\u0131yla birlikte sohbetlerinizde kal\u0131r.");
+        table.put("With Keep deleted messages on, a secret chat's messages stay, marked deleted, when the other person clears its history for both of you.",
+                "Silinen mesajlar\u0131 sakla a\u00e7\u0131kken, kar\u015f\u0131 taraf bir gizli sohbetin ge\u00e7mi\u015fini ikiniz i\u00e7in temizledi\u011finde mesajlar silindi olarak i\u015faretlenip kal\u0131r.");
         table.put("With Save downloaded files on, files from chats whose owner turned off saving get copied too. Only use it where the owner is fine with you keeping a copy, since it goes past their setting. Secret chats need Also save from secret chats too.",
                 "\u0130ndirilen dosyalar\u0131 kaydet a\u00e7\u0131kken, sahibi kaydetmeyi kapatm\u0131\u015f sohbetlerdeki dosyalar da kopyalan\u0131r. Bunu yaln\u0131zca sahibinin bir kopya saklamana itiraz etmedi\u011fi yerlerde kullan, \u00e7\u00fcnk\u00fc onun ayar\u0131n\u0131 a\u015far. Gizli sohbetler i\u00e7in Gizli sohbetlerden de kaydet de a\u00e7\u0131k olmal\u0131.");
         table.put("With Save downloaded files on, view-once and self-destructing photos, videos, voice and video messages get copied to Download/Telegram when they download. The message menu's Save to Downloads shows up on them too. The sender meant them to disappear, so only use it where they're fine with you keeping a copy. Secret chats need Also save from secret chats too.",
                 "\u0130ndirilen dosyalar\u0131 kaydet a\u00e7\u0131kken, tek g\u00f6r\u00fcnt\u00fclemelik ya da kendini imha eden foto\u011fraflar, videolar, sesli ve g\u00f6r\u00fcnt\u00fcl\u00fc mesajlar da indirildiklerinde Download/Telegram klas\u00f6r\u00fcne kopyalan\u0131r. Mesaj men\u00fcs\u00fcndeki \u0130ndirilenlere kaydet bunlar i\u00e7in de g\u00f6r\u00fcn\u00fcr. G\u00f6nderen bunlar\u0131n kaybolmas\u0131n\u0131 istedi, bu y\u00fczden yaln\u0131zca bir kopya saklamana itiraz etmedi\u011fi yerlerde kullan. Gizli sohbetler i\u00e7in Gizli sohbetlerden de kaydet de a\u00e7\u0131k olmal\u0131.");
         table.put("With Sort chats by date on, the chat with the oldest last message comes first instead of the newest.",
                 "Sohbetleri tarihe g\u00f6re s\u0131rala a\u00e7\u0131kken, en yeni yerine son mesaj\u0131 en eski olan sohbet ba\u015fa gelir.");
-        table.put("With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new messages from private chats and small groups to a connected phone, and the phone can't turn that down.",
-                "Ultra hafif mod a\u00e7\u0131kken bu sohbetler arka planda g\u00fcncellenmeye ve bildirim g\u00f6ndermeye devam eder. Aramalar ve giri\u015f kodlar\u0131 her zaman ula\u015f\u0131r. Di\u011fer sohbetlerde ka\u00e7\u0131rd\u0131klar\u0131n\u0131z, ge\u00e7 bildirim olmadan okunmam\u0131\u015f g\u00f6r\u00fcn\u00fcr. Telegram, \u00f6zel sohbetlerdeki ve k\u00fc\u00e7\u00fck gruplardaki yeni mesajlar\u0131 da ba\u011fl\u0131 telefona g\u00f6nderir ve telefon bunu geri \u00e7eviremez.");
     }
 
     private static void fill34(Map<String, String> table) {
+        table.put("With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new messages from private chats and small groups to a connected phone, and the phone can't turn that down.",
+                "Ultra hafif mod a\u00e7\u0131kken bu sohbetler arka planda g\u00fcncellenmeye ve bildirim g\u00f6ndermeye devam eder. Aramalar ve giri\u015f kodlar\u0131 her zaman ula\u015f\u0131r. Di\u011fer sohbetlerde ka\u00e7\u0131rd\u0131klar\u0131n\u0131z, ge\u00e7 bildirim olmadan okunmam\u0131\u015f g\u00f6r\u00fcn\u00fcr. Telegram, \u00f6zel sohbetlerdeki ve k\u00fc\u00e7\u00fck gruplardaki yeni mesajlar\u0131 da ba\u011fl\u0131 telefona g\u00f6nderir ve telefon bunu geri \u00e7eviremez.");
         table.put("With a Telegram passcode set, Telegram locks a second or two after you leave it instead of waiting for Auto-lock. Turning this off brings your Auto-lock time back.",
                 "Bir Telegram parolas\u0131 ayarl\u0131ysa Telegram, otomatik kilidi beklemek yerine \u00e7\u0131kt\u0131ktan bir iki saniye sonra kilitlenir. Kapat\u0131rsan otomatik kilit s\u00fcren geri gelir.");
         table.put("With a key, the text you translate goes to this AI service instead of Google. Any service that takes OpenAI's chat format works, like OpenAI, OpenRouter, DeepSeek or Groq. The key stays on this phone and never goes in a settings file.",
@@ -4365,11 +4367,11 @@ final class L10nTranslationsTr {
                 "D\u00fczenlendi i\u00e7in kendi kelimeniz");
         table.put("Zero width joiner",
                 "S\u0131f\u0131r geni\u015flikli birle\u015ftirici");
-        table.put("Zero width non-joiner",
-                "S\u0131f\u0131r geni\u015flikli ay\u0131r\u0131c\u0131");
     }
 
     private static void fill35(Map<String, String> table) {
+        table.put("Zero width non-joiner",
+                "S\u0131f\u0131r geni\u015flikli ay\u0131r\u0131c\u0131");
         table.put("Zero width space",
                 "S\u0131f\u0131r geni\u015flikli bo\u015fluk");
         table.put("a font file of your own",
@@ -4488,11 +4490,11 @@ final class L10nTranslationsTr {
                 "silindi");
         table.put("deleting your messages in a group",
                 "bir gruptaki mesajlar\u0131n\u0131 silmeyi");
-        table.put("double tap skip length",
-                "\u00e7ift dokunma atlama s\u00fcresi");
     }
 
     private static void fill36(Map<String, String> table) {
+        table.put("double tap skip length",
+                "\u00e7ift dokunma atlama s\u00fcresi");
         table.put("download manager",
                 "indirme y\u00f6neticisi");
         table.put("draft syncing",
@@ -4611,11 +4613,11 @@ final class L10nTranslationsTr {
                 "ba\u011flant\u0131lar\u0131 sormadan a\u00e7ma");
         table.put("opening videos in another app",
                 "videolar\u0131 ba\u015fka bir uygulamada a\u00e7ma");
-        table.put("other Shadowsocks ciphers",
-                "di\u011fer Shadowsocks \u015fifreleri");
     }
 
     private static void fill37(Map<String, String> table) {
+        table.put("other Shadowsocks ciphers",
+                "di\u011fer Shadowsocks \u015fifreleri");
         table.put("pasted links",
                 "yap\u0131\u015ft\u0131r\u0131lan ba\u011flant\u0131lar");
         table.put("pausing videos when you leave Telegram",
@@ -4686,6 +4688,8 @@ final class L10nTranslationsTr {
                 "arama i\u015fle\u00e7leri");
         table.put("searching a sender's messages",
                 "bir g\u00f6ndericinin mesajlar\u0131n\u0131 aramay\u0131");
+        table.put("secret chat history the other person clears",
+                "kar\u015f\u0131 taraf\u0131n temizledi\u011fi gizli sohbet ge\u00e7mi\u015fi");
         table.put("secret chat messages the other person deletes",
                 "gizli sohbetlerde kar\u015f\u0131 taraf\u0131n sildi\u011fi mesajlar");
         table.put("secret chat requests",
@@ -4732,13 +4736,13 @@ final class L10nTranslationsTr {
                 "\u00f6nbellek temizli\u011finde korunan \u00e7\u0131kartma dosyalar\u0131");
         table.put("sticker pack creators",
                 "\u00e7\u0131kartma paketlerini yapanlar");
+    }
+
+    private static void fill38(Map<String, String> table) {
         table.put("sticker size in the sticker panel",
                 "\u00e7\u0131kartma panelindeki \u00e7\u0131kartma boyutu");
         table.put("stopping a video's download when you close it",
                 "kapat\u0131nca videonun indirilmesini durdurma");
-    }
-
-    private static void fill38(Map<String, String> table) {
         table.put("stories in their best quality",
                 "en iyi kalitede hik\u00e2yeler");
         table.put("story bar kept to chats you're in",

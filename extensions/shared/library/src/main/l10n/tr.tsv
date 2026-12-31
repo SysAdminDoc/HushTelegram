@@ -705,6 +705,10 @@ secret chat messages the other person deletes	gizli sohbetlerde karşı tarafın
 With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.	Silinen mesajları sakla açıkken, karşı tarafın sildiği bir gizli sohbet mesajlarıyla birlikte sohbetlerinizde kalır.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep deleted messages that keeps a whole secret chat the other person deletes for both of you.
 secret chats the other person deletes	karşı tarafın sildiği gizli sohbetler
+# context: added to the summary of Keep self-destructing secret chat messages when the patched app can also keep a secret chat's messages after the other person clears its history for both of you (#82). "Clears its history" is Telegram's Clear history; the messages show the deleted label.
+With Keep deleted messages on, a secret chat's messages stay, marked deleted, when the other person clears its history for both of you.	Silinen mesajları sakla açıkken, karşı taraf bir gizli sohbetin geçmişini ikiniz için temizlediğinde mesajlar silindi olarak işaretlenip kalır.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep deleted messages that keeps a secret chat's messages when the other person clears its history for both of you.
+secret chat history the other person clears	karşı tarafın temizlediği gizli sohbet geçmişi
 # context: a sixth switch under Keep deleted messages (#71). Turned on, a group or channel that removes you or bans you stays in the chat list with the messages this phone already saved, and opens read-only. Same removed and banned terms Telegram uses for a member an admin takes out.
 Keep chats you're removed from	Çıkarıldığınız sohbetleri sakla
 # context: that switch's summary. "Let it go" means deleting the kept chat from the chat list removes it for good, from the list and from this phone.

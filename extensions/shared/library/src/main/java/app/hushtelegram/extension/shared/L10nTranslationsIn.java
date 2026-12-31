@@ -21,7 +21,7 @@ final class L10nTranslationsIn {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4672);
+        Map<String, String> table = new HashMap<>(4676);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4236,17 +4236,19 @@ final class L10nTranslationsIn {
                 "Saat Simpan pesan yang dihapus aktif, pesan yang waktunya sudah habis ditandai dihapus.");
         table.put("With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.",
                 "Saat Simpan pesan yang dihapus aktif, obrolan rahasia yang dihapus orang lain tetap ada di daftar obrolan Anda beserta pesannya.");
+        table.put("With Keep deleted messages on, a secret chat's messages stay, marked deleted, when the other person clears its history for both of you.",
+                "Saat Simpan pesan yang dihapus aktif, pesan di obrolan rahasia tetap ada, ditandai dihapus, saat orang lain menghapus riwayatnya untuk kalian berdua.");
         table.put("With Save downloaded files on, files from chats whose owner turned off saving get copied too. Only use it where the owner is fine with you keeping a copy, since it goes past their setting. Secret chats need Also save from secret chats too.",
                 "Saat Simpan file yang diunduh aktif, file dari obrolan yang pemiliknya mematikan penyimpanan juga ikut disalin. Pakai hanya jika pemiliknya tidak keberatan kamu menyimpan salinan, karena ini melewati pengaturannya. Obrolan rahasia juga perlu Simpan juga dari obrolan rahasia.");
         table.put("With Save downloaded files on, view-once and self-destructing photos, videos, voice and video messages get copied to Download/Telegram when they download. The message menu's Save to Downloads shows up on them too. The sender meant them to disappear, so only use it where they're fine with you keeping a copy. Secret chats need Also save from secret chats too.",
                 "Saat Simpan file yang diunduh aktif, foto, video, pesan suara, dan pesan video sekali lihat atau yang bisa hancur sendiri juga disalin ke Download/Telegram saat diunduh. Simpan ke Unduhan di menu pesan juga muncul untuk media ini. Pengirimnya ingin media itu hilang, jadi pakai hanya jika dia tidak keberatan kamu menyimpan salinan. Obrolan rahasia juga perlu Simpan juga dari obrolan rahasia.");
         table.put("With Sort chats by date on, the chat with the oldest last message comes first instead of the newest.",
                 "Saat Urutkan chat menurut tanggal aktif, chat dengan pesan terakhir paling lama muncul lebih dulu, bukan yang terbaru.");
-        table.put("With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new messages from private chats and small groups to a connected phone, and the phone can't turn that down.",
-                "Saat Mode ultraringan aktif, obrolan ini tetap diperbarui di latar belakang dan memberi notifikasi. Panggilan dan kode masuk selalu sampai. Yang terlewat di tempat lain tampil sebagai belum dibaca, tanpa notifikasi susulan. Telegram juga mengirim pesan baru dari obrolan pribadi dan grup kecil ke ponsel yang terhubung, dan ponsel tidak bisa menolaknya.");
     }
 
     private static void fill34(Map<String, String> table) {
+        table.put("With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new messages from private chats and small groups to a connected phone, and the phone can't turn that down.",
+                "Saat Mode ultraringan aktif, obrolan ini tetap diperbarui di latar belakang dan memberi notifikasi. Panggilan dan kode masuk selalu sampai. Yang terlewat di tempat lain tampil sebagai belum dibaca, tanpa notifikasi susulan. Telegram juga mengirim pesan baru dari obrolan pribadi dan grup kecil ke ponsel yang terhubung, dan ponsel tidak bisa menolaknya.");
         table.put("With a Telegram passcode set, Telegram locks a second or two after you leave it instead of waiting for Auto-lock. Turning this off brings your Auto-lock time back.",
                 "Jika kode sandi Telegram sudah diatur, Telegram terkunci satu atau dua detik setelah kamu keluar, tanpa menunggu Kunci otomatis. Mematikan ini mengembalikan waktu Kunci otomatis kamu.");
         table.put("With a key, the text you translate goes to this AI service instead of Google. Any service that takes OpenAI's chat format works, like OpenAI, OpenRouter, DeepSeek or Groq. The key stays on this phone and never goes in a settings file.",
@@ -4365,11 +4367,11 @@ final class L10nTranslationsIn {
                 "Kata Anda untuk diedit");
         table.put("Zero width joiner",
                 "Penyambung lebar nol");
-        table.put("Zero width non-joiner",
-                "Pemisah lebar nol");
     }
 
     private static void fill35(Map<String, String> table) {
+        table.put("Zero width non-joiner",
+                "Pemisah lebar nol");
         table.put("Zero width space",
                 "Spasi lebar nol");
         table.put("a font file of your own",
@@ -4488,11 +4490,11 @@ final class L10nTranslationsIn {
                 "dihapus");
         table.put("deleting your messages in a group",
                 "penghapusan pesanmu di grup");
-        table.put("double tap skip length",
-                "panjang lompatan ketuk dua kali");
     }
 
     private static void fill36(Map<String, String> table) {
+        table.put("double tap skip length",
+                "panjang lompatan ketuk dua kali");
         table.put("download manager",
                 "pengelola unduhan");
         table.put("draft syncing",
@@ -4611,11 +4613,11 @@ final class L10nTranslationsIn {
                 "membuka tautan tanpa bertanya");
         table.put("opening videos in another app",
                 "membuka video di aplikasi lain");
-        table.put("other Shadowsocks ciphers",
-                "sandi Shadowsocks lainnya");
     }
 
     private static void fill37(Map<String, String> table) {
+        table.put("other Shadowsocks ciphers",
+                "sandi Shadowsocks lainnya");
         table.put("pasted links",
                 "tautan yang ditempel");
         table.put("pausing videos when you leave Telegram",
@@ -4686,6 +4688,8 @@ final class L10nTranslationsIn {
                 "operator pencarian");
         table.put("searching a sender's messages",
                 "pencarian pesan dari satu pengirim");
+        table.put("secret chat history the other person clears",
+                "riwayat obrolan rahasia yang dihapus orang lain");
         table.put("secret chat messages the other person deletes",
                 "pesan di obrolan rahasia yang dihapus orang lain");
         table.put("secret chat requests",
@@ -4732,13 +4736,13 @@ final class L10nTranslationsIn {
                 "file stiker yang disimpan saat cache dibersihkan");
         table.put("sticker pack creators",
                 "pembuat paket stiker");
+    }
+
+    private static void fill38(Map<String, String> table) {
         table.put("sticker size in the sticker panel",
                 "ukuran stiker di panel stiker");
         table.put("stopping a video's download when you close it",
                 "menghentikan unduhan video saat kamu menutupnya");
-    }
-
-    private static void fill38(Map<String, String> table) {
         table.put("stories in their best quality",
                 "cerita dalam kualitas terbaik");
         table.put("story bar kept to chats you're in",

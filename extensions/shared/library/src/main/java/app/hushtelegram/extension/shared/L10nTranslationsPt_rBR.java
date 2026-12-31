@@ -21,7 +21,7 @@ final class L10nTranslationsPt_rBR {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(4672);
+        Map<String, String> table = new HashMap<>(4676);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4236,17 +4236,19 @@ final class L10nTranslationsPt_rBR {
                 "Com Manter mensagens apagadas ligado, uma mensagem cujo cron\u00f4metro acabou fica marcada como apagada.");
         table.put("With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.",
                 "Com Manter mensagens apagadas ligado, um chat secreto que a outra pessoa apaga fica nas suas conversas com as mensagens dele.");
+        table.put("With Keep deleted messages on, a secret chat's messages stay, marked deleted, when the other person clears its history for both of you.",
+                "Com Manter mensagens apagadas ligado, as mensagens de um chat secreto ficam, marcadas como apagadas, quando a outra pessoa limpa o hist\u00f3rico dele para os dois.");
         table.put("With Save downloaded files on, files from chats whose owner turned off saving get copied too. Only use it where the owner is fine with you keeping a copy, since it goes past their setting. Secret chats need Also save from secret chats too.",
                 "Com Salvar arquivos baixados ligado, arquivos de chats cujo dono desativou o salvamento tamb\u00e9m s\u00e3o copiados. Use s\u00f3 onde o dono n\u00e3o se importa que voc\u00ea guarde uma c\u00f3pia, porque isso passa por cima da configura\u00e7\u00e3o dele. Chats secretos precisam tamb\u00e9m de Salvar tamb\u00e9m de chats secretos.");
         table.put("With Save downloaded files on, view-once and self-destructing photos, videos, voice and video messages get copied to Download/Telegram when they download. The message menu's Save to Downloads shows up on them too. The sender meant them to disappear, so only use it where they're fine with you keeping a copy. Secret chats need Also save from secret chats too.",
                 "Com Salvar arquivos baixados ligado, fotos, v\u00eddeos, mensagens de voz e de v\u00eddeo de visualiza\u00e7\u00e3o \u00fanica ou autodestrutivas tamb\u00e9m s\u00e3o copiadas para Download/Telegram quando baixam. Salvar em Downloads no menu da mensagem tamb\u00e9m aparece para elas. Quem enviou queria que elas sumissem, ent\u00e3o use s\u00f3 onde a pessoa n\u00e3o se importa que voc\u00ea guarde uma c\u00f3pia. Chats secretos precisam tamb\u00e9m de Salvar tamb\u00e9m de chats secretos.");
         table.put("With Sort chats by date on, the chat with the oldest last message comes first instead of the newest.",
                 "Com Ordenar conversas por data ativado, a conversa com a \u00faltima mensagem mais antiga vem primeiro, em vez da mais recente.");
-        table.put("With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new messages from private chats and small groups to a connected phone, and the phone can't turn that down.",
-                "Com o Modo ultraleve ativado, estas conversas continuam sendo atualizadas em segundo plano e enviam notifica\u00e7\u00f5es. Chamadas e c\u00f3digos de login sempre chegam. O que voc\u00ea perdeu nas outras aparece como n\u00e3o lido, sem notifica\u00e7\u00e3o atrasada. O Telegram tamb\u00e9m envia mensagens novas de conversas privadas e grupos pequenos a um celular conectado, e o celular n\u00e3o pode recusar.");
     }
 
     private static void fill34(Map<String, String> table) {
+        table.put("With Ultra lite mode on, these still update in the background and notify you. Calls and login codes always get through. What you missed elsewhere shows as unread, without a late notification. Telegram also sends new messages from private chats and small groups to a connected phone, and the phone can't turn that down.",
+                "Com o Modo ultraleve ativado, estas conversas continuam sendo atualizadas em segundo plano e enviam notifica\u00e7\u00f5es. Chamadas e c\u00f3digos de login sempre chegam. O que voc\u00ea perdeu nas outras aparece como n\u00e3o lido, sem notifica\u00e7\u00e3o atrasada. O Telegram tamb\u00e9m envia mensagens novas de conversas privadas e grupos pequenos a um celular conectado, e o celular n\u00e3o pode recusar.");
         table.put("With a Telegram passcode set, Telegram locks a second or two after you leave it instead of waiting for Auto-lock. Turning this off brings your Auto-lock time back.",
                 "Com uma senha do Telegram definida, o Telegram bloqueia um ou dois segundos depois que voc\u00ea sai, em vez de esperar o bloqueio autom\u00e1tico. Desligar isso traz de volta o seu tempo de bloqueio autom\u00e1tico.");
         table.put("With a key, the text you translate goes to this AI service instead of Google. Any service that takes OpenAI's chat format works, like OpenAI, OpenRouter, DeepSeek or Groq. The key stays on this phone and never goes in a settings file.",
@@ -4365,11 +4367,11 @@ final class L10nTranslationsPt_rBR {
                 "Sua palavra para editada");
         table.put("Zero width joiner",
                 "Jun\u00e7\u00e3o de largura zero");
-        table.put("Zero width non-joiner",
-                "N\u00e3o jun\u00e7\u00e3o de largura zero");
     }
 
     private static void fill35(Map<String, String> table) {
+        table.put("Zero width non-joiner",
+                "N\u00e3o jun\u00e7\u00e3o de largura zero");
         table.put("Zero width space",
                 "Espa\u00e7o de largura zero");
         table.put("a font file of your own",
@@ -4488,11 +4490,11 @@ final class L10nTranslationsPt_rBR {
                 "apagada");
         table.put("deleting your messages in a group",
                 "a exclus\u00e3o das suas mensagens em um grupo");
-        table.put("double tap skip length",
-                "a dura\u00e7\u00e3o do pulo com toque duplo");
     }
 
     private static void fill36(Map<String, String> table) {
+        table.put("double tap skip length",
+                "a dura\u00e7\u00e3o do pulo com toque duplo");
         table.put("download manager",
                 "o gerenciador de downloads");
         table.put("draft syncing",
@@ -4611,11 +4613,11 @@ final class L10nTranslationsPt_rBR {
                 "abrir links sem perguntar");
         table.put("opening videos in another app",
                 "abrir v\u00eddeos em outro app");
-        table.put("other Shadowsocks ciphers",
-                "outras cifras do Shadowsocks");
     }
 
     private static void fill37(Map<String, String> table) {
+        table.put("other Shadowsocks ciphers",
+                "outras cifras do Shadowsocks");
         table.put("pasted links",
                 "links colados");
         table.put("pausing videos when you leave Telegram",
@@ -4686,6 +4688,8 @@ final class L10nTranslationsPt_rBR {
                 "os operadores de busca");
         table.put("searching a sender's messages",
                 "a busca das mensagens de um remetente");
+        table.put("secret chat history the other person clears",
+                "o hist\u00f3rico de chats secretos que a outra pessoa limpa");
         table.put("secret chat messages the other person deletes",
                 "as mensagens de chats secretos que a outra pessoa apaga");
         table.put("secret chat requests",
@@ -4732,13 +4736,13 @@ final class L10nTranslationsPt_rBR {
                 "arquivos de figurinhas mantidos na limpeza do cache");
         table.put("sticker pack creators",
                 "criadores de pacotes de stickers");
+    }
+
+    private static void fill38(Map<String, String> table) {
         table.put("sticker size in the sticker panel",
                 "tamanho das figurinhas no painel de figurinhas");
         table.put("stopping a video's download when you close it",
                 "parar o download de um v\u00eddeo ao fech\u00e1-lo");
-    }
-
-    private static void fill38(Map<String, String> table) {
         table.put("stories in their best quality",
                 "stories na melhor qualidade");
         table.put("story bar kept to chats you're in",

@@ -1597,6 +1597,11 @@ public final class HushTelegramPreferenceFragment extends AbstractPreferenceFrag
                     secretSummary += " " + L10n.t("With Keep deleted messages on, a secret chat the other person deletes"
                             + " stays in your chats with its messages.");
                 }
+                // And a secret chat's history they clear for both of you, where the patch found it (#82).
+                if (PatchFamily.Capability.SECRET_CLEARED.installed()) {
+                    secretSummary += " " + L10n.t("With Keep deleted messages on, a secret chat's messages stay, marked"
+                            + " deleted, when the other person clears its history for both of you.");
+                }
                 on(pages, PatchFamily.KEEP_DELETED_MESSAGES).addPreference(toggle(context, Settings.KEEP_SECRET_TIMED,
                         L10n.t("Keep self-destructing secret chat messages"), secretSummary));
             }

@@ -673,6 +673,10 @@ secret chat messages the other person deletes	对方在私密聊天中删除的�
 With Keep deleted messages on, a secret chat the other person deletes stays in your chats with its messages.	在“保留已删除消息”开启时，对方删除的私密聊天会连同其中的消息留在你的聊天列表中.
 # context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep deleted messages that keeps a whole secret chat the other person deletes for both of you.
 secret chats the other person deletes	对方删除的私密聊天
+# context: added to the summary of Keep self-destructing secret chat messages when the patched app can also keep a secret chat's messages after the other person clears its history for both of you (#82). "Clears its history" is Telegram's Clear history; the messages show the deleted label.
+With Keep deleted messages on, a secret chat's messages stay, marked deleted, when the other person clears its history for both of you.	在“保留已删除消息”开启时，对方为双方清空私密聊天的历史记录后，其中的消息也会保留，并标为已删除.
+# context: Lowercase noun phrase filling %1$s or %2$s in "This patched app changes %1$s but not %2$s." It names the part of Keep deleted messages that keeps a secret chat's messages when the other person clears its history for both of you.
+secret chat history the other person clears	对方清空的私密聊天历史记录
 # context: a sixth switch under Keep deleted messages (#71). Turned on, a group or channel that removes you or bans you stays in the chat list with the messages this phone already saved, and opens read-only. Same removed and banned terms Telegram uses for a member an admin takes out.
 Keep chats you're removed from	保留你被移出的聊天
 # context: that switch's summary. "Let it go" means deleting the kept chat from the chat list removes it for good, from the list and from this phone.
