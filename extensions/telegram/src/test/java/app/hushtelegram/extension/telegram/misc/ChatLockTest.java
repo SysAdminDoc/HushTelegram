@@ -94,6 +94,14 @@ public class ChatLockTest {
         final Map<Object, Object> entries = new HashMap<>();
 
         @Override public Object foundEntry(Object entry) { return entries.get(entry); }
+
+        /** How many messages the server has for the search each page answers. */
+        final Map<Object, Integer> counts = new HashMap<>();
+
+        @Override public int pageCount(Object page) {
+            Integer count = counts.get(page);
+            return count == null ? 0 : count;
+        }
     }
 
     /** Each question put, answered by the test. */
@@ -505,6 +513,30 @@ public class ChatLockTest {
         assertTrue("unlocked", ChatLock.keepFoundEntry(entries, lockedEntry));
         assertEquals(Arrays.asList(locked, other, first), playlist);
         assertEquals(Arrays.asList(otherEntry, unread, lockedEntry), entries);
+    }
+
+    /**
+     * The media tabs end their list by the server's count, which a list the lock left messages out of
+     * never reaches: a page that added nothing ends it while the lock is on, and stock counts go on.
+     */
+    @Test public void aSearchPageThatAddsNothingEndsTheListWhileTheLockIsOn() {
+        Object page = new Object();
+        telegram.counts.put(page, 40);
+        ArrayList<Object> added = new ArrayList<>();
+        assertEquals("off", 40, ChatLock.foundCount(page, added));
+
+        Settings.CHAT_LOCK.save(true);
+        assertTrue(ChatLock.lockChats(USER, ids(7L)));
+        assertEquals("nothing added", 0, ChatLock.foundCount(page, added));
+        added.add(message(8));
+        assertEquals("one added", 40, ChatLock.foundCount(page, added));
+        assertEquals("no list to read", 40, ChatLock.foundCount(page, null));
+
+        PauseForTests.pause(HushTelegramPause.Reason.SWITCH);
+        assertEquals("paused", 40, ChatLock.foundCount(page, new ArrayList<>()));
+        PauseForTests.resume();
+        AppPasscodeForTests.use("");
+        assertEquals("no Telegram passcode", 40, ChatLock.foundCount(page, new ArrayList<>()));
     }
 
     @Test public void offPausedOrWithoutAPasscodeSearchFindsEveryChatAsStock() {

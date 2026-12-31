@@ -220,12 +220,28 @@ class ChatLockFixtureTest {
             val plan = context.resolveChatSearchLists()
             assertEquals("$name: gaps", emptyList<String>(), plan.gaps.map { "${it.part}: ${it.why}" })
             assertEquals(name, FOUND_ADDS.getValue(flavor(build)), plan.sites.map { it.part to "${it.method}@${it.index}" })
+            assertEquals(name, FOUND_ENDS.getValue(flavor(build)), plan.ends.map { "${it.part}: ${it.method}@${it.index} ${it.kept}" })
             val methods = plan.sites.map { it.method }.distinctBy { System.identityHashCode(it) }
             val before = methods.map { it.code() }
             val refused = methods.map { context.refusals(ImmutableMethod.of(it)) }
+            val endsBefore = plan.ends.map { it.method.code() }
+            val endsRefused = plan.ends.map { context.refusals(ImmutableMethod.of(it.method)) }
 
             context.writeChatSearchStubs(plan)
             plan.apply()
+
+            for ((i, end) in plan.ends.withIndex()) {
+                val stock = endsBefore[i]
+                assertEquals("$name: ${end.part} reads the count", listOf(Opcode.IGET, "$FOUND_PAGE->count:I"), listOf(stock[end.index][0], stock[end.index][2]))
+                val (count, page) = stock[end.index][1] as List<*>
+                val expected = stock.take(end.index) + listOf(
+                    listOf(Opcode.IGET_OBJECT, listOf(count, end.self), end.kept),
+                    listOf(Opcode.INVOKE_STATIC, listOf(page, count), CHAT_LOCK_FOUND_COUNT),
+                    listOf(Opcode.MOVE_RESULT, listOf(count), null),
+                ) + stock.drop(end.index + 1)
+                assertEquals("$name: ${end.part}, the count and nothing else", expected, end.method.code())
+            }
+            assertEquals("$name: the verifier's answer at the end", endsRefused, plan.ends.map { context.refusals(it.method) })
 
             for ((i, method) in methods.withIndex()) {
                 val expected = before[i].toMutableList()
@@ -246,6 +262,7 @@ class ChatLockFixtureTest {
             assertEquals("$name: its account", listOf(MESSAGE_OBJECT, "$MESSAGE_OBJECT->currentAccount:I"), refs("foundAccount"))
             val entry = AUDIO_ENTRIES.getValue(flavor(build))
             assertEquals("$name: an entry's message", listOf(entry.substringBefore("->"), entry), refs("foundEntry"))
+            assertEquals("$name: a page's count", listOf(FOUND_PAGE, "$FOUND_PAGE->count:I"), refs("pageCount"))
         }
     }
 
@@ -307,6 +324,18 @@ private val FOUND_ADDS = mapOf(
         "the attach menu's file search" to "Lhq1;->run()V@110", "the music player's next page" to "Ly71;->run()V@503"),
 )
 
+private const val FOUND_PAGE = "Lorg/telegram/tgnet/TLRPC\$messages_Messages;"
+
+/**
+ * Where each pinned build's media tabs read the count of a page the server sent, and the field their
+ * runnable keeps what the page added in, from the dex.
+ */
+private val FOUND_ENDS = mapOf(
+    "web" to listOf("the media tabs' end: Llc4;->run()V@67 Llc4;->n:Ljava/util/ArrayList;"),
+    "play" to listOf("the media tabs' end: Lhc4;->run()V@67 Lhc4;->n:Ljava/util/ArrayList;"),
+    "plus" to listOf("the media tabs' end: Lk65;->run()V@67 Lk65;->n:Ljava/util/ArrayList;"),
+)
+
 /** What each list's add calls and the hook it calls instead, by part; "" for a list that adds a message. */
 private val FOUND_CALLS = mapOf(
     "" to ("Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z" to CHAT_LOCK_FOUND),
@@ -323,6 +352,11 @@ internal fun assertChatSearchAsks(context: BytecodePatchContext, build: File) {
         val method = context.tgMutableClassDefBy(site.substringBefore("->")).methods.single { it.toString() == site.substringBefore("@") }
         assertEquals("${build.name}: $part", FOUND_CALLS.getOrDefault(part, FOUND_CALLS.getValue("")).second,
             method.controlBody()[site.substringAfter("@").toInt()].controlRef())
+    }
+    for (end in FOUND_ENDS.getValue(flavor(build))) {
+        val site = end.substringAfter(": ").substringBefore(" ")
+        val method = context.tgMutableClassDefBy(site.substringBefore("->")).methods.single { it.toString() == site.substringBefore("@") }
+        assertEquals("${build.name}: ${end.substringBefore(":")}", CHAT_LOCK_FOUND_COUNT, method.controlBody()[site.substringAfter("@").toInt() + 1].controlRef())
     }
 }
 
@@ -402,6 +436,7 @@ internal fun chatScreenHosts(build: File): List<ClassDef> = CHAT_SCREEN_HOSTS.ho
  * holder of a chat's hashtag search), and what hands one of those lists to another. And every search
  * for messages in every chat (the music sheet, the attach menu, the music player), the owners of the
  * lists they page through, each class that adds to one of those, and the entries those adds make.
+ * And what the classes those runnables make make in turn, the media tabs' page runnable among them.
  */
 private fun chatSearchHosts(build: File): List<ClassDef> {
     fun Method.buildsForTest(request: String) = controlBody().any { it.opcode == Opcode.NEW_INSTANCE && it.controlRef() == request }
@@ -447,7 +482,11 @@ private fun chatSearchHosts(build: File): List<ClassDef> {
     val entries = adders.flatMap { it.methods }.filter { it.addsForTest() }.flatMap { m ->
         m.controlBody().filter { it.opcode == Opcode.NEW_INSTANCE }.map { ((it as ReferenceInstruction).reference as TypeReference).type }
     }.filterNot { it.startsWith("Ljava/") }.toSet()
-    return (searches + adders + views + runnables + FixtureDex.classes(build, made + entries).values +
+    // What those make in turn: the runnable the filtered search view's callback hands each page to.
+    val handed = FixtureDex.classes(build, made).values.flatMap { it.methods }.flatMap { m ->
+        m.controlBody().filter { it.opcode == Opcode.NEW_INSTANCE }.map { ((it as ReferenceInstruction).reference as TypeReference).type }
+    }.filterNot { it.startsWith("Ljava/") }.toSet()
+    return (searches + adders + views + runnables + FixtureDex.classes(build, made + entries + handed).values +
         FixtureDex.classes(build, setOf(MESSAGE_OBJECT)).values).distinctBy { it.type }
 }
 

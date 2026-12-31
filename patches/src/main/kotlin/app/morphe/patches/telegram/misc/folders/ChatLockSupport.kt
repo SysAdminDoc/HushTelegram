@@ -33,6 +33,7 @@ import app.morphe.patches.telegram.misc.drafts.USERNAMES
 import app.morphe.patches.telegram.misc.mymessages.screenBase
 import app.morphe.util.ControlFlow
 import app.morphe.util.namedRegisters
+import app.morphe.util.names.addInstructions
 import app.morphe.util.names.addInstructionsWithLabels
 import app.morphe.util.names.origDefiningClass
 import app.morphe.util.names.origName
@@ -48,6 +49,7 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 
@@ -439,7 +441,35 @@ private const val FOUND_TEXT = "Ljava/lang/String;"
 private const val FOUND_REQUESTS = "Lorg/telegram/tgnet/"
 
 /** A list search shows that the hook can't take: [part] names it, and [why] says what's off. */
-internal class FoundGap(val part: String, val why: String)
+internal class FoundGap(val part: String, val why: String, val after: String = "can still show a locked chat's messages")
+
+internal const val CHAT_LOCK_FOUND_COUNT = "$CHAT_LOCK->foundCount(Ljava/lang/Object;Ljava/util/ArrayList;)I"
+private const val FOUND_PAGE = "Lorg/telegram/tgnet/TLRPC\$messages_Messages;"
+private const val PAGE_COUNT = "$FOUND_PAGE->count:I"
+
+/**
+ * Instruction [index] of [method] reads how many messages the server has for the search a page
+ * answers, which [part] ends its list by. [kept] is the field holding what that page added to the
+ * list, read off `this`, which register [self] holds there.
+ */
+internal class FoundEnd(val part: String, val method: MutableMethod, val index: Int, val kept: String, val self: Int) {
+    /**
+     * Asks the extension for the count instead, handing it the page and what the page added: it ends
+     * the list once a page adds nothing. The read becomes the kept list's read, and the call and its
+     * answer go right after it, where nothing branches.
+     */
+    fun apply(into: (MutableMethod) -> MutableMethod = { it }) {
+        val target = into(method)
+        val read = target.getInstruction(index)
+        check(read.opcode == Opcode.IGET && read.controlRef() == PAGE_COUNT) { "$part's count moved" }
+        val (count, page) = read.namedRegisters()
+        target.replaceInstruction(index, "iget-object v$count, v$self, $kept")
+        target.addInstructions(index + 1, """
+            invoke-static {v$page, v$count}, $CHAT_LOCK_FOUND_COUNT
+            move-result v$count
+        """)
+    }
+}
 
 /**
  * How a list takes what search found, and the hook that takes it instead: a message added
@@ -467,8 +497,11 @@ internal class FoundSite(val part: String, val method: MutableMethod, val index:
 }
 
 /** The lists search fills with messages it found in every chat: each one's add, or why it's left out. */
-internal class ChatSearchPlan(val sites: List<FoundSite>, val gaps: List<FoundGap>) {
-    fun apply(into: (MutableMethod) -> MutableMethod = { it }) = sites.forEach { it.apply(into) }
+internal class ChatSearchPlan(val sites: List<FoundSite>, val gaps: List<FoundGap>, val ends: List<FoundEnd> = emptyList()) {
+    fun apply(into: (MutableMethod) -> MutableMethod = { it }) {
+        sites.forEach { it.apply(into) }
+        ends.forEach { it.apply(into) }
+    }
 
     /** The field an entry the attach menu's music search lists keeps its message in, once that list is found. */
     val entry get() = sites.firstNotNullOfOrNull { it.entry }
@@ -506,6 +539,8 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
         controlHook(CHAT_LOCK, "foundChat", listOf("Ljava/lang/Object;"), "J")
         controlHook(CHAT_LOCK, "foundAccount", listOf("Ljava/lang/Object;"), "I")
         controlHook(CHAT_LOCK, "foundEntry", listOf("Ljava/lang/Object;"), "Ljava/lang/Object;")
+        controlHook(CHAT_LOCK, "foundCount", listOf("Ljava/lang/Object;", FOUND_LIST), "I")
+        controlHook(CHAT_LOCK, "pageCount", listOf("Ljava/lang/Object;"), "I")
         controlMembers(FOUND_MESSAGE, "currentAccount:I", "getDialogId()J")
     } catch (failed: PatchException) {
         return ChatSearchPlan(emptyList(), listOf(FoundGap("search", gateMissing(failed) ?: "the search hook is missing")))
@@ -524,6 +559,17 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
             gaps += FoundGap(part, gateMissing(failed) ?: "$part can't be read")
         } catch (failed: RuntimeException) {
             gaps += FoundGap(part, "$part can't be read (${failed.javaClass.simpleName}: ${failed.message})")
+        }
+    }
+    val ends = mutableListOf<FoundEnd>()
+    fun end(part: String, find: () -> FoundEnd) {
+        val after = "can keep loading at the end of a list it left a locked chat's messages out of"
+        try {
+            ends += find().also { end -> end.apply { MutableMethod(ImmutableMethod.of(it)) } }
+        } catch (failed: PatchException) {
+            gaps += FoundGap(part, gateMissing(failed) ?: "$part can't be read", after)
+        } catch (failed: RuntimeException) {
+            gaps += FoundGap(part, "$part can't be read (${failed.javaClass.simpleName}: ${failed.message})", after)
         }
     }
     fun paged(part: String, find: () -> Method) =
@@ -546,7 +592,9 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
             }.controlSingle("$part's search")
         }
     }
-    part("the media tabs") { filteredAdd("the media tabs", searches) }
+    var media: FoundSite? = null
+    part("the media tabs") { filteredAdd("the media tabs", searches).also { media = it } }
+    end("the media tabs' end") { filteredEnd("the media tabs' end", media) }
     val posts = mutableListOf<Method>()
     forEachClassMentioning(Mention.type(PUBLIC_POSTS)) { cls ->
         if (cls.origType.startsWith("Lapp/hushtelegram/")) return@forEachClassMentioning
@@ -579,7 +627,7 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
         val player = searches.filter { it.origDefiningClass == PLAYER }.controlSingle("the music player's next page")
         foundAdd("the music player's next page", player.pagedLists(GLOBAL_MESSAGES), FoundKind.PLACED)
     }
-    return ChatSearchPlan(sites, gaps)
+    return ChatSearchPlan(sites, gaps, ends)
 }
 
 /** Whether the filtered search view's search (see [isFilteredSearch]) starts [runnable]. */
@@ -668,6 +716,64 @@ private fun BytecodePatchContext.filteredAdd(part: String, searches: List<Method
     val method = tgMutableClassDefBy(type).methods.single { it.toString() == site.first }
     return FoundSite(part, method, site.second)
 }
+
+/**
+ * Where the media tabs judge their end. The callback [media] adds to hands its list to a runnable's
+ * constructor, which keeps it in a field. The runnable's run() reads the count of the page the server
+ * sent (`iget c, page, messages_Messages->count`, the page read off itself too) and ends the list once
+ * it holds that many. A list the lock left messages out of never gets there, and a page whose messages
+ * were all left out adds nothing, so the next request starts from the same last message: stock would
+ * keep its loading row and ask again on every scroll to the end.
+ */
+private fun BytecodePatchContext.filteredEnd(part: String, media: FoundSite?): FoundEnd {
+    controlShape(media != null, "the media tabs' add is missing")
+    val body = media!!.method.controlBody()
+    val flow = ControlFlow.of(media.method)
+    val newList = flow.writesReaching(media.index, body[media.index].namedRegisters()[0]).singleOrNull()
+    controlShape(newList != null && newList >= 0 && body[newList].makes(FOUND_LIST), "the media tabs' list is missing")
+    val list = newList!!
+    // The runnable made with that list, and the slot the list takes in its constructor's arguments.
+    val handed = body.indices.mapNotNull { at ->
+        val call = body[at]
+        if (call.opcode != Opcode.INVOKE_DIRECT && call.opcode != Opcode.INVOKE_DIRECT_RANGE) return@mapNotNull null
+        val made = (call as ReferenceInstruction).reference as? MethodReference ?: return@mapNotNull null
+        if (made.name != "<init>" || made.definingClass == FOUND_LIST) return@mapNotNull null
+        val slots = call.namedRegisters().withIndex().filter { (slot, register) -> slot > 0 && flow.writesReaching(at, register) == setOf(list) }
+        slots.singleOrNull()?.let { made to it.index }
+    }
+    val (made, slot) = handed.controlSingle("what the media tabs' callback hands its list")
+    val runnable = tgClassDefByOrNull(made.definingClass)
+    val params = made.parameterTypes.map(CharSequence::toString)
+    val init = runnable?.methods?.singleOrNull { it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == params }
+    controlShape(init?.implementation != null, "the runnable the media tabs' list goes to is missing")
+    val initBody = init!!.controlBody()
+    val initFlow = ControlFlow.of(init)
+    // `this` and each argument take the last registers, a long or a double two.
+    val param = init.implementation!!.registerCount - (1 + params.sumOf { if (it == "J" || it == "D") 2 else 1 }) + slot
+    val kept = initBody.indices.filter { at ->
+        initBody[at].opcode == Opcode.IPUT_OBJECT && initBody[at].namedRegisters()[0] == param && initFlow.writesReaching(at, param) == setOf(-1) &&
+            initBody[at].controlField()?.let { it.definingClass == made.definingClass && it.type == FOUND_LIST } == true
+    }.map { initBody[it].controlField()!!.key() }.controlSingle("the field the media tabs' runnable keeps the list in")
+    val run = runnable!!.methods.singleOrNull { it.name == "run" && it.parameterTypes.isEmpty() && it.returnType == "V" }
+    controlShape(run?.implementation != null, "the media tabs' runnable has no run()")
+    val runBody = run!!.controlBody()
+    val runFlow = ControlFlow.of(run)
+    val at = runBody.indices.filter { runBody[it].opcode == Opcode.IGET && runBody[it].controlRef() == PAGE_COUNT }.controlSingle("the media tabs' count")
+    val (count, page) = runBody[at].namedRegisters()
+    val pageRead = runFlow.writesReaching(at, page).singleOrNull()?.takeIf { it >= 0 }
+    controlShape(pageRead != null && runBody[pageRead].opcode == Opcode.IGET_OBJECT && runBody[pageRead].controlField()?.definingClass == made.definingClass,
+        "the page the media tabs' count is read off is missing")
+    val self = runBody[pageRead!!].namedRegisters()[1]
+    controlShape(runFlow.writesReaching(at, self) == runFlow.writesReaching(pageRead, self), "the media tabs' runnable is out of reach where it reads the count")
+    controlShape(listOf(count, page, self).all { it < 16 }, "the media tabs' count is read past v15")
+    controlShape(!runFlow.landsOn(at + 1), "something branches right after the media tabs' count")
+    val method = tgMutableClassDefBy(made.definingClass).methods.single { it.toString() == run.toString() }
+    return FoundEnd(part, method, at, kept, self)
+}
+
+/** Whether a branch, a switch or a handler lands on [index], other than the step from the instruction before it. */
+private fun ControlFlow.landsOn(index: Int) =
+    normal.withIndex().any { (from, to) -> from != index - 1 && index in to } || exceptional.any { index in it }
 
 /** Whether this is the filtered search view's search: four numbers, a filter, a switch, the text and a switch. */
 private fun Method.isFilteredSearch(): Boolean {
@@ -787,7 +893,8 @@ private fun ControlFlow.readsOnly(body: List<Instruction>, at: Int, register: In
 
 /**
  * Gives the search hook's stubs Telegram's message: the chat it's in and its account. And, once [plan]
- * found the attach menu's music search, the message an entry of that list holds.
+ * found the attach menu's music search, the message an entry of that list holds, and the count of a
+ * page the server sent, for the media tabs' end.
  */
 internal fun BytecodePatchContext.writeChatSearchStubs(plan: ChatSearchPlan) {
     plan.entry?.let { entry ->
@@ -806,6 +913,11 @@ internal fun BytecodePatchContext.writeChatSearchStubs(plan: ChatSearchPlan) {
     writeStub(CHAT_LOCK, "foundAccount", 2, """
         check-cast p0, $FOUND_MESSAGE
         iget v0, p0, $FOUND_MESSAGE->currentAccount:I
+        return v0
+    """)
+    writeStub(CHAT_LOCK, "pageCount", 2, """
+        check-cast p0, $FOUND_PAGE
+        iget v0, p0, $PAGE_COUNT
         return v0
     """)
 }

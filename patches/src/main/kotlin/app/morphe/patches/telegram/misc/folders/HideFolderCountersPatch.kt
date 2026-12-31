@@ -272,7 +272,7 @@ val hideFolderCountersPatch = bytecodePatch(
                     if (noSearch == null) {
                         search!!.apply()
                         for (gap in search.gaps) {
-                            patchLog.warning("Hide folder tab counters: ${gap.why}. Lock picked chats goes on, and ${gap.part} can still show a locked chat's messages.")
+                            patchLog.warning("Hide folder tab counters: ${gap.why}. Lock picked chats goes on, and ${gap.part} ${gap.after}.")
                         }
                     } else {
                         patchLog.warning("Hide folder tab counters: $noSearch. Lock picked chats goes on, and search can still show a locked chat's messages.")

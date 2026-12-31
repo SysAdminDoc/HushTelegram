@@ -102,6 +102,9 @@ public final class ChatLock {
         /** The message an entry of the attach menu's music search holds, or null. */
         @Nullable
         Object foundEntry(Object entry);
+
+        /** How many messages the server has for the search a page of results answers. */
+        int pageCount(Object page);
     }
 
     static Telegram telegram = new Stubs();
@@ -218,6 +221,27 @@ public final class ChatLock {
             return;
         }
         results.add(index, message);
+    }
+
+    /**
+     * Called in place of the media tabs' read of how many messages the server has for a search, which
+     * their list ends by once it holds that many, with the page of results and what it added to the
+     * list. A list the lock left messages out of never holds that many, and the next page starts after
+     * the last message the list holds, so a page that added nothing would come back the same on every
+     * scroll to the end. While the lock is on, such a page ends the list: 0 here. Otherwise the server's
+     * count, as stock.
+     */
+    public static int foundCount(Object page, @Nullable ArrayList<?> added) {
+        int count = telegram.pageCount(page);
+        try {
+            if (added != null && added.isEmpty() && active()) {
+                HookStatus.counted(FAMILY, "search list ended on a page with nothing to show");
+                return 0;
+            }
+        } catch (Throwable failure) {
+            HookStatus.threw(FAMILY, "chat lock search end", failure);
+        }
+        return count;
     }
 
     /** Whether [message] is in a locked chat that isn't unlocked now. One it can't read goes in. */
@@ -708,6 +732,7 @@ public final class ChatLock {
         @Override public long foundChat(Object message) { return ChatLock.foundChat(message); }
         @Override public int foundAccount(Object message) { return ChatLock.foundAccount(message); }
         @Override public Object foundEntry(Object entry) { return ChatLock.foundEntry(entry); }
+        @Override public int pageCount(Object page) { return ChatLock.pageCount(page); }
     }
 
     // Stubs. The patch gives each one Telegram's code; until then they do nothing.
@@ -744,4 +769,7 @@ public final class ChatLock {
     /** {@code ((AudioEntry) entry).messageObject}, the attach menu's music search entry. */
     @Nullable
     public static Object foundEntry(Object entry) { return null; }
+
+    /** {@code ((TLRPC.messages_Messages) page).count}. */
+    public static int pageCount(Object page) { return 0; }
 }
