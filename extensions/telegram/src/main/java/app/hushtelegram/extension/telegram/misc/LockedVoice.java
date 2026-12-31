@@ -182,7 +182,9 @@ public final class LockedVoice {
         IntentFilter filter = new IntentFilter(Intent.ACTION_USER_PRESENT);
         try {
             if (Build.VERSION.SDK_INT >= 33) {
-                context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+                // Exported on purpose: SystemUI sends USER_PRESENT under its own uid, and Android drops it for a
+                // receiver marked not exported. It's a protected broadcast, so no app can fake an unlock.
+                context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
             } else {
                 context.registerReceiver(receiver, filter);
             }

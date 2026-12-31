@@ -25,6 +25,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowApplication;
 import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowNotificationManager;
 import org.robolectric.shadows.ShadowSystemClock;
@@ -199,7 +200,7 @@ public class LockedVoiceTest {
 
     // A toast from an app behind the keyguard is drawn under it, so the lock screen gets the same
     // words as a silent notification, and the unlock takes it away.
-    @Test public void aRefusalOnALockedPhoneLeavesANoteTheLockScreenShowsUntilTheUnlock() {
+    @Test @Config(sdk = 33) public void aRefusalOnALockedPhoneLeavesANoteTheLockScreenShowsUntilTheUnlock() {
         Settings.LOCKED_VOICE_GUARD.save(true);
         LockedVoice.feedback = wasFeedback;
         assertEquals(0, notifications().size());
@@ -224,6 +225,9 @@ public class LockedVoiceTest {
         assertFalse(channel.shouldVibrate());
         assertEquals(Notification.VISIBILITY_PUBLIC, channel.getLockscreenVisibility());
         assertTrue(listensForUnlock());
+        // SystemUI sends USER_PRESENT under its own uid, not the system's, so a receiver registered as not
+        // exported never hears the unlock (seen on emulator-5592, API 33: "Exported Denial ... USER_PRESENT").
+        assertEquals(Context.RECEIVER_EXPORTED, unlockReceiverFlags() & Context.RECEIVER_EXPORTED);
 
         context().sendBroadcast(new Intent(Intent.ACTION_USER_PRESENT));
         ShadowLooper.idleMainLooper();
@@ -238,6 +242,14 @@ public class LockedVoiceTest {
 
     private static ShadowNotificationManager notifications() {
         return shadowOf((NotificationManager) context().getSystemService(Context.NOTIFICATION_SERVICE));
+    }
+
+    private static int unlockReceiverFlags() {
+        for (ShadowApplication.Wrapper registered
+                : shadowOf(RuntimeEnvironment.getApplication()).getRegisteredReceivers()) {
+            if (registered.getIntentFilter().hasAction(Intent.ACTION_USER_PRESENT)) return registered.flags;
+        }
+        return -1;
     }
 
     private static boolean listensForUnlock() {
