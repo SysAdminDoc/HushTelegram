@@ -484,7 +484,7 @@ public class PausedHooksTest {
         // The main screen keeps its Contacts tab, and a swipe from Chats lands on its page. Its bar
         // keeps Telegram's 72 dp height.
         probes.put(PatchFamily.HIDE_CONTACTS_TAB, Arrays.asList(
-                () -> app.hushtelegram.extension.telegram.misc.MainTabs.blocksSwipe(0, true),
+                () -> app.hushtelegram.extension.telegram.misc.MainTabs.skipsContacts(0, 1) != 1,
                 () -> app.hushtelegram.extension.telegram.misc.MainTabs.barHeight(72) != 72,
                 () -> app.hushtelegram.extension.telegram.misc.MainTabsForTests.hidesNewMessage(),
                 () -> app.hushtelegram.extension.telegram.misc.MainTabsForTests.outlinesBar()));
