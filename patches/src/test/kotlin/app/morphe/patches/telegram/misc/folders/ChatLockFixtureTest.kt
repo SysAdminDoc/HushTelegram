@@ -228,6 +228,8 @@ class ChatLockFixtureTest {
             val endsRefused = plan.ends.map { context.refusals(ImmutableMethod.of(it.method)) }
             assertEquals(name, FOUND_TOTALS.getValue(flavor(build)), plan.totals.map { "${it.part}: ${it.method}@${it.index}" })
             assertEquals("$name: every total's method is a list's", true, plan.totals.all { total -> methods.any { it === total.method } })
+            assertEquals(name, FOUND_MAXES.getValue(flavor(build)), plan.maxes.map { "${it.part}: ${it.method}@${it.index}" })
+            assertEquals("$name: every counter's method is a list's", true, plan.maxes.all { max -> methods.any { it === max.method } })
             val pager = plan.pager
             assertEquals("$name: the request send", true, pager != null)
             val pages = listOf(pager!!.send, pager.cancel)
@@ -276,6 +278,11 @@ class ChatLockFixtureTest {
                     assertEquals("$name: ${site.part} adds", listOf(Opcode.INVOKE_VIRTUAL, call), listOf(stock[0], stock[2]))
                     expected[site.index] = listOf(Opcode.INVOKE_STATIC, stock[1], hook)
                 }
+                for (max in plan.maxes.filter { it.method === method }) {
+                    val stock = expected[max.index]
+                    assertEquals("$name: ${max.part} takes the larger", listOf(Opcode.INVOKE_STATIC, "Ljava/lang/Math;->max(II)I"), listOf(stock[0], stock[2]))
+                    expected[max.index] = listOf(Opcode.INVOKE_STATIC, stock[1], CHAT_LOCK_FOUND_MAX)
+                }
                 for (total in plan.totals.filter { it.method === method }.sortedByDescending { it.index }) {
                     val test = expected[total.index]
                     assertEquals("$name: ${total.part} tests", Opcode.IF_NE, test[0])
@@ -285,7 +292,7 @@ class ChatLockFixtureTest {
                         listOf(Opcode.MOVE_RESULT, listOf(count), null),
                     ))
                 }
-                assertEquals("$name: $method, the add (and the music player's total) and nothing else", expected, method.code())
+                assertEquals("$name: $method, the add (and a counter or the music player's total) and nothing else", expected, method.code())
             }
             assertEquals("$name: the verifier's answer", refused, methods.map { context.refusals(it) })
 
@@ -386,6 +393,13 @@ private val FOUND_TOTALS = mapOf(
     "plus" to listOf("the music player's end: Ly71;->run()V@519"),
 )
 
+/** Where each pinned build's hashtag search in a chat counts a page by the larger of its count and size, from the dex. */
+private val FOUND_MAXES = mapOf(
+    "web" to listOf("hashtag search in a chat's counter: Lmb5;->run()V@88"),
+    "play" to listOf("hashtag search in a chat's counter: Lib5;->run()V@88"),
+    "plus" to listOf("hashtag search in a chat's counter: Lna6;->run()V@88"),
+)
+
 /** What each list's add calls and the hook it calls instead, by part; "" for a list that adds a message. */
 private val FOUND_CALLS = mapOf(
     "" to ("Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z" to CHAT_LOCK_FOUND),
@@ -407,6 +421,11 @@ internal fun assertChatSearchAsks(context: BytecodePatchContext, build: File) {
         val site = end.substringAfter(": ").substringBefore(" ")
         val method = context.tgMutableClassDefBy(site.substringBefore("->")).methods.single { it.toString() == site.substringBefore("@") }
         assertEquals("${build.name}: ${end.substringBefore(":")}", CHAT_LOCK_FOUND_COUNT, method.controlBody()[site.substringAfter("@").toInt() + 1].controlRef())
+    }
+    for (max in FOUND_MAXES.getValue(flavor(build))) {
+        val site = max.substringAfter(": ")
+        val method = context.tgMutableClassDefBy(site.substringBefore("->")).methods.single { it.toString() == site.substringBefore("@") }
+        assertEquals("${build.name}: ${max.substringBefore(":")}", CHAT_LOCK_FOUND_MAX, method.controlBody()[site.substringAfter("@").toInt()].controlRef())
     }
     for (total in FOUND_TOTALS.getValue(flavor(build))) {
         val site = total.substringAfter(": ")

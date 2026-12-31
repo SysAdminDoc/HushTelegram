@@ -485,7 +485,7 @@ private const val SEARCH_INPUT_PEER = "$SEARCH_CONTROLLER->getInputPeer(J)Lorg/t
 private const val SEARCH_RESEND = "$CONNECTIONS_MANAGER->sendRequest(Lorg/telegram/tgnet/TLObject;$SEARCH_CALLBACK)I"
 private const val PAGE_MESSAGES = "$FOUND_PAGE->messages:Ljava/util/ArrayList;"
 private const val FOUND_MESSAGE_MADE = "$FOUND_MESSAGE-><init>(ILorg/telegram/tgnet/TLRPC\$Message;ZZ)V"
-private const val PLAYLIST_SIZE = "$FOUND_LIST->size()I"
+private const val FOUND_SIZE = "$FOUND_LIST->size()I"
 
 /**
  * ConnectionsManager's one request send, [send], and its cancelRequest, [cancel]. The send's
@@ -528,6 +528,23 @@ internal class FoundTotal(val part: String, val method: MutableMethod, val index
     }
 }
 
+internal const val CHAT_LOCK_FOUND_MAX = "$CHAT_LOCK->foundMax(II)I"
+private const val COUNT_MAX = "Ljava/lang/Math;->max(II)I"
+
+/**
+ * Instruction [index] of [method] is where a chat's hashtag search counts what a page found, the
+ * counter its search bar shows: `Math.max(count, size)`, the page's count and its size.
+ */
+internal class FoundMax(val part: String, val method: MutableMethod, val index: Int) {
+    /** Asks the extension instead, with the same two numbers: an invoke the same size, so nothing moves. */
+    fun apply(into: (MutableMethod) -> MutableMethod = { it }) {
+        val target = into(method)
+        val max = target.getInstruction(index)
+        check(max.opcode == Opcode.INVOKE_STATIC && max.controlRef() == COUNT_MAX) { "$part moved" }
+        target.replaceInstruction(index, "invoke-static {${max.namedRegisters().joinToString { "v$it" }}}, $CHAT_LOCK_FOUND_MAX")
+    }
+}
+
 /**
  * How a list takes what search found, and the hook that takes it instead: a message added
  * ([MESSAGE]), an entry that holds one added ([ENTRY]), or a message put at a place in the list ([PLACED]).
@@ -555,9 +572,10 @@ internal class FoundSite(val part: String, val method: MutableMethod, val index:
 
 /** The lists search fills with messages it found in every chat: each one's add, or why it's left out. */
 internal class ChatSearchPlan(val sites: List<FoundSite>, val gaps: List<FoundGap>, val ends: List<FoundEnd> = emptyList(),
-                              val pager: FoundPager? = null, val totals: List<FoundTotal> = emptyList()) {
+                              val pager: FoundPager? = null, val totals: List<FoundTotal> = emptyList(), val maxes: List<FoundMax> = emptyList()) {
     fun apply(into: (MutableMethod) -> MutableMethod = { it }) {
         sites.forEach { it.apply(into) }
+        maxes.forEach { it.apply(into) }
         ends.forEach { it.apply(into) }
         totals.forEach { it.apply(into) }
         pager?.apply(into)
@@ -596,6 +614,11 @@ internal class ChatSearchPlan(val sites: List<FoundSite>, val gaps: List<FoundGa
  * ConnectionsManager's one send, where the extension takes such a page and asks for the one after it
  * right away ([FoundPager]). The music player ends a playlist once it holds as many tracks as the
  * search found, which a playlist with tracks left out never does ([FoundTotal]).
+ *
+ * The counts lists show and end by come off those same pages, so the extension takes what the lock
+ * left out off a page's count there before the list hears. A chat's hashtag search counts by the
+ * larger of a page's count and its size, which still holds the locked chats' messages, so that goes
+ * to the extension too ([FoundMax]).
  */
 internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
     try {
@@ -675,12 +698,22 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
         foundAdd("the posts a hashtag finds", hashtags)
     }
     part("the Chats tab's public posts") { foundAdd("the Chats tab's public posts", listOf(handedList(adapter, hashtags))) }
+    var hashtag: FoundSite? = null
     part("hashtag search in a chat") {
         val search = searches.filter { it.builds(CHAT_MESSAGES) && it.builds(PUBLIC_POSTS) }.controlSingle("hashtag search in a chat")
         val holder = search.offsetHolders().controlSingle("what hashtag search in a chat pages by")
         val lists = tgClassDefByOrNull(holder)?.fields?.toList().orEmpty().filter { it.type == FOUND_LIST }
             .map { "${it.definingClass}->${it.name}:${it.type}" }
-        foundAdd("hashtag search in a chat", lists)
+        foundAdd("hashtag search in a chat", lists).also { hashtag = it }
+    }
+    val maxes = mutableListOf<FoundMax>()
+    try {
+        maxes += hashtagCount("hashtag search in a chat's counter", hashtag).also { max -> max.apply { MutableMethod(ImmutableMethod.of(it)) } }
+    } catch (failed: PatchException) {
+        gaps += FoundGap("hashtag search in a chat's counter", gateMissing(failed) ?: "hashtag search in a chat's counter can't be read", COUNTER_AFTER)
+    } catch (failed: RuntimeException) {
+        gaps += FoundGap("hashtag search in a chat's counter",
+            "hashtag search in a chat's counter can't be read (${failed.javaClass.simpleName}: ${failed.message})", COUNTER_AFTER)
     }
     val music = searches.filter { it.builds(MUSIC_FILTER) }.flatMap { it.pagedLists(GLOBAL_MESSAGES) }.toSet()
     part("the music search sheet") { foundAdd("the music search sheet", music) }
@@ -710,9 +743,10 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
     } catch (failed: RuntimeException) {
         gaps += FoundGap("search", "the request send can't be read (${failed.javaClass.simpleName}: ${failed.message})", PAGER_AFTER)
     }
-    return ChatSearchPlan(sites, gaps, ends, pager, totals)
+    return ChatSearchPlan(sites, gaps, ends, pager, totals, maxes)
 }
 
+private const val COUNTER_AFTER = "can count a locked chat's messages in what it found"
 private const val MUSIC_AFTER = "can keep loading at the end of a playlist it left a locked chat's tracks out of"
 private const val PAGER_AFTER = "can stop at a page of only locked chats' messages while other chats have more"
 
@@ -748,6 +782,33 @@ private fun BytecodePatchContext.searchPager(): FoundPager {
 }
 
 /**
+ * Where a chat's hashtag search counts what a page found, in the callback [hashtag] adds in:
+ * `invoke-static {c, s}, Math.max(II)I` with `c` the page's count (`iget c, page,
+ * messages_Messages->count`) and `s` its size, the `size()` of the messages read off the same page.
+ */
+private fun BytecodePatchContext.hashtagCount(part: String, hashtag: FoundSite?): FoundMax {
+    controlHook(CHAT_LOCK, "foundMax", listOf("I", "I"), "I")
+    controlShape(hashtag != null, "hashtag search in a chat's add is missing")
+    val method = hashtag!!.method
+    val body = method.controlBody()
+    val flow = ControlFlow.of(method)
+    fun single(at: Int, register: Int) = flow.writesReaching(at, register).singleOrNull()?.takeIf { it >= 0 }
+    val at = body.indices.filter { max ->
+        if (body[max].opcode != Opcode.INVOKE_STATIC || body[max].controlRef() != COUNT_MAX) return@filter false
+        val (count, size) = body[max].namedRegisters()
+        val counted = single(max, count) ?: return@filter false
+        val sized = single(max, size)?.takeIf { it > 0 } ?: return@filter false
+        val call = body[sized - 1]
+        if (body[counted].opcode != Opcode.IGET || body[counted].controlRef() != PAGE_COUNT) return@filter false
+        if (body[sized].opcode != Opcode.MOVE_RESULT || call.opcode != Opcode.INVOKE_VIRTUAL || call.controlRef() != FOUND_SIZE) return@filter false
+        val list = single(sized - 1, call.namedRegisters()[0]) ?: return@filter false
+        body[list].opcode == Opcode.IGET_OBJECT && body[list].controlRef() == PAGE_MESSAGES &&
+            flow.writesReaching(list, body[list].namedRegisters()[1]) == flow.writesReaching(counted, body[counted].namedRegisters()[1])
+    }.controlSingle("what hashtag search in a chat counts")
+    return FoundMax(part, method, at)
+}
+
+/**
  * Where the music player ends a playlist search made. After putting a page's tracks at the top of the
  * playlist ([player] is that add) it sets `ended = playlist.size() == total`, the total the search
  * found: `if-ne size, total` with `size` the playlist's `size()` and `total` an int read off the
@@ -775,7 +836,7 @@ private fun BytecodePatchContext.musicTotal(part: String, player: FoundSite?): F
         val sized = flow.writesReaching(test, size).singleOrNull()?.takeIf { it > 0 } ?: return@firstOrNull false
         val counted = flow.writesReaching(test, total).singleOrNull()?.takeIf { it >= 0 } ?: return@firstOrNull false
         val call = body[sized - 1]
-        body[sized].opcode == Opcode.MOVE_RESULT && call.opcode == Opcode.INVOKE_VIRTUAL && call.controlRef() == PLAYLIST_SIZE &&
+        body[sized].opcode == Opcode.MOVE_RESULT && call.opcode == Opcode.INVOKE_VIRTUAL && call.controlRef() == FOUND_SIZE &&
             flow.writesReaching(sized - 1, call.namedRegisters()[0]) == playlist &&
             body[counted].opcode == Opcode.IGET && body[counted].controlField()?.type == "I"
     }
