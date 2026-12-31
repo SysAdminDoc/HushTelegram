@@ -26,7 +26,9 @@ import app.morphe.patches.telegram.misc.localcontrols.controlString
 import app.morphe.patches.telegram.misc.localcontrols.forEachClassMentioning
 import app.morphe.patches.telegram.misc.localcontrols.requireReachable
 import app.morphe.patches.telegram.ads.GET_SPONSORED_PEERS
+import app.morphe.patches.telegram.misc.drafts.CHAT_MESSAGES
 import app.morphe.patches.telegram.misc.drafts.GLOBAL_MESSAGES
+import app.morphe.patches.telegram.misc.drafts.PUBLIC_POSTS
 import app.morphe.patches.telegram.misc.drafts.USERNAMES
 import app.morphe.patches.telegram.misc.mymessages.screenBase
 import app.morphe.util.ControlFlow
@@ -427,6 +429,9 @@ internal const val CHAT_LOCK_FOUND = "$CHAT_LOCK->keepFound(Ljava/util/ArrayList
 private const val FOUND_MESSAGE = "Lorg/telegram/messenger/MessageObject;"
 private const val FOUND_LIST = "Ljava/util/ArrayList;"
 private const val FOUND_ADD = "$FOUND_LIST->add(Ljava/lang/Object;)Z"
+private const val FOUND_JOIN = "$FOUND_LIST->addAll(Ljava/util/Collection;)Z"
+private const val FOUND_TEXT = "Ljava/lang/String;"
+private const val FOUND_REQUESTS = "Lorg/telegram/tgnet/"
 
 /** A list search shows that the hook can't take: [part] names it, and [why] says what's off. */
 internal class FoundGap(val part: String, val why: String)
@@ -458,6 +463,13 @@ internal class ChatSearchPlan(val sites: List<FoundSite>, val gaps: List<FoundGa
  * The chat search adapter is the class that builds the sponsored accounts request; the Channels and
  * Apps tabs are the two searches that ask for messages and for public accounts, told apart by the
  * kind of account each asks for.
+ *
+ * Public posts come the same way, from `channels.searchPosts`: the Posts tab asks with the text you
+ * typed, and the posts a hashtag finds page through a list of their own, told apart by the field the
+ * text goes in. The Chats tab shows the first few posts for a hashtag in a list Show more hands that
+ * one, and that hand-over is how the Chats tab's list is found. A chat's hashtag search asks for your
+ * messages, the chat's and public posts in one method, and pages by numbers kept in a holder whose
+ * list it fills.
  */
 internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
     try {
@@ -484,7 +496,8 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
             gaps += FoundGap(part, "$part can't be read (${failed.javaClass.simpleName}: ${failed.message})")
         }
     }
-    fun paged(part: String, find: () -> Method) = part(part) { foundAdd(part, find().pagedLists().controlSingle("the list $part pages through")) }
+    fun paged(part: String, find: () -> Method) =
+        part(part) { foundAdd(part, listOf(find().pagedLists(GLOBAL_MESSAGES).controlSingle("the list $part pages through"))) }
     var adapter: String? = null
     paged("the Chats tab's Messages") {
         val builders = mutableListOf<Method>()
@@ -504,8 +517,72 @@ internal fun BytecodePatchContext.resolveChatSearchLists(): ChatSearchPlan {
         }
     }
     part("the media tabs") { filteredAdd("the media tabs", searches) }
+    val posts = mutableListOf<Method>()
+    forEachClassMentioning(Mention.type(PUBLIC_POSTS)) { cls ->
+        if (cls.origType.startsWith("Lapp/hushtelegram/")) return@forEachClassMentioning
+        cls.methods.filterTo(posts) { it.builds(PUBLIC_POSTS) }
+    }
+    fun pagedPosts(part: String, field: String) = posts.filter { it.stores("$PUBLIC_POSTS->$field:$FOUND_TEXT") }
+        .flatMap { it.pagedLists(PUBLIC_POSTS) }.toSet().also { controlShape(it.isNotEmpty(), "the list $part pages through is missing") }
+    part("the Posts tab") { foundAdd("the Posts tab", pagedPosts("the Posts tab", "query")) }
+    var hashtags = emptySet<String>()
+    part("the posts a hashtag finds") {
+        hashtags = pagedPosts("the posts a hashtag finds", "hashtag")
+        foundAdd("the posts a hashtag finds", hashtags)
+    }
+    part("the Chats tab's public posts") { foundAdd("the Chats tab's public posts", listOf(handedList(adapter, hashtags))) }
+    part("hashtag search in a chat") {
+        val search = searches.filter { it.builds(CHAT_MESSAGES) && it.builds(PUBLIC_POSTS) }.controlSingle("hashtag search in a chat")
+        val holder = search.offsetHolders().controlSingle("what hashtag search in a chat pages by")
+        val lists = tgClassDefByOrNull(holder)?.fields?.toList().orEmpty().filter { it.type == FOUND_LIST }
+            .map { "${it.definingClass}->${it.name}:${it.type}" }
+        foundAdd("hashtag search in a chat", lists)
+    }
     return ChatSearchPlan(sites, gaps)
 }
+
+/**
+ * The list of [owner]'s, the chat search adapter, that Show more hands one of [lists]:
+ * `invoke-virtual {l, o}, ArrayList.addAll` where `l` can only be one of [lists] and `o` only a list read off [owner].
+ */
+private fun BytecodePatchContext.handedList(owner: String?, lists: Set<String>): String {
+    controlShape(owner != null && lists.isNotEmpty(), "the lists Show more joins are missing")
+    val handed = mutableSetOf<String>()
+    forEachClassMentioning(Mention.anyOf(lists.map { Mention.type(it.substringBefore("->")) })) { cls ->
+        for (method in cls.methods) {
+            val body = method.controlBody()
+            val joins = body.indices.filter { body[it].opcode == Opcode.INVOKE_VIRTUAL && body[it].controlRef() == FOUND_JOIN }
+            if (joins.isEmpty()) continue
+            val flow = ControlFlow.of(method)
+            for (at in joins) {
+                val (into, from) = body[at].namedRegisters()
+                val target = flow.writesReaching(at, into).singleOrNull()?.takeIf { it >= 0 } ?: continue
+                val source = flow.writesReaching(at, from).singleOrNull()?.takeIf { it >= 0 } ?: continue
+                if (body[target].opcode != Opcode.IGET_OBJECT || body[target].controlField()?.key() !in lists) continue
+                val field = body[source].controlField() ?: continue
+                if (body[source].opcode == Opcode.IGET_OBJECT && field.type == FOUND_LIST && field.definingClass == owner) handed += field.key()
+            }
+        }
+    }
+    return handed.toList().controlSingle("the list Show more hands the posts a hashtag finds")
+}
+
+/** The classes whose number a search reads each request's `offset_id` from, `iget`, the one write that reaches the store. */
+private fun Method.offsetHolders(): List<String> {
+    val body = controlBody()
+    val flow = ControlFlow.of(this)
+    val holders = mutableSetOf<String>()
+    for (at in body.indices) {
+        val field = body[at].controlField() ?: continue
+        if (body[at].opcode != Opcode.IPUT || field.name != "offset_id" || !field.definingClass.startsWith(FOUND_REQUESTS)) continue
+        val read = flow.writesReaching(at, body[at].namedRegisters()[0]).singleOrNull()?.takeIf { it >= 0 } ?: continue
+        if (body[read].opcode == Opcode.IGET) body[read].controlField()?.let { holders += it.definingClass }
+    }
+    return holders.toList()
+}
+
+/** Whether this method stores [field] (`Lowner;->name:Type`) in an object. */
+private fun Method.stores(field: String) = controlBody().any { it.opcode == Opcode.IPUT_OBJECT && it.controlRef() == field }
 
 /**
  * The media tabs, and the Chats tab with a date or chat filter, show what the filtered search view
@@ -568,41 +645,52 @@ private fun ControlFlow.madeMessage(body: List<Instruction>, at: Int, register: 
 private fun Method.builds(request: String) = controlBody().any { it.opcode == Opcode.NEW_INSTANCE && it.controlRef() == request }
 
 /**
- * The lists this search pages through: `offset_id` is the id of the list's last message,
- * `iput (check-cast (last list)).getId(), request.offset_id`, each step the one write that reaches the next.
+ * The lists this search pages through: each value it puts in a [request] (an offset id, peer or rate)
+ * followed back, the one write that reaches each step, through moves, casts, calls and field reads to
+ * a list field: the list it took its last message from, `offset_id = ((Message) last(list)).getId()`.
  */
-private fun Method.pagedLists(): List<String> {
+private fun Method.pagedLists(request: String): List<String> {
     val body = controlBody()
     val flow = ControlFlow.of(this)
-    fun only(use: Int, register: Int) = flow.writesReaching(use, register).singleOrNull()?.takeIf { it > 0 }
     val lists = mutableSetOf<String>()
-    for (at in body.indices) {
-        if (body[at].opcode != Opcode.IPUT || body[at].controlRef() != "$GLOBAL_MESSAGES->offset_id:I") continue
-        val id = only(at, body[at].namedRegisters()[0]) ?: continue
-        val getId = body[id - 1]
-        if (body[id].opcode != Opcode.MOVE_RESULT || getId.opcode != Opcode.INVOKE_VIRTUAL || getId.controlRef() != "$FOUND_MESSAGE->getId()I") continue
-        val cast = only(id - 1, getId.namedRegisters()[0]) ?: continue
-        if (body[cast].opcode != Opcode.CHECK_CAST || body[cast].controlRef() != FOUND_MESSAGE) continue
-        val last = only(cast, body[cast].namedRegisters()[0]) ?: continue
-        if (body[last].opcode != Opcode.MOVE_RESULT_OBJECT) continue
-        for (register in body[last - 1].namedRegisters()) {
-            val read = only(last - 1, register) ?: continue
-            val field = body[read].controlField()
-            if (body[read].opcode == Opcode.IGET_OBJECT && field?.type == FOUND_LIST) lists += field.key()
+    val seen = mutableSetOf<Pair<Int, Int>>()
+    fun back(use: Int, register: Int, steps: Int) {
+        if (steps > PAGE_STEPS || !seen.add(use to register)) return
+        val at = flow.writesReaching(use, register).singleOrNull()?.takeIf { it >= 0 } ?: return
+        val write = body[at]
+        when (write.opcode) {
+            Opcode.MOVE_RESULT, Opcode.MOVE_RESULT_WIDE, Opcode.MOVE_RESULT_OBJECT ->
+                if (at > 0) body[at - 1].namedRegisters().forEach { back(at - 1, it, steps + 1) }
+            in PAGE_MOVES -> back(at, write.namedRegisters().last(), steps + 1)
+            in PAGE_READS -> {
+                val field = write.controlField()
+                if (write.opcode == Opcode.IGET_OBJECT && field?.type == FOUND_LIST) lists += field.key()
+                else back(at, write.namedRegisters()[1], steps + 1)
+            }
+            else -> Unit
         }
+    }
+    for (at in body.indices) {
+        if (body[at].opcode in PAGE_STORES && body[at].controlField()?.definingClass == request) back(at, body[at].namedRegisters()[0], 0)
     }
     return lists.toList()
 }
 
+private const val PAGE_STEPS = 10
+private val PAGE_MOVES = setOf(Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_16, Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16, Opcode.CHECK_CAST)
+private val PAGE_READS = setOf(Opcode.IGET, Opcode.IGET_WIDE, Opcode.IGET_OBJECT, Opcode.IGET_BOOLEAN)
+private val PAGE_STORES = setOf(Opcode.IPUT, Opcode.IPUT_WIDE, Opcode.IPUT_OBJECT, Opcode.IPUT_BOOLEAN)
+
 private fun FieldReference.key() = "$definingClass->$name:$type"
 
 /**
- * The one place in the app that adds a message to [list]: `invoke-virtual {l, m}, ArrayList.add`
- * where `l` can only be [list] read off its owner and `m` only a message just made or cast.
+ * The one place in the app that adds a message to one of [lists]: `invoke-virtual {l, m}, ArrayList.add`
+ * where `l` can only be one of [lists] read off its owner and `m` only a message just made or cast.
  */
-private fun BytecodePatchContext.foundAdd(part: String, list: String): FoundSite {
+private fun BytecodePatchContext.foundAdd(part: String, lists: Collection<String>): FoundSite {
     val found = mutableListOf<Pair<String, Pair<String, Int>>>()
-    forEachClassMentioning(Mention.type(list.substringBefore("->"))) { cls ->
+    controlShape(lists.isNotEmpty(), "the list $part shows is missing")
+    forEachClassMentioning(Mention.anyOf(lists.map { Mention.type(it.substringBefore("->")) }.distinct())) { cls ->
         if (cls.origType.startsWith("Lapp/hushtelegram/")) return@forEachClassMentioning
         for (method in cls.methods) {
             val body = method.controlBody()
@@ -611,10 +699,7 @@ private fun BytecodePatchContext.foundAdd(part: String, list: String): FoundSite
             val flow = ControlFlow.of(method)
             for (at in adds) {
                 val (into, message) = body[at].namedRegisters()
-                val lists = flow.writesReaching(at, into)
-                if (lists.size != 1 || lists.single() < 0) continue
-                val read = body[lists.single()]
-                if (read.opcode != Opcode.IGET_OBJECT || read.controlField()?.key() != list) continue
+                if (!flow.readsOnly(body, at, into, lists)) continue
                 if (!flow.madeMessage(body, at, message)) continue
                 found += cls.type to (method.toString() to at)
             }
@@ -626,6 +711,17 @@ private fun BytecodePatchContext.foundAdd(part: String, list: String): FoundSite
 }
 
 private val MADE = setOf(Opcode.NEW_INSTANCE, Opcode.CHECK_CAST)
+
+/**
+ * Whether [register] at [at] can only hold one of [lists] read off its owner. The Posts tab picks its
+ * list by a flag (`iget-object` of one field or the other), so every write reaching it has to be such a read.
+ */
+private fun ControlFlow.readsOnly(body: List<Instruction>, at: Int, register: Int, lists: Collection<String>): Boolean {
+    val reads = writesReaching(at, register)
+    return reads.isNotEmpty() && reads.all {
+        it >= 0 && body[it].opcode == Opcode.IGET_OBJECT && body[it].controlField()?.key() in lists
+    }
+}
 
 /** Gives the search hook's stubs Telegram's message: the chat it's in and its account. */
 internal fun BytecodePatchContext.writeChatSearchStubs() {

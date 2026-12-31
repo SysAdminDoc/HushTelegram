@@ -406,7 +406,7 @@ class HiddenChatsFixtureTest {
                 val register = create.body()[id].namedRegisters().single()
                 create.replaceInstruction(id, "const/16 v$register, 0x6b")
             },
-            Case("no click handler", "click handler is missing or ambiguous", { build -> menuHosts(build, clicks = false) }) { _, _ -> },
+            Case("no click handler", "click handler is missing or ambiguous", { build -> menuHosts(build, clicks = false).filterNot { it.handlesMoreMenu() } }) { _, _ -> },
         )
         for (build in Fixtures.declaredBuilds()) for (case in cases) {
             val where = "${build.name} ${case.name}"
@@ -515,13 +515,8 @@ class HiddenChatsFixtureTest {
         for (build in Fixtures.declaredBuilds()) {
             val name = build.name
             val refs = menuContext(build).also { it.requireHiddenChatsRuntime() }.resolveHideMenu().refs!!
-            // 13.2 merged every action bar's click handler into one class most screens make, so the other slices
-            // bring it along; it's left out by its more-menu ids.
             val hosts = (folderCounterHosts(build) + menuHosts(build, clicks = false) + accountListHosts(build) + chatListAvatarHosts(build) + bottomTabsHosts(build))
-                .distinctBy { it.type }.filterNot { cls -> cls.methods.any { m ->
-                    m.returnType == "V" && m.parameterTypes.map(CharSequence::toString) == listOf("I") &&
-                        m.body().mapNotNull { (it as? NarrowLiteralInstruction)?.narrowLiteral }.containsAll(listOf(0x6c, 0x6d, 0x6e, -1))
-                } }
+                .distinctBy { it.type }.filterNot { it.handlesMoreMenu() }
             val context = PatchContexts.of((ExtensionDex.classes() + hosts).distinctBy { it.type })
             val warnings = beyondStock(build, PatchLogCapture.warnings { hideFolderCountersPatch.execute(context) })
             assertEquals("$name: $warnings", 1, warnings.size)
@@ -775,6 +770,15 @@ class HiddenChatsFixtureTest {
         instruction.namedRegisters(), instruction.ref())
 
     private fun Method.body(): List<Instruction> = implementation?.instructions?.toList().orEmpty()
+
+    /**
+     * 13.2 merged every action bar's click handler into one class most screens make, so other slices
+     * (chat search's among them) bring it along. It's known by its more-menu ids.
+     */
+    private fun ClassDef.handlesMoreMenu() = methods.any { m ->
+        m.returnType == "V" && m.parameterTypes.map(CharSequence::toString) == listOf("I") &&
+            m.body().mapNotNull { (it as? NarrowLiteralInstruction)?.narrowLiteral }.containsAll(listOf(0x6c, 0x6d, 0x6e, -1))
+    }
 
     private fun Instruction.ref() = origRef()
 }
