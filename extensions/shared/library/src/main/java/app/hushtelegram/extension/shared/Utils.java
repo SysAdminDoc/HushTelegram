@@ -688,6 +688,16 @@ public class Utils {
     }
 
     /**
+     * The layout direction of the language Telegram runs in now. Telegram applies its language to
+     * the JVM default and the application's resources only, so an activity's configuration, and
+     * every view or dialog built on it, keeps reading left to right in Arabic (emulator,
+     * 2026-12-30). The platform's own dialog buttons follow this default too.
+     */
+    public static int languageLayoutDirection() {
+        return android.text.TextUtils.getLayoutDirectionFromLocale(Locale.getDefault());
+    }
+
+    /**
      * @return A UTF8 string containing a left-to-right or right-to-left
      *         character of the device locale. If this should match any Morphe language
      *         override then instead use {@link #getTextDirectionString(Locale)} with
