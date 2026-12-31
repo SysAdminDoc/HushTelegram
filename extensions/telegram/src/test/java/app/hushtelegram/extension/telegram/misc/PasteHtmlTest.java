@@ -129,6 +129,85 @@ public class PasteHtmlTest {
         free("<p>\u2022  1 &lt; 2</p>", "<ul><li>1 < 2</li></ul>");
     }
 
+    /** A news card or a search result is a link around whole blocks. */
+    @Test
+    public void aLinkAroundBlocksStaysOnEach() {
+        free("<p><b>News</b></p><p><a href=\"https://e.x/1\"><b>One</b></a></p><p><a href=\"https://e.x/1\">more</a></p>",
+                "<h2>News</h2><a href=\"https://e.x/1\"><h3>One</h3><p>more</p></a>");
+        free("<p>\u2022  <a href=\"https://e.x/1\">a</a></p>", "<ul><li><a href=\"https://e.x/1\"><div>a</div></a></li></ul>");
+        free("<p>1  |  <a href=\"https://e.x/1\">a</a></p>",
+                "<table><tr><td>1</td><td><a href=\"https://e.x/1\"><div>a</div></a></td></tr></table>");
+    }
+
+    @Test
+    public void aSpoilerAroundBlocksStaysCovered() {
+        free("<p><b>T</b></p><p><spoiler>a</spoiler></p>", "<h1>T</h1><spoiler><p>a</p></spoiler>");
+    }
+
+    /** Google Docs wraps a document in a bold tag that says it isn't bold. */
+    @Test
+    public void aBoldTagThatSaysNormalIsNotBold() {
+        free("<p><b>T</b></p><p>a</p>", "<b style=\"font-weight:normal;\"><h1>T</h1><p>a</p></b>");
+        free("<p><b>T</b></p><p>a</p>", "<h1>T</h1><p><b style=\"font-weight: 400\">a</b></p>");
+    }
+
+    @Test
+    public void anEmailInATableKeepsItsParagraphs() {
+        free("<p>Hi Ana,</p><p>First.</p><p>Second.</p>",
+                "<table><tr><td><table><tr><td><p>Hi Ana,</p><p>First.</p><p>Second.</p></td></tr></table></td></tr></table>");
+        free("<p>Hi Ana,<br><br>It shipped.</p>", "<table><tr><td>Hi Ana,<br><br>It shipped.</td></tr></table>");
+        free("<p>Hi Ana,</p><p>First.</p>", "<table><tr><td></td><td><p>Hi Ana,</p><p>First.</p></td><td></td></tr></table>");
+        free("<p>Hi Ana,</p><p>First.</p>", "<table><tr><td>&nbsp;</td><td><p>Hi Ana,</p><p>First.</p></td><td>\u00A0</td></tr></table>");
+    }
+
+    /** A cell in Google Docs holds a paragraph, and one in a comparison can hold a list. */
+    @Test
+    public void aTableStaysALineARowWhateverItsCellsHold() {
+        free("<p>1  |  2</p>", "<table><tr><td><p>1</p></td><td><p>2</p></td></tr></table>");
+        free("<p><b>Plan</b>  |  <b>Includes</b></p><p>Basic  |  Mail, Chat</p><p>Pro  |  All</p>",
+                "<table><tr><th>Plan</th><th>Includes</th></tr><tr><td>Basic</td><td><ul><li>Mail</li><li>Chat</li></ul></td></tr>"
+                        + "<tr><td>Pro</td><td>All</td></tr></table>");
+    }
+
+    @Test
+    public void anItemThatStartsWithCodeKeepsItsNumber() {
+        free("<p>1.  a</p><p>2.</p><pre>npm i</pre><p>b</p>", "<ol><li><p>a</p></li><li><pre>npm i</pre><p>b</p></li></ol>");
+        free("<blockquote>1.  a</blockquote>", "<ol><li><blockquote>a</blockquote></li></ol>");
+    }
+
+    /** Chrome ends many copies with a break of its own. */
+    @Test
+    public void noBlankLineIsAddedAtTheEnds() {
+        free("<p>\u2022  a</p>", "<br><ul><li>a</li></ul><br class=\"Apple-interchange-newline\">");
+    }
+
+    @Test
+    public void noSpaceIsLeftNextToABreak() {
+        free("<p>\u2022  one<br>two</p>", "<ul><li>one\n<br>\ntwo</li></ul>");
+    }
+
+    @Test
+    public void aCheckboxSaysItsOwnState() {
+        free("<p>\u2611  a</p>", "<ul><li class=\"checkbox\"><input type=\"checkbox\" checked>a</li></ul>");
+        free("<p>\u2611  a</p><p>\u2610  b</p>",
+                "<ul><li role=\"checkbox\" aria-checked=\"true\">a</li><li role=\"checkbox\" aria-checked=\"false\">b</li></ul>");
+        free("<p>\u2611  a</p>", "<ul><li data-checkbox data-checked>a</li></ul>");
+    }
+
+    /** Telegram's own button says what it does, not only what kind it is. */
+    @Test
+    public void aCopyButtonOnAPageIsNotTelegrams() {
+        free("<p>\u2022  a</p><p>Copy</p>", "<ul><li>a</li></ul><button data-type=\"copy\">Copy</button>");
+    }
+
+    @Test(timeout = 5000)
+    public void aTagThatNeverEndsIsTextAndQuick() {
+        free("<p>\u2022  a &lt;b c</p>", "<ul><li>a <b c");
+        StringBuilder broken = new StringBuilder("<ul><li>a</li></ul>");
+        for (int i = 0; i < 100_000; i++) broken.append("<a \"' ");
+        PasteHtml.toFree(broken.toString());
+    }
+
     @Test
     public void webPicturesAreLeftOut() {
         free("<p>\u2022  a</p>", "<ul><li>a</li></ul><img src=\"https://e.x/a.png\">");
@@ -149,7 +228,8 @@ public class PasteHtmlTest {
     public void telegramMediaIsUntouched() {
         for (String own : new String[] {"<img src=\"123\" />", "<video src=\"123\" />", "<audio src=\"123\" />",
                 "<document src=\"123\" />", "<location lat=\"1\" long=\"2\" />",
-                "<button data-type=\"url\" data-url=\"https://e.x\">b</button>"}) {
+                "<button data-type=\"url\" data-url=\"https://e.x\">b</button>", "<button data-type=\"copy\" data-copy-text=\"c\">b</button>",
+                "<button data-type=\"user-profile\" data-user-id=\"5\">b</button>"}) {
             String html = "<ul><li>a</li></ul>" + own;
             assertSame(own, html, PasteHtml.toFree(html));
         }
