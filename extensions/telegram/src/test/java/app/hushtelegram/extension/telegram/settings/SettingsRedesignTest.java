@@ -193,6 +193,51 @@ public class SettingsRedesignTest {
         }
     }
 
+    /**
+     * In a right-to-left language a switch's name, the line under it and the notice's line start at
+     * the right, like the rest of the page, English or not. An untranslated name followed its own
+     * letters and sat at the left (device pass, 2026-12-31, Arabic).
+     */
+    @Test @Config(qualifiers = "ar-ldrtl-w390dp-h844dp-night-xhdpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void rowsAndTheNoticeStartAtTheRightInARightToLeftLanguage() {
+        View view = bound(page.findPreference(Settings.HIDE_ADS.key));
+        // In the list a row takes the page's direction; alone it has none to take.
+        view.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        TextView summary = view.findViewById(android.R.id.summary);
+        // A screen reader keeps the line under the name in sight.
+        summary.setVisibility(View.VISIBLE);
+        measure(view);
+        startsAtTheRight("the switch's name", view.findViewById(android.R.id.title));
+        startsAtTheRight("the switch's line", summary);
+        View notice = dialog.getView().findViewWithTag(SettingsDialog.RISK_NOTICE);
+        notice.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        measure(notice);
+        startsAtTheRight("the notice's line", showing(notice, SettingsDialog.shortRiskText()));
+    }
+
+    /** Throws unless every line of [text] ends at its right edge, where a right-to-left line starts. */
+    private static void startsAtTheRight(String what, TextView text) {
+        assertNotNull(what + " isn't there", text);
+        android.text.Layout layout = text.getLayout();
+        assertNotNull(what + " isn't laid out", layout);
+        for (int line = 0; line < layout.getLineCount(); line++) {
+            assertEquals(what + ", line " + line + " of \"" + text.getText() + "\"", layout.getWidth(), layout.getLineRight(line), 1f);
+        }
+    }
+
+    /** The text view under [view] that shows [text], or null. */
+    private static TextView showing(View view, String text) {
+        if (view instanceof TextView && text.contentEquals(((TextView) view).getText())) return (TextView) view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                TextView found = showing(group.getChildAt(i), text);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     /** The leftmost and rightmost x in [row] where [title]'s area draws exactly [color]. */
     private static int[] ink(View row, TextView title, int color) {
         Bitmap drawn = Bitmap.createBitmap(row.getWidth(), row.getHeight(), Bitmap.Config.ARGB_8888);
