@@ -5,6 +5,7 @@ Every HushTelegram release, newest first.
 ## Unreleased
 
 * **Tooling:** A fixture check now covers **Suppress screenshot notification** on all three builds. Only the two screenshot notices change, and Telegram's other secret chat service actions and the windows that keep themselves out of screenshots stay exactly as Telegram has them.
+* **Tooling:** `:patches:writeProbeClasspath` writes the classpath a dex probe needs (the dexlib2, smali and Guava the patches build with) as one line, so a probe no longer depends on hand-written Gradle cache paths.
 * **Telegram:** With **Also save from chats that don't allow saving** on, a video from such a chat now gets its copy in whichever quality Telegram downloaded. Before, only its best quality was copied, so a video Telegram played in a lower quality stayed in Telegram.
 * **Telegram:** Telegram queues an "opened" mark for view-once and timed media until the server gets it. With **Keep view-once and timed media** on, a mark still in that queue from before you turned the switch on now stays there, instead of going out the next time Telegram starts. (#9)
 * **Telegram:** With **Hide Contacts tab** on, a swipe skips the hidden Contacts page. Swiping from Chats lands on the next tab, and swiping back from there lands on Chats. Before, the swipe stopped where you were, so a swipe back from Settings never reached Chats. The highlight in the bottom bar follows along. (#12)
